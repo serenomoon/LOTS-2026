@@ -4,8 +4,8 @@
 
 | Tipo | Frecuencia | Día/Horario | Herramienta |
 |------|------------|-------------|-------------|
-| **Daily (Reunión diaria)** | Lunes a viernes | 10:00 AM | Discord/Meet |
-| **Revisión de avance** | Semanal | Viernes 18:00 | Discord/Meet |
+| **Daily (Reunión diaria)** | Lunes a viernes | 12:30 AM | Discord |
+| **Revisión de avance** | Semanal | Viernes 17:00 | Discord |
 | **Emergencias/Consultas** | Cuando sea necesario | - | WhatsApp del grupo |
 
 ### Qué decir en la Daily (máximo 5 minutos por persona)
