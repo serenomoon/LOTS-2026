@@ -7,7 +7,6 @@
 4. [Entregas y Fechas](#entregas-y-fechas)
 6. [Índice de Imágenes](#índice-de-imágenes)
 7. [Enlaces Útiles](#enlaces-útiles)
-8. [Cambios y Actualizaciones](#cambios-y-actualizaciones)
 
 ---
 
