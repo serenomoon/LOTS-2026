@@ -70,3 +70,42 @@ git commit -m "feat(Punto2): agregar guardado de plato en Supabase"
 
 # Pushean juntos
 git push origin feature/punto2
+
+```
+## 📅 Actualizar Projects y README constantemente
+
+### 📋 Issues (Projects)
+
+| Situación | Qué hacer |
+|-----------|-----------|
+| **Empecé una tarea** | Mover el issue a la columna **"En Progreso"** y actualizar el estado a 🟡. |
+| **Terminé una tarea** | Mover el issue a la columna **"En Revisión"** o **"Hecho"** y actualizar el estado a 🟢. |
+| **Trabajé en una tarea pero no la terminé** | Agregar un **comentario en el issue** con un resumen de lo que se hizo en el día. |
+| **La tarea depende de otra** | Si está bloqueada, mover a **"Bloqueado"** y estado 🔴, indicando de qué depende. |
+
+---
+
+### 📄 README.md
+
+| Qué actualizar | Cuándo |
+|----------------|--------|
+| **Estados de los puntos** | Solo cuando un punto esté **completamente terminado** (no tareas individuales). El README es estratégico, no táctico. |
+| **Cambios en responsables** | Si alguien cambia de rol o tarea. |
+| **Fechas** | Si se modifican las fechas de entrega. |
+| **Índice de imágenes** | Cada vez que se agregue una nueva captura de pantalla. |
+
+---
+
+### ⚠️ Regla clave
+
+> **Projects se actualiza todos los días que haya una modificación.**
+> **README se actualiza solo antes de cada entrega o cuando hay cambios estratégicos.**
+
+---
+
+### 📌 Resumen
+
+| Herramienta | Frecuencia de actualización | Qué se actualiza |
+|-------------|----------------------------|------------------|
+| **Projects** | Todos los días | Estado de issues, comentarios de avance |
+| **README.md** | Antes de cada entrega o cambios estratégicos | Estados de puntos completos, fechas, imágenes |
