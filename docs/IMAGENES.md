@@ -1,7 +1,8 @@
 # Imagenes Proyecto - LOTS
+![HalloBeer](../assets/img/logo.png)
 
 ## Diseño modelo DB
 ### Mermaid
-![Texto alternativo](../assets/img/mermaid.png)
+![Mermaid](../assets/img/mermaid.png)
 ### Modelado UML
-![Texto alternativo](../assets/img/modelodb.png)
+![Modelado UML](../assets/img/modelodb.png)
