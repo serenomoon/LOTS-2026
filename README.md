@@ -125,9 +125,9 @@
 | Estado | Orden | Tarea | Tipo | Depende de | Responsable |
 |--------|-------|-------|------|------------|-------------|
 | ⬜ | 0.1 | Clonar repo y configurar entorno React Native | Frontend + UI/UX | - | Franco + Nicolas |
-| ⬜ | 0.2 | Diseño de modelo de datos (Supabase) | Backend + Liderazgo | - | Saulo + Axel |
+| 🟢 | 0.2 | Diseño de modelo de datos (Supabase) | Backend + Liderazgo | - | Saulo + Axel |
 | ⬜ | 0.3 | Diseño en Figma (todas las pantallas) | UI/UX + Frontend | - | Nicolas + Franco |
-| ⬜ | 0.4 | Configurar proyecto Supabase (tablas, autenticación) | Backend | 0.2 | Axel |
+| 🟢 | 0.4 | Configurar proyecto Supabase (tablas, autenticación) | Backend | 0.2 | Axel |
 | ⬜ | 0.5 | Crear componentes base (botones, inputs, cards, modales) | Frontend + UI/UX | 0.1, 0.3 | Franco + Nicolas |
 
 ### FASE 1: ABM (Semana 2-3)
