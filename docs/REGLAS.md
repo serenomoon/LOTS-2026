@@ -5,7 +5,7 @@
 | Tipo | Frecuencia | Día/Horario | Herramienta |
 |------|------------|-------------|-------------|
 | **Daily (Reunión diaria)** | Lunes a viernes | 12:30 AM | Discord |
-| **Revisión de avance** | Semanal | Viernes 17:00 | Discord |
+| **Revisión de avance** | Semanal | Viernes 15:00 | Discord |
 | **Emergencias/Consultas** | Cuando sea necesario | - | WhatsApp del grupo |
 
 ### Qué decir en la Daily (máximo 5 minutos por persona)
@@ -53,59 +53,24 @@ Para que los profesores vean que **todos** contribuyen activamente:
 | **Cada uno en su PC** | Cada uno commitea su parte con su nombre. |
 | **Misma PC (pantalla compartida)** | Usar **co-autores** en el commit: `Co-authored-by: Nombre <email@email.com>` |
 
-### Ejemplo de commits (Punto 2 - Plato)
+---
+
+## 🏷️ Convención para Mensajes de Commit
+
+Para mantener el historial de cambios claro y ordenado, utilizamos la siguiente convención de mensajes de commit:
+
+| Tipo | Descripción | Ejemplo |
+|------|-------------|---------|
+| **feat** | Una nueva funcionalidad para el usuario | `feat(Punto1): agregar formulario de registro de empleado` |
+| **fix** | Corrección de un bug | `fix(Punto2): corregir validación de precio en plato` |
+| **refactor** | Cambio en el código que no corrige errores ni añade funcionalidades | `refactor(Punto4): reestructurar componente de mesa` |
+| **style** | Cambios de formato, espacios, punto y coma (no afecta lógica) | `style(Punto5): formatear código del formulario cliente` |
+| **docs** | Modificaciones exclusivamente en la documentación | `docs: actualizar README con nuevas responsabilidades` |
+
+### 📌 Formato
 
 ```bash
-# Nicolas commitea la UI del formulario
-git add screens/PlatoScreen.js
-git commit -m "feat(Punto2): agregar UI de formulario plato"
+git commit -m "tipo(ámbito): descripción breve"
 
-# Franco commitea la lógica de navegación
-git add navigation/AppNavigator.js
-git commit -m "feat(Punto2): agregar navegación a formulario plato"
-
-# Axel commitea la conexión a Supabase
-git add services/supabase.js
-git commit -m "feat(Punto2): agregar guardado de plato en Supabase"
-
-# Pushean juntos
-git push origin feature/punto2
-
-```
-## 📅 Actualizar Projects y README constantemente
-
-### 📋 Issues (Projects)
-
-| Situación | Qué hacer |
-|-----------|-----------|
-| **Empecé una tarea** | Mover el issue a la columna **"En Progreso"** y actualizar el estado a 🟡. |
-| **Terminé una tarea** | Mover el issue a la columna **"En Revisión"** o **"Hecho"** y actualizar el estado a 🟢. |
-| **Trabajé en una tarea pero no la terminé** | Agregar un **comentario en el issue** con un resumen de lo que se hizo en el día. |
-| **La tarea depende de otra** | Si está bloqueada, mover a **"Bloqueado"** y estado 🔴, indicando de qué depende. |
-
----
-
-### 📄 README.md
-
-| Qué actualizar | Cuándo |
-|----------------|--------|
-| **Estados de los puntos** | Solo cuando un punto esté **completamente terminado** (no tareas individuales). El README es estratégico, no táctico. |
-| **Cambios en responsables** | Si alguien cambia de rol o tarea. |
-| **Fechas** | Si se modifican las fechas de entrega. |
-| **Índice de imágenes** | Cada vez que se agregue una nueva captura de pantalla. |
-
----
-
-### ⚠️ Regla clave
-
-> **Projects se actualiza todos los días que haya una modificación.**
-> **README se actualiza solo antes de cada entrega o cuando hay cambios estratégicos.**
-
----
-
-### 📌 Resumen
-
-| Herramienta | Frecuencia de actualización | Qué se actualiza |
-|-------------|----------------------------|------------------|
-| **Projects** | Todos los días | Estado de issues, comentarios de avance |
-| **README.md** | Antes de cada entrega o cambios estratégicos | Estados de puntos completos, fechas, imágenes |
+# Ejemplo:
+git commit -m "feat(Punto1): agregar formulario de registro de empleado"

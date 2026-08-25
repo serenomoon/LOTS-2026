@@ -201,6 +201,7 @@
 
 | Herramienta | Enlace |
 |-------------|--------|
-| **Figma** | [https://www.figma.com/design/tu-enlace](https://www.figma.com/design/tu-enlace) |
-| **Discord** | [https://discord.gg/Q4D9fJeNb8](https://discord.gg/Q4D9fJeNb8) |
 | **GitHub Projects** | [https://github.com/users/serenomoon/projects/2/views/1](https://github.com/users/serenomoon/projects/2/views/1) |
+| **Discord** | [https://discord.gg/Q4D9fJeNb8](https://discord.gg/Q4D9fJeNb8) |
+| **Figma** | [https://www.figma.com/design/EklE96BpzpeHrS4n5pPqRF/Pantallas?node-id=0-1&t=zIgeG1feiyEHUxSA-1](https://www.figma.com/design/EklE96BpzpeHrS4n5pPqRF/Pantallas?node-id=0-1&t=zIgeG1feiyEHUxSA-1) |
+| **Diagrama DB** | [https://dbdiagram.io/d/6a8de34c6440800f52dfefd7](https://dbdiagram.io/d/6a8de34c6440800f52dfefd7) |
