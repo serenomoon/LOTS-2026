@@ -5,7 +5,6 @@
 2. [Responsabilidades del Equipo](#responsabilidades-del-equipo)
 3. [Fases y Dependencias](#fases-y-dependencias)
 4. [Entregas y Fechas](#entregas-y-fechas)
-5. [Política de Commits](#política-de-commits)
 6. [Índice de Imágenes](#índice-de-imágenes)
 7. [Enlaces Útiles](#enlaces-útiles)
 8. [Cambios y Actualizaciones](#cambios-y-actualizaciones)
@@ -195,13 +194,14 @@
 | **Entrega Final** | - | **Todos los puntos 1 al 14 listos** | **17/10/2026** |
 
 ---
+## Índice de Imágenes
+- ¿Hacer otro .md?
+---
 
-## 🔗 Enlaces Útiles
+## Enlaces Útiles
 
 | Herramienta | Enlace |
 |-------------|--------|
 | **Figma** | [https://www.figma.com/design/tu-enlace](https://www.figma.com/design/tu-enlace) |
 | **Discord** | [https://discord.gg/Q4D9fJeNb8](https://discord.gg/Q4D9fJeNb8) |
-<!-- | **Supabase** | [https://app.supabase.com/project/tu-proyecto](https://app.supabase.com/project/tu-proyecto) | -->
 | **GitHub Projects** | [https://github.com/users/serenomoon/projects/2/views/1](https://github.com/users/serenomoon/projects/2/views/1) |
-<!-- | **Drive (Documentos)** | [https://drive.google.com/drive/folders/tu-folder](https://drive.google.com/drive/folders/tu-folder) | -->
