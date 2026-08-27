@@ -4,7 +4,6 @@ import {
   Text,
   TextInput,
   TouchableOpacity,
-  StyleSheet,
   ActivityIndicator,
   Alert,
   KeyboardAvoidingView,
@@ -58,14 +57,21 @@ export default function LoginScreen() {
   };
 
   return (
-    <KeyboardAvoidingView style={styles.container} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
-      <ScrollView contentContainerStyle={styles.scrollContent}>
-        <Text style={styles.title}>Hallobeer</Text>
-        <Text style={styles.subtitle}>Iniciar Sesión</Text>
+    <KeyboardAvoidingView 
+      className="flex-1 bg-[#F5EDE3]" 
+      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+    >
+      <ScrollView contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', paddingHorizontal: 30, paddingVertical: 40 }}>
+        <Text className="text-4xl font-bold text-[#5D4037] text-center mb-1">
+          Hallobeer
+        </Text>
+        <Text className="text-lg text-[#795548] text-center mb-9">
+          Iniciar Sesión
+        </Text>
 
-        <View style={styles.formContainer}>
+        <View className="mb-6">
           <TextInput
-            style={styles.input}
+            className="bg-white rounded-xl p-4 mb-4 text-base border border-[#D7CCC8] text-[#3E2723]"
             placeholder="Correo electrónico"
             placeholderTextColor="#A1887F"
             value={email}
@@ -75,7 +81,7 @@ export default function LoginScreen() {
           />
 
           <TextInput
-            style={styles.input}
+            className="bg-white rounded-xl p-4 mb-4 text-base border border-[#D7CCC8] text-[#3E2723]"
             placeholder="Contraseña"
             placeholderTextColor="#A1887F"
             value={password}
@@ -83,17 +89,33 @@ export default function LoginScreen() {
             secureTextEntry
           />
 
-          <TouchableOpacity style={styles.button} onPress={handleLogin} disabled={loading}>
-            {loading ? <ActivityIndicator color="#FFFFFF" /> : <Text style={styles.buttonText}>Ingresar</Text>}
+          <TouchableOpacity 
+            className="bg-[#5D4037] rounded-xl p-4 items-center mt-1"
+            onPress={handleLogin} 
+            disabled={loading}
+          >
+            {loading ? (
+              <ActivityIndicator color="#FFFFFF" />
+            ) : (
+              <Text className="text-white text-lg font-bold">Ingresar</Text>
+            )}
           </TouchableOpacity>
         </View>
 
-        <Text style={styles.rapidLabel}>— Ingreso rápido —</Text>
+        <Text className="text-sm text-[#8D6E63] text-center mb-4">
+          — Ingreso rápido —
+        </Text>
 
-        <View style={styles.rapidContainer}>
+        <View className="flex-row flex-wrap justify-center gap-1.5">
           {PERFILES_RAPIDOS.map((perfil, index) => (
-            <TouchableOpacity key={index} style={styles.rapidButton} onPress={() => handleIngresoRapido(perfil)}>
-              <Text style={styles.rapidButtonText}>{perfil.nombre}</Text>
+            <TouchableOpacity 
+              key={index} 
+              className="bg-[#D7CCC8] px-3.5 py-2 rounded-full m-0.5"
+              onPress={() => handleIngresoRapido(perfil)}
+            >
+              <Text className="text-[#4E342E] text-xs font-semibold">
+                {perfil.nombre}
+              </Text>
             </TouchableOpacity>
           ))}
         </View>
@@ -101,27 +123,3 @@ export default function LoginScreen() {
     </KeyboardAvoidingView>
   );
 }
-
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#F5EDE3' },
-  scrollContent: { flexGrow: 1, justifyContent: 'center', paddingHorizontal: 30, paddingVertical: 40 },
-  title: { fontSize: 40, fontWeight: 'bold', color: '#5D4037', textAlign: 'center', marginBottom: 5 },
-  subtitle: { fontSize: 18, color: '#795548', textAlign: 'center', marginBottom: 35 },
-  formContainer: { marginBottom: 25 },
-  input: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 12,
-    padding: 16,
-    marginBottom: 15,
-    fontSize: 16,
-    borderWidth: 1,
-    borderColor: '#D7CCC8',
-    color: '#3E2723',
-  },
-  button: { backgroundColor: '#5D4037', borderRadius: 12, padding: 16, alignItems: 'center', marginTop: 5 },
-  buttonText: { color: '#FFFFFF', fontSize: 18, fontWeight: 'bold' },
-  rapidLabel: { fontSize: 14, color: '#8D6E63', textAlign: 'center', marginBottom: 15 },
-  rapidContainer: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 6 },
-  rapidButton: { backgroundColor: '#D7CCC8', paddingHorizontal: 14, paddingVertical: 8, borderRadius: 20, margin: 3 },
-  rapidButtonText: { color: '#4E342E', fontSize: 12, fontWeight: '600' },
-});

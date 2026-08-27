@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import { View, Text, TouchableOpacity } from 'react-native';
 import { useRouter } from 'expo-router';
 
 export default function HomeScreen() {
@@ -11,21 +11,22 @@ export default function HomeScreen() {
   };
 
   return (
-    <View style={styles.container}>
-      <Text style={styles.title}>¡Bienvenido!</Text>
-      <Text style={styles.subtitle}>Hallobeer 2026</Text>
+    <View className="flex-1 bg-[#F5EDE3] justify-center items-center p-5">
+      <Text className="text-[28px] font-bold text-[#5D4037] mb-2.5">
+        ¡Bienvenido!
+      </Text>
+      <Text className="text-base text-[#795548] mb-10">
+        Hallobeer 2026
+      </Text>
 
-      <TouchableOpacity style={styles.logoutButton} onPress={handleLogout}>
-        <Text style={styles.logoutText}>Cerrar Sesión</Text>
+      <TouchableOpacity 
+        className="bg-[#D32F2F] px-[30px] py-3 rounded-lg"
+        onPress={handleLogout}
+      >
+        <Text className="text-white text-base font-bold">
+          Cerrar Sesión
+        </Text>
       </TouchableOpacity>
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#F5EDE3', justifyContent: 'center', alignItems: 'center', padding: 20 },
-  title: { fontSize: 28, fontWeight: 'bold', color: '#5D4037', marginBottom: 10 },
-  subtitle: { fontSize: 16, color: '#795548', marginBottom: 40 },
-  logoutButton: { backgroundColor: '#D32F2F', paddingHorizontal: 30, paddingVertical: 12, borderRadius: 10 },
-  logoutText: { color: '#FFFFFF', fontSize: 16, fontWeight: 'bold' },
-});
