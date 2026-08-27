@@ -1,0 +1,32 @@
+{
+  "expo": {
+    "name": "hallobeer-app",
+    "slug": "hallobeer-app",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/images/icons/icon_512x512.png",
+    "scheme": "hallobeer",
+    "userInterfaceStyle": "light",
+    "splash": {
+      "image": "./assets/images/logo.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#E8D5B7"
+    },
+    "assetBundlePatterns": ["**/*"],
+    "ios": {
+      "supportsTablet": true
+    },
+    "android": {
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/images/icons/icon_512x512.png",
+        "backgroundColor": "#E8D5B7"
+      }
+    },
+    "web": {
+      "favicon": "./assets/images/icons/icon_96x96.png"
+    },
+    "experiments": {
+      "typedRoutes": false
+    }
+  }
+}
