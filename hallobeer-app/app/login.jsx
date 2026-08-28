@@ -1,4 +1,8 @@
 import React, { useState } from 'react';
+import { supabase } from '../lib/supabase';
+//Acá tenemos el array de Usuarios y Contraseñas para el autocompletado de los botones rápidos
+import { PERFILES_RAPIDOS } from '../constants/testUsers';
+
 import {
   View,
   Text,
@@ -12,16 +16,6 @@ import {
 } from 'react-native';
 import { useRouter } from 'expo-router';
 
-const PERFILES_RAPIDOS = [
-  { nombre: 'Dueño', email: 'dueno@hallobeer.com', password: '123456' },
-  { nombre: 'Supervisor', email: 'supervisor@hallobeer.com', password: '123456' },
-  { nombre: 'Metre', email: 'metre@hallobeer.com', password: '123456' },
-  { nombre: 'Mozo', email: 'mozo@hallobeer.com', password: '123456' },
-  { nombre: 'Cocinero', email: 'cocinero@hallobeer.com', password: '123456' },
-  { nombre: 'Cantinero', email: 'cantinero@hallobeer.com', password: '123456' },
-  { nombre: 'Cliente', email: 'cliente@hallobeer.com', password: '123456' },
-];
-
 export default function LoginScreen() {
   const router = useRouter();
   const [email, setEmail] = useState('');
@@ -33,7 +27,7 @@ export default function LoginScreen() {
     return regex.test(email);
   };
 
-  const handleLogin = () => {
+  const handleLogin = async () => {
     if (!email.trim() || !password.trim()) {
       Alert.alert('Error', 'Todos los campos son obligatorios');
       return;
@@ -46,17 +40,26 @@ export default function LoginScreen() {
 
     setLoading(true);
 
-    setTimeout(() => {
-      const usuarioEncontrado = PERFILES_RAPIDOS.find(perfil => perfil.email === email.trim());
-      const nombreUsuario = usuarioEncontrado ? usuarioEncontrado.nombre : 'Usuario';
-      
-      setLoading(false);
-      router.replace({
-        pathname: '/(tabs)',
-        params: {nombre: nombreUsuario}
-      });
-    }, 1500);
+    const { data, error } = await supabase.auth.signInWithPassword({
+      email: email.trim(),
+      password: password.trim(),
+    });
+
+    setLoading(false);
+
+    if (error) {
+      Alert.alert('Error de Autenticación', error.message);
+      return;
+    }
+
+    const nombreUsuario = data.user.email;
+
+    router.replace({
+      pathname: '/(tabs)',
+      params: { nombre: nombreUsuario }
+    });
   };
+
 
   const handleIngresoRapido = (perfil) => {
     setEmail(perfil.email);
@@ -64,8 +67,8 @@ export default function LoginScreen() {
   };
 
   return (
-    <KeyboardAvoidingView 
-      className="flex-1 bg-[#38055b]" 
+    <KeyboardAvoidingView
+      className="flex-1 bg-[#38055b]"
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
     >
       <ScrollView contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', paddingHorizontal: 30, paddingVertical: 40 }}>
@@ -96,9 +99,9 @@ export default function LoginScreen() {
             secureTextEntry
           />
 
-          <TouchableOpacity 
+          <TouchableOpacity
             className="bg-[#ab57a8] rounded-xl p-4 items-center mt-1"
-            onPress={handleLogin} 
+            onPress={handleLogin}
             disabled={loading}
           >
             {loading ? (
@@ -109,23 +112,27 @@ export default function LoginScreen() {
           </TouchableOpacity>
         </View>
 
-        <Text className="text-sm text-[#2b9e82] text-center mb-4">
-          — Ingreso rápido —
-        </Text>
+        {__DEV__ && (
+          <>
+            <Text className="text-sm text-[#2b9e82] text-center mb-4">
+              — Ingreso rápido —
+            </Text>
 
-        <View className="flex-row flex-wrap justify-center gap-1.5">
-          {PERFILES_RAPIDOS.map((perfil, index) => (
-            <TouchableOpacity 
-              key={index} 
-              className="bg-[#ab57a8] px-3.5 py-2 rounded-full m-0.5"
-              onPress={() => handleIngresoRapido(perfil)}
-            >
-              <Text className="text-[#ffffff] text-xs font-semibold">
-                {perfil.nombre}
-              </Text>
-            </TouchableOpacity>
-          ))}
-        </View>
+            <View className="flex-row flex-wrap justify-center gap-1.5">
+              {PERFILES_RAPIDOS.map((perfil, index) => (
+                <TouchableOpacity
+                  key={index}
+                  className="bg-[#ab57a8] px-3.5 py-2 rounded-full m-0.5"
+                  onPress={() => handleIngresoRapido(perfil)}
+                >
+                  <Text className="text-[#ffffff] text-xs font-semibold">
+                    {perfil.nombre}
+                  </Text>
+                </TouchableOpacity>
+              ))}
+            </View>
+          </>
+        )}
       </ScrollView>
     </KeyboardAvoidingView>
   );
