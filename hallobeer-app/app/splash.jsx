@@ -1,11 +1,17 @@
 import React, { useEffect, useRef } from 'react';
 import { View, Text, Image, Animated, Dimensions } from 'react-native';
 import { useRouter } from 'expo-router';
+import { useFonts, Creepster_400Regular } from '@expo-google-fonts/creepster';
 
 const { width, height } = Dimensions.get('window');
 
 export default function SplashScreen() {
   const router = useRouter();
+
+  const [fontsLoaded] = useFonts({
+    Creepster_400Regular,
+  });
+
   const fadeAnim = useRef(new Animated.Value(0)).current;
   const scaleAnim = useRef(new Animated.Value(0.5)).current;
 
@@ -31,8 +37,13 @@ export default function SplashScreen() {
     return () => clearTimeout(timer);
   }, []);
 
+  if (!fontsLoaded) {
+    return null;
+  }
+
   return (
-    <View className="flex-1 bg-[#38055B] justify-center items-center">
+    <View className="flex-1 bg-[#38055B] justify-center items-center relative">
+      
       <Animated.View 
         style={[
           { alignItems: 'center' }, 
@@ -42,22 +53,30 @@ export default function SplashScreen() {
       >
         <Image 
           source={require('../assets/images/logo.png')} 
-          style={{ width: width * 0.35, height: height * 0.2 }} 
+          style={{ width: width * 0.6, height: width * 0.6 }} 
           resizeMode="contain" 
         />
-        <Text className="text-3xl font-bold text-[#329d83] mt-5">
+        
+        <Text 
+          className="text-6xl tracking-widest text-[#329d83] my-1"
+          style={{ fontFamily: 'Creepster_400Regular' }}
+        >
           Hallobeer
         </Text>
-        <Text className="text-lg text-[#329d83] mb-7.5">
-          2026
-        </Text>
-        <Text className="text-sm text-[#ffffff] text-center leading-[22px] font-medium">
+      </Animated.View>
+
+      <Animated.View 
+        className="absolute bottom-12 w-full items-center" 
+        style={{ opacity: fadeAnim }}
+      >
+        <Text className="text-lg text-[#ffffff] text-center leading-6 opacity-80">
           Fernández I., Saulo {'\n'}
           Castellano G., Axel {'\n'}
           Rumie V., Nicolas {'\n'}
           Espósito, Franco M.
         </Text>
       </Animated.View>
+
     </View>
   );
 }

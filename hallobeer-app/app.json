@@ -10,7 +10,7 @@
     "splash": {
       "image": "./assets/images/logo.png",
       "resizeMode": "contain",
-      "backgroundColor": "#E8D5B7"
+      "backgroundColor": "#38055b"
     },
     "assetBundlePatterns": ["**/*"],
     "ios": {
@@ -19,7 +19,12 @@
     "android": {
       "adaptiveIcon": {
         "foregroundImage": "./assets/images/icons/icon_512x512.png",
-        "backgroundColor": "#E8D5B7"
+        "backgroundColor": "#38055b"
+      },
+      "splash": {
+        "image": "./assets/images/logo.png",
+        "resizeMode": "contain",
+        "backgroundColor": "#38055b"
       }
     },
     "web": {
