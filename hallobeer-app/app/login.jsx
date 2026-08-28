@@ -45,9 +45,16 @@ export default function LoginScreen() {
     }
 
     setLoading(true);
+
     setTimeout(() => {
+      const usuarioEncontrado = PERFILES_RAPIDOS.find(perfil => perfil.email === email.trim());
+      const nombreUsuario = usuarioEncontrado ? usuarioEncontrado.nombre : 'Usuario';
+      
       setLoading(false);
-      router.replace('/(tabs)');
+      router.replace({
+        pathname: '/(tabs)',
+        params: {nombre: nombreUsuario}
+      });
     }, 1500);
   };
 
@@ -58,14 +65,14 @@ export default function LoginScreen() {
 
   return (
     <KeyboardAvoidingView 
-      className="flex-1 bg-[#F5EDE3]" 
+      className="flex-1 bg-[#38055b]" 
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
     >
       <ScrollView contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', paddingHorizontal: 30, paddingVertical: 40 }}>
-        <Text className="text-4xl font-bold text-[#5D4037] text-center mb-1">
+        <Text className="text-4xl font-bold text-[#2b9e82] text-center mb-1">
           Hallobeer
         </Text>
-        <Text className="text-lg text-[#795548] text-center mb-9">
+        <Text className="text-lg text-[#2b9e82] text-center mb-9">
           Iniciar Sesión
         </Text>
 
@@ -73,7 +80,7 @@ export default function LoginScreen() {
           <TextInput
             className="bg-white rounded-xl p-4 mb-4 text-base border border-[#D7CCC8] text-[#3E2723]"
             placeholder="Correo electrónico"
-            placeholderTextColor="#A1887F"
+            placeholderTextColor="#000000"
             value={email}
             onChangeText={setEmail}
             autoCapitalize="none"
@@ -83,14 +90,14 @@ export default function LoginScreen() {
           <TextInput
             className="bg-white rounded-xl p-4 mb-4 text-base border border-[#D7CCC8] text-[#3E2723]"
             placeholder="Contraseña"
-            placeholderTextColor="#A1887F"
+            placeholderTextColor="#000000"
             value={password}
             onChangeText={setPassword}
             secureTextEntry
           />
 
           <TouchableOpacity 
-            className="bg-[#5D4037] rounded-xl p-4 items-center mt-1"
+            className="bg-[#ab57a8] rounded-xl p-4 items-center mt-1"
             onPress={handleLogin} 
             disabled={loading}
           >
@@ -102,7 +109,7 @@ export default function LoginScreen() {
           </TouchableOpacity>
         </View>
 
-        <Text className="text-sm text-[#8D6E63] text-center mb-4">
+        <Text className="text-sm text-[#2b9e82] text-center mb-4">
           — Ingreso rápido —
         </Text>
 
@@ -110,10 +117,10 @@ export default function LoginScreen() {
           {PERFILES_RAPIDOS.map((perfil, index) => (
             <TouchableOpacity 
               key={index} 
-              className="bg-[#D7CCC8] px-3.5 py-2 rounded-full m-0.5"
+              className="bg-[#ab57a8] px-3.5 py-2 rounded-full m-0.5"
               onPress={() => handleIngresoRapido(perfil)}
             >
-              <Text className="text-[#4E342E] text-xs font-semibold">
+              <Text className="text-[#ffffff] text-xs font-semibold">
                 {perfil.nombre}
               </Text>
             </TouchableOpacity>
