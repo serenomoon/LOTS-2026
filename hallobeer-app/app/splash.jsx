@@ -32,7 +32,7 @@ export default function SplashScreen() {
   }, []);
 
   return (
-    <View className="flex-1 bg-[#E8D5B7] justify-center items-center">
+    <View className="flex-1 bg-[#38055B] justify-center items-center">
       <Animated.View 
         style={[
           { alignItems: 'center' }, 
@@ -45,13 +45,13 @@ export default function SplashScreen() {
           style={{ width: width * 0.35, height: height * 0.2 }} 
           resizeMode="contain" 
         />
-        <Text className="text-3xl font-bold text-[#5D4037] mt-5">
+        <Text className="text-3xl font-bold text-[#329d83] mt-5">
           Hallobeer
         </Text>
-        <Text className="text-lg text-[#795548] mb-7.5">
+        <Text className="text-lg text-[#329d83] mb-7.5">
           2026
         </Text>
-        <Text className="text-sm text-[#5D4037] text-center leading-[22px] font-medium">
+        <Text className="text-sm text-[#ffffff] text-center leading-[22px] font-medium">
           Fernández I., Saulo {'\n'}
           Castellano G., Axel {'\n'}
           Rumie V., Nicolas {'\n'}
