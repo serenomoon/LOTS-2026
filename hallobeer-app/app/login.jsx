@@ -12,6 +12,7 @@ import {
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import { ButtonApp } from './components/button';
+import { useFonts, Creepster_400Regular } from '@expo-google-fonts/creepster';
 
 const PERFILES_RAPIDOS = [
   { nombre: 'Dueño', email: 'dueno@hallobeer.com', password: '123456' },
@@ -24,6 +25,11 @@ const PERFILES_RAPIDOS = [
 ];
 
 export default function LoginScreen() {
+
+  const [fontsLoaded] = useFonts({
+    Creepster_400Regular,
+  });
+
   const router = useRouter();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -64,17 +70,21 @@ export default function LoginScreen() {
     setPassword(perfil.password);
   };
 
+  if (!fontsLoaded) {
+    return null;
+  }
+
   return (
     <KeyboardAvoidingView
       className="flex-1 bg-[#38055b]"
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
     >
       <ScrollView contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', paddingHorizontal: 30, paddingVertical: 40 }}>
-        <Text className="text-4xl font-bold text-[#2b9e82] text-center mb-1">
+        <Text 
+          className="text-6xl tracking-widest text-[#2b9e82] text-center mb-5"
+          style={{ fontFamily: 'Creepster_400Regular' }}
+        >
           Hallobeer
-        </Text>
-        <Text className="text-lg text-[#2b9e82] text-center mb-9">
-          Iniciar Sesión
         </Text>
 
         <View className="mb-6">
