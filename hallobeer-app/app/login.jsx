@@ -11,6 +11,7 @@ import {
   ScrollView,
 } from 'react-native';
 import { useRouter } from 'expo-router';
+import { ButtonApp } from './components/button';
 import { useFonts, Creepster_400Regular } from '@expo-google-fonts/creepster';
 
 const PERFILES_RAPIDOS = [
@@ -55,11 +56,11 @@ export default function LoginScreen() {
     setTimeout(() => {
       const usuarioEncontrado = PERFILES_RAPIDOS.find(perfil => perfil.email === email.trim());
       const nombreUsuario = usuarioEncontrado ? usuarioEncontrado.nombre : 'Usuario';
-      
+
       setLoading(false);
       router.replace({
         pathname: '/(tabs)',
-        params: {nombre: nombreUsuario}
+        params: { nombre: nombreUsuario }
       });
     }, 1500);
   };
@@ -74,8 +75,8 @@ export default function LoginScreen() {
   }
 
   return (
-    <KeyboardAvoidingView 
-      className="flex-1 bg-[#38055b]" 
+    <KeyboardAvoidingView
+      className="flex-1 bg-[#38055b]"
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
     >
       <ScrollView contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', paddingHorizontal: 30, paddingVertical: 40 }}>
@@ -106,17 +107,14 @@ export default function LoginScreen() {
             secureTextEntry
           />
 
-          <TouchableOpacity 
-            className="bg-[#ab57a8] rounded-xl p-4 items-center mt-1"
-            onPress={handleLogin} 
+          <ButtonApp
+            textContent="Ingresar"
+            containerClassName="bg-[#ab57a8] p-4 mt-1 rounded-xl items-center"
+            textClassName="text-white text-lg font-bold"
+            onPress={handleLogin}
             disabled={loading}
-          >
-            {loading ? (
-              <ActivityIndicator color="#FFFFFF" />
-            ) : (
-              <Text className="text-white text-lg font-bold">Ingresar</Text>
-            )}
-          </TouchableOpacity>
+            loading={loading}
+          />
         </View>
 
         <Text className="text-sm text-[#2b9e82] text-center mb-4">
@@ -125,15 +123,11 @@ export default function LoginScreen() {
 
         <View className="flex-row flex-wrap justify-center gap-1.5">
           {PERFILES_RAPIDOS.map((perfil, index) => (
-            <TouchableOpacity 
-              key={index} 
-              className="bg-[#ab57a8] px-3.5 py-2 rounded-full m-0.5"
+            <ButtonApp
+              key={index}
+              textContent={perfil.nombre}
               onPress={() => handleIngresoRapido(perfil)}
-            >
-              <Text className="text-[#ffffff] text-xs font-semibold">
-                {perfil.nombre}
-              </Text>
-            </TouchableOpacity>
+            />
           ))}
         </View>
       </ScrollView>

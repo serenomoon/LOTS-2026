@@ -1,10 +1,11 @@
 import React from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
 import { useRouter, useLocalSearchParams } from 'expo-router';
+import { ButtonApp } from '../components/button';
 
 export default function HomeScreen() {
   const router = useRouter();
-  const {nombre = "Usuario"} = useLocalSearchParams()
+  const { nombre = "Usuario" } = useLocalSearchParams()
 
   const handleLogout = () => {
     alert('Cerrar sesión');
@@ -19,14 +20,12 @@ export default function HomeScreen() {
         Hallobeer 2026
       </Text>
 
-      <TouchableOpacity 
-        className="bg-[#ab57a8] px-[30px] py-3 rounded-lg"
+      <ButtonApp
+        textContent="Cerrar Sesión"
+        containerClassName="bg-[#ab57a8] px-[30px] py-3 rounded-lg"
+        textClassName="text-white text-base font-bold"
         onPress={handleLogout}
-      >
-        <Text className="text-white text-base font-bold">
-          Cerrar Sesión
-        </Text>
-      </TouchableOpacity>
+      />
     </View>
   );
 }
