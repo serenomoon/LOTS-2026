@@ -1,8 +1,8 @@
 import React from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
 import { useRouter, useLocalSearchParams } from 'expo-router';
-import { ButtonApp } from '../components/button';
-import { TextApp } from '../components/text';
+import { ButtonApp } from '../../components/button';
+import { TextApp } from '../../components/text';
 
 export default function HomeScreen() {
   const router = useRouter();

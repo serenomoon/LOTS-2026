@@ -1,5 +1,5 @@
 import { Text, View } from 'react-native';
-import { ModalApp } from './components/modal';
+import { ModalApp } from '../components/modal';
 
 const Test = () => {
     return (
