@@ -15,6 +15,9 @@ import {
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import { ButtonApp } from './components/button';
+import { InputApp } from './components/input';
+import { TextApp } from './components/text';
+import { CardApp } from './components/card';
 import { useFonts, Creepster_400Regular } from '@expo-google-fonts/creepster';
 
 export default function LoginScreen() {
@@ -46,7 +49,7 @@ export default function LoginScreen() {
 
     setLoading(true);
 
-    setTimeout( async() => {
+    setTimeout(async () => {
       const usuarioEncontrado = PERFILES_RAPIDOS.find(perfil => perfil.email === email.trim());
       const nombreUsuario = usuarioEncontrado ? usuarioEncontrado.nombre : 'Usuario';
 
@@ -87,31 +90,25 @@ export default function LoginScreen() {
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
     >
       <ScrollView contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', paddingHorizontal: 30, paddingVertical: 40 }}>
-        <Text
+        <TextApp 
           className="text-6xl tracking-widest text-[#2b9e82] text-center mb-5"
-          style={{ fontFamily: 'Creepster_400Regular' }}
-        >
+          fontFamily="Creepster_400Regular">
           Hallobeer
-        </Text>
+        </TextApp>
 
-        <View className="mb-6">
-          <TextInput
-            className="bg-white rounded-xl p-4 mb-4 text-base border border-[#D7CCC8] text-[#3E2723]"
+        <CardApp>
+          <InputApp
             placeholder="Correo electrónico"
-            placeholderTextColor="#000000"
             value={email}
             onChangeText={setEmail}
-            autoCapitalize="none"
             keyboardType="email-address"
           />
 
-          <TextInput
-            className="bg-white rounded-xl p-4 mb-4 text-base border border-[#D7CCC8] text-[#3E2723]"
+          <InputApp
             placeholder="Contraseña"
-            placeholderTextColor="#000000"
             value={password}
             onChangeText={setPassword}
-            secureTextEntry
+            secureTextEntry={true}
           />
 
           <ButtonApp
@@ -122,15 +119,14 @@ export default function LoginScreen() {
             disabled={loading}
             loading={loading}
           />
-        </View>
+        </CardApp>
 
         {__DEV__ && (
           <>
-            <Text className="text-sm text-[#2b9e82] text-center mb-4">
+            <TextApp className="text-sm text-[#2b9e82] text-center mb-4">
               — Ingreso rápido —
-            </Text>
-
-            <View className="flex-row flex-wrap justify-center gap-1.5">
+            </TextApp>
+            <CardApp className="flex-row flex-wrap justify-center gap-1.5">
               {PERFILES_RAPIDOS.map((perfil, index) => (
                 <ButtonApp
                   key={index}
@@ -138,7 +134,7 @@ export default function LoginScreen() {
                   onPress={() => handleIngresoRapido(perfil)}
                 />
               ))}
-            </View>
+            </CardApp>
           </>
         )}
 
