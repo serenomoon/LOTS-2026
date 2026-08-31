@@ -1,4 +1,7 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
+import { supabase } from '../lib/supabase';
+import { PERFILES_RAPIDOS } from '../constants/testUsers';
+
 import {
   View,
   Text,
@@ -13,16 +16,6 @@ import {
 import { useRouter } from 'expo-router';
 import { ButtonApp } from './components/button';
 import { useFonts, Creepster_400Regular } from '@expo-google-fonts/creepster';
-
-const PERFILES_RAPIDOS = [
-  { nombre: 'Dueño', email: 'dueno@hallobeer.com', password: '123456' },
-  { nombre: 'Supervisor', email: 'supervisor@hallobeer.com', password: '123456' },
-  { nombre: 'Metre', email: 'metre@hallobeer.com', password: '123456' },
-  { nombre: 'Mozo', email: 'mozo@hallobeer.com', password: '123456' },
-  { nombre: 'Cocinero', email: 'cocinero@hallobeer.com', password: '123456' },
-  { nombre: 'Cantinero', email: 'cantinero@hallobeer.com', password: '123456' },
-  { nombre: 'Cliente', email: 'cliente@hallobeer.com', password: '123456' },
-];
 
 export default function LoginScreen() {
 
@@ -40,7 +33,7 @@ export default function LoginScreen() {
     return regex.test(email);
   };
 
-  const handleLogin = () => {
+  const handleLogin = async () => {
     if (!email.trim() || !password.trim()) {
       Alert.alert('Error', 'Todos los campos son obligatorios');
       return;
@@ -53,17 +46,31 @@ export default function LoginScreen() {
 
     setLoading(true);
 
-    setTimeout(() => {
+    setTimeout( async() => {
       const usuarioEncontrado = PERFILES_RAPIDOS.find(perfil => perfil.email === email.trim());
       const nombreUsuario = usuarioEncontrado ? usuarioEncontrado.nombre : 'Usuario';
 
+      const { data, error } = await supabase.auth.signInWithPassword({
+        email: email.trim(),
+        password: password.trim(),
+      });
+
       setLoading(false);
+
+      if (error) {
+        Alert.alert('Error de Autenticación', error.message);
+        return;
+      }
+
+      // const emailUsuario = data.user.email;
+
       router.replace({
         pathname: '/(tabs)',
         params: { nombre: nombreUsuario }
-      });
+      })
     }, 1500);
   };
+
 
   const handleIngresoRapido = (perfil) => {
     setEmail(perfil.email);
@@ -80,7 +87,7 @@ export default function LoginScreen() {
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
     >
       <ScrollView contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', paddingHorizontal: 30, paddingVertical: 40 }}>
-        <Text 
+        <Text
           className="text-6xl tracking-widest text-[#2b9e82] text-center mb-5"
           style={{ fontFamily: 'Creepster_400Regular' }}
         >
@@ -117,19 +124,24 @@ export default function LoginScreen() {
           />
         </View>
 
-        <Text className="text-sm text-[#2b9e82] text-center mb-4">
-          — Ingreso rápido —
-        </Text>
+        {__DEV__ && (
+          <>
+            <Text className="text-sm text-[#2b9e82] text-center mb-4">
+              — Ingreso rápido —
+            </Text>
 
-        <View className="flex-row flex-wrap justify-center gap-1.5">
-          {PERFILES_RAPIDOS.map((perfil, index) => (
-            <ButtonApp
-              key={index}
-              textContent={perfil.nombre}
-              onPress={() => handleIngresoRapido(perfil)}
-            />
-          ))}
-        </View>
+            <View className="flex-row flex-wrap justify-center gap-1.5">
+              {PERFILES_RAPIDOS.map((perfil, index) => (
+                <ButtonApp
+                  key={index}
+                  textContent={perfil.nombre}
+                  onPress={() => handleIngresoRapido(perfil)}
+                />
+              ))}
+            </View>
+          </>
+        )}
+
       </ScrollView>
     </KeyboardAvoidingView>
   );
