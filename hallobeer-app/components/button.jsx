@@ -8,7 +8,7 @@ export const ButtonApp = ({
     onPress,
     disabled = false,
     loading = false,
-    logoApp = require('../../assets/images/logo.png')
+    logoApp = require('../assets/images/logo.png')
 }) => {
     return (
         <TouchableOpacity
