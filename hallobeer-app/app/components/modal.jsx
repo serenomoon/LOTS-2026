@@ -1,27 +1,33 @@
+import { useState } from "react";
 import { Modal, View, TouchableOpacity, Text } from "react-native";
 
 export const ModalApp = ({
-  visible = false, 
-  onClose,         
   title,           
-  children,        
-  animationType = "fade" // "fade", "slide" o "none"
+  texto,
+  bgcolor= "bg-white",        
+  buttons = <></>
 }) => {
+
+  const [modalVisible, setModalVisible] = useState(true);
+
+  const handleCloseModal = () => {
+    setModalVisible(false);
+  }
+
   return (
     <Modal
-      visible={visible}
+      visible={modalVisible}
       transparent={true}
-      animationType={animationType}
-      onRequestClose={onClose}
+      animationType="fade"
     >
       <TouchableOpacity 
         className="flex-1 justify-center items-center bg-black/60 px-5"
         activeOpacity={1} 
-        onPress={onClose}
+        onPress={handleCloseModal}
       >
         <TouchableOpacity 
           activeOpacity={1} 
-          className="bg-white w-full rounded-2xl p-6 items-center shadow-lg"
+          className={`${bgcolor} w-full rounded-2xl p-6 items-center shadow-lg`}
         >
           {/* Si le pasaste un título, lo muestra */}
           {title ? (
@@ -30,7 +36,8 @@ export const ModalApp = ({
             </Text>
           ) : null}
         
-          {children}
+          <Text>{texto}</Text>
+          {buttons}
         </TouchableOpacity>
       </TouchableOpacity>
     </Modal>

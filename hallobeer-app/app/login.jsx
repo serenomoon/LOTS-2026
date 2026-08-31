@@ -96,7 +96,7 @@ export default function LoginScreen() {
           Hallobeer
         </TextApp>
 
-        <CardApp>
+        <View className="mb-6">
           <InputApp
             placeholder="Correo electrónico"
             value={email}
@@ -119,7 +119,7 @@ export default function LoginScreen() {
             disabled={loading}
             loading={loading}
           />
-        </CardApp>
+        </View>
 
         {__DEV__ && (
           <>
@@ -137,6 +137,11 @@ export default function LoginScreen() {
             </CardApp>
           </>
         )}
+
+        <ButtonApp 
+          textContent={"dev"}
+          onPress={() => router.replace('/test')}
+        />
 
       </ScrollView>
     </KeyboardAvoidingView>
