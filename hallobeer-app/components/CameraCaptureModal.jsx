@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect } from "react";
 import { Modal, View, Text, Image, TouchableOpacity, StyleSheet } from "react-native";
 import { CameraView, useCameraPermissions } from "expo-camera";
-import { ButtonApp } from "./button";
+import { CustomButton } from "./CustomButton";
 
 export const CameraCaptureModal = ({ visible, onClose, onPictureTaken }) => {
 
@@ -56,17 +56,21 @@ export const CameraCaptureModal = ({ visible, onClose, onPictureTaken }) => {
                             Necesitamos permiso para acceder a la cámara
                         </Text>
 
-                        <ButtonApp
+                        <CustomButton
                             textContent="Permitir Cámara"
+                            variant="primary"
+                            size="md"
+                            containerClassName="mb-3 px-6 rounded-full"
                             onPress={requestPermission}
-                            containerClassName="bg-[#2b9e82] px-6 py-3 rounded-full mb-3"
                         />
-                        <ButtonApp
+                        <CustomButton
                             textContent="Cancelar"
+                            variant="secondary"
+                            size="md"
+                            containerClassName="px-6 rounded-full"
                             onPress={onClose}
-                            containerClassName="bg-[#ab57a8] px-6 py-3 rounded-full"
                         />
-                        </View>
+                    </View>
                 ) : (
                     photoUri ? (
                         <>
@@ -77,15 +81,19 @@ export const CameraCaptureModal = ({ visible, onClose, onPictureTaken }) => {
                             />
 
                             <View className="absolute bottom-10 flex-row justify-around w-full px-6">
-                                <ButtonApp
+                                <CustomButton
                                     textContent="Reintentar"
+                                    variant="outline"
+                                    size="md"
+                                    containerClassName="px-6 rounded-full bg-zinc-800/80"
                                     onPress={handleRetake}
-                                    containerClassName="bg-gray-600 px-6 py-3 rounded-full"
                                 />
-                                <ButtonApp
+                                <CustomButton
                                     textContent="Aceptar"
+                                    variant="primary"
+                                    size="md"
+                                    containerClassName="px-6 rounded-full"
                                     onPress={handleConfirmPicture}
-                                    containerClassName="bg-[#2b9e82] px-6 py-3 rounded-full"
                                 />
                             </View>
                         </>
@@ -107,10 +115,12 @@ export const CameraCaptureModal = ({ visible, onClose, onPictureTaken }) => {
 
                             {/* Botones inferiores: Cancelar y Disparador */}
                             <View className="absolute bottom-10 flex-row justify-around items-center w-full px-6">
-                                <ButtonApp
+                                <CustomButton
                                     textContent="Cancelar"
+                                    variant="secondary"
+                                    size="md"
+                                    containerClassName="px-6 rounded-full"
                                     onPress={onClose}
-                                    containerClassName="bg-[#ab57a8] px-6 py-3 rounded-full"
                                 />
                                 <TouchableOpacity
                                     onPress={handleTakePicture}

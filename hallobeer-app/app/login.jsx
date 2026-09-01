@@ -9,11 +9,11 @@ import {
   ScrollView,
 } from 'react-native';
 import { useRouter } from 'expo-router';
-import { ButtonApp } from '../components/button';
+import { CustomButton } from '../components/CustomButton';
 import { InputApp } from '../components/input';
 import { TextApp } from '../components/text';
 import { useFonts, Creepster_400Regular } from '@expo-google-fonts/creepster';
-import { useModal } from '../components/modal'; // Solo importamos el hook
+import { useModal } from '../components/modal';
 
 export default function LoginScreen() {
   const [fontsLoaded] = useFonts({
@@ -120,10 +120,11 @@ export default function LoginScreen() {
             secureTextEntry={true}
           />
 
-          <ButtonApp
+          <CustomButton
             textContent="Ingresar"
-            containerClassName="bg-[#ab57a8] p-4 mt-1 rounded-xl items-center"
-            textClassName="text-white text-lg font-bold"
+            variant="secondary"
+            size="lg"
+            containerClassName="mt-1"
             onPress={handleLogin}
             disabled={loading}
             loading={loading}
@@ -137,9 +138,11 @@ export default function LoginScreen() {
             </TextApp>
             <View className="flex-row flex-wrap justify-center gap-1.5">
               {PERFILES_RAPIDOS.map((perfil, index) => (
-                <ButtonApp
+                <CustomButton
                   key={index}
                   textContent={perfil.nombre}
+                  variant="primary"
+                  size="sm"
                   onPress={() => handleIngresoRapido(perfil)}
                 />
               ))}
@@ -147,8 +150,11 @@ export default function LoginScreen() {
           </>
         )}
 
-        <ButtonApp
-          textContent={"dev"}
+        <CustomButton
+          textContent="dev"
+          variant="outline"
+          size="sm"
+          containerClassName="mt-4 self-center"
           onPress={() => router.replace('/test')}
         />
       </ScrollView>

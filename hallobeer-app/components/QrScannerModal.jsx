@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { Modal, View, Text, TouchableOpacity, StyleSheet } from "react-native";
 import { CameraView, useCameraPermissions } from 'expo-camera';
-import { ButtonApp } from './button';
+import { CustomButton } from './CustomButton';
 
 export const QrScannerModal = ({ visible, onClose, onScan }) => {
 
@@ -37,15 +37,19 @@ export const QrScannerModal = ({ visible, onClose, onScan }) => {
                         <Text className="text-white text-lg text-center mb-6">
                             Necesitamos permiso para acceder a la cámara
                         </Text>
-                        <ButtonApp
+                        <CustomButton
                             textContent="Permitir Cámara"
+                            variant="primary"
+                            size="md"
+                            containerClassName="mb-3 px-6 rounded-full"
                             onPress={requestPermission}
-                            containerClassName="bg-[#2b9e82] px-6 py-3 rounded-full mb-3"
                         />
-                        <ButtonApp
+                        <CustomButton
                             textContent="Cancelar"
+                            variant="secondary"
+                            size="md"
+                            containerClassName="px-6 rounded-full"
                             onPress={onClose}
-                            containerClassName="bg-[#ab57a8] px-6 py-3 rounded-full"
                         />
                     </View>
                 ) : (
@@ -66,10 +70,12 @@ export const QrScannerModal = ({ visible, onClose, onScan }) => {
                             Apuntá la cámara al código QR o DNI
                         </Text>
 
-                        <ButtonApp
+                        <CustomButton
                             textContent="Cancelar"
+                            variant="secondary"
+                            size="md"
+                            containerClassName="px-8 rounded-full"
                             onPress={onClose}
-                            containerClassName="bg-[#ab57a8] px-8 py-3 rounded-full"
                         />
                     </>
                 )}
