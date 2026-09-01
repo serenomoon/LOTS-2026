@@ -128,13 +128,13 @@
 | 🟢 | 0.2 | Diseño de modelo de datos (Supabase) | Backend + Liderazgo | - | Saulo + Axel |
 | 🟡 | 0.3 | Diseño en Figma (todas las pantallas) | UI/UX + Frontend | - | Nicolas + Franco |
 | 🟢 | 0.4 | Configurar proyecto Supabase (tablas, autenticación) | Backend | 0.2 | Axel |
-| ⬜ | 0.5 | Crear componentes base (botones, inputs, cards, modales) | Frontend + UI/UX | 0.1, 0.3 | Franco + Nicolas |
+| 🟢 | 0.5 | Crear componentes base (botones, inputs, cards, modales) | Frontend + UI/UX | 0.1, 0.3 | Franco + Nicolas |
 
 ### FASE 1: ABM (Semana 2-3)
 
 | Estado | Orden | Tarea | Tipo | Depende de | Responsable |
 |--------|-------|-------|------|------------|-------------|
-| ⬜ | 1.1 | **Punto 1:** Agregar empleado | Liderazgo + Backend | 0.2, 0.3, 0.4 | Saulo + Axel |
+| 🟢 | 1.1 | **Punto 1:** Agregar empleado | Liderazgo + Backend | 0.2, 0.3, 0.4 | Saulo + Axel |
 | ⬜ | 1.2 | **Punto 2:** Agregar plato (UI + lógica) | UI/UX + Frontend | 0.2, 0.3, 0.4, 0.5 | Nicolas + Franco |
 | ⬜ | 1.3 | **Punto 3:** Agregar bebida (UI + lógica) | UI/UX + Frontend | 0.2, 0.3, 0.4, 0.5 | Nicolas + Franco |
 | ⬜ | 1.4 | **Punto 4:** Agregar mesa | Liderazgo + Backend | 0.2, 0.3, 0.4 | Saulo + Axel |
@@ -165,7 +165,7 @@
 
 | Estado | Punto | Descripción | Responsable Principal | Colabora |
 |--------|-------|-------------|----------------------|----------|
-| ⬜ | **1** | Agregar empleado | Saulo | Axel |
+| 🟢 | **1** | Agregar empleado | Saulo | Axel |
 | ⬜ | **2** | Agregar plato | Nicolas | Franco + Axel |
 | ⬜ | **3** | Agregar bebida | Nicolas | Franco + Axel |
 | ⬜ | **4** | Agregar mesa | Saulo | Axel |
