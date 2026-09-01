@@ -1,24 +1,21 @@
+// login.jsx
 import { useState } from 'react';
 import { supabase } from '../lib/supabase';
 import { PERFILES_RAPIDOS } from '../constants/testUsers';
-
 import {
   View,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  ActivityIndicator,
-  Alert,
   KeyboardAvoidingView,
   Platform,
   ScrollView,
 } from 'react-native';
 import { useRouter } from 'expo-router';
-import { ButtonApp } from './components/button';
+import { ButtonApp } from '../components/button';
+import { InputApp } from '../components/input';
+import { TextApp } from '../components/text';
 import { useFonts, Creepster_400Regular } from '@expo-google-fonts/creepster';
+import { useModal } from '../components/modal'; // Solo importamos el hook
 
 export default function LoginScreen() {
-
   const [fontsLoaded] = useFonts({
     Creepster_400Regular,
   });
@@ -27,26 +24,18 @@ export default function LoginScreen() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
+  
+  const { showAlert, showConfirm, ModalComponent } = useModal();
 
   const validarEmail = (email) => {
     const regex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     return regex.test(email);
   };
 
-  const handleLogin = async () => {
-    if (!email.trim() || !password.trim()) {
-      Alert.alert('Error', 'Todos los campos son obligatorios');
-      return;
-    }
-
-    if (!validarEmail(email.trim())) {
-      Alert.alert('Error', 'El correo electrónico no es válido');
-      return;
-    }
-
+  const realizarLogin = async () => {
     setLoading(true);
 
-    setTimeout( async() => {
+    setTimeout(async () => {
       const usuarioEncontrado = PERFILES_RAPIDOS.find(perfil => perfil.email === email.trim());
       const nombreUsuario = usuarioEncontrado ? usuarioEncontrado.nombre : 'Usuario';
 
@@ -58,19 +47,42 @@ export default function LoginScreen() {
       setLoading(false);
 
       if (error) {
-        Alert.alert('Error de Autenticación', error.message);
+        showAlert('Error de Autenticación', error.message);
         return;
       }
-
-      // const emailUsuario = data.user.email;
 
       router.replace({
         pathname: '/(tabs)',
         params: { nombre: nombreUsuario }
-      })
+      });
     }, 1500);
   };
 
+  const handleLogin = async () => {
+    if (!email.trim() || !password.trim()) {
+      showAlert('Error', 'Todos los campos son obligatorios');
+      return;
+    }
+
+    if (!validarEmail(email.trim())) {
+      showAlert('Error', 'El correo electrónico no es válido');
+      return;
+    }
+
+    // Ejemplo de modal con confirm pa lo pibe
+    // showConfirm(
+    //   'Confirmar',
+    //   '¿Estás seguro de que quieres iniciar sesión con esta cuenta?',
+    //   () => {
+    //     console.log('Usuario aceptó');
+    //     realizarLogin();
+    //   },
+    //   () => {
+    //     console.log('Usuario canceló');
+    //   }
+    // );
+    realizarLogin();
+  };
 
   const handleIngresoRapido = (perfil) => {
     setEmail(perfil.email);
@@ -87,31 +99,25 @@ export default function LoginScreen() {
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
     >
       <ScrollView contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', paddingHorizontal: 30, paddingVertical: 40 }}>
-        <Text
+        <TextApp
           className="text-6xl tracking-widest text-[#2b9e82] text-center mb-5"
-          style={{ fontFamily: 'Creepster_400Regular' }}
-        >
+          fontFamily="Creepster_400Regular">
           Hallobeer
-        </Text>
+        </TextApp>
 
         <View className="mb-6">
-          <TextInput
-            className="bg-white rounded-xl p-4 mb-4 text-base border border-[#D7CCC8] text-[#3E2723]"
+          <InputApp
             placeholder="Correo electrónico"
-            placeholderTextColor="#000000"
             value={email}
             onChangeText={setEmail}
-            autoCapitalize="none"
             keyboardType="email-address"
           />
 
-          <TextInput
-            className="bg-white rounded-xl p-4 mb-4 text-base border border-[#D7CCC8] text-[#3E2723]"
+          <InputApp
             placeholder="Contraseña"
-            placeholderTextColor="#000000"
             value={password}
             onChangeText={setPassword}
-            secureTextEntry
+            secureTextEntry={true}
           />
 
           <ButtonApp
@@ -126,10 +132,9 @@ export default function LoginScreen() {
 
         {__DEV__ && (
           <>
-            <Text className="text-sm text-[#2b9e82] text-center mb-4">
+            <TextApp className="text-sm text-[#2b9e82] text-center mb-4">
               — Ingreso rápido —
-            </Text>
-
+            </TextApp>
             <View className="flex-row flex-wrap justify-center gap-1.5">
               {PERFILES_RAPIDOS.map((perfil, index) => (
                 <ButtonApp
@@ -142,7 +147,13 @@ export default function LoginScreen() {
           </>
         )}
 
+        <ButtonApp
+          textContent={"dev"}
+          onPress={() => router.replace('/test')}
+        />
       </ScrollView>
+
+      <ModalComponent />
     </KeyboardAvoidingView>
   );
 }

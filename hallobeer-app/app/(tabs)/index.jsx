@@ -1,7 +1,8 @@
 import React from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
 import { useRouter, useLocalSearchParams } from 'expo-router';
-import { ButtonApp } from '../components/button';
+import { ButtonApp } from '../../components/button';
+import { TextApp } from '../../components/text';
 
 export default function HomeScreen() {
   const router = useRouter();
@@ -13,12 +14,14 @@ export default function HomeScreen() {
   };
   return (
     <View className="flex-1 bg-[#38055b] justify-center items-center p-5">
-      <Text className="text-[28px] font-bold text-[#2b9e82] mb-2.5">
+      
+      <TextApp className="text-[28px] font-bold text-[#2b9e82] mb-2.5">
         ¡Bienvenido {nombre}!
-      </Text>
-      <Text className="text-base text-[#2b9e82] mb-10">
+      </TextApp>
+   
+      <TextApp className="text-base text-[#2b9e82] mb-10">
         Hallobeer 2026
-      </Text>
+      </TextApp>
 
       <ButtonApp
         textContent="Cerrar Sesión"
