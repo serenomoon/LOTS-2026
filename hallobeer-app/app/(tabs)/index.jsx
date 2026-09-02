@@ -1,12 +1,5 @@
-<<<<<<< HEAD
-import React from 'react';
-import { View } from 'react-native';
-import { useRouter, useLocalSearchParams } from 'expo-router';
-=======
-// app/(tabs)/index.jsx
 import { View, ScrollView } from 'react-native';
 import { useRouter } from 'expo-router';
->>>>>>> 0498fa87c1ae008c7c9a2bc5a52b6092dd78555f
 import { CustomButton } from '../../components/CustomButton';
 import { TextApp } from '../../components/text';
 import { useAuth } from '../../hooks/useAuth';
@@ -17,8 +10,6 @@ export default function HomeScreen() {
 
   // Definir menús según el rol
   const getMenus = () => {
-    console.log('Rol del usuario:', user?.rol); // Debug
-
     switch (user?.rol) {
       case 'admin':
         return [
@@ -34,9 +25,9 @@ export default function HomeScreen() {
 
       case 'supervisor':
         return [
-          { label: 'Alta de Empleado', icon: '👤', route: '/(dueño)/empleados/alta' },
-          { label: 'Lista de Empleados', icon: '👥', route: '/(dueño)/empleados' },
-          { label: 'Reportes', icon: '📊', route: '/(dueño)/reportes' },
+          { label: 'Alta de Empleado', icon: '👤', route: '/(admin)/empleados/alta' },
+          { label: 'Lista de Empleados', icon: '👥', route: '/(admin)/empleados' },
+          { label: 'Reportes', icon: '📊', route: '/(admin)/reportes' },
         ];
 
       case 'cocinero':
@@ -72,8 +63,6 @@ export default function HomeScreen() {
         ];
 
       default:
-        // Si no reconoce el rol, mostrar menú de cliente
-        console.warn('Rol no reconocido:', user?.rol);
         return [
           { label: 'Ver Menú', icon: '📋', route: '/(cliente)/menu' },
           { label: 'Mis Pedidos', icon: '🛒', route: '/(cliente)/pedidos' },
@@ -89,53 +78,13 @@ export default function HomeScreen() {
   };
 
   return (
-<<<<<<< HEAD
-    <View className="flex-1 bg-[#38055b] justify-center items-center p-5">
-      
-      <TextApp className="text-[28px] font-bold text-[#2b9e82] mb-2.5">
-        ¡Bienvenido {nombre}!
-      </TextApp>
-  
-      <TextApp className="text-base text-[#2b9e82] mb-10">
-        Hallobeer 2026
-      </TextApp>
-=======
-    <ScrollView className="flex-1 bg-[#38055b]">
+    <ScrollView className="flex-1 bg-background">
       <View className="flex-1 justify-center items-center p-5 min-h-[90%]">
-        <TextApp className="text-[28px] font-bold text-[#2b9e82] mb-2.5 text-center">
+        <TextApp className="text-3xl font-display text-accent-500 mb-1 text-center tracking-wide">
           ¡Bienvenido {user?.nombre || "Usuario"}!
         </TextApp>
->>>>>>> 0498fa87c1ae008c7c9a2bc5a52b6092dd78555f
 
-        <TextApp className="text-base text-[#2b9e82] mb-2">
-          Hallobeer 2026
-        </TextApp>
-
-<<<<<<< HEAD
-      <CustomButton
-        textContent="➕ Alta de Plato"
-        containerClassName="bg-[#2b9e82] px-[30px] py-3 rounded-lg mb-4"
-        textClassName="text-white text-base font-bold"
-        onPress={() => router.push('/platos/alta')}
-      />
-
-      <CustomButton
-        textContent="➕ Alta de Trago"
-        containerClassName="bg-[#2b9e82] px-[30px] py-3 rounded-lg mb-4"
-        textClassName="text-white text-base font-bold"
-        onPress={() => router.push('/bebidas/alta')}
-      />
-
-      <CustomButton
-        textContent="Cerrar Sesión"
-        variant="secondary"
-        size="md"
-        containerClassName="px-[30px]"
-        onPress={handleLogout}
-      />
-    </View>
-=======
-        <TextApp className="text-sm text-[#ab57a8] mb-6">
+        <TextApp className="text-sm font-body font-semibold text-bone-300 mb-6">
           Rol: {roleLabel || 'Sin rol'} ({user?.rol || 'Sin rol'})
         </TextApp>
 
@@ -146,20 +95,19 @@ export default function HomeScreen() {
             icon={menu.icon}
             variant="primary"
             size="md"
-            containerClassName="px-[30px] mb-4 w-full"
+            containerClassName="px-[30px] mb-3 w-full"
             onPress={() => router.push(menu.route)}
           />
         ))}
 
         <CustomButton
           textContent="Cerrar Sesión"
-          variant="secondary"
+          variant="outline"
           size="md"
           containerClassName="px-[30px] mt-4"
           onPress={handleLogout}
         />
       </View>
     </ScrollView>
->>>>>>> 0498fa87c1ae008c7c9a2bc5a52b6092dd78555f
   );
 }
