@@ -16,12 +16,18 @@ export const RoleSelector = ({ selectedRole, onSelectedRole }) => {
 
                 return (
                     <TouchableOpacity
-                        className={`p-4 rounded-xl items-center min-w-[45%] flex-1 ${isSelected ? "bg-[#2b9e82]" : "bg-zinc-800"}`}
+                        className={`p-3.5 rounded-xl items-center flex-row justify-center gap-2 min-w-[45%] flex-1 border ${
+                            isSelected
+                                ? "bg-secondary-500 border-secondary-400"
+                                : "bg-primary-800 border-primary-400/40"
+                        }`}
                         key={rol.id}
                         onPress={() => onSelectedRole(rol.id)}
                     >
                         <Text
-                            className={`font-semibold ${isSelected ? "text-white" : "text-zinc-300"}`}
+                            className={`font-bold text-base ${
+                                isSelected ? "text-bone-100" : "text-bone-300"
+                            }`}
                         >
                             {rol.icon} {rol.label}
                         </Text>

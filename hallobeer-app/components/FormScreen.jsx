@@ -14,8 +14,8 @@ export function FormScreen({
     onSuccess,
     validateForm,
     getFieldValues, 
-    containerClassName = "flex-1 bg-[#38055b] px-5 py-6",
-    titleClassName = "text-2xl font-bold text-[#2b9e82] text-center mb-6",
+    containerClassName = "flex-1 bg-background px-5 py-6",
+    titleClassName = "text-3xl font-display text-accent-500 text-center mb-6 tracking-wide",
     children
 }) {
     const router = useRouter();
@@ -39,15 +39,16 @@ export function FormScreen({
             return;
         }
 
-        try {
-            await onSubmit();
-            if (onSuccess) {
-                onSuccess();
+        if (onSubmit) {
+            try {
+                await onSubmit();
+                if (onSuccess) {
+                    onSuccess();
+                }
+            } catch (err) {
+                showAlert("Error", err.message || "Ocurrió un error al procesar la solicitud.");
+                Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
             }
-        } catch (error) {
-            console.error("Error en submit:", error);
-            showAlert("Error", error.message || "Ocurrió un error al procesar el formulario.");
-            Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
         }
     };
 
@@ -61,8 +62,8 @@ export function FormScreen({
 
     return (
         <KeyboardAvoidingView
+            className="flex-1 bg-background"
             behavior={Platform.OS === "ios" ? "padding" : "height"}
-            className="flex-1"
         >
             <ScrollView
                 className={containerClassName}
@@ -70,7 +71,7 @@ export function FormScreen({
                 keyboardShouldPersistTaps="handled"
             >
                 <TouchableOpacity onPress={handleBack} className="mb-4 mt-2">
-                    <Text className="text-[#2b9e82] text-base font-semibold">← Volver</Text>
+                    <Text className="text-accent-500 text-base font-bold">← Volver</Text>
                 </TouchableOpacity>
 
                 <Text className={titleClassName}>{title}</Text>

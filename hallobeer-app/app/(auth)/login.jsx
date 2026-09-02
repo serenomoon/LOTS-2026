@@ -9,7 +9,7 @@ import {
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import { CustomButton } from '../../components/CustomButton';
-import { InputApp } from '../../components/input';
+import { CustomInput } from '../../components/CustomInput';
 import { TextApp } from '../../components/text';
 import { useFonts, Creepster_400Regular } from '@expo-google-fonts/creepster';
 import { useModal } from '../../components/modal';
@@ -72,25 +72,28 @@ export default function LoginScreen() {
 
   return (
     <KeyboardAvoidingView
-      className="flex-1 bg-[#38055b]"
+      className="flex-1 bg-background"
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
     >
       <ScrollView contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', paddingHorizontal: 30, paddingVertical: 40 }}>
         <TextApp
-          className="text-6xl tracking-widest text-[#2b9e82] text-center mb-5"
+          className="text-6xl tracking-widest text-accent-500 text-center mb-5"
           fontFamily="Creepster_400Regular">
           Hallobeer
         </TextApp>
 
         <View className="mb-6">
-          <InputApp
+          <CustomInput
+            icon="📧"
             placeholder="Correo electrónico"
             value={email}
             onChangeText={setEmail}
             keyboardType="email-address"
+            autoCapitalize="none"
           />
 
-          <InputApp
+          <CustomInput
+            icon="🔒"
             placeholder="Contraseña"
             value={password}
             onChangeText={setPassword}
@@ -99,9 +102,9 @@ export default function LoginScreen() {
 
           <CustomButton
             textContent="Ingresar"
-            variant="secondary"
+            variant="primary"
             size="lg"
-            containerClassName="mt-1"
+            containerClassName="mt-2"
             onPress={handleLogin}
             disabled={loading}
             loading={loading}
@@ -110,7 +113,7 @@ export default function LoginScreen() {
 
         {__DEV__ && (
           <>
-            <TextApp className="text-sm text-[#2b9e82] text-center mb-4">
+            <TextApp className="text-sm text-accent-500 font-bold text-center mb-4">
               — Ingreso rápido —
             </TextApp>
             <View className="flex-row flex-wrap justify-center gap-1.5">
@@ -118,7 +121,7 @@ export default function LoginScreen() {
                 <CustomButton
                   key={index}
                   textContent={perfil.nombre}
-                  variant="primary"
+                  variant="secondary"
                   size="sm"
                   onPress={() => handleIngresoRapido(perfil)}
                 />

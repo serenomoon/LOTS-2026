@@ -4,10 +4,11 @@ import * as Haptics from "expo-haptics";
 
 
 const VARIANTS = {
-    primary: "bg-[#2b9e82]",                 // Verde principal
-    secondary: "bg-[#ab57a8]",               // Violeta
-    danger: "bg-red-600",                    // Rojo destructivo
-    outline: "bg-transparent border border-zinc-500", // Transparente con borde
+    primary: "bg-accent-500",                         // Verde lima neón (Acción principal / CTA)
+    secondary: "bg-secondary-500",                   // Verde de marca (Acciones secundarias)
+    purple: "bg-primary-500",                         // Violeta temático
+    danger: "bg-error",                              // Rojo destructivo
+    outline: "bg-transparent border border-primary-400", // Transparente con borde violeta
 };
 
 const SIZES = {
@@ -16,6 +17,14 @@ const SIZES = {
     lg: "py-4 px-6",
 };
 
+
+const TEXT_VARIANTS = {
+    primary: "text-primary-900 font-extrabold",       // Texto oscuro para máximo contraste sobre neón
+    secondary: "text-bone-100 font-bold",
+    purple: "text-bone-100 font-bold",
+    danger: "text-white font-bold",
+    outline: "text-bone-200 font-bold",
+};
 
 export const CustomButton = ({
     textContent,
@@ -45,6 +54,7 @@ export const CustomButton = ({
     };
 
     const variantClass = VARIANTS[variant] || VARIANTS.primary;
+    const textVariantClass = TEXT_VARIANTS[variant] || TEXT_VARIANTS.primary;
     const sizeClass = SIZES[size] || SIZES.md;
     const disabledClass = (disabled || loading) ? "opacity-60" : "active:opacity-80";
 
@@ -67,7 +77,7 @@ export const CustomButton = ({
                     {children ? (
                         children
                     ) : (
-                        <Text className={`font-bold text-base ${variant === 'outline' ? 'text-zinc-200' : 'text-white'} ${textClassName}`}>
+                        <Text className={`font-bold text-base ${textVariantClass} ${textClassName}`}>
                             {textContent}
                         </Text>
                     )}

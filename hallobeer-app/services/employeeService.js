@@ -35,9 +35,10 @@ export const registerEmployee = async (employeeData) => {
             throw new Error(photoResult.error || "Error al subir la foto del empleado");
         }
 
-        const { data: authData, error: authError } = await supabaseAdmin.auth.signUp({
+        const { data: authData, error: authError } = await supabaseAdmin.auth.admin.createUser({
             email,
-            password
+            password,
+            email_confirm: true,
         });
 
 
