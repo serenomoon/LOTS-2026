@@ -1,6 +1,12 @@
+<<<<<<< HEAD
+import React from 'react';
+import { View } from 'react-native';
+import { useRouter, useLocalSearchParams } from 'expo-router';
+=======
 // app/(tabs)/index.jsx
 import { View, ScrollView } from 'react-native';
 import { useRouter } from 'expo-router';
+>>>>>>> 0498fa87c1ae008c7c9a2bc5a52b6092dd78555f
 import { CustomButton } from '../../components/CustomButton';
 import { TextApp } from '../../components/text';
 import { useAuth } from '../../hooks/useAuth';
@@ -83,16 +89,52 @@ export default function HomeScreen() {
   };
 
   return (
+<<<<<<< HEAD
+    <View className="flex-1 bg-[#38055b] justify-center items-center p-5">
+      
+      <TextApp className="text-[28px] font-bold text-[#2b9e82] mb-2.5">
+        ¡Bienvenido {nombre}!
+      </TextApp>
+  
+      <TextApp className="text-base text-[#2b9e82] mb-10">
+        Hallobeer 2026
+      </TextApp>
+=======
     <ScrollView className="flex-1 bg-[#38055b]">
       <View className="flex-1 justify-center items-center p-5 min-h-[90%]">
         <TextApp className="text-[28px] font-bold text-[#2b9e82] mb-2.5 text-center">
           ¡Bienvenido {user?.nombre || "Usuario"}!
         </TextApp>
+>>>>>>> 0498fa87c1ae008c7c9a2bc5a52b6092dd78555f
 
         <TextApp className="text-base text-[#2b9e82] mb-2">
           Hallobeer 2026
         </TextApp>
 
+<<<<<<< HEAD
+      <CustomButton
+        textContent="➕ Alta de Plato"
+        containerClassName="bg-[#2b9e82] px-[30px] py-3 rounded-lg mb-4"
+        textClassName="text-white text-base font-bold"
+        onPress={() => router.push('/platos/alta')}
+      />
+
+      <CustomButton
+        textContent="➕ Alta de Trago"
+        containerClassName="bg-[#2b9e82] px-[30px] py-3 rounded-lg mb-4"
+        textClassName="text-white text-base font-bold"
+        onPress={() => router.push('/bebidas/alta')}
+      />
+
+      <CustomButton
+        textContent="Cerrar Sesión"
+        variant="secondary"
+        size="md"
+        containerClassName="px-[30px]"
+        onPress={handleLogout}
+      />
+    </View>
+=======
         <TextApp className="text-sm text-[#ab57a8] mb-6">
           Rol: {roleLabel || 'Sin rol'} ({user?.rol || 'Sin rol'})
         </TextApp>
@@ -118,5 +160,6 @@ export default function HomeScreen() {
         />
       </View>
     </ScrollView>
+>>>>>>> 0498fa87c1ae008c7c9a2bc5a52b6092dd78555f
   );
 }

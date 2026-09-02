@@ -1,8 +1,8 @@
-// screens/AltaPlatoScreen.jsx
 import { useState } from "react";
-import { View, Text, Image, TouchableOpacity } from "react-native";
+import { View, Text, ScrollView, Image, TouchableOpacity } from "react-native";
+import { useRouter } from "expo-router";
 import * as Haptics from "expo-haptics";
-import { CustomInput } from "../../../components/CustomInput";
+import { InputApp } from "../../../components/input";
 import { useModal } from "../../../components/modal";
 import { CameraGalleryModal } from "../../../components/CameraGalleryModal";
 import { registerPlato, checkPlatoExists } from "../../../services/dishService";
@@ -11,8 +11,8 @@ import { FormScreen } from "../../../components/FormScreen";
 import { useForm } from "../../../hooks/useForm";
 
 export default function AltaPlatoScreen() {
-    const { showAlert } = useModal();
-    const [showCameraModal, setShowCameraModal] = useState(false);
+    const router = useRouter();
+    const { showAlert, showSuccess, ModalComponent } = useModal();
 
     const {
         values,
@@ -82,6 +82,49 @@ export default function AltaPlatoScreen() {
         Haptics.notificationAsync(Haptics.NotificationFeedbackType.Light);
     };
 
+    const handleSubmit = async () => {
+        if (!nombre || !descripcion || !tiempo || !precio) {
+            showAlert("Campos Incompletos", "Por favor completá todos los datos de texto.");
+            Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
+            return;
+        }
+
+        if (fotos.length < 3) {
+            showAlert("Fotos Incompletas", "El menú requiere exactamente 3 fotos.");
+            Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
+            return;
+        }
+
+        setLoading(true);
+
+        const existe = await checkProductExists(nombre);
+        if (existe) {
+            setLoading(false);
+            showAlert("Plato duplicado", "Este plato ya existe en el menú.");
+            Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
+            return;
+        }
+
+        const res = await registerProduct({
+            nombre,
+            descripcion,
+            tiempo,
+            precio,
+            fotos
+        });
+
+        setLoading(false);
+
+        if (!res.ok) {
+            showAlert("Error al registrar", res.error);
+            Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
+        } else {
+            showSuccess("¡Éxito!", "Plato agregada al menú correctamente.");
+            Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+            setNombre(""); setDescripcion(""); setTiempo(""); setPrecio(""); setFotos([]);
+        }
+    };
+
     return (
         <FormScreen
             title="Agregar Nuevo Plato"
@@ -104,7 +147,6 @@ export default function AltaPlatoScreen() {
                 value={values.descripcion}
                 onChangeText={(text) => handleChange("descripcion", text)}
                 multiline={true}
-                error={errors.descripcion}
             />
             <CustomInput
                 label="Tiempo de Elaboración"
@@ -113,7 +155,6 @@ export default function AltaPlatoScreen() {
                 value={values.tiempo}
                 onChangeText={(text) => handleChange("tiempo", text)}
                 keyboardType="numeric"
-                error={errors.tiempo}
             />
             <CustomInput
                 label="Precio"
@@ -122,7 +163,6 @@ export default function AltaPlatoScreen() {
                 value={values.precio}
                 onChangeText={(text) => handleChange("precio", text)}
                 keyboardType="numeric"
-                error={errors.precio}
             />
 
             <CustomButton
@@ -136,7 +176,7 @@ export default function AltaPlatoScreen() {
             />
 
             <View className="flex-row justify-center gap-3 mb-4">
-                {values.fotos.map((foto, index) => (
+                {fotos.map((foto, index) => (
                     <View key={index} className="relative mt-2">
                         <Image
                             source={{ uri: foto }}
@@ -153,15 +193,22 @@ export default function AltaPlatoScreen() {
                 ))}
             </View>
 
-            {errors.fotos && (
-                <Text className="text-red-500 text-sm text-center">{errors.fotos}</Text>
-            )}
+            <CustomButton
+                textContent="Guardar Bebida"
+                onPress={handleSubmit}
+                loading={loading}
+                containerClassName="bg-[#2b9e82] py-4 rounded-xl mt-4 mb-8 items-center"
+                textClassName="text-white font-bold text-lg"
+            />
+
 
             <CameraGalleryModal
                 visible={showCameraModal}
                 onClose={() => setShowCameraModal(false)}
                 onPictureTaken={handleAddPhoto}
             />
-        </FormScreen>
+
+            <ModalComponent />
+        </ScrollView>
     );
 }
