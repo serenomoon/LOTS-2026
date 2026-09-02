@@ -2,11 +2,21 @@ import { useState } from "react";
 import { View, Text, ScrollView, Image, TouchableOpacity } from "react-native";
 import { useRouter } from "expo-router";
 import * as Haptics from "expo-haptics";
+<<<<<<< HEAD:hallobeer-app/app/platos/alta.jsx
 import { InputApp } from "../../components/input";
 import { CustomButton } from "../../components/CustomButton";
 import { useModal } from "../../components/modal";
 import { CameraGalleryModal } from "../../components/CameraGalleryModal";
 import { registerProduct, checkProductExists } from "../../services/productService";
+=======
+import { InputApp } from "../../../components/input";
+import { useModal } from "../../../components/modal";
+import { CameraGalleryModal } from "../../../components/CameraGalleryModal";
+import { registerPlato, checkPlatoExists } from "../../../services/dishService";
+import { CustomButton } from "../../../components/CustomButton";
+import { FormScreen } from "../../../components/FormScreen";
+import { useForm } from "../../../hooks/useForm";
+>>>>>>> 0498fa87c1ae008c7c9a2bc5a52b6092dd78555f:hallobeer-app/app/(cocina)/platos/alta.jsx
 
 export default function AltaPlatoScreen() {
     const router = useRouter();

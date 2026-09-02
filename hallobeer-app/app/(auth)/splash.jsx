@@ -52,7 +52,7 @@ export default function SplashScreen() {
         ]}
       >
         <Image 
-          source={require('../assets/images/logo.png')} 
+          source={require('../../assets/images/logo.png')} 
           style={{ width: width * 0.6, height: width * 0.6 }} 
           resizeMode="contain" 
         />
