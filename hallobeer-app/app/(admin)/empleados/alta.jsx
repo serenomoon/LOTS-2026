@@ -2,16 +2,16 @@
 import { useState } from "react";
 import { Image, Text } from "react-native";
 import * as Haptics from "expo-haptics";
-import { RoleSelector } from "../../components/RoleSelector";
-import { QrScannerModal } from "../../components/QrScannerModal";
-import { CameraCaptureModal } from "../../components/CameraCaptureModal";
-import { InputApp } from "../../components/input";
-import { CustomButton } from "../../components/CustomButton";
-import { useModal } from "../../components/modal";
-import { FormScreen } from "../../components/FormScreen";
-import { useForm } from "../../hooks/useForm";
-import { parsearDNI } from "../../utils/dniParser";
-import { registerEmployee } from "../../services/employeeService";
+import { RoleSelector } from "../../../components/RoleSelector";
+import { QrScannerModal } from "../../../components/QrScannerModal";
+import { CameraCaptureModal } from "../../../components/CameraCaptureModal";
+import { InputApp } from "../../../components/input";
+import { CustomButton } from "../../../components/CustomButton";
+import { useModal } from "../../../components/modal";
+import { FormScreen } from "../../../components/FormScreen";
+import { useForm } from "../../../hooks/useForm";
+import { parsearDNI } from "../../../utils/dniParser";
+import { registerEmployee } from "../../../services/employeeService";
 
 export default function AltaEmpleadoScreen() {
     const { showAlert } = useModal();

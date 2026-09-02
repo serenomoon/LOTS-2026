@@ -2,13 +2,13 @@
 import { useState } from "react";
 import { View, Text, Image, TouchableOpacity } from "react-native";
 import * as Haptics from "expo-haptics";
-import { InputApp } from "../../components/input";
-import { useModal } from "../../components/modal";
-import { CameraGalleryModal } from "../../components/CameraGalleryModal";
-import { registerPlato, checkPlatoExists } from "../../services/dishService";
-import { CustomButton } from "../../components/CustomButton";
-import { FormScreen } from "../../components/FormScreen";
-import { useForm } from "../../hooks/useForm";
+import { InputApp } from "../../../components/input";
+import { useModal } from "../../../components/modal";
+import { CameraGalleryModal } from "../../../components/CameraGalleryModal";
+import { registerPlato, checkPlatoExists } from "../../../services/dishService";
+import { CustomButton } from "../../../components/CustomButton";
+import { FormScreen } from "../../../components/FormScreen";
+import { useForm } from "../../../hooks/useForm";
 
 export default function AltaPlatoScreen() {
     const { showAlert } = useModal();

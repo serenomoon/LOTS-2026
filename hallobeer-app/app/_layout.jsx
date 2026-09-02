@@ -1,12 +1,22 @@
-import "../global.css";
-import { Stack } from "expo-router";
+import '../global.css';
+import { Stack } from 'expo-router';
+import { AuthProvider } from '../hooks/useAuth';
 
 export default function RootLayout() {
   return (
-    <Stack screenOptions={{ headerShown: false }}>
-      <Stack.Screen name="splash" />
-      <Stack.Screen name="login" />
-      <Stack.Screen name="(tabs)" />
-    </Stack>
+    <AuthProvider>
+      <Stack screenOptions={{ headerShown: false }}>
+        <Stack.Screen name="(auth)" />
+        <Stack.Screen name="(tabs)" />
+        <Stack.Screen name="(admin)" />      
+        <Stack.Screen name="(supervisor)" />
+        <Stack.Screen name="(cocina)" />
+        <Stack.Screen name="(bartender)" /> 
+        <Stack.Screen name="(mozo)" />
+        <Stack.Screen name="(metre)" />
+        <Stack.Screen name="(cliente)" />
+        <Stack.Screen name="(compartido)" />
+      </Stack>
+    </AuthProvider>
   );
 }

@@ -1,7 +1,6 @@
-// login.jsx
 import { useState } from 'react';
-import { supabase } from '../lib/supabase';
-import { PERFILES_RAPIDOS } from '../constants/testUsers';
+import { supabase } from '../../lib/supabase';
+import { PERFILES_RAPIDOS } from '../../constants/testUsers';
 import {
   View,
   KeyboardAvoidingView,
@@ -9,11 +8,12 @@ import {
   ScrollView,
 } from 'react-native';
 import { useRouter } from 'expo-router';
-import { CustomButton } from '../components/CustomButton';
-import { InputApp } from '../components/input';
-import { TextApp } from '../components/text';
+import { CustomButton } from '../../components/CustomButton';
+import { InputApp } from '../../components/input';
+import { TextApp } from '../../components/text';
 import { useFonts, Creepster_400Regular } from '@expo-google-fonts/creepster';
-import { useModal } from '../components/modal';
+import { useModal } from '../../components/modal';
+import { useAuth } from '../../hooks/useAuth';
 
 export default function LoginScreen() {
   const [fontsLoaded] = useFonts({
@@ -21,6 +21,7 @@ export default function LoginScreen() {
   });
 
   const router = useRouter();
+  const { login } = useAuth(); 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
@@ -30,32 +31,6 @@ export default function LoginScreen() {
   const validarEmail = (email) => {
     const regex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     return regex.test(email);
-  };
-
-  const realizarLogin = async () => {
-    setLoading(true);
-
-    setTimeout(async () => {
-      const usuarioEncontrado = PERFILES_RAPIDOS.find(perfil => perfil.email === email.trim());
-      const nombreUsuario = usuarioEncontrado ? usuarioEncontrado.nombre : 'Usuario';
-
-      const { data, error } = await supabase.auth.signInWithPassword({
-        email: email.trim(),
-        password: password.trim(),
-      });
-
-      setLoading(false);
-
-      if (error) {
-        showAlert('Error de Autenticación', error.message);
-        return;
-      }
-
-      router.replace({
-        pathname: '/(tabs)',
-        params: { nombre: nombreUsuario }
-      });
-    }, 1500);
   };
 
   const handleLogin = async () => {
@@ -69,19 +44,21 @@ export default function LoginScreen() {
       return;
     }
 
-    // Ejemplo de modal con confirm pa lo pibe
-    // showConfirm(
-    //   'Confirmar',
-    //   '¿Estás seguro de que quieres iniciar sesión con esta cuenta?',
-    //   () => {
-    //     console.log('Usuario aceptó');
-    //     realizarLogin();
-    //   },
-    //   () => {
-    //     console.log('Usuario canceló');
-    //   }
-    // );
-    realizarLogin();
+    setLoading(true);
+
+    try {
+      const result = await login(email, password);
+      
+      if (result.success) {
+        router.replace('/(tabs)');
+      } else {
+        showAlert('Error de Autenticación', result.error);
+      }
+    } catch (error) {
+      showAlert('Error', 'Ocurrió un error al iniciar sesión');
+    } finally {
+      setLoading(false);
+    }
   };
 
   const handleIngresoRapido = (perfil) => {
