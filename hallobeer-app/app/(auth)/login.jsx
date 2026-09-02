@@ -1,11 +1,12 @@
 import { useState } from 'react';
-import { supabase } from '../../lib/supabase';
 import { PERFILES_RAPIDOS } from '../../constants/testUsers';
 import {
   View,
   KeyboardAvoidingView,
   Platform,
   ScrollView,
+  Image,
+  TouchableOpacity,
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import { CustomButton } from '../../components/CustomButton';
@@ -66,6 +67,19 @@ export default function LoginScreen() {
     setPassword(perfil.password);
   };
 
+  const getPerfilIcon = (nombre) => {
+    switch (nombre) {
+      case 'Dueño': return '👑';
+      case 'Supervisor': return '⭐';
+      case 'Metre': return '🔔';
+      case 'Mozo': return '☕';
+      case 'Cocinero': return '🔥';
+      case 'Cantinero': return '🍸';
+      case 'Cliente': return '👤';
+      default: return '👤';
+    }
+  };
+
   if (!fontsLoaded) {
     return null;
   }
@@ -75,17 +89,37 @@ export default function LoginScreen() {
       className="flex-1 bg-background"
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
     >
-      <ScrollView contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', paddingHorizontal: 30, paddingVertical: 40 }}>
-        <TextApp
-          className="text-6xl tracking-widest text-accent-500 text-center mb-5"
-          fontFamily="Creepster_400Regular">
-          Hallobeer
-        </TextApp>
+      <ScrollView 
+        contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', paddingHorizontal: 24, paddingVertical: 36 }}
+        keyboardShouldPersistTaps="handled"
+      >
+        {/* LOGO SUPERIOR Y TÍTULOS */}
+        <View className="items-center mb-6">
+          <View className="w-16 h-16 rounded-2xl bg-primary-800 border border-primary-400/60 items-center justify-center mb-3 shadow-lg">
+            <Image
+              source={require('../../assets/images/logo.png')}
+              className="w-11 h-11"
+              resizeMode="contain"
+            />
+          </View>
 
-        <View className="mb-6">
+          <TextApp
+            className="text-5xl tracking-widest text-accent-500 text-center mb-1"
+            fontFamily="Creepster_400Regular">
+            HALLOBEER
+          </TextApp>
+
+          <TextApp className="text-[11px] font-bold text-bone-300 uppercase tracking-widest text-center">
+            RESTOBAR • EXPERIENCIA CERVECERA
+          </TextApp>
+        </View>
+
+        {/* TARJETA DEL FORMULARIO */}
+        <View className="bg-primary-700/90 border border-primary-400/50 rounded-3xl p-5 mb-6 shadow-2xl">
           <CustomInput
+            label="Correo electrónico"
             icon="📧"
-            placeholder="Correo electrónico"
+            placeholder="ejemplo@hallobeer.com"
             value={email}
             onChangeText={setEmail}
             keyboardType="email-address"
@@ -93,15 +127,21 @@ export default function LoginScreen() {
           />
 
           <CustomInput
+            label="Contraseña"
+            labelRight={
+              <TouchableOpacity onPress={() => showAlert('Recuperación de Clave', 'Contacta al supervisor para restablecer tu contraseña.')}>
+                <TextApp className="text-xs font-bold text-accent-400">¿Olvidaste tu clave?</TextApp>
+              </TouchableOpacity>
+            }
             icon="🔒"
-            placeholder="Contraseña"
+            placeholder="••••••••"
             value={password}
             onChangeText={setPassword}
             secureTextEntry={true}
           />
 
           <CustomButton
-            textContent="Ingresar"
+            textContent="Ingresar →"
             variant="primary"
             size="lg"
             containerClassName="mt-2"
@@ -111,32 +151,47 @@ export default function LoginScreen() {
           />
         </View>
 
-        {__DEV__ && (
-          <>
-            <TextApp className="text-sm text-accent-500 font-bold text-center mb-4">
-              — Ingreso rápido —
-            </TextApp>
-            <View className="flex-row flex-wrap justify-center gap-1.5">
-              {PERFILES_RAPIDOS.map((perfil, index) => (
-                <CustomButton
-                  key={index}
-                  textContent={perfil.nombre}
-                  variant="secondary"
-                  size="sm"
-                  onPress={() => handleIngresoRapido(perfil)}
-                />
-              ))}
-            </View>
-          </>
-        )}
+        {/* SECCIÓN DE INGRESO RÁPIDO */}
+        <View className="flex-row items-center my-3 px-2">
+          <View className="flex-1 h-[1px] bg-primary-400/30" />
+          <TextApp className="mx-3 text-xs font-bold text-accent-500 uppercase tracking-wider text-center">
+            INGRESO RÁPIDO POR PERFIL
+          </TextApp>
+          <View className="flex-1 h-[1px] bg-primary-400/30" />
+        </View>
 
-        <CustomButton
-          textContent="dev"
-          variant="outline"
-          size="sm"
-          containerClassName="mt-4 self-center"
+        <View className="flex-row flex-wrap justify-between gap-y-2.5 mb-6">
+          {PERFILES_RAPIDOS.map((perfil, index) => {
+            const isCliente = perfil.nombre === 'Cliente';
+            return (
+              <TouchableOpacity
+                key={index}
+                onPress={() => handleIngresoRapido(perfil)}
+                activeOpacity={0.8}
+                className={`${isCliente ? 'w-full' : 'w-[48%]'} bg-secondary-600 border border-secondary-400/60 rounded-full py-3 px-4 flex-row items-center justify-center gap-2 shadow-sm`}
+              >
+                <TextApp className="text-sm">{getPerfilIcon(perfil.nombre)}</TextApp>
+                <TextApp className="text-bone-100 font-bold text-sm">
+                  {perfil.nombre}
+                </TextApp>
+              </TouchableOpacity>
+            );
+          })}
+        </View>
+
+        {/* BOTÓN DEV ENV Y FOOTER */}
+        <TouchableOpacity
           onPress={() => router.replace('/test')}
-        />
+          className="self-center bg-primary-800/90 border border-primary-400/60 rounded-full px-5 py-2 mb-6"
+        >
+          <TextApp className="text-xs font-bold text-accent-400 tracking-wider">
+            &gt;_ DEV ENV
+          </TextApp>
+        </TouchableOpacity>
+
+        <TextApp className="text-[11px] text-bone-300/60 text-center font-body">
+          HalloBeer Mobile App • v2.4.0
+        </TextApp>
       </ScrollView>
 
       <ModalComponent />

@@ -4,6 +4,7 @@ import { TextInput, View, Text, TouchableOpacity } from "react-native";
 
 export const CustomInput = ({
   label,
+  labelRight,
   error,
   icon,
   placeholder,
@@ -30,11 +31,16 @@ export const CustomInput = ({
   return (
 
     <View className={`mb-4 ${containerClassName}`}>
-      {label &&
-        <Text className="text-bone-300 font-body font-bold mb-1.5 text-xs uppercase tracking-wider">
-          {label}
-        </Text>
-      }
+      {(label || labelRight) && (
+        <View className="flex-row justify-between items-center mb-1.5">
+          {label && (
+            <Text className="text-bone-300 font-body font-bold text-xs uppercase tracking-wider">
+              {label}
+            </Text>
+          )}
+          {labelRight}
+        </View>
+      )}
       <View className={`flex-row items-center bg-primary-800 rounded-xl px-4 border ${borderStyle} ${multiline ? "py-2" : "h-14"}`}>
         {icon &&
           <Text className="mr-3 text-lg">{icon}</Text>
