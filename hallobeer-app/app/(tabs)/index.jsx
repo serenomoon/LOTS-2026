@@ -18,12 +18,9 @@ export default function HomeScreen() {
         return [
           { label: 'Alta de Empleado', icon: '👤', route: '/(admin)/empleados/alta' },
           { label: 'Lista de Empleados', icon: '👥', route: '/(admin)/empleados' },
-          { label: 'Alta de Plato', icon: '🍽️', route: '/(cocina)/platos/alta' },
-          { label: 'Lista de Platos', icon: '📋', route: '/(cocina)/platos' },
-          { label: 'Alta de Bebida', icon: '🍺', route: '/(bartender)/bebidas/alta' },
-          { label: 'Lista de Bebidas', icon: '📋', route: '/(bartender)/bebidas' },
-          { label: 'Reportes', icon: '📊', route: '/(admin)/reportes' },
-          { label: 'Configuración', icon: '⚙️', route: '/(admin)/configuracion' },
+          { label: 'Estadisticas', icon: '📊', route: '/(admin)/estadisticas' },
+          { label: 'Gestionar Mesas', icon: '🪑', route: '/(admin)/mesas' },
+          { label: 'Ajustes', icon: '⚙️', route: '/(admin)/ajustes' },
         ];
 
       case 'supervisor':

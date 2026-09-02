@@ -58,3 +58,32 @@ export const uploadPlatoPhoto = async (photoUri, nombre, index) => {
         return { ok: false, error: error.message };
     }
 };
+
+export const uploadMesaPhoto = async (photoUri, numero) => {
+    try {
+        const fileName = `mesa_${numero}_${Date.now()}.jpg`;
+
+        const response = await fetch(photoUri);
+        const fileBuffer = await response.arrayBuffer();
+
+        const { data, error } = await supabase.storage
+            .from('mesas')  // 👈 Bucket para mesas
+            .upload(fileName, fileBuffer, {
+                contentType: 'image/jpeg',
+            });
+
+        if (error) {
+            throw error;
+        }
+
+        const { data: urlData } = supabase.storage
+            .from('mesas')
+            .getPublicUrl(fileName);
+
+        return { ok: true, url: urlData.publicUrl };
+        
+    } catch (error) {
+        console.error("Error subiendo foto de la mesa:", error);
+        return { ok: false, error: error.message };
+    }
+};
