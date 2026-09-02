@@ -3,14 +3,14 @@ import { View, Text, ScrollView, Image, TouchableOpacity } from "react-native";
 import { useRouter } from "expo-router";
 import * as Haptics from "expo-haptics";
 import { InputApp } from "../../components/input";
-import { useModal } from "../../components/modal";
 import { CustomButton } from "../../components/CustomButton";
+import { useModal } from "../../components/modal";
 import { CameraGalleryModal } from "../../components/CameraGalleryModal";
-import { registerProduct, checkProductExistsExists } from "../../services/productService";
+import { registerProduct, checkProductExists } from "../../services/productService";
 
 export default function AltaPlatoScreen() {
     const router = useRouter();
-    const { showAlert, ModalComponent } = useModal();
+    const { showAlert, showSuccess, ModalComponent } = useModal();
 
     const [nombre, setNombre] = useState("");
     const [descripcion, setDescripcion] = useState("");
@@ -77,7 +77,7 @@ export default function AltaPlatoScreen() {
             showAlert("Error al registrar", res.error);
             Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
         } else {
-            showAlert("¡Éxito!", "Plato agregado al menú correctamente.");
+            showSuccess("¡Éxito!", "Plato agregada al menú correctamente.");
             Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
             setNombre(""); setDescripcion(""); setTiempo(""); setPrecio(""); setFotos([]);
         }
@@ -90,7 +90,7 @@ export default function AltaPlatoScreen() {
             </TouchableOpacity>
 
             <Text className="text-2xl font-bold text-[#2b9e82] text-center mb-6">
-                Agregar Nuevo Plato
+                Agregar Nueva Bebida
             </Text>
 
             <InputApp
@@ -144,7 +144,7 @@ export default function AltaPlatoScreen() {
             </View>
 
             <CustomButton
-                textContent="Guardar Plato"
+                textContent="Guardar Bebida"
                 onPress={handleSubmit}
                 loading={loading}
                 containerClassName="bg-[#2b9e82] py-4 rounded-xl mt-4 mb-8 items-center"

@@ -1,111 +1,105 @@
+// screens/AltaEmpleadoScreen.jsx
 import { useState } from "react";
-import { View, Text, ScrollView, Image, TouchableOpacity } from "react-native";
-import { useRouter } from "expo-router";
+import { Image, Text } from "react-native";
 import * as Haptics from "expo-haptics";
-
 import { RoleSelector } from "../../components/RoleSelector";
 import { QrScannerModal } from "../../components/QrScannerModal";
 import { CameraCaptureModal } from "../../components/CameraCaptureModal";
 import { InputApp } from "../../components/input";
 import { CustomButton } from "../../components/CustomButton";
 import { useModal } from "../../components/modal";
-
+import { FormScreen } from "../../components/FormScreen";
+import { useForm } from "../../hooks/useForm";
 import { parsearDNI } from "../../utils/dniParser";
 import { registerEmployee } from "../../services/employeeService";
 
 export default function AltaEmpleadoScreen() {
-    const router = useRouter();
-    const { showAlert, ModalComponent } = useModal();
-
-    // Estados del Formulario:
-    const [nombre, setNombre] = useState("");
-    const [apellido, setApellido] = useState("");
-    const [dni, setDni] = useState("");
-    const [cuil, setCuil] = useState("");
-    const [email, setEmail] = useState("");
-    const [password, setPassword] = useState("");
-    const [rol, setRol] = useState("mozo");
-    const [fotoUri, setFotoUri] = useState(null);
-
-    // Estados de Modales y Carga:
+    const { showAlert } = useModal();
     const [showQrModal, setShowQrModal] = useState(false);
     const [showCameraModal, setShowCameraModal] = useState(false);
-    const [loading, setLoading] = useState(false);
+
+    const {
+        values,
+        errors,
+        loading,
+        handleChange,
+        handleSubmit,
+        setFieldValue
+    } = useForm({
+        initialValues: {
+            nombre: "",
+            apellido: "",
+            dni: "",
+            cuil: "",
+            email: "",
+            password: "",
+            rol: "mozo",
+            fotoUri: null
+        },
+        validate: (values) => {
+            const errors = {};
+            if (!values.nombre) errors.nombre = "El nombre es requerido";
+            if (!values.apellido) errors.apellido = "El apellido es requerido";
+            if (!values.dni) errors.dni = "El DNI es requerido";
+            if (!values.cuil) errors.cuil = "El CUIL es requerido";
+            if (!values.email) errors.email = "El email es requerido";
+            if (!values.password) errors.password = "La contraseña es requerida";
+            if (values.password && values.password.length < 6) {
+                errors.password = "La contraseña debe tener al menos 6 caracteres";
+            }
+            if (!values.fotoUri) errors.fotoUri = "La foto es requerida";
+            
+            return {
+                valid: Object.keys(errors).length === 0,
+                errors
+            };
+        },
+        onSubmit: async (values) => {
+            const res = await registerEmployee({
+                email: values.email,
+                password: values.password,
+                firstName: values.nombre,
+                lastName: values.apellido,
+                dni: values.dni,
+                cuil: values.cuil,
+                role: values.rol,
+                photoUri: values.fotoUri,
+            });
+
+            if (!res.ok) {
+                throw new Error(res.error || "Error al registrar empleado");
+            }
+            
+            showAlert("¡Éxito!", "Empleado registrado correctamente.");
+            Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+        }
+    });
 
     const handleScanDNI = (scannedData) => {
         const datos = parsearDNI(scannedData);
         if (!datos) {
             showAlert("Error!", "Intente escanear nuevamente");
-            Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error)
-            return
+            Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
+            return;
         }
-        setNombre(datos.nombres);
-        setApellido(datos.apellido);
-        setDni(datos.dni);
-        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success)
-    }
+        setFieldValue("nombre", datos.nombres);
+        setFieldValue("apellido", datos.apellido);
+        setFieldValue("dni", datos.dni);
+        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    };
 
     const handlePictureTaken = (uri) => {
-        setFotoUri(uri);
-        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success)
-    }
-
-    const handleSubmit = async () => {
-        if (!nombre || !apellido || !dni || !cuil || !email || !password || !rol || !fotoUri) {
-            showAlert("Campos Incompletos", "Por favos completá todos los datos y la foto");
-            Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error)
-            return
-        }
-
-        if (password.length < 6) {
-            showAlert("Contraseña corta", "Debe tener al menos 6 caracteres.")
-            Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error)
-            return
-        }
-
-        setLoading(true);
-
-        const res = await registerEmployee({
-            email,
-            password,
-            firstName: nombre,
-            lastName: apellido,
-            dni,
-            cuil,
-            role: rol,
-            photoUri: fotoUri,
-        });
-
-        setLoading(false);
-
-        if (!res.ok) {
-            showAlert("Error al registrar", res.error)
-            Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error)
-            return
-        } else {
-            showAlert("¡Éxito!", "Empleado registrado correctamente.")
-            Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success)
-        }
-    }
+        setFieldValue("fotoUri", uri);
+        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    };
 
     return (
-        <ScrollView
-            className="flex-1 bg-[#38055b] px-5 py-6"
-            contentContainerStyle={{ paddingBottom: 50 }}
+        <FormScreen
+            title="Alta de Empleado"
+            submitButtonText="Registrar Empleado"
+            loading={loading}
+            onSubmit={handleSubmit}
         >
-            <TouchableOpacity
-                onPress={() => router.back()}
-                className="mb-4 mt-2"
-            >
-                <Text className="text-[#2b9e82] text-base font-semibold">
-                    ← Volver
-                </Text>
-            </TouchableOpacity>
-
-            <Text className="text-2xl font-bold text-[#2b9e82] text-center mb-6">
-                Alta de Empleado
-            </Text>
-
             <CustomButton
                 onPress={() => setShowQrModal(true)}
                 icon="📷"
@@ -118,43 +112,49 @@ export default function AltaEmpleadoScreen() {
             <InputApp
                 placeholder="Nombre"
                 placeholderTextColor="#9ca3af"
-                value={nombre}
-                onChangeText={setNombre}
+                value={values.nombre}
+                onChangeText={(text) => handleChange("nombre", text)}
+                error={errors.nombre}
             />
             <InputApp
                 placeholder="Apellido"
                 placeholderTextColor="#9ca3af"
-                value={apellido}
-                onChangeText={setApellido}
+                value={values.apellido}
+                onChangeText={(text) => handleChange("apellido", text)}
+                error={errors.apellido}
             />
             <InputApp
                 placeholder="DNI"
                 placeholderTextColor="#9ca3af"
-                value={dni}
-                onChangeText={setDni}
+                value={values.dni}
+                onChangeText={(text) => handleChange("dni", text)}
                 keyboardType="numeric"
+                error={errors.dni}
             />
             <InputApp
                 placeholder="CUIL"
                 placeholderTextColor="#9ca3af"
-                value={cuil}
-                onChangeText={setCuil}
+                value={values.cuil}
+                onChangeText={(text) => handleChange("cuil", text)}
                 keyboardType="numeric"
+                error={errors.cuil}
             />
             <InputApp
                 placeholder="Email"
                 placeholderTextColor="#9ca3af"
-                value={email}
-                onChangeText={setEmail}
+                value={values.email}
+                onChangeText={(text) => handleChange("email", text)}
                 keyboardType="email-address"
                 autoCapitalize="none"
+                error={errors.email}
             />
             <InputApp
                 placeholder="Password"
                 placeholderTextColor="#9ca3af"
-                value={password}
-                onChangeText={setPassword}
+                value={values.password}
+                onChangeText={(text) => handleChange("password", text)}
                 secureTextEntry={true}
+                error={errors.password}
             />
 
             <CustomButton
@@ -166,29 +166,22 @@ export default function AltaEmpleadoScreen() {
                 containerClassName="mb-3"
             />
             
-            {fotoUri && (
+            {values.fotoUri && (
                 <Image
-                    source={{ uri: fotoUri }}
+                    source={{ uri: values.fotoUri }}
                     className="w-32 h-32 rounded-xl my-3 self-center border-2 border-[#2b9e82]"
                     resizeMode="cover"
                 />
             )}
+            {errors.fotoUri && (
+                <Text className="text-red-500 text-sm text-center mt-1">{errors.fotoUri}</Text>
+            )}
 
             <RoleSelector
-                selectedRole={rol}
-                onSelectedRole={setRol}
+                selectedRole={values.rol}
+                onSelectedRole={(role) => handleChange("rol", role)}
             />
 
-            <CustomButton
-                textContent="Registrar Empleado"
-                onPress={handleSubmit}
-                loading={loading}
-                variant="primary"
-                size="lg"
-                containerClassName="mt-4 mb-8"
-            />
-
-            {/* Modales de Hardware y Alertas */}
             <QrScannerModal
                 visible={showQrModal}
                 onClose={() => setShowQrModal(false)}
@@ -200,8 +193,6 @@ export default function AltaEmpleadoScreen() {
                 onClose={() => setShowCameraModal(false)}
                 onPictureTaken={handlePictureTaken}
             />
-
-            <ModalComponent />
-        </ScrollView>
+        </FormScreen>
     );
 }

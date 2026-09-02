@@ -10,7 +10,7 @@ import { registerProduct, checkProductExists } from "../../services/productServi
 
 export default function AltaBebidaScreen() {
     const router = useRouter();
-    const { showAlert, ModalComponent } = useModal();
+    const { showAlert, showSuccess, ModalComponent } = useModal();
 
     const [nombre, setNombre] = useState("");
     const [descripcion, setDescripcion] = useState("");
@@ -77,7 +77,7 @@ export default function AltaBebidaScreen() {
             showAlert("Error al registrar", res.error);
             Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
         } else {
-            showAlert("¡Éxito!", "Bebida agregada al menú correctamente.");
+            showSuccess("¡Éxito!", "Bebida agregada al menú correctamente.");
             Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
             setNombre(""); setDescripcion(""); setTiempo(""); setPrecio(""); setFotos([]);
         }
