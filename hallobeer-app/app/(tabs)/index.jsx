@@ -1,3 +1,4 @@
+import React from 'react';
 import { View } from 'react-native';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { CustomButton } from '../../components/CustomButton';
@@ -17,7 +18,7 @@ export default function HomeScreen() {
       <TextApp className="text-[28px] font-bold text-[#2b9e82] mb-2.5">
         ¡Bienvenido {nombre}!
       </TextApp>
-   
+  
       <TextApp className="text-base text-[#2b9e82] mb-10">
         Hallobeer 2026
       </TextApp>
@@ -32,12 +33,17 @@ export default function HomeScreen() {
       />
 
       <CustomButton
-        textContent="Alta de Plato"
-        icon="➕"
-        variant="primary"
-        size="md"
-        containerClassName="px-[30px] mb-4"
+        textContent="➕ Alta de Plato"
+        containerClassName="bg-[#2b9e82] px-[30px] py-3 rounded-lg mb-4"
+        textClassName="text-white text-base font-bold"
         onPress={() => router.push('/platos/alta')}
+      />
+
+      <CustomButton
+        textContent="➕ Alta de Trago"
+        containerClassName="bg-[#2b9e82] px-[30px] py-3 rounded-lg mb-4"
+        textClassName="text-white text-base font-bold"
+        onPress={() => router.push('/bebidas/alta')}
       />
 
       <CustomButton

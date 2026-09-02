@@ -4,9 +4,9 @@ import { useRouter } from "expo-router";
 import * as Haptics from "expo-haptics";
 import { InputApp } from "../../components/input";
 import { useModal } from "../../components/modal";
-import { CameraGalleryModal } from "../../components/CameraGalleryModal";
-import { registerPlato, checkPlatoExists } from "../../services/dishService";
 import { CustomButton } from "../../components/CustomButton";
+import { CameraGalleryModal } from "../../components/CameraGalleryModal";
+import { registerProduct, checkProductExistsExists } from "../../services/productService";
 
 export default function AltaPlatoScreen() {
     const router = useRouter();
@@ -55,7 +55,7 @@ export default function AltaPlatoScreen() {
 
         setLoading(true);
 
-        const existe = await checkPlatoExists(nombre);
+        const existe = await checkProductExists(nombre);
         if (existe) {
             setLoading(false);
             showAlert("Plato duplicado", "Este plato ya existe en el menú.");
@@ -63,7 +63,7 @@ export default function AltaPlatoScreen() {
             return;
         }
 
-        const res = await registerPlato({
+        const res = await registerProduct({
             nombre,
             descripcion,
             tiempo,
