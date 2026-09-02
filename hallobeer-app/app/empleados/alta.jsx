@@ -7,7 +7,7 @@ import { RoleSelector } from "../../components/RoleSelector";
 import { QrScannerModal } from "../../components/QrScannerModal";
 import { CameraCaptureModal } from "../../components/CameraCaptureModal";
 import { InputApp } from "../../components/input";
-import { ButtonApp } from "../../components/button";
+import { CustomButton } from "../../components/CustomButton";
 import { useModal } from "../../components/modal";
 
 import { parsearDNI } from "../../utils/dniParser";
@@ -106,11 +106,13 @@ export default function AltaEmpleadoScreen() {
                 Alta de Empleado
             </Text>
 
-            <ButtonApp
+            <CustomButton
                 onPress={() => setShowQrModal(true)}
-                textContent="📷 Escanear DNI"
-                containerClassName="bg-[#2b9e82] py-3.5 rounded-xl mb-4 items-center"
-                textClassName="text-white font-bold text-base"
+                icon="📷"
+                textContent="Escanear DNI"
+                variant="primary"
+                size="md"
+                containerClassName="mb-4"
             />
 
             <InputApp
@@ -155,11 +157,13 @@ export default function AltaEmpleadoScreen() {
                 secureTextEntry={true}
             />
 
-            <ButtonApp
+            <CustomButton
                 onPress={() => setShowCameraModal(true)}
-                textContent="📸 Tomar Foto"
-                containerClassName="bg-[#ab57a8] py-3.5 rounded-xl mb-3 items-center"
-                textClassName="text-white font-bold text-base"
+                icon="📸"
+                textContent="Tomar Foto"
+                variant="secondary"
+                size="md"
+                containerClassName="mb-3"
             />
             
             {fotoUri && (
@@ -175,12 +179,13 @@ export default function AltaEmpleadoScreen() {
                 onSelectedRole={setRol}
             />
 
-            <ButtonApp
+            <CustomButton
                 textContent="Registrar Empleado"
                 onPress={handleSubmit}
                 loading={loading}
-                containerClassName="bg-[#2b9e82] py-4 rounded-xl mt-4 mb-8 items-center"
-                textClassName="text-white font-bold text-lg"
+                variant="primary"
+                size="lg"
+                containerClassName="mt-4 mb-8"
             />
 
             {/* Modales de Hardware y Alertas */}
