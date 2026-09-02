@@ -114,6 +114,20 @@ export const useModal = () => {
     });
   };
 
+  const showSuccess = (title, texto) => {
+    setModalProps({
+      visible: true,
+      title,
+      texto,
+      type: 'success',
+      showAcceptButton: false,
+      showCancelButton: false,
+      onAccept: null,
+      onCancel: null,
+      bgcolor: 'bg-green-400', // Color verde para éxito
+    });
+  };
+
   const showConfirm = (title, texto, onAccept, onCancel) => {
     setModalProps({
       visible: true,
@@ -154,6 +168,7 @@ export const useModal = () => {
 
   return {
     showAlert,
+    showSuccess,
     showConfirm,
     hideModal,
     ModalComponent,

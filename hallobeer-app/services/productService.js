@@ -2,7 +2,7 @@ import { supabase } from "../lib/supabase";
 import { uploadPlatoPhoto } from "./storageService"; 
 
 
-export const checkPlatoExists = async (nombre) => {
+export const checkProductExists = async (nombre) => {
     try {
         const { data, error } = await supabase
             .from("productos")
@@ -19,9 +19,9 @@ export const checkPlatoExists = async (nombre) => {
     }
 };
 
-export const registerPlato = async (platoData) => {
+export const registerProduct = async (productData) => {
     try {
-        const { nombre, descripcion, tiempo, precio, fotos } = platoData;
+        const { nombre, descripcion, tiempo, precio, fotos } = productData;
 
         if (!nombre || !descripcion || !tiempo || !precio || !fotos) {
             throw new Error("Todos los campos son obligatorios");
@@ -50,7 +50,7 @@ export const registerPlato = async (platoData) => {
             tiempo_estimado: parseInt(tiempo),
             precio: parseFloat(precio),
             imagenes: fotosUrls,
-            tipo: "plato" || "bebida"
+            tipo: "plato" || "bebida" // Arreglar esto según rol (cocinero = plato, cantinero = bebida)
         });
 
         if (insertError) {
