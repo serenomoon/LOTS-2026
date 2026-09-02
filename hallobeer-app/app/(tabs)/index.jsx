@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
 import { useRouter, useLocalSearchParams } from 'expo-router';
-import { ButtonApp } from '../../components/button';
+import { CustomButton } from '../../components/CustomButton';
 import { TextApp } from '../../components/text';
 
 export default function HomeScreen() {
@@ -23,10 +23,12 @@ export default function HomeScreen() {
         Hallobeer 2026
       </TextApp>
 
-      <ButtonApp
-        textContent="➕ Alta de Empleado"
-        containerClassName="bg-[#2b9e82] px-[30px] py-3 rounded-lg mb-4"
-        textClassName="text-white text-base font-bold"
+      <CustomButton
+        textContent="Alta de Empleado"
+        icon="➕"
+        variant="primary"
+        size="md"
+        containerClassName="px-[30px] mb-4"
         onPress={() => router.push('/empleados/alta')}
       />
 
@@ -39,8 +41,9 @@ export default function HomeScreen() {
 
       <ButtonApp
         textContent="Cerrar Sesión"
-        containerClassName="bg-[#ab57a8] px-[30px] py-3 rounded-lg"
-        textClassName="text-white text-base font-bold"
+        variant="secondary"
+        size="md"
+        containerClassName="px-[30px]"
         onPress={handleLogout}
       />
     </View>
