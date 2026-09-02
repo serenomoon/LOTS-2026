@@ -3,10 +3,10 @@ import { View, Text, ScrollView, Image, TouchableOpacity } from "react-native";
 import { useRouter } from "expo-router";
 import * as Haptics from "expo-haptics";
 import { InputApp } from "../../components/input";
-import { ButtonApp } from "../../components/button";
 import { useModal } from "../../components/modal";
 import { CameraGalleryModal } from "../../components/CameraGalleryModal";
 import { registerPlato, checkPlatoExists } from "../../services/dishService";
+import { CustomButton } from "../../components/CustomButton";
 
 export default function AltaPlatoScreen() {
     const router = useRouter();
@@ -117,7 +117,7 @@ export default function AltaPlatoScreen() {
                 keyboardType="numeric"
             />
 
-            <ButtonApp
+            <CustomButton
                 onPress={() => setShowCameraModal(true)}
                 textContent={`Agregar Foto (${fotos.length}/3)`}
                 containerClassName="bg-[#ab57a8] py-3.5 rounded-xl mb-3 mt-2 items-center"
@@ -143,7 +143,7 @@ export default function AltaPlatoScreen() {
                 ))}
             </View>
 
-            <ButtonApp
+            <CustomButton
                 textContent="Guardar Plato"
                 onPress={handleSubmit}
                 loading={loading}
