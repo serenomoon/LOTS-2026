@@ -1,5 +1,4 @@
-import React from 'react';
-import { View, Text, TouchableOpacity } from 'react-native';
+import { View } from 'react-native';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { CustomButton } from '../../components/CustomButton';
 import { TextApp } from '../../components/text';
@@ -32,14 +31,16 @@ export default function HomeScreen() {
         onPress={() => router.push('/empleados/alta')}
       />
 
-       <ButtonApp
-        textContent="➕ Alta de Plato"
-        containerClassName="bg-[#2b9e82] px-[30px] py-3 rounded-lg mb-4"
-        textClassName="text-white text-base font-bold"
+      <CustomButton
+        textContent="Alta de Plato"
+        icon="➕"
+        variant="primary"
+        size="md"
+        containerClassName="px-[30px] mb-4"
         onPress={() => router.push('/platos/alta')}
       />
 
-      <ButtonApp
+      <CustomButton
         textContent="Cerrar Sesión"
         variant="secondary"
         size="md"
