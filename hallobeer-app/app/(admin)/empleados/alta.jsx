@@ -5,7 +5,7 @@ import * as Haptics from "expo-haptics";
 import { RoleSelector } from "../../../components/RoleSelector";
 import { QrScannerModal } from "../../../components/QrScannerModal";
 import { CameraCaptureModal } from "../../../components/CameraCaptureModal";
-import { InputApp } from "../../../components/input";
+import { CustomInput } from "../../../components/CustomInput";
 import { CustomButton } from "../../../components/CustomButton";
 import { useModal } from "../../../components/modal";
 import { FormScreen } from "../../../components/FormScreen";
@@ -109,48 +109,54 @@ export default function AltaEmpleadoScreen() {
                 containerClassName="mb-4"
             />
 
-            <InputApp
-                placeholder="Nombre"
-                placeholderTextColor="#9ca3af"
+            <CustomInput
+                label="Nombre"
+                icon="👤"
+                placeholder="Nombre del empleado"
                 value={values.nombre}
                 onChangeText={(text) => handleChange("nombre", text)}
                 error={errors.nombre}
             />
-            <InputApp
-                placeholder="Apellido"
-                placeholderTextColor="#9ca3af"
+            <CustomInput
+                label="Apellido"
+                icon="👤"
+                placeholder="Apellido del empleado"
                 value={values.apellido}
                 onChangeText={(text) => handleChange("apellido", text)}
                 error={errors.apellido}
             />
-            <InputApp
-                placeholder="DNI"
-                placeholderTextColor="#9ca3af"
+            <CustomInput
+                label="DNI"
+                icon="🪪"
+                placeholder="Número de DNI"
                 value={values.dni}
                 onChangeText={(text) => handleChange("dni", text)}
                 keyboardType="numeric"
                 error={errors.dni}
             />
-            <InputApp
-                placeholder="CUIL"
-                placeholderTextColor="#9ca3af"
+            <CustomInput
+                label="CUIL"
+                icon="📄"
+                placeholder="Número de CUIL"
                 value={values.cuil}
                 onChangeText={(text) => handleChange("cuil", text)}
                 keyboardType="numeric"
                 error={errors.cuil}
             />
-            <InputApp
-                placeholder="Email"
-                placeholderTextColor="#9ca3af"
+            <CustomInput
+                label="Correo Electrónico"
+                icon="📧"
+                placeholder="email@ejemplo.com"
                 value={values.email}
                 onChangeText={(text) => handleChange("email", text)}
                 keyboardType="email-address"
                 autoCapitalize="none"
                 error={errors.email}
             />
-            <InputApp
-                placeholder="Password"
-                placeholderTextColor="#9ca3af"
+            <CustomInput
+                label="Contraseña"
+                icon="🔒"
+                placeholder="Mínimo 6 caracteres"
                 value={values.password}
                 onChangeText={(text) => handleChange("password", text)}
                 secureTextEntry={true}

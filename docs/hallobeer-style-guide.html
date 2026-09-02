@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HalloBeer — Guía de estilos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Creepster&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --primary-50:#F4E9FB; --primary-100:#E5C9F5; --primary-200:#CD9AEA; --primary-300:#B56FDD;
+    --primary-400:#9A46CB; --primary-500:#832DB0; --primary-600:#6B2390; --primary-700:#551B73;
+    --primary-800:#3E1454; --primary-900:#280C36;
+
+    --secondary-50:#E9FBF3; --secondary-100:#C6F4DE; --secondary-200:#91E8BE; --secondary-300:#5AD89E;
+    --secondary-400:#33C289; --secondary-500:#1FA372; --secondary-600:#178363; --secondary-700:#146850;
+    --secondary-800:#124F3F; --secondary-900:#0D3830;
+
+    --accent-300:#C6F27E; --accent-400:#A9E85E; --accent-500:#8FD943; --accent-600:#73BE2E; --accent-700:#5A9922;
+
+    --bone-100:#FBF4E6; --bone-200:#F5E7CE; --bone-300:#EAD6AE; --bone-400:#DCC08A;
+
+    --success:#22C55E; --success-light:#86EFAC; --success-dark:#15803D;
+    --error:#EF4444; --error-light:#FCA5A5; --error-dark:#B91C1C;
+    --warning:#F59E0B; --warning-light:#FCD34D; --warning-dark:#B45309;
+    --info:#3B82F6; --info-light:#93C5FD; --info-dark:#1D4ED8;
+
+    --bg:var(--primary-600);
+    --surface:var(--primary-700);
+  }
+
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--bg);
+    background-image:
+      radial-gradient(circle at 8% 8%, rgba(143,217,67,0.07), transparent 40%),
+      radial-gradient(circle at 92% 15%, rgba(90,216,158,0.06), transparent 35%);
+    color:var(--bone-100);
+    font-family:'Nunito', sans-serif;
+    padding-bottom:80px;
+  }
+
+  h1,h2,h3{font-family:'Nunito', sans-serif; font-weight:900; margin:0;}
+  .display{font-family:'Creepster', cursive; letter-spacing:0.5px;}
+
+  header.hero{
+    padding:56px 24px 40px;
+    text-align:center;
+    border-bottom:1px solid rgba(255,255,255,0.08);
+  }
+  header.hero .display{
+    font-size:clamp(48px,9vw,84px);
+    color:var(--accent-500);
+    text-shadow: 3px 3px 0 var(--primary-900), -1px -1px 0 var(--secondary-700);
+    line-height:1;
+  }
+  header.hero p{
+    margin-top:12px;
+    color:var(--primary-100);
+    font-size:15px;
+    max-width:480px;
+    margin-left:auto; margin-right:auto;
+  }
+
+  main{max-width:1040px; margin:0 auto; padding:0 24px;}
+
+  section{margin-top:64px;}
+  section > h2{
+    font-size:13px;
+    text-transform:uppercase;
+    letter-spacing:1.6px;
+    color:var(--secondary-300);
+    border-left:3px solid var(--accent-500);
+    padding-left:10px;
+    margin-bottom:24px;
+  }
+
+  /* ---- paleta ---- */
+  .swatch-group{margin-bottom:28px;}
+  .swatch-group h3{font-size:13px; color:var(--bone-300); margin-bottom:10px; font-weight:700;}
+  .swatch-row{display:flex; gap:6px; flex-wrap:wrap;}
+  .swatch{
+    width:84px; height:84px; border-radius:10px;
+    display:flex; flex-direction:column; justify-content:flex-end;
+    padding:6px 8px; font-size:10px; font-weight:700;
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,0.08);
+  }
+  .swatch span{display:block; opacity:0.85;}
+  .swatch small{font-weight:600; opacity:0.7;}
+
+  /* ---- botones ---- */
+  .row{display:flex; gap:14px; flex-wrap:wrap; align-items:center;}
+  .btn{
+    font-family:'Nunito', sans-serif;
+    font-weight:800;
+    font-size:14px;
+    padding:13px 22px;
+    border-radius:12px;
+    border:none;
+    cursor:pointer;
+    transition:transform .12s ease;
+  }
+  .btn:active{transform:scale(0.97);}
+  .btn-primary{background:var(--accent-500); color:var(--primary-900);}
+  .btn-secondary{background:var(--secondary-500); color:var(--bone-100);}
+  .btn-ghost{background:transparent; color:var(--bone-200); border:1.5px solid var(--primary-400);}
+  .btn-danger{background:var(--error); color:var(--bone-100);}
+  .btn-disabled{background:var(--primary-500); color:var(--primary-200); opacity:0.5; cursor:not-allowed;}
+
+  .quick-row{display:flex; gap:8px; flex-wrap:wrap;}
+  .chip{
+    background:var(--secondary-600); color:var(--bone-100);
+    padding:9px 16px; border-radius:999px; font-size:13px; font-weight:700;
+    border:1px solid var(--secondary-400);
+  }
+
+  /* ---- formularios ---- */
+  .field{margin-bottom:16px; max-width:360px;}
+  .field label{display:block; font-size:12px; font-weight:700; color:var(--bone-300); margin-bottom:6px;}
+  .field input{
+    width:100%; padding:13px 14px; border-radius:10px; border:1.5px solid var(--primary-400);
+    background:var(--primary-800); color:var(--bone-100); font-size:14px; font-family:'Nunito',sans-serif;
+  }
+  .field input::placeholder{color:var(--primary-300);}
+  .field input:focus{outline:2px solid var(--accent-500); outline-offset:1px;}
+  .field.has-error input{border-color:var(--error);}
+  .field .hint{font-size:12px; margin-top:6px; font-weight:600;}
+  .field.has-error .hint{color:var(--error-light);}
+  .field.has-success .hint{color:var(--success-light);}
+
+  /* ---- tarjetas de plato / bebida ---- */
+  .cards{display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:18px;}
+  .card{
+    background:var(--surface);
+    border-radius:16px;
+    overflow:hidden;
+    border:1px solid rgba(255,255,255,0.06);
+  }
+  .card .thumb{
+    height:120px;
+    background:linear-gradient(135deg, var(--primary-500), var(--secondary-700));
+    display:flex; align-items:center; justify-content:center;
+    font-size:34px;
+  }
+  .card .body{padding:14px 16px 18px;}
+  .card .body h4{margin:0 0 4px; font-size:15px; font-weight:800;}
+  .card .body p{margin:0 0 10px; font-size:12.5px; color:var(--primary-100); line-height:1.4;}
+  .card .meta{display:flex; justify-content:space-between; align-items:center;}
+  .card .price{font-weight:900; color:var(--accent-400); font-size:16px;}
+  .card .time{font-size:11px; color:var(--bone-300); font-weight:700;}
+
+  /* ---- badges de estado ---- */
+  .badges{display:flex; gap:10px; flex-wrap:wrap;}
+  .badge{
+    padding:6px 12px; border-radius:999px; font-size:11.5px; font-weight:800;
+    display:inline-flex; align-items:center; gap:6px;
+  }
+  .badge::before{content:''; width:7px; height:7px; border-radius:50%; background:currentColor;}
+  .badge-pending{background:rgba(245,158,11,0.16); color:var(--warning);}
+  .badge-confirmed{background:rgba(34,197,94,0.16); color:var(--success);}
+  .badge-rejected{background:rgba(239,68,68,0.16); color:var(--error);}
+  .badge-progress{background:rgba(59,130,246,0.16); color:var(--info);}
+
+  /* ---- alertas ---- */
+  .alert{
+    display:flex; gap:12px; padding:14px 16px; border-radius:12px; font-size:13.5px;
+    border-left:4px solid; margin-bottom:12px; line-height:1.5;
+  }
+  .alert-error{background:rgba(239,68,68,0.12); border-color:var(--error); color:var(--error-light);}
+  .alert-success{background:rgba(34,197,94,0.12); border-color:var(--success); color:var(--success-light);}
+  .alert-warning{background:rgba(245,158,11,0.12); border-color:var(--warning); color:var(--warning-light);}
+  .alert-info{background:rgba(59,130,246,0.12); border-color:var(--info); color:var(--info-light);}
+
+  /* ---- mesa / QR ---- */
+  .table-card{
+    background:var(--surface); border-radius:16px; padding:18px; display:flex; gap:16px; align-items:center;
+    max-width:420px;
+  }
+  .qr-box{
+    width:64px; height:64px; border-radius:10px; background:var(--bone-100);
+    display:flex; align-items:center; justify-content:center; font-size:26px; flex-shrink:0;
+  }
+  .table-card h4{margin:0 0 4px; font-size:15px;}
+  .table-card p{margin:0; font-size:12px; color:var(--primary-100);}
+
+  /* ---- propina ---- */
+  .tip-row{display:flex; gap:8px; flex-wrap:wrap;}
+  .tip-option{
+    padding:10px 14px; border-radius:10px; font-size:12.5px; font-weight:800;
+    background:var(--primary-700); border:1.5px solid var(--primary-400); color:var(--bone-200);
+    cursor:pointer;
+  }
+  .tip-option.selected{background:var(--accent-500); color:var(--primary-900); border-color:var(--accent-500);}
+
+  /* ---- spinner ---- */
+  .spinner-wrap{display:flex; align-items:center; gap:14px;}
+  .spinner{
+    width:34px; height:34px; border-radius:50%;
+    border:3px solid var(--primary-500);
+    border-top-color:var(--accent-500);
+    animation:spin 0.9s linear infinite;
+  }
+  @keyframes spin{to{transform:rotate(360deg);}}
+
+  /* ---- bottom nav ---- */
+  .bottomnav{
+    max-width:420px; margin:0 auto; background:var(--primary-800); border-radius:18px;
+    display:flex; justify-content:space-around; padding:12px 8px;
+    border:1px solid rgba(255,255,255,0.06);
+  }
+  .navitem{display:flex; flex-direction:column; align-items:center; gap:4px; font-size:10px; font-weight:700; color:var(--primary-200);}
+  .navitem.active{color:var(--accent-500);}
+  .navitem .dot{width:20px; height:20px; display:flex; align-items:center; justify-content:center; font-size:14px;}
+
+  footer{text-align:center; padding:48px 24px 12px; color:var(--primary-300); font-size:12px;}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="display">HalloBeer</div>
+  <p>Guía de estilos — paleta de marca aplicada a componentes reales de la app de gestión del restobar.</p>
+</header>
+
+<main>
+
+  <!-- PALETA -->
+  <section>
+    <h2>Paleta</h2>
+
+    <div class="swatch-group">
+      <h3>Primary — violeta</h3>
+      <div class="swatch-row" id="primary-swatches"></div>
+    </div>
+    <div class="swatch-group">
+      <h3>Secondary — verde</h3>
+      <div class="swatch-row" id="secondary-swatches"></div>
+    </div>
+    <div class="swatch-group">
+      <h3>Accent — lima neón</h3>
+      <div class="swatch-row" id="accent-swatches"></div>
+    </div>
+    <div class="swatch-group">
+      <h3>Bone — hueso (texto sobre fondo oscuro)</h3>
+      <div class="swatch-row" id="bone-swatches"></div>
+    </div>
+    <div class="swatch-group">
+      <h3>Semánticos</h3>
+      <div class="swatch-row" id="semantic-swatches"></div>
+    </div>
+  </section>
+
+  <!-- TIPOGRAFIA -->
+  <section>
+    <h2>Tipografía</h2>
+    <div class="display" style="font-size:40px; color:var(--accent-500); margin-bottom:14px;">Aa · Splash Screen</div>
+    <div style="font-family:'Nunito'; font-weight:900; font-size:22px; margin-bottom:6px;">Nunito 900 — Títulos de sección</div>
+    <div style="font-family:'Nunito'; font-weight:700; font-size:16px; margin-bottom:6px; color:var(--bone-200);">Nunito 700 — Subtítulos y botones</div>
+    <div style="font-family:'Nunito'; font-weight:400; font-size:14px; color:var(--primary-100); max-width:520px;">Nunito 400 — Texto de cuerpo, descripciones de platos, mensajes de validación. Buena legibilidad en tamaños chicos sobre fondo violeta.</div>
+  </section>
+
+  <!-- BOTONES -->
+  <section>
+    <h2>Botones</h2>
+    <div class="row">
+      <button class="btn btn-primary">Confirmar pedido</button>
+      <button class="btn btn-secondary">Agregar al carrito</button>
+      <button class="btn btn-ghost">Cancelar</button>
+      <button class="btn btn-danger">Rechazar</button>
+      <button class="btn btn-disabled" disabled>No disponible</button>
+    </div>
+
+    <h3 style="margin-top:28px; font-size:13px; color:var(--bone-300); font-weight:700;">Ingreso rápido por perfil</h3>
+    <div class="quick-row" style="margin-top:10px;">
+      <span class="chip">Dueño</span>
+      <span class="chip">Supervisor</span>
+      <span class="chip">Metre</span>
+      <span class="chip">Mozo</span>
+      <span class="chip">Cocinero</span>
+      <span class="chip">Cantinero</span>
+      <span class="chip">Cliente</span>
+    </div>
+  </section>
+
+  <!-- FORMULARIOS -->
+  <section>
+    <h2>Formularios y validación</h2>
+    <div class="row" style="align-items:flex-start;">
+      <div class="field">
+        <label>Correo electrónico</label>
+        <input type="email" placeholder="nombre@correo.com">
+      </div>
+      <div class="field has-error">
+        <label>DNI</label>
+        <input type="text" value="12.34X.678">
+        <div class="hint">⚠ El DNI debe contener solo números.</div>
+      </div>
+      <div class="field has-success">
+        <label>Contraseña</label>
+        <input type="password" value="••••••••">
+        <div class="hint">✓ Contraseña válida.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CARDS -->
+  <section>
+    <h2>Cartas de producto</h2>
+    <div class="cards">
+      <div class="card">
+        <div class="thumb">🍔</div>
+        <div class="body">
+          <h4>Hamburguesa Zombie</h4>
+          <p>Doble carne, cheddar fundido, panceta crocante y salsa de la casa.</p>
+          <div class="meta"><span class="price">$8.500</span><span class="time">18 min</span></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="thumb">🍺</div>
+        <div class="body">
+          <h4>IPA Calavera</h4>
+          <p>Cerveza artesanal con notas cítricas y final amargo intenso.</p>
+          <div class="meta"><span class="price">$3.200</span><span class="time">2 min</span></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="thumb">🍟</div>
+        <div class="body">
+          <h4>Papas del Cementerio</h4>
+          <p>Bastones crocantes con cheddar, panceta y cebolla crispy.</p>
+          <div class="meta"><span class="price">$4.100</span><span class="time">10 min</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- BADGES -->
+  <section>
+    <h2>Estados de pedido</h2>
+    <div class="badges">
+      <span class="badge badge-pending">Pendiente</span>
+      <span class="badge badge-progress">En preparación</span>
+      <span class="badge badge-confirmed">Entregado</span>
+      <span class="badge badge-rejected">Rechazado</span>
+    </div>
+  </section>
+
+  <!-- ALERTAS -->
+  <section>
+    <h2>Notificaciones y errores</h2>
+    <div class="alert alert-error">El campo "Número de CUIL" es obligatorio y debe tener 11 dígitos.</div>
+    <div class="alert alert-success">Cliente aceptado. Se envió el correo de confirmación.</div>
+    <div class="alert alert-warning">Quedan 3 mesas disponibles en el rango horario elegido.</div>
+    <div class="alert alert-info">El mozo respondió tu consulta hace un momento.</div>
+  </section>
+
+  <!-- MESA / QR -->
+  <section>
+    <h2>Mesa y código QR</h2>
+    <div class="table-card">
+      <div class="qr-box">▦</div>
+      <div>
+        <h4>Mesa 07 · VIP</h4>
+        <p>4 lugares · Disponible</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROPINA -->
+  <section>
+    <h2>Selector de propina</h2>
+    <div class="tip-row">
+      <div class="tip-option">Malo · 0%</div>
+      <div class="tip-option">Regular · 5%</div>
+      <div class="tip-option">Bueno · 10%</div>
+      <div class="tip-option selected">Muy bueno · 15%</div>
+      <div class="tip-option">Excelente · 20%</div>
+    </div>
+  </section>
+
+  <!-- SPINNER -->
+  <section>
+    <h2>Indicador de espera</h2>
+    <div class="spinner-wrap">
+      <div class="spinner"></div>
+      <span style="font-size:13px; color:var(--bone-300); font-weight:700;">Enviando pedido a cocina y barra…</span>
+    </div>
+  </section>
+
+  <!-- NAV -->
+  <section>
+    <h2>Navegación inferior (cliente)</h2>
+    <div class="bottomnav">
+      <div class="navitem active"><span class="dot">🍽</span>Menú</div>
+      <div class="navitem"><span class="dot">🧾</span>Pedido</div>
+      <div class="navitem"><span class="dot">🎮</span>Juegos</div>
+      <div class="navitem"><span class="dot">📋</span>Encuesta</div>
+      <div class="navitem"><span class="dot">💳</span>Cuenta</div>
+    </div>
+  </section>
+
+</main>
+
+<footer>HalloBeer Restobar — guía de estilos generada para el TFI</footer>
+
+<script>
+  function buildSwatches(id, prefix, tokens){
+    const el = document.getElementById(id);
+    el.innerHTML = tokens.map(([name, value]) => {
+      const dark = ['50','100','200','300'].includes(name) || name === 'light';
+      const textColor = dark ? '#280C36' : '#FBF4E6';
+      return `<div class="swatch" style="background:${value}; color:${textColor};">
+        <span>${prefix}.${name}</span><small>${value}</small>
+      </div>`;
+    }).join('');
+  }
+
+  buildSwatches('primary-swatches', 'primary', [
+    ['50','#F4E9FB'],['100','#E5C9F5'],['200','#CD9AEA'],['300','#B56FDD'],['400','#9A46CB'],
+    ['500','#832DB0'],['600','#6B2390'],['700','#551B73'],['800','#3E1454'],['900','#280C36']
+  ]);
+  buildSwatches('secondary-swatches', 'secondary', [
+    ['50','#E9FBF3'],['100','#C6F4DE'],['200','#91E8BE'],['300','#5AD89E'],['400','#33C289'],
+    ['500','#1FA372'],['600','#178363'],['700','#146850'],['800','#124F3F'],['900','#0D3830']
+  ]);
+  buildSwatches('accent-swatches', 'accent', [
+    ['300','#C6F27E'],['400','#A9E85E'],['500','#8FD943'],['600','#73BE2E'],['700','#5A9922']
+  ]);
+  buildSwatches('bone-swatches', 'bone', [
+    ['100','#FBF4E6'],['200','#F5E7CE'],['300','#EAD6AE'],['400','#DCC08A']
+  ]);
+  buildSwatches('semantic-swatches', '', [
+    ['success','#22C55E'],['error','#EF4444'],['warning','#F59E0B'],['info','#3B82F6']
+  ]);
+
+  document.querySelectorAll('.tip-option').forEach(el => {
+    el.addEventListener('click', () => {
+      document.querySelectorAll('.tip-option').forEach(o => o.classList.remove('selected'));
+      el.classList.add('selected');
+    });
+  });
+</script>
+
+</body>
+</html>

@@ -64,15 +64,15 @@ export const QrScannerModal = ({ visible, onClose, onScan }) => {
                         />
 
                         {/* Mira de enfoque visual */}
-                        <View className="w-64 h-64 border-2 border-[#2b9e82] rounded-2xl bg-black/20 mb-8" />
+                        <View className="w-64 h-64 border-2 border-accent-500 rounded-2xl bg-black/20 mb-8" />
 
-                        <Text className="text-white text-base font-semibold text-center mb-8 px-4 bg-black/60 py-2 rounded-lg">
+                        <Text className="text-bone-100 text-base font-semibold text-center mb-8 px-4 bg-black/60 py-2 rounded-lg">
                             Apuntá la cámara al código QR o DNI
                         </Text>
 
                         <CustomButton
                             textContent="Cancelar"
-                            variant="secondary"
+                            variant="outline"
                             size="md"
                             containerClassName="px-8 rounded-full"
                             onPress={onClose}

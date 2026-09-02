@@ -2,13 +2,6 @@ import { useState } from "react";
 import { View, Text, ScrollView, Image, TouchableOpacity } from "react-native";
 import { useRouter } from "expo-router";
 import * as Haptics from "expo-haptics";
-<<<<<<< HEAD:hallobeer-app/app/platos/alta.jsx
-import { InputApp } from "../../components/input";
-import { CustomButton } from "../../components/CustomButton";
-import { useModal } from "../../components/modal";
-import { CameraGalleryModal } from "../../components/CameraGalleryModal";
-import { registerProduct, checkProductExists } from "../../services/productService";
-=======
 import { InputApp } from "../../../components/input";
 import { useModal } from "../../../components/modal";
 import { CameraGalleryModal } from "../../../components/CameraGalleryModal";
@@ -16,38 +9,77 @@ import { registerPlato, checkPlatoExists } from "../../../services/dishService";
 import { CustomButton } from "../../../components/CustomButton";
 import { FormScreen } from "../../../components/FormScreen";
 import { useForm } from "../../../hooks/useForm";
->>>>>>> 0498fa87c1ae008c7c9a2bc5a52b6092dd78555f:hallobeer-app/app/(cocina)/platos/alta.jsx
 
 export default function AltaPlatoScreen() {
     const router = useRouter();
     const { showAlert, showSuccess, ModalComponent } = useModal();
 
-    const [nombre, setNombre] = useState("");
-    const [descripcion, setDescripcion] = useState("");
-    const [tiempo, setTiempo] = useState("");
-    const [precio, setPrecio] = useState("");
+    const {
+        values,
+        errors,
+        loading,
+        handleChange,
+        handleSubmit,
+        setFieldValue
+    } = useForm({
+        initialValues: {
+            nombre: "",
+            descripcion: "",
+            tiempo: "",
+            precio: "",
+            fotos: []
+        },
+        validate: (values) => {
+            const errors = {};
+            if (!values.nombre) errors.nombre = "El nombre del plato es requerido";
+            if (!values.descripcion) errors.descripcion = "La descripción es requerida";
+            if (!values.tiempo) errors.tiempo = "El tiempo de elaboración es requerido";
+            if (!values.precio) errors.precio = "El precio es requerido";
+            if (values.fotos.length === 0) errors.fotos = "Debe agregar al menos una foto del plato";
+            
+            return {
+                valid: Object.keys(errors).length === 0,
+                errors
+            };
+        },
+        onSubmit: async (values) => {
+            const exists = await checkPlatoExists(values.nombre);
+            if (exists) {
+                showAlert("Plato Ya Registrado", "Ya existe un plato con ese nombre en el menú.");
+                Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
+                return;
+            }
 
-    const [fotos, setFotos] = useState([]);
+            const res = await registerPlato({
+                nombre: values.nombre,
+                descripcion: values.descripcion,
+                tiempoElaboracion: values.tiempo,
+                precio: values.precio,
+                fotoUris: values.fotos
+            });
 
-    const [showCameraModal, setShowCameraModal] = useState(false);
-    const [loading, setLoading] = useState(false);
-
-    const handleAddPhoto = (uri) => {
-        if (fotos.length < 3) {
-            setFotos([...fotos, uri]);
+            if (!res.ok) {
+                throw new Error(res.error || "Error al registrar plato");
+            }
+            
+            showAlert("¡Éxito!", "Plato registrado correctamente en el menú.");
             Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-        } else {
-            showAlert("Límite alcanzado", "Ya cargaste las 3 fotos permitidas.");
-            Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
         }
-        setShowCameraModal(false);
+    });
+
+    const handlePictureTaken = (uri) => {
+        if (values.fotos.length >= 3) {
+            showAlert("Límite alcanzado", "Solo puedes subir hasta 3 fotos por plato.");
+            return;
+        }
+        setFieldValue("fotos", [...values.fotos, uri]);
+        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
     };
 
-    const handleRemovePhoto = (indexToRemove) => {
-        const nuevasFotos = fotos.filter((_, index) => index !== indexToRemove);
-        setFotos(nuevasFotos);
-
-        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    const handleRemovePhoto = (index) => {
+        const newFotos = values.fotos.filter((_, i) => i !== index);
+        setFieldValue("fotos", newFotos);
+        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Light);
     };
 
     const handleSubmit = async () => {
@@ -94,45 +126,53 @@ export default function AltaPlatoScreen() {
     };
 
     return (
-        <ScrollView className="flex-1 bg-[#38055b] px-5 py-6" contentContainerStyle={{ paddingBottom: 50 }}>
-            <TouchableOpacity onPress={() => router.back()} className="mb-4 mt-2">
-                <Text className="text-[#2b9e82] text-base font-semibold">← Volver</Text>
-            </TouchableOpacity>
-
-            <Text className="text-2xl font-bold text-[#2b9e82] text-center mb-6">
-                Agregar Nueva Bebida
-            </Text>
-
-            <InputApp
-                placeholder="Nombre del plato"
-                value={nombre}
-                onChangeText={setNombre}
+        <FormScreen
+            title="Agregar Nuevo Plato"
+            submitButtonText="Guardar Plato"
+            loading={loading}
+            onSubmit={handleSubmit}
+        >
+            <CustomInput
+                label="Nombre del Plato"
+                icon="🍽️"
+                placeholder="Ej: Hamburguesa HalloBeer"
+                value={values.nombre}
+                onChangeText={(text) => handleChange("nombre", text)}
+                error={errors.nombre}
             />
-            <InputApp
-                placeholder="Descripción"
-                value={descripcion}
-                onChangeText={setDescripcion}
+            <CustomInput
+                label="Descripción"
+                icon="📝"
+                placeholder="Ingredientes y preparación"
+                value={values.descripcion}
+                onChangeText={(text) => handleChange("descripcion", text)}
                 multiline={true}
             />
-            <InputApp
-                placeholder="Tiempo de elaboración (minutos)"
-                value={tiempo}
-                onChangeText={setTiempo}
+            <CustomInput
+                label="Tiempo de Elaboración"
+                icon="⏱️"
+                placeholder="Tiempo en minutos"
+                value={values.tiempo}
+                onChangeText={(text) => handleChange("tiempo", text)}
                 keyboardType="numeric"
             />
-            <InputApp
-                placeholder="Precio ($)"
-                value={precio}
-                onChangeText={setPrecio}
+            <CustomInput
+                label="Precio"
+                icon="💵"
+                placeholder="Precio en $"
+                value={values.precio}
+                onChangeText={(text) => handleChange("precio", text)}
                 keyboardType="numeric"
             />
 
             <CustomButton
                 onPress={() => setShowCameraModal(true)}
-                textContent={`Agregar Foto (${fotos.length}/3)`}
-                containerClassName="bg-[#ab57a8] py-3.5 rounded-xl mb-3 mt-2 items-center"
-                textClassName="text-white font-bold text-base"
-                disabled={fotos.length >= 3}
+                icon="📷"
+                textContent={`Agregar Foto (${values.fotos.length}/3)`}
+                variant="secondary"
+                size="md"
+                containerClassName="mb-3 mt-2"
+                disabled={values.fotos.length >= 3}
             />
 
             <View className="flex-row justify-center gap-3 mb-4">
