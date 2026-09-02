@@ -20,6 +20,7 @@ export default function AltaPlatoScreen() {
         loading,
         handleChange,
         handleSubmit,
+        reset,
         setFieldValue
     } = useForm({
         initialValues: {
@@ -55,7 +56,8 @@ export default function AltaPlatoScreen() {
                 descripcion: values.descripcion,
                 tiempoElaboracion: values.tiempo,
                 precio: values.precio,
-                fotoUris: values.fotos
+                fotoUris: values.fotos,
+                tipo: "plato"
             });
 
             if (!res.ok) {
@@ -64,6 +66,7 @@ export default function AltaPlatoScreen() {
             
             showSuccess("¡Éxito!", "Plato registrado correctamente en el menú.");
             Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+            reset();
         }
     });
 
