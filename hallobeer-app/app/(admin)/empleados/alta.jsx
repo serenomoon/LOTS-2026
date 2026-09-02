@@ -14,7 +14,7 @@ import { parsearDNI } from "../../../utils/dniParser";
 import { registerEmployee } from "../../../services/employeeService";
 
 export default function AltaEmpleadoScreen() {
-    const { showAlert } = useModal();
+    const { showAlert, showSuccess, ModalComponent } = useModal();
     const [showQrModal, setShowQrModal] = useState(false);
     const [showCameraModal, setShowCameraModal] = useState(false);
 
@@ -34,7 +34,7 @@ export default function AltaEmpleadoScreen() {
             email: "",
             password: "",
             rol: "mozo",
-            fotoUri: null
+            fotoUri: ""
         },
         validate: (values) => {
             const errors = {};
@@ -42,12 +42,9 @@ export default function AltaEmpleadoScreen() {
             if (!values.apellido) errors.apellido = "El apellido es requerido";
             if (!values.dni) errors.dni = "El DNI es requerido";
             if (!values.cuil) errors.cuil = "El CUIL es requerido";
-            if (!values.email) errors.email = "El email es requerido";
+            if (!values.email) errors.email = "El correo electrónico es requerido";
             if (!values.password) errors.password = "La contraseña es requerida";
-            if (values.password && values.password.length < 6) {
-                errors.password = "La contraseña debe tener al menos 6 caracteres";
-            }
-            if (!values.fotoUri) errors.fotoUri = "La foto es requerida";
+            if (!values.fotoUri) errors.fotoUri = "La foto del empleado es requerida";
             
             return {
                 valid: Object.keys(errors).length === 0,
@@ -58,34 +55,40 @@ export default function AltaEmpleadoScreen() {
             const res = await registerEmployee({
                 email: values.email,
                 password: values.password,
-                firstName: values.nombre,
-                lastName: values.apellido,
+                nombre: values.nombre,
+                apellido: values.apellido,
                 dni: values.dni,
                 cuil: values.cuil,
-                role: values.rol,
-                photoUri: values.fotoUri,
+                rol: values.rol,
+                fotoUri: values.fotoUri
             });
 
             if (!res.ok) {
                 throw new Error(res.error || "Error al registrar empleado");
             }
             
-            showAlert("¡Éxito!", "Empleado registrado correctamente.");
+            showSuccess("¡Éxito!", "Empleado registrado correctamente.");
             Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
         }
     });
 
-    const handleScanDNI = (scannedData) => {
-        const datos = parsearDNI(scannedData);
-        if (!datos) {
+    const handleScanDNI = (dniScanned) => {
+        if (!dniScanned) return;
+        const parsed = parsearDNI(dniScanned);
+
+        if (parsed.ok) {
+            setFieldValue("nombre", parsed.nombre);
+            setFieldValue("apellido", parsed.apellido);
+            setFieldValue("dni", parsed.dni);
+
+            const cuilGenerado = `20${parsed.dni}9`;
+            setFieldValue("cuil", cuilGenerado);
+
+            Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+        } else {
             showAlert("Error!", "Intente escanear nuevamente");
             Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
-            return;
         }
-        setFieldValue("nombre", datos.nombres);
-        setFieldValue("apellido", datos.apellido);
-        setFieldValue("dni", datos.dni);
-        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
     };
 
     const handlePictureTaken = (uri) => {
@@ -99,16 +102,17 @@ export default function AltaEmpleadoScreen() {
             submitButtonText="Registrar Empleado"
             loading={loading}
             onSubmit={handleSubmit}
+            extraButtons={
+                <CustomButton
+                    onPress={() => setShowQrModal(true)}
+                    icon="🪪"
+                    textContent="Escanear DNI"
+                    variant="outline"
+                    size="md"
+                    containerClassName="mb-4"
+                />
+            }
         >
-            <CustomButton
-                onPress={() => setShowQrModal(true)}
-                icon="📷"
-                textContent="Escanear DNI"
-                variant="primary"
-                size="md"
-                containerClassName="mb-4"
-            />
-
             <CustomInput
                 label="Nombre"
                 icon="👤"
@@ -117,6 +121,7 @@ export default function AltaEmpleadoScreen() {
                 onChangeText={(text) => handleChange("nombre", text)}
                 error={errors.nombre}
             />
+
             <CustomInput
                 label="Apellido"
                 icon="👤"
@@ -125,6 +130,7 @@ export default function AltaEmpleadoScreen() {
                 onChangeText={(text) => handleChange("apellido", text)}
                 error={errors.apellido}
             />
+
             <CustomInput
                 label="DNI"
                 icon="🪪"
@@ -134,6 +140,7 @@ export default function AltaEmpleadoScreen() {
                 keyboardType="numeric"
                 error={errors.dni}
             />
+
             <CustomInput
                 label="CUIL"
                 icon="📄"
@@ -143,6 +150,7 @@ export default function AltaEmpleadoScreen() {
                 keyboardType="numeric"
                 error={errors.cuil}
             />
+
             <CustomInput
                 label="Correo Electrónico"
                 icon="📧"
@@ -153,6 +161,7 @@ export default function AltaEmpleadoScreen() {
                 autoCapitalize="none"
                 error={errors.email}
             />
+
             <CustomInput
                 label="Contraseña"
                 icon="🔒"
@@ -166,21 +175,20 @@ export default function AltaEmpleadoScreen() {
             <CustomButton
                 onPress={() => setShowCameraModal(true)}
                 icon="📸"
-                textContent="Tomar Foto"
+                textContent={values.fotoUri ? "Cambiar Foto" : "Tomar Foto"}
                 variant="secondary"
                 size="md"
-                containerClassName="mb-3"
+                containerClassName="mb-3 mt-2"
             />
             
-            {values.fotoUri && (
+            {values.fotoUri ? (
                 <Image
                     source={{ uri: values.fotoUri }}
-                    className="w-32 h-32 rounded-xl my-3 self-center border-2 border-[#2b9e82]"
-                    resizeMode="cover"
+                    className="w-24 h-24 rounded-full self-center my-2 border-2 border-secondary-500"
                 />
-            )}
+            ) : null}
             {errors.fotoUri && (
-                <Text className="text-red-500 text-sm text-center mt-1">{errors.fotoUri}</Text>
+                <Text className="text-error text-xs text-center mt-1 font-body">{errors.fotoUri}</Text>
             )}
 
             <RoleSelector
@@ -199,6 +207,8 @@ export default function AltaEmpleadoScreen() {
                 onClose={() => setShowCameraModal(false)}
                 onPictureTaken={handlePictureTaken}
             />
+
+            <ModalComponent />
         </FormScreen>
     );
 }
