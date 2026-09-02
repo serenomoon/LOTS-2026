@@ -1,8 +1,6 @@
 import { useState } from 'react';
 import { View, Text, TouchableOpacity, Image } from 'react-native';
 import { useRouter } from 'expo-router';
-import { TextApp } from '../../../components/text';
-import { InputApp } from '../../../components/input';
 import { CustomButton } from '../../../components/CustomButton';
 import { useModal } from '../../../components/modal';
 import { CameraGalleryModal } from '../../../components/CameraGalleryModal';
@@ -10,6 +8,7 @@ import { FormScreen } from '../../../components/FormScreen';
 import { useForm } from '../../../hooks/useForm';
 import { mesaService } from '../../../services/mesaService';
 import * as Haptics from 'expo-haptics';
+import { CustomInput } from '../../../components/CustomInput';
 
 const TIPOS_MESA = [
   { id: 'vip', label: 'VIP', icon: '⭐' },
@@ -85,7 +84,7 @@ export default function CrearMesaAdminScreen() {
       loading={loading}
       onSubmit={handleSubmit}
     >
-      <InputApp
+      <CustomInput
         placeholder="Número de mesa"
         value={values.numero}
         onChangeText={(text) => handleChange('numero', text)}
@@ -93,7 +92,7 @@ export default function CrearMesaAdminScreen() {
         error={errors.numero}
       />
 
-      <InputApp
+      <CustomInput
         placeholder="Capacidad (comensales)"
         value={values.capacidad}
         onChangeText={(text) => handleChange('capacidad', text)}
