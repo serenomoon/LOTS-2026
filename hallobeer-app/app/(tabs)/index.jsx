@@ -32,7 +32,14 @@ export default function HomeScreen() {
         onPress={() => router.push('/empleados/alta')}
       />
 
-      <CustomButton
+       <ButtonApp
+        textContent="➕ Alta de Plato"
+        containerClassName="bg-[#2b9e82] px-[30px] py-3 rounded-lg mb-4"
+        textClassName="text-white text-base font-bold"
+        onPress={() => router.push('/platos/alta')}
+      />
+
+      <ButtonApp
         textContent="Cerrar Sesión"
         variant="secondary"
         size="md"
