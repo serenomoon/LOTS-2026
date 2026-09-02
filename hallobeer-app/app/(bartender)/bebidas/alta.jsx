@@ -1,15 +1,164 @@
-import { View, Text } from 'react-native';
-import { TextApp } from '../../../components/text';
+import { useState } from "react";
+import { View, Text, Image, TouchableOpacity } from "react-native";
+import { useRouter } from "expo-router";
+import * as Haptics from "expo-haptics";
+import { CustomInput } from "../../../components/CustomInput";
+import { useModal } from "../../../components/modal";
+import { CameraGalleryModal } from "../../../components/CameraGalleryModal";
+import { registerPlato, checkPlatoExists } from "../../../services/productService";
+import { CustomButton } from "../../../components/CustomButton";
+import { FormScreen } from "../../../components/FormScreen";
+import { useForm } from "../../../hooks/useForm";
 
 export default function AltaBebidaScreen() {
-  return (
-    <View className="flex-1 bg-[#38055b] justify-center items-center p-5">
-      <TextApp className="text-2xl font-bold text-[#2b9e82]">
-        Alta de Bebida
-      </TextApp>
-      <TextApp className="text-white mt-4">
-        Aquí irá el formulario para dar de alta bebidas
-      </TextApp>
-    </View>
-  );
+    const { showAlert, ModalComponent } = useModal();
+    const [showCameraModal, setShowCameraModal] = useState(false);
+
+    const {
+        values,
+        errors,
+        loading,
+        handleChange,
+        handleSubmit,
+        setFieldValue
+    } = useForm({
+        initialValues: {
+            nombre: "",
+            descripcion: "",
+            tiempo: "",
+            precio: "",
+            fotos: []
+        },
+        validate: (values) => {
+            const errors = {};
+            if (!values.nombre) errors.nombre = "El nombre de la bebida es requerido";
+            if (!values.descripcion) errors.descripcion = "La descripción es requerida";
+            if (!values.tiempo) errors.tiempo = "El tiempo de elaboración es requerido";
+            if (!values.precio) errors.precio = "El precio es requerido";
+            if (values.fotos.length === 0) errors.fotos = "Debe agregar al menos una foto";
+            
+            return {
+                valid: Object.keys(errors).length === 0,
+                errors
+            };
+        },
+        onSubmit: async (values) => {
+            const exists = await checkPlatoExists(values.nombre);
+            if (exists) {
+                showAlert("Bebida Ya Registrada", "Ya existe una bebida con ese nombre.");
+                Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
+                return;
+            }
+
+            const res = await registerPlato({
+                nombre: values.nombre,
+                descripcion: values.descripcion,
+                tiempoElaboracion: values.tiempo,
+                precio: values.precio,
+                fotoUris: values.fotos
+            });
+
+            if (!res.ok) {
+                throw new Error(res.error || "Error al registrar bebida");
+            }
+            
+            showAlert("¡Éxito!", "Bebida registrada correctamente.");
+            Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+        }
+    });
+
+    const handlePictureTaken = (uri) => {
+        if (values.fotos.length >= 3) {
+            showAlert("Límite alcanzado", "Solo puedes subir hasta 3 fotos por bebida.");
+            return;
+        }
+        setFieldValue("fotos", [...values.fotos, uri]);
+        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+        setShowCameraModal(false);
+    };
+
+    const handleRemovePhoto = (index) => {
+        const newFotos = values.fotos.filter((_, i) => i !== index);
+        setFieldValue("fotos", newFotos);
+        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Light);
+    };
+
+    return (
+        <FormScreen
+            title="Agregar Nueva Bebida"
+            submitButtonText="Guardar Bebida"
+            loading={loading}
+            onSubmit={handleSubmit}
+        >
+            <CustomInput
+                label="Nombre del Trago"
+                icon="🍸"
+                placeholder="Ej: Mojito HalloBeer"
+                value={values.nombre}
+                onChangeText={(text) => handleChange("nombre", text)}
+                error={errors.nombre}
+            />
+            <CustomInput
+                label="Descripción"
+                icon="📝"
+                placeholder="Ingredientes y preparación"
+                value={values.descripcion}
+                onChangeText={(text) => handleChange("descripcion", text)}
+                multiline={true}
+                error={errors.descripcion}
+            />
+            <CustomInput
+                label="Tiempo de Elaboración"
+                icon="⏱️"
+                placeholder="Tiempo en minutos"
+                value={values.tiempo}
+                onChangeText={(text) => handleChange("tiempo", text)}
+                keyboardType="numeric"
+                error={errors.tiempo}
+            />
+            <CustomInput
+                label="Precio"
+                icon="💵"
+                placeholder="Precio en $"
+                value={values.precio}
+                onChangeText={(text) => handleChange("precio", text)}
+                keyboardType="numeric"
+                error={errors.precio}
+            />
+
+            <CustomButton
+                onPress={() => setShowCameraModal(true)}
+                icon="📷"
+                textContent={`Agregar Foto (${values.fotos.length}/3)`}
+                variant="secondary"
+                size="md"
+                containerClassName="mb-3 mt-2"
+                disabled={values.fotos.length >= 3}
+            />
+
+            <View className="flex-row justify-center gap-3 mb-4">
+                {values.fotos.map((foto, index) => (
+                    <View key={index} className="relative mt-2">
+                        <Image
+                            source={{ uri: foto }}
+                            className="w-24 h-24 rounded-lg border-2 border-secondary-500"
+                            resizeMode="cover"
+                        />
+                        <TouchableOpacity
+                            className="absolute -top-2 -right-2 bg-error w-7 h-7 rounded-full items-center justify-center shadow-sm border-2 border-primary-900"
+                            onPress={() => handleRemovePhoto(index)}
+                        >
+                            <Text className="text-white font-bold text-xs">X</Text>
+                        </TouchableOpacity>
+                    </View>
+                ))}
+            </View>
+
+            <CameraGalleryModal
+                visible={showCameraModal}
+                onClose={() => setShowCameraModal(false)}
+                onPictureTaken={handlePictureTaken}
+            />
+        </FormScreen>
+    );
 }

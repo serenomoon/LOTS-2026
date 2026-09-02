@@ -1,4 +1,3 @@
-// app/(tabs)/index.jsx
 import { View, ScrollView } from 'react-native';
 import { useRouter } from 'expo-router';
 import { CustomButton } from '../../components/CustomButton';
@@ -11,8 +10,6 @@ export default function HomeScreen() {
 
   // Definir menús según el rol
   const getMenus = () => {
-    console.log('Rol del usuario:', user?.rol); // Debug
-
     switch (user?.rol) {
       case 'admin':
         return [
@@ -25,9 +22,9 @@ export default function HomeScreen() {
 
       case 'supervisor':
         return [
-          { label: 'Alta de Empleado', icon: '👤', route: '/(dueño)/empleados/alta' },
-          { label: 'Lista de Empleados', icon: '👥', route: '/(dueño)/empleados' },
-          { label: 'Reportes', icon: '📊', route: '/(dueño)/reportes' },
+          { label: 'Alta de Empleado', icon: '👤', route: '/(admin)/empleados/alta' },
+          { label: 'Lista de Empleados', icon: '👥', route: '/(admin)/empleados' },
+          { label: 'Reportes', icon: '📊', route: '/(admin)/reportes' },
         ];
 
       case 'cocinero':
@@ -63,8 +60,6 @@ export default function HomeScreen() {
         ];
 
       default:
-        // Si no reconoce el rol, mostrar menú de cliente
-        console.warn('Rol no reconocido:', user?.rol);
         return [
           { label: 'Ver Menú', icon: '📋', route: '/(cliente)/menu' },
           { label: 'Mis Pedidos', icon: '🛒', route: '/(cliente)/pedidos' },
@@ -80,17 +75,13 @@ export default function HomeScreen() {
   };
 
   return (
-    <ScrollView className="flex-1 bg-[#38055b]">
+    <ScrollView className="flex-1 bg-background">
       <View className="flex-1 justify-center items-center p-5 min-h-[90%]">
-        <TextApp className="text-[28px] font-bold text-[#2b9e82] mb-2.5 text-center">
+        <TextApp className="text-3xl font-display text-accent-500 mb-1 text-center tracking-wide">
           ¡Bienvenido {user?.nombre || "Usuario"}!
         </TextApp>
 
-        <TextApp className="text-base text-[#2b9e82] mb-2">
-          Hallobeer 2026
-        </TextApp>
-
-        <TextApp className="text-sm text-[#ab57a8] mb-6">
+        <TextApp className="text-sm font-body font-semibold text-bone-300 mb-6">
           Rol: {roleLabel || 'Sin rol'} ({user?.rol || 'Sin rol'})
         </TextApp>
 
@@ -101,14 +92,14 @@ export default function HomeScreen() {
             icon={menu.icon}
             variant="primary"
             size="md"
-            containerClassName="px-[30px] mb-4 w-full"
+            containerClassName="px-[30px] mb-3 w-full"
             onPress={() => router.push(menu.route)}
           />
         ))}
 
         <CustomButton
           textContent="Cerrar Sesión"
-          variant="secondary"
+          variant="outline"
           size="md"
           containerClassName="px-[30px] mt-4"
           onPress={handleLogout}

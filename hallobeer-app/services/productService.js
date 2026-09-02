@@ -2,7 +2,7 @@ import { supabase } from "../lib/supabase";
 import { uploadPlatoPhoto } from "./storageService"; 
 
 
-export const checkPlatoExists = async (nombre) => {
+export const checkProductExists = async (nombre) => {
     try {
         const { data, error } = await supabase
             .from("productos")
@@ -19,16 +19,20 @@ export const checkPlatoExists = async (nombre) => {
     }
 };
 
-export const registerPlato = async (platoData) => {
+export const registerProduct = async (productData) => {
     try {
-        const { nombre, descripcion, tiempo, precio, fotos } = platoData;
+        const nombre = productData.nombre;
+        const descripcion = productData.descripcion;
+        const tiempo = productData.tiempo || productData.tiempoElaboracion;
+        const precio = productData.precio;
+        const fotos = productData.fotos || productData.fotoUris;
 
         if (!nombre || !descripcion || !tiempo || !precio || !fotos) {
             throw new Error("Todos los campos son obligatorios");
         }
 
-        if (fotos.length !== 3) {
-            throw new Error("Se requieren exactamente 3 fotos");
+        if (fotos.length === 0) {
+            throw new Error("Se requiere al menos 1 foto del producto");
         }
 
         const uploadPromises = fotos.map((fotoUri, index) => 
@@ -50,7 +54,7 @@ export const registerPlato = async (platoData) => {
             tiempo_estimado: parseInt(tiempo),
             precio: parseFloat(precio),
             imagenes: fotosUrls,
-            tipo: "plato" || "bebida"
+            tipo: "plato" || "bebida" // Arreglar esto según rol (cocinero = plato, cantinero = bebida)
         });
 
         if (insertError) {
@@ -63,3 +67,7 @@ export const registerPlato = async (platoData) => {
         return { ok: false, error: error.message };
     }
 };
+
+// Aliases para retrocompatibilidad
+export const checkPlatoExists = checkProductExists;
+export const registerPlato = registerProduct;
