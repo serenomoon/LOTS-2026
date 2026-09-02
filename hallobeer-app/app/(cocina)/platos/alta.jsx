@@ -11,7 +11,7 @@ import { FormScreen } from "../../../components/FormScreen";
 import { useForm } from "../../../hooks/useForm";
 
 export default function AltaPlatoScreen() {
-    const { showAlert } = useModal();
+    const { showAlert, showSuccess, showWarning, ModalComponent } = useModal();
     const [showCameraModal, setShowCameraModal] = useState(false);
 
     const {
@@ -62,14 +62,14 @@ export default function AltaPlatoScreen() {
                 throw new Error(res.error || "Error al registrar plato");
             }
             
-            showAlert("¡Éxito!", "Plato registrado correctamente en el menú.");
+            showSuccess("¡Éxito!", "Plato registrado correctamente en el menú.");
             Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
         }
     });
 
     const handlePictureTaken = (uri) => {
         if (values.fotos.length >= 3) {
-            showAlert("Límite alcanzado", "Solo puedes subir hasta 3 fotos por plato.");
+            showWarning("Límite alcanzado", "Solo puedes subir hasta 3 fotos por plato.");
             return;
         }
         setFieldValue("fotos", [...values.fotos, uri]);
@@ -158,6 +158,8 @@ export default function AltaPlatoScreen() {
                 onClose={() => setShowCameraModal(false)}
                 onPictureTaken={handlePictureTaken}
             />
+
+            <ModalComponent />
         </FormScreen>
     );
 }

@@ -11,7 +11,7 @@ import { FormScreen } from "../../../components/FormScreen";
 import { useForm } from "../../../hooks/useForm";
 
 export default function AltaBebidaScreen() {
-    const { showAlert, ModalComponent } = useModal();
+    const { showAlert, showSuccess, showWarning, ModalComponent } = useModal();
     const [showCameraModal, setShowCameraModal] = useState(false);
 
     const {
@@ -62,14 +62,14 @@ export default function AltaBebidaScreen() {
                 throw new Error(res.error || "Error al registrar bebida");
             }
             
-            showAlert("¡Éxito!", "Bebida registrada correctamente.");
+            showSuccess("¡Éxito!", "Bebida registrada correctamente.");
             Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
         }
     });
 
     const handlePictureTaken = (uri) => {
         if (values.fotos.length >= 3) {
-            showAlert("Límite alcanzado", "Solo puedes subir hasta 3 fotos por bebida.");
+            showWarning("Límite alcanzado", "Solo puedes subir hasta 3 fotos por bebida.");
             return;
         }
         setFieldValue("fotos", [...values.fotos, uri]);
@@ -159,6 +159,8 @@ export default function AltaBebidaScreen() {
                 onClose={() => setShowCameraModal(false)}
                 onPictureTaken={handlePictureTaken}
             />
+
+            <ModalComponent />
         </FormScreen>
     );
 }
