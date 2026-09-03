@@ -26,6 +26,7 @@ export const registerProduct = async (productData) => {
         const tiempo = productData.tiempo || productData.tiempoElaboracion;
         const precio = productData.precio;
         const fotos = productData.fotos || productData.fotoUris;
+        const tipo = productData.tipo || "plato";
 
         if (!nombre || !descripcion || !tiempo || !precio || !fotos) {
             throw new Error("Todos los campos son obligatorios");
@@ -54,7 +55,7 @@ export const registerProduct = async (productData) => {
             tiempo_estimado: parseInt(tiempo),
             precio: parseFloat(precio),
             imagenes: fotosUrls,
-            tipo: "plato" || "bebida" // Arreglar esto según rol (cocinero = plato, cantinero = bebida)
+            tipo: tipo
         });
 
         if (insertError) {
