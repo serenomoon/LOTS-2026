@@ -2,12 +2,14 @@ import { useState } from "react";
 import { View, Text, Image, TouchableOpacity } from "react-native";
 import { useRouter } from "expo-router";
 import * as Haptics from "expo-haptics";
-import { CustomInput } from "../../../components/CustomInput";
-import { useModal } from "../../../components/modal";
-import { CameraGalleryModal } from "../../../components/CameraGalleryModal";
-import { registerPlato, checkPlatoExists } from "../../../services/productService";
-import { CustomButton } from "../../../components/CustomButton";
-import { FormScreen } from "../../../components/FormScreen";
+import { 
+    CustomInput, 
+    useModal, 
+    CameraGalleryModal, 
+    CustomButton, 
+    FormScreen 
+} from "../../../components";
+import { registerPlato, checkPlatoExists } from "../../../services";
 import { useForm } from "../../../hooks/useForm";
 
 export default function AltaBebidaScreen() {

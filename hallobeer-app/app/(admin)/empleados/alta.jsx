@@ -2,16 +2,18 @@
 import { useState } from "react";
 import { Image, Text } from "react-native";
 import * as Haptics from "expo-haptics";
-import { RoleSelector } from "../../../components/RoleSelector";
-import { QrScannerModal } from "../../../components/QrScannerModal";
-import { CameraCaptureModal } from "../../../components/CameraCaptureModal";
-import { CustomInput } from "../../../components/CustomInput";
-import { CustomButton } from "../../../components/CustomButton";
-import { useModal } from "../../../components/modal";
-import { FormScreen } from "../../../components/FormScreen";
+import { 
+    RoleSelector, 
+    QrScannerModal, 
+    CameraCaptureModal, 
+    CustomInput, 
+    CustomButton, 
+    useModal, 
+    FormScreen 
+} from "../../../components";
 import { useForm } from "../../../hooks/useForm";
 import { parsearDNI } from "../../../utils/dniParser";
-import { registerEmployee } from "../../../services/employeeService";
+import { registerEmployee } from "../../../services";
 
 export default function AltaEmpleadoScreen() {
     const { showAlert, showSuccess, ModalComponent } = useModal();

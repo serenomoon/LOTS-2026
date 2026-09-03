@@ -1,14 +1,16 @@
 import { useState } from 'react';
 import { View, Text, TouchableOpacity, Image } from 'react-native';
 import { useRouter } from 'expo-router';
-import { CustomButton } from '../../../components/CustomButton';
-import { useModal } from '../../../components/modal';
-import { CameraGalleryModal } from '../../../components/CameraGalleryModal';
-import { FormScreen } from '../../../components/FormScreen';
+import { 
+  CustomButton, 
+  useModal, 
+  CameraGalleryModal, 
+  FormScreen, 
+  CustomInput 
+} from '../../../components';
 import { useForm } from '../../../hooks/useForm';
-import { mesaService } from '../../../services/mesaService';
+import { mesaService } from '../../../services';
 import * as Haptics from 'expo-haptics';
-import { CustomInput } from '../../../components/CustomInput';
 
 const TIPOS_MESA = [
   { id: 'vip', label: 'VIP', icon: '⭐' },

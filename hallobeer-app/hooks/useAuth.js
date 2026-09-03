@@ -3,8 +3,12 @@ import { useState, useEffect, createContext, useContext } from "react";
 import { useRouter } from "expo-router";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { supabase } from "../lib/supabase";
-import { registerForPushNotificationsAsync, unregisterPushTokenAsync } from "../services/pushService";
-import { subscribeToRealtimeNotifications } from '../services/realtimeService'; import * as Haptics from 'expo-haptics';
+import { 
+  registerForPushNotificationsAsync, 
+  unregisterPushTokenAsync, 
+  subscribeToRealtimeNotifications 
+} from "../services";
+import * as Haptics from 'expo-haptics';
 
 const ROLES_CONFIG = {
   dueño: {
