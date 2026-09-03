@@ -1,9 +1,6 @@
 import { View, ScrollView, TouchableOpacity } from 'react-native';
 import { useRouter } from 'expo-router';
-import { TextApp } from '../../components/text';
-import { CustomButton } from '../../components/CustomButton';
-import { CustomInput } from '../../components/CustomInput';
-import { useModal } from '../../components/modal';
+import { TextApp, CustomButton, CustomInput, useModal } from '@/components';
 import * as Notifications from 'expo-notifications';
 
 const TestScreen = () => {

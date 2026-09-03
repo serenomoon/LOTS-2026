@@ -10,10 +10,10 @@ import {
     CustomButton, 
     useModal, 
     FormScreen 
-} from "../../../components";
-import { useForm } from "../../../hooks/useForm";
-import { parsearDNI } from "../../../utils/dniParser";
-import { registerEmployee } from "../../../services";
+} from "@/components";
+import { useForm } from "@/hooks";
+import { parsearDNI } from "@/utils";
+import { registerEmployee } from "@/services";
 
 export default function AltaEmpleadoScreen() {
     const { showAlert, showSuccess, ModalComponent } = useModal();

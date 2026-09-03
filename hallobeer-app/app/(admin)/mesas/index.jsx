@@ -1,10 +1,8 @@
 import { useState, useEffect } from 'react';
 import { View, Text, ScrollView, TouchableOpacity, RefreshControl, Image } from 'react-native';
 import { useRouter } from 'expo-router';
-import { TextApp } from '../../../components/text';
-import { CustomButton } from '../../../components/CustomButton';
-import { useModal } from '../../../components/modal';
-import { mesaService } from '../../../services/mesaService';
+import { TextApp, CustomButton, useModal } from '@/components';
+import { mesaService } from '@/services';
 import * as Haptics from 'expo-haptics';
 
 export default function MesasAdminScreen() {

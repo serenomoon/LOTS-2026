@@ -7,9 +7,9 @@ import {
   CameraGalleryModal, 
   FormScreen, 
   CustomInput 
-} from '../../../components';
-import { useForm } from '../../../hooks/useForm';
-import { mesaService } from '../../../services';
+} from '@/components';
+import { useForm } from '@/hooks';
+import { mesaService } from '@/services';
 import * as Haptics from 'expo-haptics';
 
 const TIPOS_MESA = [

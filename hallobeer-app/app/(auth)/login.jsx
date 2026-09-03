@@ -9,12 +9,9 @@ import {
   TouchableOpacity,
 } from 'react-native';
 import { useRouter } from 'expo-router';
-import { CustomButton } from '../../components/CustomButton';
-import { CustomInput } from '../../components/CustomInput';
-import { TextApp } from '../../components/text';
+import { CustomButton, CustomInput, TextApp, useModal } from '@/components';
+import { useAuth } from '@/hooks';
 import { useFonts, Creepster_400Regular } from '@expo-google-fonts/creepster';
-import { useModal } from '../../components/modal';
-import { useAuth } from '../../hooks/useAuth';
 
 export default function LoginScreen() {
   const [fontsLoaded] = useFonts({
