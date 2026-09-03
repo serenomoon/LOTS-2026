@@ -4,6 +4,7 @@ import { TextApp } from '../../components/text';
 import { CustomButton } from '../../components/CustomButton';
 import { CustomInput } from '../../components/CustomInput';
 import { useModal } from '../../components/modal';
+import * as Notifications from 'expo-notifications';
 
 const TestScreen = () => {
     const router = useRouter();
@@ -55,9 +56,24 @@ const TestScreen = () => {
         );
     };
 
+    const handleTestNotification = async () => {
+        try {
+            await Notifications.scheduleNotificationAsync({
+                content: {
+                    title: '🍺 ¡HalloBeer Alerta!',
+                    body: 'El pedido de la Mesa #4 está listo para servir 🍔',
+                    sound: true,
+                },
+                trigger: null,
+            });
+        } catch (error) {
+            showAlert('Error', 'No se pudo emitir la notificación local.');
+        }
+    };
+
     return (
         <ScrollView className="flex-1 bg-background px-5 py-8" contentContainerStyle={{ paddingBottom: 60 }}>
-            <TouchableOpacity onPress={() => router.back()} className="mb-4 mt-2">
+            <TouchableOpacity onPress={() => router.replace('/(auth)/login')} className="mb-4 mt-2">
                 <TextApp className="text-accent-500 text-base font-bold">← Volver al Login</TextApp>
             </TouchableOpacity>
 
@@ -65,12 +81,26 @@ const TestScreen = () => {
                 Showcase de Componentes
             </TextApp>
             <TextApp className="text-sm font-body text-bone-300 text-center mb-8">
-                Prueba interactiva de Modales, Inputs y Botones según la guía de estilo
+                Prueba interactiva de Modales, Inputs y Notificaciones según la guía de estilo
             </TextApp>
+
+            {/* SECCIÓN NOTIFICACIONES */}
+            <TextApp className="text-xs uppercase font-bold text-secondary-300 mb-3 tracking-wider border-l-2 border-accent-500 pl-2">
+                1. Notificaciones del Sistema (Nativas)
+            </TextApp>
+
+            <View className="mb-8">
+                <CustomButton
+                    textContent="🔔 Probá Notificación Nativa (Sonido + Banner)"
+                    variant="purple"
+                    size="md"
+                    onPress={handleTestNotification}
+                />
+            </View>
 
             {/* SECCIÓN MODALES */}
             <TextApp className="text-xs uppercase font-bold text-secondary-300 mb-3 tracking-wider border-l-2 border-accent-500 pl-2">
-                1. Modales de Sistema & Feedback
+                2. Modales de Sistema & Feedback
             </TextApp>
 
             <View className="gap-3 mb-8">
@@ -108,7 +138,7 @@ const TestScreen = () => {
 
             {/* SECCIÓN INPUTS */}
             <TextApp className="text-xs uppercase font-bold text-secondary-300 mb-3 tracking-wider border-l-2 border-accent-500 pl-2">
-                2. Muestra de CustomInput
+                3. Muestra de CustomInput
             </TextApp>
 
             <CustomInput

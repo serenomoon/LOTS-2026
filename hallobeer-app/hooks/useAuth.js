@@ -3,6 +3,7 @@ import { useState, useEffect, createContext, useContext } from "react";
 import { useRouter } from "expo-router";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { supabase } from "../lib/supabase";
+import { registerForPushNotificationsAsync, unregisterPushTokenAsync } from "../services/pushService";
 
 const ROLES_CONFIG = {
   dueño: {
@@ -185,6 +186,12 @@ export function AuthProvider({ children }) {
 
       console.log('UserData cargado:', userData);
 
+      //Registrar Notificación Push en Supabase
+      const pushToken = await registerForPushNotificationsAsync(supabaseUser.id);
+      if (pushToken) {
+        await AsyncStorage.setItem('push_token', pushToken);
+      }
+
       setUser(userData);
       await AsyncStorage.setItem('user', JSON.stringify(userData));
       return userData;
@@ -221,6 +228,12 @@ export function AuthProvider({ children }) {
   const logout = async () => {
     setLoading(true);
     try {
+      // Limpiar Notificación Push en Supabase al cerrar sesión
+      const storedToken = await AsyncStorage.getItem('push_token');
+      if (storedToken) {
+        await unregisterPushTokenAsync(storedToken);
+        await AsyncStorage.removeItem('push_token');
+      }
       await supabase.auth.signOut();
       setUser(null);
       await AsyncStorage.removeItem('user');
