@@ -4,6 +4,7 @@ import { useRouter } from "expo-router";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { supabase } from "../lib/supabase";
 import { registerForPushNotificationsAsync, unregisterPushTokenAsync } from "../services/pushService";
+import { subscribeToRealtimeNotifications } from '../services/realtimeService'; import * as Haptics from 'expo-haptics';
 
 const ROLES_CONFIG = {
   dueño: {
@@ -56,6 +57,27 @@ export function AuthProvider({ children }) {
 
     return () => subscription.unsubscribe();
   }, []);
+
+  // Escuchar notificaciones en tiempo real cuando el usuario está activo
+  useEffect(() => {
+    if (!user) return;
+
+    //Guardar la funcion que cierra el canal de websockets
+    const unsubscribeRealtime = subscribeToRealtimeNotifications(user, async ({ title, message, type }) => {
+      console.log(`🔔 [REALTIME IN-APP] ${title}: ${message}`);
+
+      // 1. Vibración física con Haptics
+      try {
+        await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      } catch (hapticErr) {
+        console.log('Haptics no disponible en este dispositivo');
+      }
+    });
+
+    return () => {
+      if (unsubscribeRealtime) unsubscribeRealtime();
+    };
+  }, [user]);
 
   const checkSession = async () => {
     try {
