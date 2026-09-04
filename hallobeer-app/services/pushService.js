@@ -33,14 +33,18 @@ import { supabase } from '../lib/supabase';
 import Constants from 'expo-constants';
 
 // Configurar comportamiento de notificaciones en primer plano (Foreground)
-Notifications.setNotificationHandler({
-    handleNotification: async () => ({
-        shouldShowBanner: true,
-        shouldShowList: true,
-        shouldPlaySound: true,
-        shouldSetBadge: false,
-    }),
-});
+try {
+    Notifications.setNotificationHandler({
+        handleNotification: async () => ({
+            shouldShowBanner: true,
+            shouldShowList: true,
+            shouldPlaySound: true,
+            shouldSetBadge: false,
+        }),
+    });
+} catch (e) {
+    console.warn('Notifications.setNotificationHandler no soportado en Expo Go:', e.message);
+}
 
 
 export const registerForPushNotificationsAsync = async (userId, isAnon = false) => {
@@ -50,29 +54,33 @@ export const registerForPushNotificationsAsync = async (userId, isAnon = false) 
         return null
     }
 
-    //Si el SO es android se fija el canal default
-    if (Platform.OS === 'android') {
-        await Notifications.setNotificationChannelAsync('default', {
-            name: 'default',
-            importance: Notifications.AndroidImportance.MAX,
-            vibrationPattern: [0, 250, 250, 250],
-        });
-    }
+    try {
+        //Si el SO es android se fija el canal default
+        if (Platform.OS === 'android') {
+            await Notifications.setNotificationChannelAsync('default', {
+                name: 'default',
+                importance: Notifications.AndroidImportance.MAX,
+                vibrationPattern: [0, 250, 250, 250],
+            });
+        }
 
-    //Obtener el estado actual de los permisos
-    const { status: existingStatus } = await Notifications.getPermissionsAsync();
-    let finalStatus = existingStatus;
+        //Obtener el estado actual de los permisos
+        const { status: existingStatus } = await Notifications.getPermissionsAsync();
+        let finalStatus = existingStatus;
 
-    //Pedir permisos si todavía no los otorgó
-    if (existingStatus !== 'granted') {
-        const { status } = await Notifications.requestPermissionsAsync();
-        finalStatus = status;
-    }
+        //Pedir permisos si todavía no los otorgó
+        if (existingStatus !== 'granted') {
+            const { status } = await Notifications.requestPermissionsAsync();
+            finalStatus = status;
+        }
 
-    //Verificar si rechazó los permisos
-    if (finalStatus !== 'granted') {
-        console.log('No se concedieron los permisos para notificaciones push');
-        return null;
+        //Verificar si rechazó los permisos
+        if (finalStatus !== 'granted') {
+            console.log('No se concedieron los permisos para notificaciones push');
+            return null;
+        }
+    } catch (permErr) {
+        console.warn('Permisos de notificaciones no disponibles en Expo Go (SDK 53+):', permErr.message);
     }
 
     //Obtener el token del dispositivo, asignado por Google o Apple (Expo)

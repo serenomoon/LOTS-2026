@@ -1,6 +1,6 @@
 // components/modal.jsx
 import { Modal, View, TouchableOpacity, Text } from "react-native";
-import { useState } from 'react';
+import { useState, useRef, useCallback } from 'react';
 import { CustomButton } from "./CustomButton";
 
 export const ModalApp = ({
@@ -20,6 +20,7 @@ export const ModalApp = ({
   onCancel,
   onClose,
 }) => {
+
   const handleResult = (result) => {
     switch (result) {
       case 'accept':
@@ -34,11 +35,13 @@ export const ModalApp = ({
     }
   };
 
+
+
   const defaultIcon = icon || (
     type === 'alert' ? '🚨' :
-    type === 'success' ? '✅' :
-    type === 'warning' ? '⚠️' :
-    type === 'confirm' ? '❓' : 'ℹ️'
+      type === 'success' ? '✅' :
+        type === 'warning' ? '⚠️' :
+          type === 'confirm' ? '❓' : 'ℹ️'
   );
 
   return (
@@ -50,15 +53,15 @@ export const ModalApp = ({
         if (dismissible) handleResult('close');
       }}
     >
-      <TouchableOpacity 
+      <TouchableOpacity
         className="flex-1 justify-center items-center bg-black/75 px-5"
-        activeOpacity={1} 
+        activeOpacity={1}
         onPress={() => {
           if (dismissible) handleResult('close');
         }}
       >
-        <TouchableOpacity 
-          activeOpacity={1} 
+        <TouchableOpacity
+          activeOpacity={1}
           className="bg-primary-700 border border-primary-400 w-full max-w-sm rounded-2xl p-6 items-center shadow-2xl"
         >
           {defaultIcon && (
@@ -72,7 +75,7 @@ export const ModalApp = ({
               {title}
             </Text>
           )}
-          
+
           {texto && (
             <Text className="text-center font-body text-bone-200 text-sm mb-6 leading-relaxed">
               {texto}
@@ -89,7 +92,7 @@ export const ModalApp = ({
                 onPress={() => handleResult('cancel')}
               />
             )}
-            
+
             {(showAcceptButton || !showCancelButton) && (
               <CustomButton
                 textContent={acceptText}
@@ -108,6 +111,7 @@ export const ModalApp = ({
 
 // Hook personalizado para alertas y diálogos
 export const useModal = () => {
+  const modalIdRef = useRef(0);
   const [modalProps, setModalProps] = useState({
     visible: false,
     title: '',
@@ -125,6 +129,14 @@ export const useModal = () => {
     onCancel: null,
   });
 
+  const modalPropsRef = useRef(modalProps);
+  modalPropsRef.current = modalProps;
+
+  const openModal = (props) => {
+    modalIdRef.current += 1;
+    setModalProps({ visible: true, ...props });
+  };
+
   const showAlert = (title, texto, options = {}) => {
     const isFn = typeof options === 'function';
     const onAccept = isFn ? options : options.onAccept;
@@ -132,8 +144,7 @@ export const useModal = () => {
     const icon = (!isFn && options.icon) || '🚨';
     const dismissible = (!isFn && options.dismissible !== undefined) ? options.dismissible : true;
 
-    setModalProps({
-      visible: true,
+    openModal({
       title,
       texto,
       icon,
@@ -155,8 +166,7 @@ export const useModal = () => {
     const icon = (!isFn && options.icon) || '✅';
     const dismissible = (!isFn && options.dismissible !== undefined) ? options.dismissible : true;
 
-    setModalProps({
-      visible: true,
+    openModal({
       title,
       texto,
       icon,
@@ -178,8 +188,7 @@ export const useModal = () => {
     const icon = (!isFn && options.icon) || '⚠️';
     const dismissible = (!isFn && options.dismissible !== undefined) ? options.dismissible : true;
 
-    setModalProps({
-      visible: true,
+    openModal({
       title,
       texto,
       icon,
@@ -205,8 +214,7 @@ export const useModal = () => {
     const icon = options.icon || '❓';
     const dismissible = options.dismissible !== undefined ? options.dismissible : false;
 
-    setModalProps({
-      visible: true,
+    openModal({
       title,
       texto,
       icon,
@@ -227,24 +235,30 @@ export const useModal = () => {
     setModalProps(prev => ({ ...prev, visible: false }));
   };
 
-  const handleResult = (result) => {
-    if (result === 'accept' && modalProps.onAccept) {
-      modalProps.onAccept();
+  const handleResult = async (result) => {
+    const currentId = modalIdRef.current;
+    const acceptFn = modalPropsRef.current.onAccept;
+    const cancelFn = modalPropsRef.current.onCancel;
+
+    const targetFn = result === 'accept' ? acceptFn : cancelFn;
+
+    if (targetFn) {
+      await targetFn();
     }
-    if (result === 'cancel' && modalProps.onCancel) {
-      modalProps.onCancel();
+
+    if (modalIdRef.current === currentId) {
+      hideModal();
     }
-    hideModal();
   };
 
-  const ModalComponent = () => (
+  const ModalComponent = useCallback(() => (
     <ModalApp
-      {...modalProps}
+      {...modalPropsRef.current}
       onAccept={() => handleResult('accept')}
       onCancel={() => handleResult('cancel')}
       onClose={hideModal}
     />
-  );
+  ), []);
 
   return {
     showAlert,
