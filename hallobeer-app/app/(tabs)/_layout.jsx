@@ -1,7 +1,7 @@
-// app/(tabs)/_layout.jsx
 import { Tabs } from 'expo-router';
-import { useAuth } from '../../hooks/useAuth';
 import { Ionicons } from '@expo/vector-icons';
+import crearTab from '@/utils/crearTab';
+import { useAuth } from '@/hooks';
 
 export default function TabsLayout() {
   const { user } = useAuth();
@@ -9,101 +9,91 @@ export default function TabsLayout() {
   // Definir qué tabs mostrar según el rol
   const getTabs = () => {
     const tabs = [
-      // Tab de Inicio - SIEMPRE visible
-      {
+
+      crearTab({
+        user: user,
         name: 'index',
-        options: {
-          title: 'Inicio',
-          tabBarIcon: ({ color, size }) => (
-            <Ionicons name="home" size={size} color={color} />
-          ),
-        }
-      }
+        rol: ['admin', 'supervisor', 'mozo', 'metre', 'cliente', 'bartender', 'cocinero'],
+        titulo: 'Inicio',
+        icono: (color, size) => <Ionicons name="home" size={size} color={color} />
+      }),
+
+      crearTab({
+        user: user,
+        name: '(admin)',
+        rol: 'admin',
+        titulo: 'Admin',
+        icono: (color, size) => <Ionicons name="settings" size={size} color={color} />
+      }),
+
+      crearTab({
+        user: user,
+        name: '(cocina)',
+        rol: 'cocinero',
+        titulo: 'Cocina',
+        icono: (color, size) => <Ionicons name="restaurant" size={size} color={color} />
+      }),
+
+      crearTab({
+        user: user,
+        name: '(bartender)',
+        rol: 'bartender',
+        titulo: 'Barra',
+        icono: (color, size) => <Ionicons name="beer" size={size} color={color} />
+      }),
+
+      crearTab({
+        user: user,
+        name: '(mozo)',
+        rol: 'mozo',
+        titulo: 'Mesas',
+        icono: (color, size) => <Ionicons name="people" size={size} color={color} />
+      }),
+
+      crearTab({
+        user: user,
+        name: '(metre)',
+        rol: ['admin', 'metre'],
+        titulo: 'Mesas',
+        icono: (color, size) => <Ionicons name="grid" size={size} color={color} />
+      }),
+
+      crearTab({
+        user: user,
+        name: '(cliente)',
+        rol: 'cliente',
+        titulo: 'Menú',
+        icono: (color, size) => <Ionicons name="menu" size={size} color={color} />
+      }),
+
+      crearTab({
+        user: user,
+        name: '(supervisor)',
+        rol: 'supervisor',
+        titulo: 'Supervisar',
+        icono: (color, size) => <Ionicons name="person" size={size} color={color} />
+      }),
+
+      crearTab({
+        user: user,
+        name: '(compartido)',
+        rol: ['admin', 'supervisor', 'mozo', 'metre', 'cliente', 'bartender'],
+        titulo: 'Notificaciones',
+        icono: (color, size) => <Ionicons name="book" size={size} color={color} />
+      }),
+
+      crearTab({
+        user: user,
+        name: 'perfil',
+        rol: ['admin', 'supervisor', 'mozo', 'metre', 'cliente', 'bartender', 'cocinero'],
+        titulo: 'Perfil',
+        icono: (color, size) => <Ionicons name="person" size={size} color={color} />
+      }),
+
     ];
 
-    // Según el rol, agregar tabs
-    if (user?.rol === 'admin' || user?.rol === 'supervisor') {
-      tabs.push({
-        name: '(admin)',
-        options: {
-          title: 'Admin',
-          tabBarIcon: ({ color, size }) => (
-            <Ionicons name="settings" size={size} color={color} />
-          ),
-        }
-      });
-    }
 
-    if (user?.rol === 'admin' || user?.rol === 'cocinero') {
-      tabs.push({
-        name: '(cocina)',
-        options: {
-          title: 'Cocina',
-          tabBarIcon: ({ color, size }) => (
-            <Ionicons name="restaurant" size={size} color={color} />
-          ),
-        }
-      });
-    }
 
-    if (user?.rol === 'admin' || user?.rol === 'bartender') {
-      tabs.push({
-        name: '(bartender)',
-        options: {
-          title: 'Barra',
-          tabBarIcon: ({ color, size }) => (
-            <Ionicons name="beer" size={size} color={color} />
-          ),
-        }
-      });
-    }
-
-    if (user?.rol === 'mozo') {
-      tabs.push({
-        name: '(mozo)',
-        options: {
-          title: 'Mesas',
-          tabBarIcon: ({ color, size }) => (
-            <Ionicons name="people" size={size} color={color} />
-          ),
-        }
-      });
-    }
-
-    if (user?.rol === 'metre') {
-      tabs.push({
-        name: '(metre)',
-        options: {
-          title: 'Mesas',
-          tabBarIcon: ({ color, size }) => (
-            <Ionicons name="grid" size={size} color={color} />
-          ),
-        }
-      });
-    }
-
-    if (user?.rol === 'cliente') {
-      tabs.push({
-        name: '(cliente)',
-        options: {
-          title: 'Menú',
-          tabBarIcon: ({ color, size }) => (
-            <Ionicons name="menu" size={size} color={color} />
-          ),
-        }
-      });
-    }
-
-    // Perfil - SIEMPRE visible
-    tabs.push({
-      name: 'perfil',
-      options: {
-        title: 'Perfil',
-        tabBarIcon: ({ color, size }) => (
-          <Ionicons name="person" size={size} color={color} />
-        ),
-      }
-    });
 
     return tabs;
   };

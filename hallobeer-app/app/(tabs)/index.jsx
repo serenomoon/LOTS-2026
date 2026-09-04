@@ -13,56 +13,56 @@ export default function HomeScreen() {
     switch (user?.rol) {
       case 'admin':
         return [
-          { label: 'Alta de Empleado', icon: '👤', route: '/(admin)/empleados/alta' },
-          { label: 'Lista de Empleados', icon: '👥', route: '/(admin)/empleados' },
-          { label: 'Estadisticas', icon: '📊', route: '/(admin)/estadisticas' },
-          { label: 'Gestionar Mesas', icon: '🪑', route: '/(admin)/mesas' },
-          { label: 'Ajustes', icon: '⚙️', route: '/(admin)/ajustes' },
+          // { label: 'Alta de Empleado', icon: '👤', route: '/(admin)/empleados/alta' },
+          // { label: 'Lista de Empleados', icon: '👥', route: '/(admin)/empleados' },
+          // { label: 'Estadisticas', icon: '📊', route: '/(admin)/estadisticas' },
+          // { label: 'Gestionar Mesas', icon: '🪑', route: '/(admin)/mesas' },
+          // { label: 'Ajustes', icon: '⚙️', route: '/(admin)/ajustes' },
         ];
 
       case 'supervisor':
         return [
-          { label: 'Alta de Empleado', icon: '👤', route: '/(admin)/empleados/alta' },
-          { label: 'Lista de Empleados', icon: '👥', route: '/(admin)/empleados' },
-          { label: 'Reportes', icon: '📊', route: '/(admin)/reportes' },
+          // { label: 'Alta de Empleado', icon: '👤', route: '/(admin)/empleados/alta' },
+          // { label: 'Lista de Empleados', icon: '👥', route: '/(admin)/empleados' },
+          // { label: 'Reportes', icon: '📊', route: '/(admin)/reportes' },
         ];
 
       case 'cocinero':
         return [
-          { label: 'Alta de Plato', icon: '🍽️', route: '/(cocina)/platos/alta' },
-          { label: 'Lista de Platos', icon: '📋', route: '/(cocina)/platos' },
-          { label: 'Ver Pedidos', icon: '📝', route: '/(cocina)/pedidos' },
+          // { label: 'Alta de Plato', icon: '🍽️', route: '/(cocina)/platos/alta' },
+          // { label: 'Lista de Platos', icon: '📋', route: '/(cocina)/platos' },
+          // { label: 'Ver Pedidos', icon: '📝', route: '/(cocina)/pedidos' },
         ];
 
       case 'bartender':
         return [
-          { label: 'Alta de Bebida', icon: '🍺', route: '/(bartender)/bebidas/alta' },
-          { label: 'Lista de Bebidas', icon: '📋', route: '/(bartender)/bebidas' },
-          { label: 'Ver Pedidos', icon: '📝', route: '/(bartender)/pedidos' },
+          // { label: 'Alta de Bebida', icon: '🍺', route: '/(bartender)/bebidas/alta' },
+          // { label: 'Lista de Bebidas', icon: '📋', route: '/(bartender)/bebidas' },
+          // { label: 'Ver Pedidos', icon: '📝', route: '/(bartender)/pedidos' },
         ];
 
       case 'mozo':
         return [
-          { label: 'Ver Mesas', icon: '🪑', route: '/(mozo)/mesas' },
-          { label: 'Tomar Pedido', icon: '📝', route: '/(mozo)/pedidos' },
+          // { label: 'Ver Mesas', icon: '🪑', route: '/(mozo)/mesas' },
+          // { label: 'Tomar Pedido', icon: '📝', route: '/(mozo)/pedidos' },
         ];
 
       case 'metre':
         return [
-          { label: 'Gestionar Mesas', icon: '🪑', route: '/(metre)/mesas' },
-          { label: 'Ver Pedidos', icon: '📝', route: '/(metre)/pedidos' },
+          // { label: 'Gestionar Mesas', icon: '🪑', route: '/(metre)/mesas' },
+          // { label: 'Ver Pedidos', icon: '📝', route: '/(metre)/pedidos' },
         ];
 
       case 'cliente':
         return [
-          { label: 'Ver Menú', icon: '📋', route: '/(cliente)/menu' },
-          { label: 'Mis Pedidos', icon: '🛒', route: '/(cliente)/pedidos' },
+          // { label: 'Ver Menú', icon: '📋', route: '/(cliente)/menu' },
+          // { label: 'Mis Pedidos', icon: '🛒', route: '/(cliente)/pedidos' },
         ];
 
       default:
         return [
-          { label: 'Ver Menú', icon: '📋', route: '/(cliente)/menu' },
-          { label: 'Mis Pedidos', icon: '🛒', route: '/(cliente)/pedidos' },
+          // { label: 'Ver Menú', icon: '📋', route: '/(cliente)/menu' },
+          // { label: 'Mis Pedidos', icon: '🛒', route: '/(cliente)/pedidos' },
         ];
     }
   };

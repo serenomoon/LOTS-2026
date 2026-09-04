@@ -1,4 +1,3 @@
-// app/(tabs)/perfil.jsx
 import { View, Text, TouchableOpacity } from 'react-native';
 import { useRouter } from 'expo-router';
 import { TextApp } from '../../components/text';
