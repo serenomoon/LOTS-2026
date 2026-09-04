@@ -1,7 +1,7 @@
 import { View, Text } from 'react-native';
 import { useRouter } from 'expo-router';
-import { TextApp } from '../../../../components/text';
-import { CustomButton } from '../../../../components/CustomButton';
+import { TextApp } from '@/components/text';
+import { CustomButton } from '@/components/CustomButton';
 
 export default function AjustesScreen() {
   const router = useRouter();
