@@ -69,6 +69,20 @@ export const registerProduct = async (productData) => {
     }
 };
 
+export const getProducts = async () => {
+    try {
+        const { data, error } = await supabase
+            .from("productos")
+            .select("*");
+
+        if (error) throw error;
+        return data;
+    } catch (error) {
+        console.error("Error obteniendo productos:", error.message);
+        return [];
+    }
+};
+
 // Aliases para retrocompatibilidad
 export const checkPlatoExists = checkProductExists;
 export const registerPlato = registerProduct;
