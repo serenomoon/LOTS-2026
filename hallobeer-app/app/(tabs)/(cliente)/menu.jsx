@@ -24,7 +24,7 @@ export default function MenuScreen() {
     };
 
     const renderItem = ({ item }) => (
-        <View className="bg-[#38055b] p-4 rounded-xl mb-4 border border-[#2b9e82]">
+        <View className="bg-primary-700 p-4 rounded-xl mb-4 border border-secondary-500">
             {item.imagenes && item.imagenes.length > 0 && (
                 <Image 
                     source={{ uri: item.imagenes[0] }} 
@@ -32,13 +32,13 @@ export default function MenuScreen() {
                     resizeMode="cover"
                 />
             )}
-            <TextApp className="text-xl font-bold text-[#2b9e82] mb-1">{item.nombre}</TextApp>
+            <TextApp className="text-xl font-bold text-secondary-500 mb-1">{item.nombre}</TextApp>
             <TextApp className="text-gray-300 text-sm mb-3">{item.descripcion}</TextApp>
             
             <View className="flex-row justify-between items-center mt-2">
                 <TextApp className="text-lg font-bold text-white">${item.precio}</TextApp>
                 <TouchableOpacity 
-                    className="bg-[#2b9e82] px-4 py-2 rounded-full flex-row items-center"
+                    className="bg-secondary-500 px-4 py-2 rounded-full flex-row items-center"
                     onPress={() => addToCart(item)}
                 >
                     <Ionicons name="add" size={20} color="white" />
@@ -51,12 +51,12 @@ export default function MenuScreen() {
     return (
         <View className="flex-1 bg-primary-600 px-4 pt-10">
             <View className="flex-row justify-between items-center mb-6 mt-4">
-                <TextApp className="text-3xl font-bold text-[#2b9e82]">Menú</TextApp>
+                <TextApp className="text-3xl font-bold text-secondary-500">Menú</TextApp>
             </View>
 
             {loading ? (
                 <View className="flex-1 justify-center items-center">
-                    <ActivityIndicator size="large" color="#2b9e82" />
+                    <ActivityIndicator size="large" color="#1FA372" />
                 </View>
             ) : (
                 <FlatList
@@ -73,7 +73,7 @@ export default function MenuScreen() {
             {cartItems.length > 0 && (
                 <View className="absolute bottom-5 left-4 right-4">
                     <TouchableOpacity 
-                        className="bg-[#2b9e82] p-4 rounded-full flex-row justify-between items-center shadow-lg"
+                        className="bg-secondary-500 p-4 rounded-full flex-row justify-between items-center shadow-lg"
                         onPress={() => router.push('/(tabs)/(cliente)/pedidos')}
                     >
                         <View className="flex-row items-center">

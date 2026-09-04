@@ -13,3 +13,4 @@ export * from './pushService';
 export * from './realtimeService';
 export * from './storageService';
 export * from './tableService';
+export * from './clientService';

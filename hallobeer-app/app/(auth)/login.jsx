@@ -20,11 +20,11 @@ export default function LoginScreen() {
   });
 
   const router = useRouter();
-  const { login } = useAuth(); 
+  const { login } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
-  
+
   const { showAlert, showConfirm, ModalComponent } = useModal();
 
   const validarEmail = (email) => {
@@ -47,7 +47,7 @@ export default function LoginScreen() {
 
     try {
       const result = await login(email, password);
-      
+
       if (result.success) {
         router.replace('/(tabs)');
       } else {
@@ -88,7 +88,7 @@ export default function LoginScreen() {
       className="flex-1 bg-background"
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
     >
-      <ScrollView 
+      <ScrollView
         contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', paddingHorizontal: 24, paddingVertical: 36 }}
         keyboardShouldPersistTaps="handled"
       >
@@ -148,6 +148,18 @@ export default function LoginScreen() {
             disabled={loading}
             loading={loading}
           />
+
+          <View className="flex-row items-center justify-center mt-6">
+            <TextApp className="text-[16px] text-bone-300/80 font-body mr-2">
+              ¿No tienes cuenta?
+            </TextApp>
+            <CustomButton
+              textContent="Registrarse"
+              variant="secondary"
+              size="sm"
+              onPress={() => router.push('/(auth)/registroCliente')}
+            />
+          </View>
         </View>
 
         {/* SECCIÓN DE INGRESO RÁPIDO */}

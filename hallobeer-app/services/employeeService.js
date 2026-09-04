@@ -7,15 +7,15 @@ export const registerEmployee = async (employeeData) => {
         const {
             email,
             password,
-            firstName,
-            lastName,
+            nombre,
+            apellido,
             dni,
             cuil,
-            role,
-            photoUri,
+            rol,
+            fotoUri,
         } = employeeData;
 
-        if (!email || !password || !firstName || !lastName || !dni || !cuil || !role || !photoUri) {
+        if (!email || !password || !nombre || !apellido || !dni || !cuil || !rol || !fotoUri) {
             throw new Error("Todos los campos son obligatorios");
         }
 
@@ -25,11 +25,11 @@ export const registerEmployee = async (employeeData) => {
 
         const validRoles = ["cocinero", "bartender", "mozo", "metre"];
 
-        if (!validRoles.includes(role)) {
+        if (!validRoles.includes(rol)) {
             throw new Error("El rol seleccionado no es válido");
         }
 
-        const photoResult = await uploadEmployeePhoto(photoUri, dni);
+        const photoResult = await uploadEmployeePhoto(fotoUri, dni);
 
         if (!photoResult.ok) {
             throw new Error(photoResult.error || "Error al subir la foto del empleado");
@@ -50,12 +50,12 @@ export const registerEmployee = async (employeeData) => {
 
         const { error: profileError } = await supabase.from("perfiles").insert({
             id: userId,
-            nombre: firstName,
-            apellido: lastName,
+            nombre: nombre,
+            apellido: apellido,
             dni: dni,
             cuil: cuil,
             foto_url: photoResult.url,
-            rol: role,
+            rol: rol,
             estado: "aprobado", // Los empleados se activan de inmediato
         });
 
@@ -66,9 +66,9 @@ export const registerEmployee = async (employeeData) => {
         return { ok: true, data: {
             id: userId,
             email,
-            nombre: firstName,
-            apellido: lastName,
-            rol: role
+            nombre: nombre,
+            apellido: apellido,
+            rol: rol
         },
     }
 

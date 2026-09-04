@@ -1,0 +1,87 @@
+import { supabase } from "../lib/supabase";
+import { uploadEmployeePhoto } from "./storageService";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+
+export const CLIENT_REGISTRATION_IN_PROGRESS = "client_registration_in_progress";
+
+export const registerClient = async (clientData) => {
+    try {
+        const {
+            email,
+            password,
+            firstName,
+            lastName,
+            dni,
+            cuil,
+            rol = "cliente",
+            photoUri,
+        } = clientData;
+
+        if (!email || !password || !firstName || !lastName || !dni || !cuil || !photoUri) {
+            throw new Error("Todos los campos son obligatorios");
+        }
+
+        if (password.length < 6) {
+            throw new Error("La contraseña debe tener al menos 6 caracteres");
+        }
+
+        await AsyncStorage.setItem(CLIENT_REGISTRATION_IN_PROGRESS, "true");
+
+        const { data: authData, error: authError } = await supabase.auth.signUp({
+            email,
+            password,
+        });
+
+
+        if (authError) {
+            throw authError;
+        }
+
+        const userId = authData.user?.id;
+
+        if (!userId || !authData.session) {
+            throw new Error(
+                "No se pudo iniciar la sesión. Desactiva la confirmación de email en Supabase para completar el registro."
+            );
+        }
+
+        const photoResult = await uploadEmployeePhoto(photoUri, dni);
+
+        if (!photoResult.ok) {
+            throw new Error(photoResult.error || "Error al subir la foto del cliente");
+        }
+
+        const { error: profileError } = await supabase.from("perfiles").insert({
+            id: userId,
+            nombre: firstName,
+            apellido: lastName,
+            dni: dni,
+            cuil: cuil,
+            foto_url: photoResult.url,
+            rol: "cliente",
+            estado: "pendiente", // Los clientes necesitan aprobación del admin para poder loguearse
+        });
+
+        if (profileError) {
+            throw profileError;
+        }
+
+        await supabase.auth.signOut();
+
+        return {
+            ok: true, data: {
+                id: userId,
+                email,
+                nombre: firstName,
+                apellido: lastName,
+                rol: "cliente"
+            },
+        }
+
+
+    } catch (error) {
+        return { ok: false, error: error.message };
+    } finally {
+        await AsyncStorage.removeItem(CLIENT_REGISTRATION_IN_PROGRESS);
+    }
+};

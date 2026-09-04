@@ -54,23 +54,41 @@ export default function AltaEmpleadoScreen() {
             };
         },
         onSubmit: async (values) => {
-            const res = await registerEmployee({
-                email: values.email,
-                password: values.password,
-                nombre: values.nombre,
-                apellido: values.apellido,
-                dni: values.dni,
-                cuil: values.cuil,
-                rol: values.rol,
-                fotoUri: values.fotoUri
-            });
+            try {
+                const res = await registerEmployee({
+                    email: values.email,
+                    password: values.password,
+                    nombre: values.nombre,
+                    apellido: values.apellido,
+                    dni: values.dni,
+                    cuil: values.cuil,
+                    rol: values.rol,
+                    fotoUri: values.fotoUri
+                });
 
-            if (!res.ok) {
-                throw new Error(res.error || "Error al registrar empleado");
+                if (!res.ok) {
+                    // Traducción de errores comunes de Supabase al español
+                    let mensajeError = res.error || "Error al registrar empleado";
+                    if (mensajeError.includes("already been registered")) {
+                        mensajeError = "El correo electrónico ya se encuentra registrado.";
+                    } else if (mensajeError.includes("duplicate key value")) {
+                        mensajeError = "El DNI o CUIL ya se encuentran registrados.";
+                    }
+                    
+                    showAlert("Atención", mensajeError);
+                    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
+                    throw new Error(mensajeError);
+                }
+                
+                showSuccess("¡Éxito!", "Empleado registrado correctamente.");
+                Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+            } catch (error) {
+                // Si el error no vino de res.ok (por ejemplo, error de red), mostramos una alerta generica
+                if (!error.message.includes("registrado") && !error.message.includes("Error al registrar")) {
+                    showAlert("Error", "Ocurrió un error al intentar registrar el empleado. Intente nuevamente.");
+                }
+                throw error; // Propagar para que useForm detenga el loading
             }
-            
-            showSuccess("¡Éxito!", "Empleado registrado correctamente.");
-            Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
         }
     });
 
@@ -78,8 +96,8 @@ export default function AltaEmpleadoScreen() {
         if (!dniScanned) return;
         const parsed = parsearDNI(dniScanned);
 
-        if (parsed.ok) {
-            setFieldValue("nombre", parsed.nombre);
+        if (parsed && parsed.nombres && parsed.apellido && parsed.dni) {
+            setFieldValue("nombre", parsed.nombres);
             setFieldValue("apellido", parsed.apellido);
             setFieldValue("dni", parsed.dni);
 
