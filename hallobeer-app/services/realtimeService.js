@@ -1,8 +1,5 @@
 import { supabase } from "../lib/supabase"
 
-
-
-
 export const subscribeToRealtimeNotifications = (user, onNotification) => {
 
     if (!user || !onNotification) {

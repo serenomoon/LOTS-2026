@@ -14,6 +14,7 @@ import {
 import { useForm } from "@/hooks";
 import { parsearDNI } from "@/utils";
 import { registerEmployee } from "@/services";
+import { registerClient } from "@/services/clientService";
 
 export default function AltaEmpleadoScreen() {
     const { showAlert, showSuccess, ModalComponent } = useModal();
@@ -54,7 +55,7 @@ export default function AltaEmpleadoScreen() {
             };
         },
         onSubmit: async (values) => {
-            const res = await registerEmployee({
+            const res = await registerClient({
                 email: values.email,
                 password: values.password,
                 nombre: values.nombre,

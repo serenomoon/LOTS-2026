@@ -146,6 +146,16 @@ export default function LoginScreen() {
             disabled={loading}
             loading={loading}
           />
+          <TextApp className="text-[16px] text-bone-300/60 text-center font-body mt-2 pr-2">
+            ¿No tienes cuenta?
+            <CustomButton
+              textContent="Registrarse"
+              variant="secondary"
+              size="sm"
+              containerClassName="mx-auto mt-2"
+              onPress={() => router.push('/(auth)/registro')}
+            />
+          </TextApp>
         </View>
 
         {/* SECCIÓN DE INGRESO RÁPIDO */}

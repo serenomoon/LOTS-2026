@@ -6,6 +6,7 @@
  */
 
 export * from './employeeService';
+export * from './clientService';
 export * from './mesaService';
 export * from './orderService';
 export * from './productService';
