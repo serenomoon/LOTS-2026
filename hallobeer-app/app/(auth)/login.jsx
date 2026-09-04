@@ -12,6 +12,7 @@ import { useRouter } from 'expo-router';
 import { CustomButton, CustomInput, TextApp, useModal } from '@/components';
 import { useAuth } from '@/hooks';
 import { useFonts, Creepster_400Regular } from '@expo-google-fonts/creepster';
+import { FontAwesome6 } from '@expo/vector-icons';
 
 export default function LoginScreen() {
   const [fontsLoaded] = useFonts({
@@ -65,15 +66,16 @@ export default function LoginScreen() {
   };
 
   const getPerfilIcon = (nombre) => {
+    const iconProps = { size: 16, color: "#FBF4E6" };
     switch (nombre) {
-      case 'Dueño': return '👑';
-      case 'Supervisor': return '⭐';
-      case 'Metre': return '🔔';
-      case 'Mozo': return '☕';
-      case 'Cocinero': return '🔥';
-      case 'Cantinero': return '🍸';
-      case 'Cliente': return '👤';
-      default: return '👤';
+      case 'Dueño': return <FontAwesome6 name="dollar-sign" {...iconProps} />;
+      case 'Supervisor': return <FontAwesome6 name="id-card" {...iconProps} />;
+      case 'Metre': return <FontAwesome6 name="stopwatch" {...iconProps} />;
+      case 'Mozo': return <FontAwesome6 name="qrcode" {...iconProps} />;
+      case 'Cocinero': return <FontAwesome6 name="utensils" {...iconProps} />;
+      case 'Cantinero': return <FontAwesome6 name="beer-mug-empty" {...iconProps} />;
+      case 'Cliente': return <FontAwesome6 name="user" {...iconProps} />;
+      default: return <FontAwesome6 name="user" {...iconProps} />;
     }
   };
 
@@ -115,7 +117,7 @@ export default function LoginScreen() {
         <View className="bg-primary-700/90 border border-primary-400/50 rounded-3xl p-5 mb-6 shadow-2xl">
           <CustomInput
             label="Correo electrónico"
-            icon="📧"
+            icon={<FontAwesome6 name="envelope" size={18} color="#8FD943" />}
             placeholder="ejemplo@hallobeer.com"
             value={email}
             onChangeText={setEmail}
@@ -130,7 +132,7 @@ export default function LoginScreen() {
                 <TextApp className="text-xs font-bold text-accent-400">¿Olvidaste tu clave?</TextApp>
               </TouchableOpacity>
             }
-            icon="🔒"
+            icon={<FontAwesome6 name="lock" size={18} color="#8FD943" />}
             placeholder="••••••••"
             value={password}
             onChangeText={setPassword}
@@ -167,7 +169,7 @@ export default function LoginScreen() {
                 activeOpacity={0.8}
                 className={`${isCliente ? 'w-full' : 'w-[48%]'} bg-secondary-600 border border-secondary-400/60 rounded-full py-3 px-4 flex-row items-center justify-center gap-2 shadow-sm`}
               >
-                <TextApp className="text-sm">{getPerfilIcon(perfil.nombre)}</TextApp>
+                {getPerfilIcon(perfil.nombre)}
                 <TextApp className="text-bone-100 font-bold text-sm">
                   {perfil.nombre}
                 </TextApp>
