@@ -1,12 +1,13 @@
 import { useState } from 'react';
-import { View, Text, TouchableOpacity, Image } from 'react-native';
+import { View, TouchableOpacity, Image } from 'react-native';
 import { useRouter } from 'expo-router';
 import { 
   CustomButton, 
   useModal, 
   CameraGalleryModal, 
   FormScreen, 
-  CustomInput 
+  CustomInput,
+  TextApp
 } from '@/components';
 import { useForm } from '@/hooks';
 import { mesaService } from '@/services';
@@ -52,7 +53,7 @@ export default function CrearMesaAdminScreen() {
     onSubmit: async (values) => {
       const result = await mesaService.create({
         numero: parseInt(values.numero),
-        capacidad: parseInt(values.capacidad),  // 👈 Cambiado
+        capacidad: parseInt(values.capacidad),
         tipo: values.tipo,
         fotoUri: values.fotoUri,
       });
@@ -64,12 +65,7 @@ export default function CrearMesaAdminScreen() {
       showAlert('¡Éxito!', `Mesa ${values.numero} creada correctamente.`);
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
       
-      router.push('/(admin)/mesas');
-      // Resetear formulario
-    //   setFieldValue('numero', '');
-    //   setFieldValue('capacidad', '');
-    //   setFieldValue('tipo', 'estandar');
-    //   setFieldValue('fotoUri', null);
+      router.push('/(metre)/mesas');
     }
   });
 
@@ -102,9 +98,9 @@ export default function CrearMesaAdminScreen() {
         error={errors.capacidad}
       />
 
-      <Text className="text-white text-sm font-medium ml-1 mb-2 mt-2">
+      <TextApp className="text-primary-100 text-sm font-medium ml-1 mb-2 mt-2">
         Tipo de mesa
-      </Text>
+      </TextApp>
 
       <View className="flex-row flex-wrap gap-2 mb-4">
         {TIPOS_MESA.map((t) => (
@@ -112,13 +108,13 @@ export default function CrearMesaAdminScreen() {
             key={t.id}
             className={`px-4 py-2 rounded-lg border-2 flex-row items-center gap-2 ${
               values.tipo === t.id 
-                ? 'border-[#2b9e82] bg-[#2b9e82]' 
-                : 'border-[#4a1a6e] bg-[#4a1a6e]'
+                ? 'border-primary-400 bg-primary-600' 
+                : 'border-primary-500/30 bg-primary-700'
             }`}
             onPress={() => handleChange('tipo', t.id)}
           >
-            <Text className="text-white text-lg">{t.icon}</Text>
-            <Text className="text-white font-medium">{t.label}</Text>
+            <TextApp className="text-white text-lg">{t.icon}</TextApp>
+            <TextApp className="text-white font-medium">{t.label}</TextApp>
           </TouchableOpacity>
         ))}
       </View>
@@ -126,21 +122,19 @@ export default function CrearMesaAdminScreen() {
       <CustomButton
         onPress={() => setShowCameraModal(true)}
         textContent={values.fotoUri ? "✅ Foto agregada" : "📸 Agregar Foto de la Mesa"}
-        containerClassName={`py-3.5 rounded-xl mb-3 mt-2 items-center ${
-          values.fotoUri ? 'bg-[#2b9e82]' : 'bg-[#ab57a8]'
-        }`}
-        textClassName="text-white font-bold text-base"
+        variant={values.fotoUri ? "primary" : "secondary"}
+        containerClassName="mb-3 mt-2"
       />
 
       {values.fotoUri && (
         <Image
           source={{ uri: values.fotoUri }}
-          className="w-32 h-32 rounded-xl my-3 self-center border-2 border-[#2b9e82]"
+          className="w-32 h-32 rounded-xl my-3 self-center border-2 border-primary-400"
           resizeMode="cover"
         />
       )}
       {errors.fotoUri && (
-        <Text className="text-red-500 text-sm text-center mt-1">{errors.fotoUri}</Text>
+        <TextApp className="text-error text-sm text-center mt-1">{errors.fotoUri}</TextApp>
       )}
 
       <CameraGalleryModal

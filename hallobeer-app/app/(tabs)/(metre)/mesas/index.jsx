@@ -1,6 +1,6 @@
-import { useState, useEffect } from 'react';
-import { View, Text, ScrollView, TouchableOpacity, RefreshControl, Image } from 'react-native';
-import { useRouter } from 'expo-router';
+import { useState, useCallback } from 'react';
+import { View, ScrollView, TouchableOpacity, RefreshControl, Image } from 'react-native';
+import { useRouter, useFocusEffect } from 'expo-router';
 import { TextApp, CustomButton, useModal } from '@/components';
 import { mesaService } from '@/services';
 import * as Haptics from 'expo-haptics';
@@ -14,9 +14,11 @@ export default function MesasAdminScreen() {
     const [loading, setLoading] = useState(true);
     const [refreshing, setRefreshing] = useState(false);
 
-    useEffect(() => {
-        cargarMesas();
-    }, []);
+    useFocusEffect(
+        useCallback(() => {
+            cargarMesas();
+        }, [])
+    );
 
     const cargarMesas = async () => {
         try {
@@ -43,7 +45,6 @@ export default function MesasAdminScreen() {
         cargarMesas();
     };
 
-    // 👇 Función corregida para cambiar estado (libre/ocupada)
     const toggleEstadoMesa = async (mesa) => {
         try {
             const nuevoEstado = mesa.estado === 'libre' ? 'ocupada' : 'libre';
@@ -55,7 +56,6 @@ export default function MesasAdminScreen() {
                 return;
             }
 
-            // Actualizar localmente
             setMesas(mesas.map(m =>
                 m.id === mesa.id ? { ...m, estado: nuevoEstado } : m
             ));
@@ -80,47 +80,46 @@ export default function MesasAdminScreen() {
         return tipos[tipo] || { icon: '🪑', color: '#6B7280', label: tipo };
     };
 
-    return (
-        <View className="flex-1 bg-[#38055b]">
+    const esAdminOSupervisor = user?.rol === 'admin' || user?.rol === 'supervisor';
 
-            {user?.rol === 'admin'
-                ?
-                <View className="flex-row justify-between items-center px-5 pt-14 pb-2 bg-[#38055b]">
-                    <TouchableOpacity onPress={() => router.back()} className="mr-4">
-                        <Text className="text-[#2b9e82] text-base font-semibold">←</Text>
-                    </TouchableOpacity>
-                    <TextApp className="text-2xl font-bold text-[#2b9e82] flex-1 text-center">
-                        Gestión de Mesas
-                    </TextApp>
+    return (
+        <View className="flex-1 bg-background">
+            <View className="flex-row justify-between items-center px-5 pt-12 pb-3 bg-primary-800 border-b border-primary-500/20">
+                <TouchableOpacity onPress={() => router.back()} className="mr-3">
+                    <TextApp className="text-secondary-400 text-lg font-bold">←</TextApp>
+                </TouchableOpacity>
+                <TextApp className="text-xl font-bold text-primary-100 flex-1 text-center">
+                    Gestión de Mesas
+                </TextApp>
+                {esAdminOSupervisor && (
                     <CustomButton
                         textContent="Nueva Mesa"
                         icon="➕"
                         variant="primary"
                         size="sm"
-                        onPress={() => router.push('/(admin)/mesas/crear')}
+                        onPress={() => router.push('/(metre)/mesas/crear')}
                     />
-                </View>
-                :
-                <></>}
+                )}
+            </View>
 
             <ScrollView
                 className="flex-1 px-4"
                 refreshControl={
-                    <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+                    <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#f59e0b" />
                 }
             >
                 {loading ? (
                     <View className="flex-1 justify-center items-center py-10">
-                        <Text className="text-white">Cargando mesas...</Text>
+                        <TextApp className="text-primary-200">Cargando mesas...</TextApp>
                     </View>
                 ) : mesas.length === 0 ? (
                     <View className="flex-1 justify-center items-center py-10">
-                        <Text className="text-white text-center">
+                        <TextApp className="text-primary-100 text-center font-bold text-lg">
                             No hay mesas registradas
-                        </Text>
-                        <Text className="text-[#9ca3af] text-center mt-2">
-                            Presiona "Nueva Mesa" para crear una
-                        </Text>
+                        </TextApp>
+                        <TextApp className="text-primary-300 text-center mt-2">
+                            Presioná "Nueva Mesa" para crear una
+                        </TextApp>
                     </View>
                 ) : (
                     <View className="flex-row flex-wrap justify-between py-4">
@@ -131,45 +130,47 @@ export default function MesasAdminScreen() {
                             return (
                                 <TouchableOpacity
                                     key={mesa.id}
-                                    className={`w-[48%] bg-[#4a1a6e] rounded-xl p-4 mb-4 border-2 ${isLibre ? 'border-[#2b9e82]' : 'border-red-500'
-                                        }`}
-                                    onPress={() => toggleEstadoMesa(mesa)}  // 👈 Función corregida
+                                    className={`w-[48%] bg-primary-700/80 rounded-xl p-4 mb-4 border-2 ${
+                                        isLibre ? 'border-primary-400' : 'border-error'
+                                    }`}
+                                    onPress={() => toggleEstadoMesa(mesa)}
                                     activeOpacity={0.7}
                                 >
                                     {mesa.foto && (
                                         <Image
                                             source={{ uri: mesa.foto }}
-                                            className="w-full h-20 rounded-lg mb-2"
+                                            className="w-full h-20 rounded-lg mb-2 border border-primary-500/30"
                                             resizeMode="cover"
                                         />
                                     )}
 
                                     <View className="flex-row justify-between items-center mb-2">
-                                        <Text className="text-white text-xl font-bold">
+                                        <TextApp className="text-primary-100 text-lg font-bold">
                                             Mesa {mesa.numero}
-                                        </Text>
+                                        </TextApp>
                                         <View
-                                            className={`px-2 py-1 rounded-full ${isLibre ? 'bg-[#2b9e82]' : 'bg-red-500'
-                                                }`}
+                                            className={`px-2 py-1 rounded-full ${
+                                                isLibre ? 'bg-primary-500' : 'bg-error'
+                                            }`}
                                         >
-                                            <Text className="text-white text-xs font-bold">
+                                            <TextApp className="text-white text-xs font-bold">
                                                 {isLibre ? 'LIBRE' : 'OCUPADA'}
-                                            </Text>
+                                            </TextApp>
                                         </View>
                                     </View>
 
                                     <View className="flex-row items-center gap-2">
-                                        <Text style={{ color: tipoInfo.color }} className="text-2xl">
+                                        <TextApp style={{ color: tipoInfo.color }} className="text-xl">
                                             {tipoInfo.icon}
-                                        </Text>
-                                        <Text className="text-[#9ca3af] text-sm">
-                                            {tipoInfo.label} • {mesa.capacidad} pers.
-                                        </Text>
+                                        </TextApp>
+                                        <TextApp className="text-primary-300 text-xs">
+                                            {tipoInfo.label} • {mesa.capacidad} p.
+                                        </TextApp>
                                     </View>
 
-                                    <Text className="text-[#9ca3af] text-xs mt-2">
-                                        Toca para cambiar estado
-                                    </Text>
+                                    <TextApp className="text-primary-300/70 text-[10px] mt-2 text-center">
+                                        Tocá para cambiar estado
+                                    </TextApp>
                                 </TouchableOpacity>
                             );
                         })}
