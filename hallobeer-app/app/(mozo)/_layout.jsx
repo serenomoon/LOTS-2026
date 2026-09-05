@@ -1,5 +1,5 @@
 import { Tabs } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
+import { FontAwesome6 } from '@expo/vector-icons';
 import { ProtectedRoute } from '@/components';
 
 export default function MozoLayout() {
@@ -7,21 +7,21 @@ export default function MozoLayout() {
     <ProtectedRoute allowedRoles={['mozo']}>
       <Tabs
         screenOptions={{
-          tabBarActiveTintColor: '#2b9e82',
-          tabBarInactiveTintColor: '#9ca3af',
+          tabBarActiveTintColor: '#8FD943',
+          tabBarInactiveTintColor: '#B56FDD',
 
           tabBarStyle: {
-            backgroundColor: '#38055b',
-            borderTopColor: '#2b9e82',
+            backgroundColor: '#551B73',
+            borderTopColor: '#8FD943',
             paddingBottom: 5,
             height: 60,
           },
 
           headerStyle: {
-            backgroundColor: '#38055b',
+            backgroundColor: '#551B73',
           },
 
-          headerTintColor: '#2b9e82',
+          headerTintColor: '#8FD943',
         }}
       >
 
@@ -30,8 +30,8 @@ export default function MozoLayout() {
           options={{
             title: 'Pedidos',
             tabBarIcon: ({ color, size }) => (
-              <Ionicons
-                name="restaurant-outline"
+              <FontAwesome6
+                name="bell-concierge"
                 size={size}
                 color={color}
               />
@@ -44,8 +44,8 @@ export default function MozoLayout() {
           options={{
             title: 'Cobros/Cuentas',
             tabBarIcon: ({ color, size }) => (
-              <Ionicons
-                name="restaurant-outline"
+              <FontAwesome6
+                name="file-invoice-dollar"
                 size={size}
                 color={color}
               />
@@ -58,8 +58,8 @@ export default function MozoLayout() {
           options={{
             title: 'Chat',
             tabBarIcon: ({ color, size }) => (
-              <Ionicons
-                name="restaurant-outline"
+              <FontAwesome6
+                name="comments"
                 size={size}
                 color={color}
               />
@@ -72,8 +72,8 @@ export default function MozoLayout() {
           options={{
             title: 'Perfil',
             tabBarIcon: ({ color, size }) => (
-              <Ionicons
-                name="person-outline"
+              <FontAwesome6
+                name="user"
                 size={size}
                 color={color}
               />

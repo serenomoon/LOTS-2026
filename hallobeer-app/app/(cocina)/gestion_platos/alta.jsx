@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { View, Text, Image, TouchableOpacity } from "react-native";
 import * as Haptics from "expo-haptics";
+import { FontAwesome6 } from '@expo/vector-icons';
 import { 
     CustomInput, 
     useModal, 
@@ -96,7 +97,7 @@ export default function AltaPlatoScreen() {
         >
             <CustomInput
                 label="Nombre del Plato"
-                icon="🍽️"
+                icon={<FontAwesome6 name="utensils" size={18} color="#9A46CB" />}
                 placeholder="Ej: Hamburguesa HalloBeer"
                 value={values.nombre}
                 onChangeText={(text) => handleChange("nombre", text)}
@@ -104,7 +105,7 @@ export default function AltaPlatoScreen() {
             />
             <CustomInput
                 label="Descripción"
-                icon="📝"
+                icon={<FontAwesome6 name="file-lines" size={18} color="#9A46CB" />}
                 placeholder="Ingredientes y preparación"
                 value={values.descripcion}
                 onChangeText={(text) => handleChange("descripcion", text)}
@@ -113,7 +114,7 @@ export default function AltaPlatoScreen() {
             />
             <CustomInput
                 label="Tiempo de Elaboración"
-                icon="⏱️"
+                icon={<FontAwesome6 name="stopwatch" size={18} color="#9A46CB" />}
                 placeholder="Tiempo en minutos"
                 value={values.tiempo}
                 onChangeText={(text) => handleChange("tiempo", text)}
@@ -122,7 +123,7 @@ export default function AltaPlatoScreen() {
             />
             <CustomInput
                 label="Precio"
-                icon="💵"
+                icon={<FontAwesome6 name="dollar-sign" size={18} color="#9A46CB" />}
                 placeholder="Precio en $"
                 value={values.precio}
                 onChangeText={(text) => handleChange("precio", text)}
@@ -132,7 +133,7 @@ export default function AltaPlatoScreen() {
 
             <CustomButton
                 onPress={() => setShowCameraModal(true)}
-                icon="📷"
+                icon={<FontAwesome6 name="camera" size={18} color="#1FA372" />}
                 textContent={`Agregar Foto (${values.fotos.length}/3)`}
                 variant="secondary"
                 size="md"

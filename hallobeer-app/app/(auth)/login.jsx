@@ -180,6 +180,18 @@ export default function LoginScreen() {
             disabled={loading}
             loading={loading}
           />
+
+          <View className="flex-row items-center justify-center mt-6">
+            <TextApp className="text-[16px] text-bone-300/80 font-body mr-2">
+              ¿No tienes cuenta?
+            </TextApp>
+            <CustomButton
+              textContent="Registrarse"
+              variant="secondary"
+              size="sm"
+              onPress={() => router.push('/(auth)/registroCliente')}
+            />
+          </View>
         </View>
 
         {/* SECCIÓN DE INGRESO RÁPIDO */}

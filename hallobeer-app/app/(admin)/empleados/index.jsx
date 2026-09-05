@@ -1,6 +1,7 @@
 import { View, Text } from 'react-native';
 import { CustomButton, TextApp } from '@/components';
 import { useRouter } from 'expo-router';
+import { FontAwesome6 } from '@expo/vector-icons';
 
 export default function EmpleadosScreen() {
   const router = useRouter();
@@ -13,16 +14,16 @@ export default function EmpleadosScreen() {
 
       <CustomButton
         textContent="Lista empleados"
-        icon="👥"
+        icon={<FontAwesome6 name="users" size={18} color="#2b9e82" />}
         variant="primary"
         size="lg"
         containerClassName="w-full mb-4"
-        onPress={() => router.push('/(admin)/empleados')}
+        onPress={() => router.push('/(admin)/empleados/lista_empleados')}
       />
 
       <CustomButton
         textContent="Alta empleados"
-        icon="👥"
+        icon={<FontAwesome6 name="user-plus" size={18} color="#2b9e82" />}
         variant="primary"
         size="lg"
         containerClassName="w-full mb-4"

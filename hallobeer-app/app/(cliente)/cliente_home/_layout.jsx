@@ -23,6 +23,13 @@ export default function ClienteLayout() {
           headerShown: false,
         }}
       />
+
+      <Stack.Screen
+        name="historial"
+        options={{
+          headerShown: false,
+        }}
+      />
     </Stack>
   );
 }

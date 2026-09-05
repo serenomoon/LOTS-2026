@@ -50,6 +50,12 @@ export function AuthProvider({ children }) {
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
       async (_event, session) => {
         if (session?.user) {
+          // Evitar race condition: si se está registrando un cliente, no intentar cargar/crear perfil aquí
+          const isRegistering = await AsyncStorage.getItem("client_registration_in_progress");
+          if (isRegistering === "true") {
+            console.log("Registro en progreso, omitiendo loadUserData en AuthContext");
+            return;
+          }
           await loadUserData(session.user);
         } else {
           setUser(null);

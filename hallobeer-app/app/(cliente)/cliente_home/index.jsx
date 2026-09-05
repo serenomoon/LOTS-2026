@@ -1,6 +1,7 @@
 import { View, Text } from 'react-native';
 import { CustomButton, TextApp } from '@/components';
 import { useRouter } from 'expo-router';
+import { FontAwesome6 } from '@expo/vector-icons';
 
 export default function ClienteHomeScreen() {
   const router = useRouter();
@@ -13,7 +14,7 @@ export default function ClienteHomeScreen() {
 
       <CustomButton
         textContent="Menu"
-        icon="👥"
+        icon={<FontAwesome6 name="burger" size={18} color="#2b9e82" />}
         variant="primary"
         size="lg"
         containerClassName="w-full mb-4"
@@ -21,12 +22,12 @@ export default function ClienteHomeScreen() {
       />
 
       <CustomButton
-        textContent="Pedidos"
-        icon="👥"
+        textContent="Historial de Pedidos"
+        icon={<FontAwesome6 name="clipboard-list" size={18} color="#2b9e82" />}
         variant="primary"
         size="lg"
         containerClassName="w-full mb-4"
-        onPress={() => router.push('/(cliente)/cliente_home/menu')}
+        onPress={() => router.push('/(cliente)/cliente_home/historial')}
       />
 
     </View>

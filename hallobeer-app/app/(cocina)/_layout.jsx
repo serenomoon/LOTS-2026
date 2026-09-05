@@ -1,5 +1,5 @@
 import { Tabs } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
+import { FontAwesome6 } from '@expo/vector-icons';
 import { ProtectedRoute } from '@/components';
 
 export default function CocinaLayout() {
@@ -7,21 +7,21 @@ export default function CocinaLayout() {
     <ProtectedRoute allowedRoles={['cocinero']}>
       <Tabs
         screenOptions={{
-          tabBarActiveTintColor: '#2b9e82',
-          tabBarInactiveTintColor: '#9ca3af',
+          tabBarActiveTintColor: '#8FD943',
+          tabBarInactiveTintColor: '#B56FDD',
 
           tabBarStyle: {
-            backgroundColor: '#38055b',
-            borderTopColor: '#2b9e82',
+            backgroundColor: '#551B73',
+            borderTopColor: '#8FD943',
             paddingBottom: 5,
             height: 60,
           },
 
           headerStyle: {
-            backgroundColor: '#38055b',
+            backgroundColor: '#551B73',
           },
 
-          headerTintColor: '#2b9e82',
+          headerTintColor: '#8FD943',
         }}
       >
 
@@ -30,8 +30,8 @@ export default function CocinaLayout() {
           options={{
             title: 'Comidas Pendientes',
             tabBarIcon: ({ color, size }) => (
-              <Ionicons
-                name="restaurant-outline"
+              <FontAwesome6
+                name="fire"
                 size={size}
                 color={color}
               />
@@ -44,8 +44,8 @@ export default function CocinaLayout() {
           options={{
             title: 'Gestion Platos',
             tabBarIcon: ({ color, size }) => (
-              <Ionicons
-                name="restaurant-outline"
+              <FontAwesome6
+                name="utensils"
                 size={size}
                 color={color}
               />
@@ -58,8 +58,8 @@ export default function CocinaLayout() {
           options={{
             title: 'Perfil',
             tabBarIcon: ({ color, size }) => (
-              <Ionicons
-                name="person-outline"
+              <FontAwesome6
+                name="user"
                 size={size}
                 color={color}
               />
