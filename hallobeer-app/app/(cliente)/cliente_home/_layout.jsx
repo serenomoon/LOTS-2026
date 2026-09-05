@@ -1,35 +1,38 @@
 import { Stack } from 'expo-router';
+import { CartProvider } from '@/context/CartContext';
 
-export default function ClienteLayout() {
+export default function ClienteHomeLayout() {
   return (
-    <Stack>
-      <Stack.Screen
-        name="index"
-        options={{
-          headerShown: false,
-        }}
-      />
+    <CartProvider>
+      <Stack>
+        <Stack.Screen
+          name="index"
+          options={{
+            headerShown: false,
+          }}
+        />
 
-      <Stack.Screen
-        name="menu"
-        options={{
-          headerShown: false,
-        }}
-      />
+        <Stack.Screen
+          name="menu"
+          options={{
+            headerShown: false,
+          }}
+        />
 
-      <Stack.Screen
-        name="pedidos"
-        options={{
-          headerShown: false,
-        }}
-      />
+        <Stack.Screen
+          name="pedidos"
+          options={{
+            headerShown: false,
+          }}
+        />
 
-      <Stack.Screen
-        name="historial"
-        options={{
-          headerShown: false,
-        }}
-      />
-    </Stack>
+        <Stack.Screen
+          name="historial"
+          options={{
+            headerShown: false,
+          }}
+        />
+      </Stack>
+    </CartProvider>
   );
 }
