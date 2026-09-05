@@ -1,6 +1,7 @@
 import { View } from 'react-native';
 import { CustomButton, TextApp } from '@/components';
 import { useRouter } from 'expo-router';
+import { FontAwesome6 } from '@expo/vector-icons';
 
 export default function CompartidoHomeScreen() {
   const router = useRouter();
@@ -13,7 +14,7 @@ export default function CompartidoHomeScreen() {
     
           <CustomButton
             textContent="Notificaciones"
-            icon="📊"
+            icon={<FontAwesome6 name="bell" size={18} color="#2b9e82" />}
             variant="primary"
             size="lg"
             containerClassName="w-full mb-4"
@@ -22,7 +23,7 @@ export default function CompartidoHomeScreen() {
     
           <CustomButton
             textContent="Pedidos"
-            icon="⚙️"
+            icon={<FontAwesome6 name="clipboard-list" size={18} color="#2b9e82" />}
             variant="primary"
             size="lg"
             containerClassName="w-full"

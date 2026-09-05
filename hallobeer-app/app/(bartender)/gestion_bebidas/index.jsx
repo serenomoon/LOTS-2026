@@ -1,6 +1,7 @@
 import { View, Text } from 'react-native';
 import { CustomButton, TextApp } from '@/components';
 import { useRouter } from 'expo-router';
+import { FontAwesome6 } from '@expo/vector-icons';
 
 export default function GestionBebidasScreen() {
   const router = useRouter();
@@ -12,8 +13,8 @@ export default function GestionBebidasScreen() {
       </TextApp>
 
       <CustomButton
-        textContent="Alta de bebida"
-        icon="👥"
+        textContent="Alta bebida"
+        icon={<FontAwesome6 name="plus" size={18} color="#2b9e82" />}
         variant="primary"
         size="lg"
         containerClassName="w-full mb-4"
@@ -21,8 +22,8 @@ export default function GestionBebidasScreen() {
       />
 
       <CustomButton
-        textContent="Lista de bebidas"
-        icon="👥"
+        textContent="Lista bebidas"
+        icon={<FontAwesome6 name="martini-glass" size={18} color="#2b9e82" />}
         variant="primary"
         size="lg"
         containerClassName="w-full mb-4"

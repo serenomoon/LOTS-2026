@@ -5,6 +5,7 @@ import { TextApp, CustomButton, useModal } from '@/components';
 import { mesaService } from '@/services';
 import * as Haptics from 'expo-haptics';
 import { useAuth } from '@/hooks';
+import { FontAwesome6 } from '@expo/vector-icons';
 
 export default function MesasAdminScreen() {
     const router = useRouter();
@@ -73,11 +74,11 @@ export default function MesasAdminScreen() {
 
     const getTipoInfo = (tipo) => {
         const tipos = {
-            'vip': { icon: '⭐', color: '#F59E0B', label: 'VIP' },
-            'estandar': { icon: '🪑', color: '#3B82F6', label: 'Estándar' },
-            'movilidad_reducida': { icon: '♿', color: '#10B981', label: 'Movilidad Reducida' },
+            'vip': { icon: <FontAwesome6 name="star" size={20} color="#F59E0B" />, color: '#F59E0B', label: 'VIP' },
+            'estandar': { icon: <FontAwesome6 name="chair" size={20} color="#3B82F6" />, color: '#3B82F6', label: 'Estándar' },
+            'movilidad_reducida': { icon: <FontAwesome6 name="wheelchair" size={20} color="#10B981" />, color: '#10B981', label: 'Movilidad Reducida' },
         };
-        return tipos[tipo] || { icon: '🪑', color: '#6B7280', label: tipo };
+        return tipos[tipo] || { icon: <FontAwesome6 name="chair" size={20} color="#6B7280" />, color: '#6B7280', label: tipo };
     };
 
     const esAdminOSupervisor = user?.rol === 'admin' || user?.rol === 'supervisor';
@@ -94,7 +95,7 @@ export default function MesasAdminScreen() {
                 {esAdminOSupervisor && (
                     <CustomButton
                         textContent="Nueva Mesa"
-                        icon="➕"
+                        icon={<FontAwesome6 name="plus" size={14} color="white" />}
                         variant="primary"
                         size="sm"
                         onPress={() => router.push('/(metre)/mesas/crear')}
@@ -160,9 +161,9 @@ export default function MesasAdminScreen() {
                                     </View>
 
                                     <View className="flex-row items-center gap-2">
-                                        <TextApp style={{ color: tipoInfo.color }} className="text-xl">
+                                        <View className="mr-2">
                                             {tipoInfo.icon}
-                                        </TextApp>
+                                        </View>
                                         <TextApp className="text-primary-300 text-xs">
                                             {tipoInfo.label} • {mesa.capacidad} p.
                                         </TextApp>

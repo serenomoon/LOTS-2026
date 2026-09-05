@@ -3,7 +3,7 @@ import { View, ScrollView, Text, TouchableOpacity } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { TextApp, CustomButton, HeaderBar, QrScannerModal, useModal } from '@/components';
-import { Ionicons } from '@expo/vector-icons';
+import { FontAwesome6 } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
 
 export default function ClienteHomeScreen() {
@@ -78,7 +78,13 @@ export default function ClienteHomeScreen() {
         <View className="flex-row gap-3 mb-3">
           {/* BOTÓN VER MENÚ */}
           <TouchableOpacity
-            onPress={() => showAlert('Menú Digital', 'Para ver el menú y pedir, primero escaneá el QR de tu mesa.')}
+            onPress={() => {
+              if (mesaActual) {
+                router.push('/(cliente)/cliente_home/menu');
+              } else {
+                showAlert('Menú Digital', 'Para ver el menú y pedir, primero escaneá el QR de tu mesa.');
+              }
+            }}
             activeOpacity={0.8}
             className="flex-1 bg-primary-800 border border-primary-500/30 p-4 rounded-2xl shadow-md items-center"
           >

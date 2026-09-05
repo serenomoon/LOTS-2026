@@ -68,29 +68,18 @@ export const marcarPedidoListo = async ({ pedidoId, mozoId, mesaNumero }) => {
     return { success: true };
 };
 
-export const crearPedido = async ({ userId, cartItems, total, tiempoEstimado }) => {
+export const crearPedido = async ({ userId, mesaId, cartItems, total, tiempoEstimado }) => {
     try {
-        // --- INICIO PLACEHOLDER MESA ---
-        // Buscamos cualquier mesa existente para asignarla temporalmente y evitar el error NOT NULL
-        const { data: mesaData, error: mesaError } = await supabase
-            .from('mesas')
-            .select('id')
-            .limit(1)
-            .single();
-            
-        if (!mesaData || !mesaData.id) {
-            throw new Error("No hay mesas cargadas en la BD para usar como placeholder.");
+        if (!mesaId) {
+            throw new Error("Debe escanear el QR de su mesa para poder hacer un pedido.");
         }
-        
-        const mesaIdPlaceholder = mesaData.id;
-        // --- FIN PLACEHOLDER MESA ---
 
         // 1. Insertar el pedido
         const { data: pedidoData, error: pedidoError } = await supabase
             .from('pedidos')
             .insert({
                 cliente_registrado_id: userId,
-                mesa_id: mesaIdPlaceholder,
+                mesa_id: mesaId,
                 estado: 'pendiente', // Asumimos 'pendiente' como estado inicial
                 total: total,
                 tiempo_estimado_total: tiempoEstimado

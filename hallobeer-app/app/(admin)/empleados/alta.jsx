@@ -14,6 +14,7 @@ import {
 import { useForm } from "@/hooks";
 import { parsearDNI } from "@/utils";
 import { registerEmployee } from "@/services";
+import { FontAwesome6 } from '@expo/vector-icons';
 
 export default function AltaEmpleadoScreen() {
     const { showAlert, showSuccess, ModalComponent } = useModal();
@@ -54,23 +55,41 @@ export default function AltaEmpleadoScreen() {
             };
         },
         onSubmit: async (values) => {
-            const res = await registerEmployee({
-                email: values.email,
-                password: values.password,
-                nombre: values.nombre,
-                apellido: values.apellido,
-                dni: values.dni,
-                cuil: values.cuil,
-                rol: values.rol,
-                fotoUri: values.fotoUri
-            });
+            try {
+                const res = await registerEmployee({
+                    email: values.email,
+                    password: values.password,
+                    nombre: values.nombre,
+                    apellido: values.apellido,
+                    dni: values.dni,
+                    cuil: values.cuil,
+                    rol: values.rol,
+                    fotoUri: values.fotoUri
+                });
 
-            if (!res.ok) {
-                throw new Error(res.error || "Error al registrar empleado");
+                if (!res.ok) {
+                    // Traducción de errores comunes de Supabase al español
+                    let mensajeError = res.error || "Error al registrar empleado";
+                    if (mensajeError.includes("already been registered")) {
+                        mensajeError = "El correo electrónico ya se encuentra registrado.";
+                    } else if (mensajeError.includes("duplicate key value")) {
+                        mensajeError = "El DNI o CUIL ya se encuentran registrados.";
+                    }
+                    
+                    showAlert("Atención", mensajeError);
+                    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
+                    throw new Error(mensajeError);
+                }
+                
+                showSuccess("¡Éxito!", "Empleado registrado correctamente.");
+                Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+            } catch (error) {
+                // Si el error no vino de res.ok (por ejemplo, error de red), mostramos una alerta generica
+                if (!error.message.includes("registrado") && !error.message.includes("Error al registrar")) {
+                    showAlert("Error", "Ocurrió un error al intentar registrar el empleado. Intente nuevamente.");
+                }
+                throw error; // Propagar para que useForm detenga el loading
             }
-            
-            showSuccess("¡Éxito!", "Empleado registrado correctamente.");
-            Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
         }
     });
 
@@ -78,8 +97,8 @@ export default function AltaEmpleadoScreen() {
         if (!dniScanned) return;
         const parsed = parsearDNI(dniScanned);
 
-        if (parsed.ok) {
-            setFieldValue("nombre", parsed.nombre);
+        if (parsed && parsed.nombres && parsed.apellido && parsed.dni) {
+            setFieldValue("nombre", parsed.nombres);
             setFieldValue("apellido", parsed.apellido);
             setFieldValue("dni", parsed.dni);
 
@@ -107,7 +126,7 @@ export default function AltaEmpleadoScreen() {
             extraButtons={
                 <CustomButton
                     onPress={() => setShowQrModal(true)}
-                    icon="🪪"
+                    icon={<FontAwesome6 name="id-card" size={18} color="#2b9e82" />}
                     textContent="Escanear DNI"
                     variant="outline"
                     size="md"
@@ -117,7 +136,7 @@ export default function AltaEmpleadoScreen() {
         >
             <CustomInput
                 label="Nombre"
-                icon="👤"
+                icon={<FontAwesome6 name="user" size={18} color="#9A46CB" />}
                 placeholder="Nombre del empleado"
                 value={values.nombre}
                 onChangeText={(text) => handleChange("nombre", text)}
@@ -126,7 +145,7 @@ export default function AltaEmpleadoScreen() {
 
             <CustomInput
                 label="Apellido"
-                icon="👤"
+                icon={<FontAwesome6 name="user" size={18} color="#9A46CB" />}
                 placeholder="Apellido del empleado"
                 value={values.apellido}
                 onChangeText={(text) => handleChange("apellido", text)}
@@ -135,7 +154,7 @@ export default function AltaEmpleadoScreen() {
 
             <CustomInput
                 label="DNI"
-                icon="🪪"
+                icon={<FontAwesome6 name="id-card" size={18} color="#9A46CB" />}
                 placeholder="Número de DNI"
                 value={values.dni}
                 onChangeText={(text) => handleChange("dni", text)}
@@ -145,7 +164,7 @@ export default function AltaEmpleadoScreen() {
 
             <CustomInput
                 label="CUIL"
-                icon="📄"
+                icon={<FontAwesome6 name="file-invoice" size={18} color="#9A46CB" />}
                 placeholder="Número de CUIL"
                 value={values.cuil}
                 onChangeText={(text) => handleChange("cuil", text)}
@@ -155,7 +174,7 @@ export default function AltaEmpleadoScreen() {
 
             <CustomInput
                 label="Correo Electrónico"
-                icon="📧"
+                icon={<FontAwesome6 name="envelope" size={18} color="#9A46CB" />}
                 placeholder="email@ejemplo.com"
                 value={values.email}
                 onChangeText={(text) => handleChange("email", text)}
@@ -166,7 +185,7 @@ export default function AltaEmpleadoScreen() {
 
             <CustomInput
                 label="Contraseña"
-                icon="🔒"
+                icon={<FontAwesome6 name="lock" size={18} color="#9A46CB" />}
                 placeholder="Mínimo 6 caracteres"
                 value={values.password}
                 onChangeText={(text) => handleChange("password", text)}
@@ -176,7 +195,7 @@ export default function AltaEmpleadoScreen() {
 
             <CustomButton
                 onPress={() => setShowCameraModal(true)}
-                icon="📸"
+                icon={<FontAwesome6 name="camera" size={18} color="#1FA372" />}
                 textContent={values.fotoUri ? "Cambiar Foto" : "Tomar Foto"}
                 variant="secondary"
                 size="md"

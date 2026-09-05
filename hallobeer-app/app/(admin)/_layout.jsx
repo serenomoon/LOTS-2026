@@ -1,5 +1,5 @@
 import { Tabs } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
+import { FontAwesome6 } from '@expo/vector-icons';
 import { ProtectedRoute } from '@/components';
 
 export default function AdminLayout() {
@@ -9,12 +9,12 @@ export default function AdminLayout() {
         screenOptions={{
           headerShown: false,
 
-          tabBarActiveTintColor: '#2b9e82',
-          tabBarInactiveTintColor: '#9ca3af',
+          tabBarActiveTintColor: '#8FD943',
+          tabBarInactiveTintColor: '#B56FDD',
 
           tabBarStyle: {
-            backgroundColor: '#38055b',
-            borderTopColor: '#2b9e82',
+            backgroundColor: '#551B73',
+            borderTopColor: '#8FD943',
             paddingBottom: 5,
             height: 60,
           },
@@ -25,8 +25,8 @@ export default function AdminLayout() {
           options={{
             title: 'Aprobaciones',
             tabBarIcon: ({ color, size }) => (
-              <Ionicons
-                name="home-outline"
+              <FontAwesome6
+                name="clipboard-check"
                 size={size}
                 color={color}
               />
@@ -39,8 +39,8 @@ export default function AdminLayout() {
           options={{
             title: 'Empleados',
             tabBarIcon: ({ color, size }) => (
-              <Ionicons
-                name="people-outline"
+              <FontAwesome6
+                name="users"
                 size={size}
                 color={color}
               />
@@ -53,8 +53,8 @@ export default function AdminLayout() {
           options={{
             title: 'Mesas',
             tabBarIcon: ({ color, size }) => (
-              <Ionicons
-                name="stats-chart-outline"
+              <FontAwesome6
+                name="chair"
                 size={size}
                 color={color}
               />
@@ -67,8 +67,8 @@ export default function AdminLayout() {
           options={{
             title: 'Estadísticas',
             tabBarIcon: ({ color, size }) => (
-              <Ionicons
-                name="stats-chart-outline"
+              <FontAwesome6
+                name="chart-pie"
                 size={size}
                 color={color}
               />
@@ -81,8 +81,8 @@ export default function AdminLayout() {
           options={{
             title: 'Perfil',
             tabBarIcon: ({ color, size }) => (
-              <Ionicons
-                name="stats-chart-outline"
+              <FontAwesome6
+                name="user"
                 size={size}
                 color={color}
               />

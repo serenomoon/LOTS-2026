@@ -1,9 +1,30 @@
-import React, { createContext, useState, useContext } from 'react';
+import React, { createContext, useState, useContext, useEffect } from 'react';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 export const CartContext = createContext();
 
 export const CartProvider = ({ children }) => {
     const [cartItems, setCartItems] = useState([]);
+    const [mesaId, setMesaId] = useState(null);
+
+    useEffect(() => {
+        const loadMesa = async () => {
+            const savedMesaId = await AsyncStorage.getItem('mesaId');
+            if (savedMesaId) {
+                setMesaId(savedMesaId);
+            }
+        };
+        loadMesa();
+    }, []);
+
+    const updateMesaId = async (id) => {
+        setMesaId(id);
+        if (id) {
+            await AsyncStorage.setItem('mesaId', id);
+        } else {
+            await AsyncStorage.removeItem('mesaId');
+        }
+    };
 
     const addToCart = (product) => {
         setCartItems((prevItems) => {
@@ -36,10 +57,13 @@ export const CartProvider = ({ children }) => {
     const clearCart = () => setCartItems([]);
 
     const total = cartItems.reduce((acc, item) => acc + (item.precio * item.cantidad), 0);
-    const tiempoEstimadoTotal = cartItems.reduce((acc, item) => Math.max(acc, item.tiempo_estimado || 0), 0); // Asumimos el mayor tiempo o suma? Depende del negocio. Pongamos el máximo.
+    const tiempoEstimadoTotal = cartItems.reduce((acc, item) => Math.max(acc, item.tiempo_estimado || 0), 0);
 
     return (
-        <CartContext.Provider value={{ cartItems, addToCart, removeFromCart, clearCart, total, tiempoEstimadoTotal }}>
+        <CartContext.Provider value={{ 
+            cartItems, addToCart, removeFromCart, clearCart, total, tiempoEstimadoTotal,
+            mesaId, updateMesaId
+        }}>
             {children}
         </CartContext.Provider>
     );

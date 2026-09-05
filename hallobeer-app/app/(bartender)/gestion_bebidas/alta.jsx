@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { View, Text, Image, TouchableOpacity } from "react-native";
 import * as Haptics from "expo-haptics";
+import { FontAwesome6 } from '@expo/vector-icons';
 import { 
     CustomInput, 
     useModal, 
@@ -37,7 +38,7 @@ export default function AltaBebidaScreen() {
             if (!values.descripcion) errors.descripcion = "La descripción es requerida";
             if (!values.tiempo) errors.tiempo = "El tiempo de elaboración es requerido";
             if (!values.precio) errors.precio = "El precio es requerido";
-            if (values.fotos.length === 0) errors.fotos = "Debe agregar al menos una foto";
+            if (values.fotos.length < 3) errors.fotos = "Debe agregar al menos 3 fotos";
             
             return {
                 valid: Object.keys(errors).length === 0,
@@ -96,7 +97,7 @@ export default function AltaBebidaScreen() {
         >
             <CustomInput
                 label="Nombre del Trago"
-                icon="🍸"
+                icon={<FontAwesome6 name="martini-glass" size={18} color="#9A46CB" />}
                 placeholder="Ej: Mojito HalloBeer"
                 value={values.nombre}
                 onChangeText={(text) => handleChange("nombre", text)}
@@ -104,7 +105,7 @@ export default function AltaBebidaScreen() {
             />
             <CustomInput
                 label="Descripción"
-                icon="📝"
+                icon={<FontAwesome6 name="file-lines" size={18} color="#9A46CB" />}
                 placeholder="Ingredientes y preparación"
                 value={values.descripcion}
                 onChangeText={(text) => handleChange("descripcion", text)}
@@ -113,7 +114,7 @@ export default function AltaBebidaScreen() {
             />
             <CustomInput
                 label="Tiempo de Elaboración"
-                icon="⏱️"
+                icon={<FontAwesome6 name="stopwatch" size={18} color="#9A46CB" />}
                 placeholder="Tiempo en minutos"
                 value={values.tiempo}
                 onChangeText={(text) => handleChange("tiempo", text)}
@@ -122,7 +123,7 @@ export default function AltaBebidaScreen() {
             />
             <CustomInput
                 label="Precio"
-                icon="💵"
+                icon={<FontAwesome6 name="dollar-sign" size={18} color="#9A46CB" />}
                 placeholder="Precio en $"
                 value={values.precio}
                 onChangeText={(text) => handleChange("precio", text)}
@@ -132,7 +133,7 @@ export default function AltaBebidaScreen() {
 
             <CustomButton
                 onPress={() => setShowCameraModal(true)}
-                icon="📷"
+                icon={<FontAwesome6 name="camera" size={18} color="#1FA372" />}
                 textContent={`Agregar Foto (${values.fotos.length}/3)`}
                 variant="secondary"
                 size="md"

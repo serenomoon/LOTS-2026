@@ -12,11 +12,12 @@ import {
 import { useForm } from '@/hooks';
 import { mesaService } from '@/services';
 import * as Haptics from 'expo-haptics';
+import { FontAwesome6 } from '@expo/vector-icons';
 
 const TIPOS_MESA = [
-  { id: 'vip', label: 'VIP', icon: '⭐' },
-  { id: 'estandar', label: 'Estándar', icon: '🪑' },
-  { id: 'movilidad_reducida', label: 'Movilidad Reducida', icon: '♿' },
+  { id: 'vip', label: 'VIP', icon: <FontAwesome6 name="star" size={16} /> },
+  { id: 'estandar', label: 'Estándar', icon: <FontAwesome6 name="chair" size={16} /> },
+  { id: 'movilidad_reducida', label: 'Movilidad Reducida', icon: <FontAwesome6 name="wheelchair" size={16} /> },
 ];
 
 export default function CrearMesaAdminScreen() {
@@ -121,7 +122,8 @@ export default function CrearMesaAdminScreen() {
 
       <CustomButton
         onPress={() => setShowCameraModal(true)}
-        textContent={values.fotoUri ? "✅ Foto agregada" : "📸 Agregar Foto de la Mesa"}
+        icon={values.fotoUri ? <FontAwesome6 name="check" size={16} color="white" /> : <FontAwesome6 name="camera" size={16} color="white" />}
+        textContent={values.fotoUri ? "Foto agregada" : "Agregar Foto de la Mesa"}
         variant={values.fotoUri ? "primary" : "secondary"}
         containerClassName="mb-3 mt-2"
       />

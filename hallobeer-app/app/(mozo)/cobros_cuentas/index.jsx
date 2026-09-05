@@ -1,6 +1,7 @@
 import { View, Text } from 'react-native';
 import { CustomButton, TextApp } from '@/components';
 import { useRouter } from 'expo-router';
+import { FontAwesome6 } from '@expo/vector-icons';
 
 export default function CocinaHomeScreen() {
   const router = useRouter();
@@ -13,7 +14,7 @@ export default function CocinaHomeScreen() {
 
       <CustomButton
         textContent="Cobros"
-        icon="👥"
+        icon={<FontAwesome6 name="money-bill" size={18} color="#2b9e82" />}
         variant="primary"
         size="lg"
         containerClassName="w-full mb-4"
@@ -22,7 +23,7 @@ export default function CocinaHomeScreen() {
 
       <CustomButton
         textContent="Cuentas"
-        icon="👥"
+        icon={<FontAwesome6 name="file-invoice-dollar" size={18} color="#2b9e82" />}
         variant="primary"
         size="lg"
         containerClassName="w-full mb-4"

@@ -2,7 +2,9 @@ import '../global.css';
 import { Stack } from 'expo-router';
 import { AuthProvider } from '../hooks/useAuth';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-import { LogBox } from 'react-native';
+import { useEffect } from 'react';
+import { Platform, LogBox } from 'react-native';
+import * as NavigationBar from 'expo-navigation-bar';
 
 LogBox.ignoreLogs([
   'expo-notifications: Android Push notifications',
@@ -10,6 +12,13 @@ LogBox.ignoreLogs([
 ]);
 
 export default function RootLayout() {
+  useEffect(() => {
+    if (Platform.OS === 'android') {
+      NavigationBar.setVisibilityAsync('hidden');
+      NavigationBar.setBehaviorAsync('overlay-swipe');
+    }
+  }, []);
+
   return (
     <SafeAreaProvider>
       <AuthProvider>
