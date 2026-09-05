@@ -7,6 +7,7 @@ export default function MetreLayout() {
     <ProtectedRoute allowedRoles={['metre']}>
       <Tabs
         screenOptions={{
+          headerShown: false,
           tabBarActiveTintColor: '#2b9e82',
           tabBarInactiveTintColor: '#9ca3af',
 

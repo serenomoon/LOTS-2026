@@ -1,34 +1,145 @@
-import { View, Text } from 'react-native';
-import { CustomButton, TextApp } from '@/components';
+import { useState } from 'react';
+import { View, ScrollView, Text, TouchableOpacity } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
+import { TextApp, CustomButton, HeaderBar, QrScannerModal, useModal } from '@/components';
+import { Ionicons } from '@expo/vector-icons';
+import * as Haptics from 'expo-haptics';
 
 export default function ClienteHomeScreen() {
   const router = useRouter();
-  
+  const [showQrModal, setShowQrModal] = useState(false);
+  const [mesaActual, setMesaActual] = useState(null);
+
+  const { showSuccess, showAlert, modalElement } = useModal();
+
+  const handleScanQr = (data) => {
+    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+
+    if (data.includes('mesa') || data.includes('Mesa') || !isNaN(data)) {
+      const numero = data.replace(/\D/g, '') || '4';
+      setMesaActual(numero);
+      showSuccess(
+        '¡Mesa Escaneada!',
+        `Ingresaste correctamente a la Mesa #${numero}. Ahora podés hacer tus pedidos.`
+      );
+    } else if (data.includes('ingreso') || data.includes('bar')) {
+      showSuccess(
+        '¡Ingreso al Bar!',
+        'Te anotaste en la Lista de Espera de HalloBeer. El Mêtre te asignará mesa a la brevedad.'
+      );
+    } else {
+      showAlert('Código QR Registrado', `Escaneaste: ${data}`);
+    }
+  };
+
   return (
-    <View className="flex-1 bg-primary-600 justify-center items-center p-5">
-      <TextApp className="text-2xl font-bold text-[#2b9e82] mb-6">
-        Panel del Bar
-      </TextApp>
+    <SafeAreaView className="flex-1 bg-background px-4 pt-2" edges={['top', 'left', 'right']}>
+      {/* CABECERA SUPERIOR RESTOBAR */}
+      <HeaderBar subtitle="EXPERIENCIA RESTOBAR" />
 
-      <CustomButton
-        textContent="Menu"
-        icon="👥"
-        variant="primary"
-        size="lg"
-        containerClassName="w-full mb-4"
-        onPress={() => router.push('/(cliente)/cliente_home/menu')}
+      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 30 }}>
+        {/* BANNER BIENVENIDA */}
+        <View className="bg-primary-700 border border-primary-500/40 rounded-2xl p-5 mb-5 shadow-lg">
+          <View className="flex-row items-center justify-between mb-2">
+            <Text className="text-2xl font-bold text-bone-100 font-display flex-1">
+              ¡Bienvenido a HalloBeer! 🍺
+            </Text>
+            {mesaActual ? (
+              <View className="bg-accent-500/20 border border-accent-400 px-3 py-1 rounded-full">
+                <Text className="text-xs font-bold text-accent-400">Mesa #{mesaActual}</Text>
+              </View>
+            ) : (
+              <View className="bg-primary-800 px-2.5 py-1 rounded-full border border-primary-500/30">
+                <Text className="text-xs text-primary-300 font-medium">Sin Mesa</Text>
+              </View>
+            )}
+          </View>
+          <TextApp className="text-xs text-primary-300 mb-4 leading-relaxed">
+            {mesaActual
+              ? `Estás sentado en la Mesa #${mesaActual}. Escaneá el menú digital para armar tu pedido o divertite con los juegos.`
+              : 'Escaneá el código QR de tu mesa o el de ingreso al bar para comenzar tu experiencia.'}
+          </TextApp>
+
+          {/* BOTÓN PRINCIPAL SCANNER QR */}
+          <CustomButton
+            icon="📷"
+            textContent={mesaActual ? `Escanear otro QR` : 'Escanear QR de Mesa / Bar'}
+            variant="primary"
+            size="lg"
+            containerClassName="w-full shadow-xl"
+            onPress={() => setShowQrModal(true)}
+          />
+        </View>
+
+        {/* SECCIÓN DE ACCIONES RÁPIDAS */}
+        <TextApp className="text-lg font-bold text-bone-100 mb-3">Acciones Rápidas</TextApp>
+
+        <View className="flex-row gap-3 mb-3">
+          {/* BOTÓN VER MENÚ */}
+          <TouchableOpacity
+            onPress={() => showAlert('Menú Digital', 'Para ver el menú y pedir, primero escaneá el QR de tu mesa.')}
+            activeOpacity={0.8}
+            className="flex-1 bg-primary-800 border border-primary-500/30 p-4 rounded-2xl shadow-md items-center"
+          >
+            <View className="w-12 h-12 rounded-full bg-primary-700 justify-center items-center mb-2.5 border border-primary-400/40">
+              <Text className="text-2xl">📖</Text>
+            </View>
+            <TextApp className="font-bold text-bone-100 text-sm mb-1 text-center">Menú Digital</TextApp>
+            <TextApp className="text-[10px] text-primary-300 text-center">Comidas y Bebidas</TextApp>
+          </TouchableOpacity>
+
+          {/* BOTÓN VER JUEGOS */}
+          <TouchableOpacity
+            onPress={() => showAlert('Juegos del Bar', 'Próximamente podrás participar por descuentos y consumiciones gratis.')}
+            activeOpacity={0.8}
+            className="flex-1 bg-primary-800 border border-primary-500/30 p-4 rounded-2xl shadow-md items-center"
+          >
+            <View className="w-12 h-12 rounded-full bg-primary-700 justify-center items-center mb-2.5 border border-primary-400/40">
+              <Text className="text-2xl">🎮</Text>
+            </View>
+            <TextApp className="font-bold text-bone-100 text-sm mb-1 text-center">Juegos del Bar</TextApp>
+            <TextApp className="text-[10px] text-primary-300 text-center">Ganá Descuentos</TextApp>
+          </TouchableOpacity>
+        </View>
+
+        <View className="flex-row gap-3 mb-5">
+          {/* BOTÓN ENCUESTAS */}
+          <TouchableOpacity
+            onPress={() => showAlert('Encuesta de Satisfacción', 'La encuesta se habilitará una vez consumida tu comanda.')}
+            activeOpacity={0.8}
+            className="flex-1 bg-primary-800 border border-primary-500/30 p-4 rounded-2xl shadow-md items-center"
+          >
+            <View className="w-12 h-12 rounded-full bg-primary-700 justify-center items-center mb-2.5 border border-primary-400/40">
+              <Text className="text-2xl">📝</Text>
+            </View>
+            <TextApp className="font-bold text-bone-100 text-sm mb-1 text-center">Encuesta</TextApp>
+            <TextApp className="text-[10px] text-primary-300 text-center">Opiná y Calificá</TextApp>
+          </TouchableOpacity>
+
+          {/* BOTÓN CHAT DE CONSULTAS */}
+          <TouchableOpacity
+            onPress={() => showAlert('Consultas de Mesa', 'Próximamente podrás chatear en vivo con el mozo asignado a tu mesa.')}
+            activeOpacity={0.8}
+            className="flex-1 bg-primary-800 border border-primary-500/30 p-4 rounded-2xl shadow-md items-center"
+          >
+            <View className="w-12 h-12 rounded-full bg-primary-700 justify-center items-center mb-2.5 border border-primary-400/40">
+              <Text className="text-2xl">💬</Text>
+            </View>
+            <TextApp className="font-bold text-bone-100 text-sm mb-1 text-center">Consultas</TextApp>
+            <TextApp className="text-[10px] text-primary-300 text-center">Chat en tiempo real</TextApp>
+          </TouchableOpacity>
+        </View>
+      </ScrollView>
+
+      {/* MODAL SCANNER QR */}
+      <QrScannerModal
+        visible={showQrModal}
+        onClose={() => setShowQrModal(false)}
+        onScan={handleScanQr}
       />
 
-      <CustomButton
-        textContent="Pedidos"
-        icon="👥"
-        variant="primary"
-        size="lg"
-        containerClassName="w-full mb-4"
-        onPress={() => router.push('/(cliente)/cliente_home/menu')}
-      />
-
-    </View>
+      {modalElement}
+    </SafeAreaView>
   );
 }

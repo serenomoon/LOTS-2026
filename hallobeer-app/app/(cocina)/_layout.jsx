@@ -7,6 +7,7 @@ export default function CocinaLayout() {
     <ProtectedRoute allowedRoles={['cocinero']}>
       <Tabs
         screenOptions={{
+          headerShown: false,
           tabBarActiveTintColor: '#2b9e82',
           tabBarInactiveTintColor: '#9ca3af',
 

@@ -251,14 +251,14 @@ export const useModal = () => {
     }
   };
 
-  const ModalComponent = useCallback(() => (
+  const modalElement = (
     <ModalApp
-      {...modalPropsRef.current}
+      {...modalProps}
       onAccept={() => handleResult('accept')}
       onCancel={() => handleResult('cancel')}
       onClose={hideModal}
     />
-  ), []);
+  );
 
   return {
     showAlert,
@@ -266,6 +266,8 @@ export const useModal = () => {
     showWarning,
     showConfirm,
     hideModal,
-    ModalComponent,
+    modalProps,
+    modalElement,
+    ModalComponent: () => modalElement,
   };
 };

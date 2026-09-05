@@ -1,8 +1,10 @@
-import { Text, ScrollView, TouchableOpacity, KeyboardAvoidingView, Platform } from "react-native";
+import { Text, ScrollView, KeyboardAvoidingView, Platform } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 import * as Haptics from "expo-haptics";
 import { useModal } from "./modal";
 import { CustomButton } from "./CustomButton";
+import { BackButton } from "./BackButton";
 
 export function FormScreen({
     title,
@@ -14,7 +16,7 @@ export function FormScreen({
     onSuccess,
     validateForm,
     getFieldValues, 
-    containerClassName = "flex-1 bg-background px-5 py-6",
+    containerClassName = "flex-1 bg-background px-5 py-2",
     titleClassName = "text-3xl font-display text-accent-500 text-center mb-6 tracking-wide",
     children
 }) {
@@ -61,36 +63,36 @@ export function FormScreen({
     };
 
     return (
-        <KeyboardAvoidingView
-            className="flex-1 bg-background"
-            behavior={Platform.OS === "ios" ? "padding" : "height"}
-        >
-            <ScrollView
-                className={containerClassName}
-                contentContainerStyle={{ paddingBottom: 50 }}
-                keyboardShouldPersistTaps="handled"
+        <SafeAreaView className="flex-1 bg-background" edges={['top', 'left', 'right']}>
+            <KeyboardAvoidingView
+                className="flex-1 bg-background"
+                behavior={Platform.OS === "ios" ? "padding" : "height"}
             >
-                <TouchableOpacity onPress={handleBack} className="mb-4 mt-2">
-                    <Text className="text-accent-500 text-base font-bold">← Volver</Text>
-                </TouchableOpacity>
+                <ScrollView
+                    className={containerClassName}
+                    contentContainerStyle={{ paddingBottom: 50 }}
+                    keyboardShouldPersistTaps="handled"
+                >
+                    <BackButton onBack={handleBack} />
 
-                <Text className={titleClassName}>{title}</Text>
+                    <Text className={titleClassName}>{title}</Text>
 
-                {children}
+                    {children}
 
-                {extraButtons}
+                    {extraButtons}
 
-                <CustomButton
-                    textContent={submitButtonText}
-                    onPress={handleSubmit}
-                    loading={loading}
-                    variant="primary"
-                    size="lg"
-                    containerClassName="mt-4 mb-8"
-                />
+                    <CustomButton
+                        textContent={submitButtonText}
+                        onPress={handleSubmit}
+                        loading={loading}
+                        variant="primary"
+                        size="lg"
+                        containerClassName="mt-4 mb-8"
+                    />
 
-                <ModalComponent />
-            </ScrollView>
-        </KeyboardAvoidingView>
+                    <ModalComponent />
+                </ScrollView>
+            </KeyboardAvoidingView>
+        </SafeAreaView>
     );
 }

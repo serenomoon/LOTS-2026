@@ -7,6 +7,7 @@ export default function MozoLayout() {
     <ProtectedRoute allowedRoles={['mozo']}>
       <Tabs
         screenOptions={{
+          headerShown: false,
           tabBarActiveTintColor: '#2b9e82',
           tabBarInactiveTintColor: '#9ca3af',
 
