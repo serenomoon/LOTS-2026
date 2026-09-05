@@ -68,7 +68,6 @@ export function AuthProvider({ children }) {
 
     //Guardar la funcion que cierra el canal de websockets
     const unsubscribeRealtime = subscribeToRealtimeNotifications(user, async ({ title, message, type }) => {
-      console.log(`🔔 [REALTIME IN-APP] ${title}: ${message}`);
 
       // 1. Vibración física con Haptics
       try {
@@ -103,7 +102,6 @@ export function AuthProvider({ children }) {
 
   const loadUserData = async (supabaseUser) => {
     try {
-      console.log('Cargando perfil para:', supabaseUser.email);
 
       // Obtener el perfil desde la tabla perfiles
       const { data: perfil, error } = await supabase
@@ -210,7 +208,6 @@ export function AuthProvider({ children }) {
         estado: perfil.estado || 'activo'
       };
 
-      console.log('UserData cargado:', userData);
 
       //Registrar Notificación Push en Supabase
       const pushToken = await registerForPushNotificationsAsync(supabaseUser.id);

@@ -20,11 +20,11 @@ export default function LoginScreen() {
   });
 
   const router = useRouter();
-  const { login } = useAuth(); 
+  const { login } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
-  
+
   const { showAlert, showConfirm, ModalComponent } = useModal();
 
   const validarEmail = (email) => {
@@ -47,9 +47,41 @@ export default function LoginScreen() {
 
     try {
       const result = await login(email, password);
-      
+
       if (result.success) {
-        router.replace('/(tabs)');
+        const role = result.user.rol;
+        switch (role) {
+          case 'admin':
+            router.replace('/(admin)/aprobaciones/');
+            break;
+
+          case 'supervisor':
+            router.replace('/(admin)/aprobaciones/');
+            break;
+
+          case 'metre':
+            router.replace('/(metre)/lista_espera/');
+            break;
+
+          case 'mozo':
+            router.replace('/(mozo)/pedidos/');
+            break;
+
+          case 'cocinero':
+            router.replace('/(cocina)/comidas_pendientes/');
+            break;
+
+          case 'bartender':
+            router.replace('/(bartender)/bebidas_pendientes/');
+            break;
+
+          case 'cliente':
+            router.replace('/(cliente)/cliente_home/');
+            break;
+
+          default:
+            showAlert('Error', 'El usuario no tiene un perfil válido');
+        }
       } else {
         showAlert('Error de Autenticación', result.error);
       }
@@ -88,7 +120,7 @@ export default function LoginScreen() {
       className="flex-1 bg-background"
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
     >
-      <ScrollView 
+      <ScrollView
         contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', paddingHorizontal: 24, paddingVertical: 36 }}
         keyboardShouldPersistTaps="handled"
       >
