@@ -1,6 +1,7 @@
 import '../global.css';
 import { Stack } from 'expo-router';
 import { AuthProvider } from '../hooks/useAuth';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { useEffect } from 'react';
 import { Platform, LogBox } from 'react-native';
 import * as NavigationBar from 'expo-navigation-bar';
@@ -19,20 +20,22 @@ export default function RootLayout() {
   }, []);
 
   return (
-    <AuthProvider>
-      <Stack
-        screenOptions={{
-          headerShown: false,
-        }}
-      >
-        <Stack.Screen name="(auth)" />
-        <Stack.Screen name="(admin)" />
-        <Stack.Screen name="(supervisor)" />
-        <Stack.Screen name="(cocina)" />
-        <Stack.Screen name="(mozo)" />
-        <Stack.Screen name="(bartender)" />
-        <Stack.Screen name="(cliente)" />
-      </Stack>
-    </AuthProvider>
+    <SafeAreaProvider>
+      <AuthProvider>
+        <Stack
+          screenOptions={{
+            headerShown: false,
+          }}
+        >
+          <Stack.Screen name="(auth)" />
+          <Stack.Screen name="(admin)" />
+          <Stack.Screen name="(supervisor)" />
+          <Stack.Screen name="(cocina)" />
+          <Stack.Screen name="(mozo)" />
+          <Stack.Screen name="(bartender)" />
+          <Stack.Screen name="(cliente)" />
+        </Stack>
+      </AuthProvider>
+    </SafeAreaProvider>
   );
 }

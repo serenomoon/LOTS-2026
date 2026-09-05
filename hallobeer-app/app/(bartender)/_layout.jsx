@@ -7,6 +7,7 @@ export default function BartenderLayout() {
     <ProtectedRoute allowedRoles={['bartender']}>
       <Tabs
         screenOptions={{
+          headerShown: false,
           tabBarActiveTintColor: '#8FD943',
           tabBarInactiveTintColor: '#B56FDD',
 

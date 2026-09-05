@@ -1,18 +1,94 @@
-import { View, Text } from 'react-native';
-import { TextApp } from '@/components/text';
-import { useAuth } from '@/hooks/useAuth';
+import { View, FlatList, ActivityIndicator, Text, TouchableOpacity, TextInput } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { TextApp, ActionCard, HeaderBar } from '@/components';
+import { useListaEspera } from '@/hooks';
+import { Ionicons } from '@expo/vector-icons';
 
 export default function ListaEsperaScreen() {
-  const { user } = useAuth();
-  
+  const {
+    clientesFiltrados,
+    totalEnEspera,
+    loading,
+    busqueda,
+    setBusqueda,
+    handleAsignarMesa,
+    handleCancelarEspera,
+    modalElement,
+  } = useListaEspera();
+
   return (
-    <View className="flex-1 bg-primary-600 justify-center items-center p-5">
-      <TextApp className="text-2xl font-bold text-[#2b9e82]">
-        Bienvenido {user?.nombre || 'Mozo'}
-      </TextApp>
-      <TextApp className="text-white mt-4">
-        Lista de Espera
-      </TextApp>
-    </View>
+    <SafeAreaView className="flex-1 bg-background px-4 pt-2" edges={['top', 'left', 'right']}>
+      {/* CABECERA SUPERIOR RESTOBAR */}
+      <HeaderBar subtitle="GESTIÓN DE RECEPCIÓN" />
+
+      {/* TITULO DE SECCIÓN Y CONTADOR */}
+      <View className="flex-row items-center justify-between mb-3">
+        <View>
+          <View className="flex-row items-center gap-x-2">
+            <Text className="text-xl font-bold text-bone-100">Lista de Espera</Text>
+            <View className="bg-accent-500 px-2 py-0.5 rounded-full">
+              <Text className="text-xs font-bold text-primary-900">{totalEnEspera}</Text>
+            </View>
+          </View>
+          <Text className="text-xs text-primary-300">Asigná mesas y gestioná el ingreso al salón</Text>
+        </View>
+      </View>
+
+      {/* BUSCADOR */}
+      <View className="bg-primary-800/80 border border-primary-500/40 rounded-xl px-3 py-2 flex-row items-center mb-3">
+        <Ionicons name="search-outline" size={18} color="#9ca3af" style={{ marginRight: 8 }} />
+        <TextInput
+          value={busqueda}
+          onChangeText={setBusqueda}
+          placeholder="Buscar por nombre, DNI o email..."
+          placeholderTextColor="#9ca3af"
+          className="flex-1 text-sm text-bone-100 font-body p-0"
+        />
+        {busqueda.length > 0 && (
+          <TouchableOpacity onPress={() => setBusqueda('')}>
+            <Ionicons name="close-circle" size={18} color="#9ca3af" />
+          </TouchableOpacity>
+        )}
+      </View>
+
+      {/* LISTA DE TARJETAS (FLATLIST) */}
+      {loading ? (
+        <View className="flex-1 justify-center items-center">
+          <ActivityIndicator size="large" color="#f59e0b" />
+          <TextApp className="text-xs text-primary-300 mt-2">Cargando lista de espera...</TextApp>
+        </View>
+      ) : clientesFiltrados.length === 0 ? (
+        <View className="bg-primary-800/60 p-6 rounded-2xl border border-primary-500/30 items-center my-auto">
+          <Text className="text-3xl mb-2">🎉</Text>
+          <TextApp className="text-base font-bold text-bone-100 text-center mb-1">
+            {busqueda ? 'No se encontraron coincidencias' : '¡No hay clientes en espera!'}
+          </TextApp>
+          <TextApp className="text-xs text-primary-300 text-center">
+            {busqueda ? 'Probá buscando con otro término' : 'Todos los clientes ingresaron al salón'}
+          </TextApp>
+        </View>
+      ) : (
+        <FlatList
+          data={clientesFiltrados}
+          keyExtractor={(item) => item.id}
+          showsVerticalScrollIndicator={false}
+          contentContainerStyle={{ paddingBottom: 20 }}
+          renderItem={({ item }) => (
+            <ActionCard
+              imageUri={item.foto_url}
+              title={`${item.nombre} ${item.apellido}`}
+              subtitle={`👥 ${item.comensales} personas • DNI: ${item.dni}`}
+              detailText={`Email: ${item.email}`}
+              timeAgo={item.tiempo_espera}
+              statusBadgeText="En espera de asignación"
+              onAccept={() => handleAsignarMesa(item, '1')}
+              onReject={() => handleCancelarEspera(item)}
+            />
+          )}
+        />
+      )}
+
+      {modalElement}
+    </SafeAreaView>
   );
 }

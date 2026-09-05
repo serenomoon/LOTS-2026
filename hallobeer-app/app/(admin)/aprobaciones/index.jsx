@@ -1,135 +1,111 @@
-import { View, ScrollView, ActivityIndicator, Image } from 'react-native';
-import { useRouter, useFocusEffect } from 'expo-router';
-import { TextApp, CustomButton, useModal } from '@/components';
-import { obtenerClientesPendientes, aprobarCliente, rechazarCliente } from '@/services';
-import * as Haptics from 'expo-haptics';
-import { useCallback, useState } from 'react';
-
-
+import { View, FlatList, ActivityIndicator, Text, TouchableOpacity, TextInput } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { TextApp, ActionCard, HeaderBar } from '@/components';
+import { useAprobacionesClientes } from '@/hooks';
+import { Ionicons } from '@expo/vector-icons';
 
 export default function AprobacionesScreen() {
-  const router = useRouter();
+  const {
+    clientesFiltrados,
+    totalClientes,
+    loading,
+    busqueda,
+    setBusqueda,
+    handleAprobar,
+    handleRechazar,
+    handleAprobarTodos,
+    modalElement,
+  } = useAprobacionesClientes();
 
-  const [clientes, setClientes] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const { showAlert, showConfirm, ModalComponent } = useModal();
-
-  //Traer la lista de clientes Pendientes
-  const cargarClientes = async (showLoading = true) => {
-    if (showLoading) setLoading(true);
-    const res = await obtenerClientesPendientes();
-    if (res.ok) {
-      setClientes(res.data);
-    } else {
-      showAlert('Error', 'No se pudieron cargar los clientes pendientes');
-    }
-    if (showLoading) setLoading(false);
+  const verDetalleFotos = (cliente) => {
+    // Próximamente modal comparativa de fotos DNI
   };
-
-  //Vuelve a cargar la lista de Clientes cada vez que el Dueño vuelve a entrar en esta pantalla
-  useFocusEffect(
-    useCallback(() => {
-      cargarClientes();
-    }, [])
-  );
-
-  //Modal de doble confirmación para aprobar el cliente
-  const handleAprobar = (cliente) => {
-    showConfirm(
-      'Aprobar Cliente',
-      `¿Deseás aprobar el registro de ${cliente.nombre} ${cliente.apellido}?`,
-      {
-        onAccept: async () => {
-          const res = await aprobarCliente(cliente.id);
-          if (res.ok) {
-            await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-            showAlert('¡Éxito!', 'Cliente aprobado correctamente.');
-            cargarClientes(false);
-          } else {
-            await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
-            showAlert('Error', res.error || 'No se pudo aprobar al cliente.');
-          }
-        }
-      }
-    );
-  };
-
-  //Modal de doble confirmación para rechazar el cliente
-  const handleRechazar = (cliente) => {
-    showConfirm(
-      'Rechazar Cliente',
-      `¿Deseás rechazar la solicitud de ${cliente.nombre} ${cliente.apellido}?`,
-      {
-        onAccept: async () => {
-          const res = await rechazarCliente(cliente.id);
-          if (res.ok) {
-            await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-            showAlert('Solicitud Rechazada', 'El cliente ha sido rechazado.');
-            cargarClientes(false);
-          } else {
-            await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
-            showAlert('Error', res.error || 'No se pudo rechazar la solicitud.');
-          }
-        }
-      }
-    );
-  };
-
 
   return (
-    <View className="flex-1 bg-primary-600 justify-center items-center p-5">
-      <TextApp className="text-2xl font-bold text-[#2b9e82] mb-6">
-        Panel de Administración
-      </TextApp>
+    <SafeAreaView className="flex-1 bg-background px-4 pt-2" edges={['top', 'left', 'right']}>
+      {/* CABECERA SUPERIOR RESTOBAR (REUTILIZABLE) */}
+      <HeaderBar />
 
-      {/* SECCIÓN CLIENTES PENDIENTES */}
-      <TextApp className="text-lg font-bold text-primary-200 mb-3 align-self-start">
-        Clientes Pendientes de Aprobación ({clientes.length})
-      </TextApp>
+      {/* TITULO DE SECCIÓN Y BOTÓN APROBAR TODOS */}
+      <View className="flex-row items-center justify-between mb-3">
+        <View>
+          <View className="flex-row items-center gap-x-2">
+            <Text className="text-xl font-bold text-bone-100">Clientes Pendientes</Text>
+            <View className="bg-primary-500 px-2 py-0.5 rounded-full">
+              <Text className="text-xs font-bold text-white">{totalClientes}</Text>
+            </View>
+          </View>
+          <Text className="text-xs text-primary-300">Revisá y validá nuevos accesos al bar</Text>
+        </View>
 
+        {totalClientes > 0 && (
+          <TouchableOpacity
+            onPress={handleAprobarTodos}
+            activeOpacity={0.8}
+            className="bg-primary-800 border border-primary-400 px-3 py-1.5 rounded-xl flex-row items-center shadow-md"
+          >
+            <Ionicons name="checkmark-done" size={16} color="#2b9e82" style={{ marginRight: 4 }} />
+            <Text className="text-xs font-bold text-[#2b9e82]">Aprobar Todos</Text>
+          </TouchableOpacity>
+        )}
+      </View>
+
+      {/* BUSCADOR */}
+      <View className="bg-primary-800/80 border border-primary-500/40 rounded-xl px-3 py-2 flex-row items-center mb-3">
+        <Ionicons name="search-outline" size={18} color="#9ca3af" style={{ marginRight: 8 }} />
+        <TextInput
+          value={busqueda}
+          onChangeText={setBusqueda}
+          placeholder="Buscar por nombre, DNI o email..."
+          placeholderTextColor="#9ca3af"
+          className="flex-1 text-sm text-bone-100 font-body p-0"
+        />
+        {busqueda.length > 0 && (
+          <TouchableOpacity onPress={() => setBusqueda('')}>
+            <Ionicons name="close-circle" size={18} color="#9ca3af" />
+          </TouchableOpacity>
+        )}
+      </View>
+
+      {/* LISTA DE TARJETAS (FLATLIST) */}
       {loading ? (
-        <ActivityIndicator size="large" color="#f59e0b" className="my-4" />
-      ) : clientes.length === 0 ? (
-        <View className="bg-primary-700/60 p-4 rounded-xl mb-6 w-full items-center">
-          <TextApp className="text-primary-300">No hay clientes pendientes de aprobación</TextApp>
+        <View className="flex-1 justify-center items-center">
+          <ActivityIndicator size="large" color="#f59e0b" />
+          <TextApp className="text-xs text-primary-300 mt-2">Cargando solicitudes...</TextApp>
+        </View>
+      ) : clientesFiltrados.length === 0 ? (
+        <View className="bg-primary-800/60 p-6 rounded-2xl border border-primary-500/30 items-center my-auto">
+          <Text className="text-3xl mb-2">🎉</Text>
+          <TextApp className="text-base font-bold text-bone-100 text-center mb-1">
+            {busqueda ? 'No se encontraron coincidencias' : '¡No hay solicitudes pendientes!'}
+          </TextApp>
+          <TextApp className="text-xs text-primary-300 text-center">
+            {busqueda ? 'Probá buscando con otro término' : 'Todas las solicitudes han sido procesadas'}
+          </TextApp>
         </View>
       ) : (
-        <ScrollView className="w-full max-h-64 mb-6">
-          {clientes.map((cliente) => (
-            <View key={cliente.id} className="bg-primary-700 p-4 rounded-xl mb-3 flex-row items-center justify-between border border-primary-500/30">
-              <View className="flex-row items-center flex-1 mr-2">
-                <Image
-                  source={{ uri: cliente.foto_url || 'https://via.placeholder.com/150' }}
-                  className="w-12 h-12 rounded-full mr-3 border border-primary-400"
-                />
-                <View className="flex-1">
-                  <TextApp className="font-bold text-primary-100">{cliente.nombre} {cliente.apellido}</TextApp>
-                  <TextApp className="text-xs text-primary-300">DNI: {cliente.dni}</TextApp>
-                </View>
-              </View>
-
-              <View className="flex-row gap-x-2">
-                <CustomButton
-                  textContent="✓"
-                  variant="primary"
-                  size="sm"
-                  onPress={() => handleAprobar(cliente)}
-                />
-                <CustomButton
-                  textContent="✕"
-                  variant="secondary"
-                  size="sm"
-                  onPress={() => handleRechazar(cliente)}
-                />
-              </View>
-            </View>
-          ))}
-        </ScrollView>
-
+        <FlatList
+          data={clientesFiltrados}
+          keyExtractor={(item) => item.id}
+          showsVerticalScrollIndicator={false}
+          contentContainerStyle={{ paddingBottom: 20 }}
+          renderItem={({ item }) => (
+            <ActionCard
+              imageUri={item.foto_url}
+              title={`${item.nombre} ${item.apellido}`}
+              subtitle={`DNI: ${item.dni}`}
+              detailText={item.email}
+              timeAgo="Reciente"
+              statusBadgeText="DNI Frente y Dorso adjunto"
+              onDetailPress={() => verDetalleFotos(item)}
+              onAccept={() => handleAprobar(item)}
+              onReject={() => handleRechazar(item)}
+            />
+          )}
+        />
       )}
-      
-      <ModalComponent />
 
-    </View>
+      {modalElement}
+    </SafeAreaView>
   );
 }

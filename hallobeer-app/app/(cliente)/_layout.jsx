@@ -3,13 +3,13 @@ import { FontAwesome6 } from '@expo/vector-icons';
 import { ProtectedRoute } from '@/components';
 import { CartProvider } from '@/context/CartContext';
 
-export default function MetreLayout() {
+export default function ClienteLayout() {
   return (
     <ProtectedRoute allowedRoles={['cliente']}>
       <CartProvider>
         <Tabs
-        screenOptions={{
-          headerShown: false,
+          screenOptions={{
+            headerShown: false,
           tabBarActiveTintColor: '#8FD943',
           tabBarInactiveTintColor: '#B56FDD',
 

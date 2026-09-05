@@ -32,13 +32,16 @@ export default function LoginScreen() {
     return regex.test(email);
   };
 
-  const handleLogin = async () => {
-    if (!email.trim() || !password.trim()) {
+  const ejecutarLogin = async (emailToUse, passwordToUse) => {
+    const emailClean = emailToUse.trim();
+    const passClean = passwordToUse.trim();
+
+    if (!emailClean || !passClean) {
       showAlert('Error', 'Todos los campos son obligatorios');
       return;
     }
 
-    if (!validarEmail(email.trim())) {
+    if (!validarEmail(emailClean)) {
       showAlert('Error', 'El correo electrónico no es válido');
       return;
     }
@@ -46,15 +49,12 @@ export default function LoginScreen() {
     setLoading(true);
 
     try {
-      const result = await login(email, password);
+      const result = await login(emailClean, passClean);
 
       if (result.success) {
         const role = result.user.rol;
         switch (role) {
           case 'admin':
-            router.replace('/(admin)/aprobaciones/');
-            break;
-
           case 'supervisor':
             router.replace('/(admin)/aprobaciones/');
             break;
@@ -92,9 +92,12 @@ export default function LoginScreen() {
     }
   };
 
+  const handleLogin = () => ejecutarLogin(email, password);
+
   const handleIngresoRapido = (perfil) => {
     setEmail(perfil.email);
     setPassword(perfil.password);
+    ejecutarLogin(perfil.email, perfil.password);
   };
 
   const getPerfilIcon = (nombre) => {
