@@ -20,9 +20,18 @@ export default function RootLayout() {
 
   return (
     <AuthProvider>
-      <Stack screenOptions={{ headerShown: false }}>
+      <Stack
+        screenOptions={{
+          headerShown: false,
+        }}
+      >
         <Stack.Screen name="(auth)" />
-        <Stack.Screen name="(tabs)" />
+        <Stack.Screen name="(admin)" />
+        <Stack.Screen name="(supervisor)" />
+        <Stack.Screen name="(cocina)" />
+        <Stack.Screen name="(mozo)" />
+        <Stack.Screen name="(bartender)" />
+        <Stack.Screen name="(cliente)" />
       </Stack>
     </AuthProvider>
   );

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { TextInput, View, Text, TouchableOpacity } from "react-native";
+import { FontAwesome6 } from "@expo/vector-icons";
 
 
 export const CustomInput = ({
@@ -61,7 +62,7 @@ export const CustomInput = ({
 
         {secureTextEntry && (
           <TouchableOpacity onPress={() => setShowPassword(!showPassword)}>
-            <Text className="text-lg">{showPassword ? "👁️" : "🙈"}</Text>
+            <FontAwesome6 name={showPassword ? "eye" : "eye-slash"} size={20} color="#B56FDD" />
           </TouchableOpacity>
         )}
 

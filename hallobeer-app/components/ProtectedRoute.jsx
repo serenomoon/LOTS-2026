@@ -6,7 +6,7 @@ import { useRouter } from 'expo-router';
 export function ProtectedRoute({ 
   children, 
   allowedRoles = [], 
-  redirectTo = '/(tabs)',
+  redirectTo = '/',
   loadingComponent = null 
 }) {
   const { user, loading, hasRole } = useAuth();

@@ -49,7 +49,39 @@ export default function LoginScreen() {
       const result = await login(email, password);
 
       if (result.success) {
-        router.replace('/(tabs)');
+        const role = result.user.rol;
+        switch (role) {
+          case 'admin':
+            router.replace('/(admin)/aprobaciones/');
+            break;
+
+          case 'supervisor':
+            router.replace('/(admin)/aprobaciones/');
+            break;
+
+          case 'metre':
+            router.replace('/(metre)/lista_espera/');
+            break;
+
+          case 'mozo':
+            router.replace('/(mozo)/pedidos/');
+            break;
+
+          case 'cocinero':
+            router.replace('/(cocina)/comidas_pendientes/');
+            break;
+
+          case 'bartender':
+            router.replace('/(bartender)/bebidas_pendientes/');
+            break;
+
+          case 'cliente':
+            router.replace('/(cliente)/cliente_home/');
+            break;
+
+          default:
+            showAlert('Error', 'El usuario no tiene un perfil válido');
+        }
       } else {
         showAlert('Error de Autenticación', result.error);
       }

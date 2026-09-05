@@ -13,6 +13,7 @@ import {
 import { useForm } from "@/hooks";
 import { parsearDNI } from "@/utils";
 import { registerClient } from "@/services";
+import { FontAwesome6 } from '@expo/vector-icons';
 
 export default function AltaClienteScreen() {
     const router = useRouter();
@@ -110,7 +111,7 @@ export default function AltaClienteScreen() {
             extraButtons={
                 <CustomButton
                     onPress={() => setShowQrModal(true)}
-                    icon="🪪"
+                    icon={<FontAwesome6 name="id-card" size={18} color="#2b9e82" />}
                     textContent="Escanear DNI"
                     variant="outline"
                     size="md"
@@ -120,7 +121,7 @@ export default function AltaClienteScreen() {
         >
             <CustomInput
                 label="Nombre"
-                icon="👤"
+                icon={<FontAwesome6 name="user" size={18} color="#9A46CB" />}
                 placeholder="Nombre del cliente"
                 value={values.nombre}
                 onChangeText={(text) => handleChange("nombre", text)}
@@ -129,7 +130,7 @@ export default function AltaClienteScreen() {
 
             <CustomInput
                 label="Apellido"
-                icon="👤"
+                icon={<FontAwesome6 name="user" size={18} color="#9A46CB" />}
                 placeholder="Apellido del cliente"
                 value={values.apellido}
                 onChangeText={(text) => handleChange("apellido", text)}
@@ -138,8 +139,8 @@ export default function AltaClienteScreen() {
 
             <CustomInput
                 label="DNI"
-                icon="🪪"
-                placeholder="Número de DNI"
+                icon={<FontAwesome6 name="id-card" size={18} color="#9A46CB" />}
+                placeholder="Número de DNI sin puntos"
                 value={values.dni}
                 onChangeText={(text) => handleChange("dni", text)}
                 keyboardType="numeric"
@@ -148,7 +149,7 @@ export default function AltaClienteScreen() {
 
             <CustomInput
                 label="CUIL"
-                icon="📄"
+                icon={<FontAwesome6 name="id-badge" size={18} color="#9A46CB" />}
                 placeholder="Número de CUIL"
                 value={values.cuil}
                 onChangeText={(text) => handleChange("cuil", text)}
@@ -158,7 +159,7 @@ export default function AltaClienteScreen() {
 
             <CustomInput
                 label="Correo Electrónico"
-                icon="📧"
+                icon={<FontAwesome6 name="envelope" size={18} color="#9A46CB" />}
                 placeholder="email@ejemplo.com"
                 value={values.email}
                 onChangeText={(text) => handleChange("email", text)}
@@ -169,7 +170,7 @@ export default function AltaClienteScreen() {
 
             <CustomInput
                 label="Contraseña"
-                icon="🔒"
+                icon={<FontAwesome6 name="lock" size={18} color="#9A46CB" />}
                 placeholder="Mínimo 6 caracteres"
                 value={values.password}
                 onChangeText={(text) => handleChange("password", text)}
@@ -179,8 +180,8 @@ export default function AltaClienteScreen() {
 
             <CustomButton
                 onPress={() => setShowCameraModal(true)}
-                icon="📸"
-                textContent={values.fotoUri ? "Cambiar Foto" : "Tomar Foto"}
+                icon={<FontAwesome6 name="camera" size={18} color="#1FA372" />}
+                textContent={values.fotoUri ? "Cambiar Foto" : "Tomar Foto de Perfil"}
                 variant="secondary"
                 size="md"
                 containerClassName="mb-3 mt-2"
