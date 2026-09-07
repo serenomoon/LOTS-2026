@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { PERFILES_RAPIDOS } from '../../constants/testUsers';
+import * as Notifications from 'expo-notifications';
+import { PERFILES_RAPIDOS } from '@/constants/testUsers';
 import {
   View,
   KeyboardAvoidingView,
@@ -13,6 +14,34 @@ import { CustomButton, CustomInput, TextApp, useModal } from '@/components';
 import { useAuth } from '@/hooks';
 import { useFonts, Creepster_400Regular } from '@expo-google-fonts/creepster';
 import { FontAwesome6 } from '@expo/vector-icons';
+import { supabase } from '@/lib/supabase';
+
+// Función para registrar el token
+const registerForPushNotifications = async (userId) => {
+  try {
+    const { status } = await Notifications.requestPermissionsAsync();
+    if (status !== 'granted') {
+      console.log('Permiso de notificaciones denegado');
+      return;
+    }
+
+    const token = (await Notifications.getExpoPushTokenAsync()).data;
+    console.log('Token de notificaciones:', token);
+
+    const { error } = await supabase
+      .from('usuarios')
+      .update({ push_token: token })
+      .eq('id', userId);
+
+    if (error) {
+      console.error('Error guardando token:', error);
+    } else {
+      console.log('Token guardado correctamente');
+    }
+  } catch (error) {
+    console.error('Error en registro de notificaciones:', error);
+  }
+};
 
 export default function LoginScreen() {
   const [fontsLoaded] = useFonts({
@@ -52,6 +81,9 @@ export default function LoginScreen() {
       const result = await login(emailClean, passClean);
 
       if (result.success) {
+        // REGISTRAR NOTIFICACIONES DESPUÉS DEL LOGIN
+        await registerForPushNotifications(result.user.id);
+
         const role = result.user.rol;
         switch (role) {
           case 'admin':

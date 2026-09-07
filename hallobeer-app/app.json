@@ -12,7 +12,9 @@
       "resizeMode": "contain",
       "backgroundColor": "#38055b"
     },
-    "assetBundlePatterns": ["**/*"],
+    "assetBundlePatterns": [
+      "**/*"
+    ],
     "ios": {
       "supportsTablet": true
     },
@@ -25,13 +27,25 @@
         "image": "./assets/images/logo.png",
         "resizeMode": "contain",
         "backgroundColor": "#38055b"
-      }
+      },
+      "package": "com.anonymous.hallobeerapp",
+      "googleServicesFile": "./android/app/google-services.json"
     },
     "web": {
       "favicon": "./assets/images/icons/icon_96x96.png"
     },
     "experiments": {
       "typedRoutes": false
-    }
+    },
+    "plugins": [
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/images/icons/icon_512x512.png",
+          "color": "#38055b",
+          "sounds": ["./assets/sounds/notification.wav"]
+        }
+      ]
+    ]
   }
 }

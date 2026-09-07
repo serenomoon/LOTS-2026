@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "1023335718258",
+    "project_id": "hallobeer-c109a",
+    "storage_bucket": "hallobeer-c109a.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1023335718258:android:6e725cddf29488edbd11eb",
+        "android_client_info": {
+          "package_name": "com.anonymous.hallobeerapp"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyC3LIoMx7DkCl3oBUnLRpIZ5ojBoqM9fns"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
