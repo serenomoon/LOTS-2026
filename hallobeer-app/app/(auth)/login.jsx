@@ -236,7 +236,7 @@ export default function LoginScreen() {
         </TouchableOpacity>
 
         <TextApp className="text-[11px] text-bone-300/60 text-center font-body">
-          HalloBeer Mobile App • v2.4.0
+          HalloBeer Mobile App • v2.0.0
         </TextApp>
       </ScrollView>
 

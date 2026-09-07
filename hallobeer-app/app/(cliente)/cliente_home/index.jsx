@@ -79,11 +79,11 @@ export default function ClienteHomeScreen() {
           {/* BOTÓN VER MENÚ */}
           <TouchableOpacity
             onPress={() => {
-              if (mesaActual) {
-                router.push('/(cliente)/cliente_home/menu');
-              } else {
-                showAlert('Menú Digital', 'Para ver el menú y pedir, primero escaneá el QR de tu mesa.');
-              }
+              router.push('/(cliente)/cliente_home/menu');
+              // if (mesaActual) {
+              // } else {
+              //   showAlert('Menú Digital', 'Para ver el menú y pedir, primero escaneá el QR de tu mesa.');
+              // }
             }}
             activeOpacity={0.8}
             className="flex-1 bg-primary-800 border border-primary-500/30 p-4 rounded-2xl shadow-md items-center"
