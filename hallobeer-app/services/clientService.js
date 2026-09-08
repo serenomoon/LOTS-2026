@@ -222,7 +222,7 @@ export const registerClientExpress = async (clientData) => {
             const { error: updateError } = await supabase
                 .from('perfiles')
                 .update({ 
-                    estado: 'activo',
+                    estado: 'aprobado',
                     ultimo_acceso: new Date().toISOString()
                 })
                 .eq('id', existingClient.id);
@@ -278,7 +278,7 @@ export const registerClientExpress = async (clientData) => {
             cuil: cuilGenerado,
             foto_url: null,
             rol: "cliente",
-            estado: "activo", // No requiere aprobación
+            estado: "aprobado", // No requiere aprobación
         });
 
         if (profileError) {
@@ -376,5 +376,89 @@ export const agregarClienteAListaEspera = async (clienteId, comensales = 1) => {
     } catch (error) {
         console.error('❌ Error al agregar a lista de espera:', error);
         return { ok: false, error: error.message };
+    }
+};
+
+// clientService.js - Agregar registerAnonymousClient
+export const registerAnonymousClient = async (clientData) => {
+    try {
+        const {
+            nombre,
+            photoUri,
+            keepSession = true, // Usualmente queremos que quede logueado
+        } = clientData;
+
+        if (!nombre) throw new Error("El nombre es requerido");
+        if (!photoUri) throw new Error("La foto es requerida");
+
+        // Generar credenciales temporales
+        const tempId = Date.now();
+        const emailTemp = `anon_${tempId}@anon.local`;
+        const autoPassword = `Anon${tempId}`;
+
+        // Crear usuario en auth
+        const { data: authData, error: authError } = await supabase.auth.signUp({
+            email: emailTemp,
+            password: autoPassword,
+        });
+
+        if (authError) {
+            throw authError;
+        }
+
+        const userId = authData.user?.id;
+
+        if (!userId || !authData.session) {
+            throw new Error(
+                "No se pudo iniciar la sesión. Desactiva la confirmación de email en Supabase para completar el registro."
+            );
+        }
+
+        // Subir foto (usamos timestamp en lugar de DNI)
+        const photoResult = await uploadEmployeePhoto(photoUri, `anon_${tempId}`);
+
+        if (!photoResult.ok) {
+            throw new Error(photoResult.error || "Error al subir la foto del cliente anónimo");
+        }
+
+        // Crear perfil del cliente anónimo
+        const { error: profileError } = await supabase.from("perfiles").insert({
+            id: userId,
+            nombre: nombre,
+            apellido: "Anónimo", // Apellido por defecto
+            dni: tempId.toString().slice(-8), // Generar DNI único para evitar choques
+            cuil: `anon_${tempId}`, // Algo único
+            foto_url: photoResult.url,
+            rol: "cliente_anonimo",
+            estado: "aprobado", // El enum es aprobado/pendiente/rechazado
+        });
+
+        if (profileError) {
+            throw profileError;
+        }
+
+        if (!keepSession) {
+            await supabase.auth.signOut();
+        }
+
+        return {
+            ok: true,
+            data: {
+                id: userId,
+                nombre: nombre,
+                apellido: "Anónimo",
+                rol: "cliente_anonimo",
+                email: emailTemp,
+                password: autoPassword,
+            },
+            message: "Cliente anónimo registrado exitosamente"
+        };
+
+    } catch (error) {
+        console.error('❌ Error en registro anónimo:', error);
+        return { 
+            ok: false, 
+            error: error.message || "Error al registrar cliente anónimo" 
+        };
     }
 };
