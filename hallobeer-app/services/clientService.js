@@ -5,51 +5,6 @@ import { enviarNotificacion } from "./notificationService";
 
 export const CLIENT_REGISTRATION_IN_PROGRESS = "client_registration_in_progress";
 
-// 🔔 Función para enviar notificación a dueños/supervisores
-// const enviarNotificacionNuevoCliente = async (nombre, apellido, dni) => {
-//   try {
-//     const { data: usuarios, error } = await supabase
-//       .from('perfiles')
-//       .select('push_token')
-//       .in('rol', ['admin'])
-//       .not('push_token', 'is', null);
-
-//     if (error) throw error;
-//     if (!usuarios || usuarios.length === 0) {
-//       console.log('⚠️ No hay dueños/supervisores con token registrado');
-//       return;
-//     }
-
-//     const tokens = usuarios.map(u => u.push_token);
-//     console.log('TOKENS ENCONTRADOS:', tokens);
-
-//     const response = await fetch('https://exp.host/--/api/v2/push/send', {
-//       method: 'POST',
-//       headers: {
-//         'Content-Type': 'application/json',
-//       },
-//       body: JSON.stringify({
-//         to: tokens,
-//         title: '📋 Nuevo Cliente Registrado',
-//         body: `${nombre} ${apellido} (DNI: ${dni}) está pendiente de aprobación.`,
-//         sound: 'default',
-//         data: {
-//           type: 'nuevo_cliente',
-//           nombre: nombre,
-//           apellido: apellido,
-//           dni: dni,
-//         },
-//       }),
-//     });
-
-//     const result = await response.json();
-//     console.log('✅ Notificaciones enviadas:', result);
-
-//   } catch (error) {
-//     console.error('❌ Error enviando notificación:', error);
-//   }
-// };
-
 export const registerClient = async (clientData) => {
     try {
         const {
@@ -160,6 +115,7 @@ export const aprobarCliente = async (clienteId) => {
             .from('perfiles')
             .update({ estado: 'aprobado' })
             .eq('id', clienteId)
+            .select();
         if (error) throw error;
 
         return { ok: true, data };
@@ -174,7 +130,8 @@ export const rechazarCliente = async (clienteId) => {
         const { data, error } = await supabase
             .from('perfiles')
             .update({ estado: 'rechazado' })
-            .eq('id', clienteId);
+            .eq('id', clienteId)
+            .select();
 
         if (error) throw error;
 
