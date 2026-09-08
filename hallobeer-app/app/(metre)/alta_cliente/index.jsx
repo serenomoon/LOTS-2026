@@ -1,18 +1,61 @@
 import { View, Text } from 'react-native';
+import { useRouter } from 'expo-router';
 import { TextApp } from '@/components/text';
 import { useAuth } from '@/hooks/useAuth';
+import { CustomButton } from '@/components';
+import { FontAwesome6 } from '@expo/vector-icons';
 
 export default function AltaClienteScreen() {
   const { user } = useAuth();
-  
+  const router = useRouter();
+
   return (
-    <View className="flex-1 bg-primary-600 justify-center items-center p-5">
-      <TextApp className="text-2xl font-bold text-[#2b9e82]">
-        Bienvenido {user?.nombre || 'Mozo'}
-      </TextApp>
-      <TextApp className="text-white mt-4">
-        Alta Cliente
-      </TextApp>
+    <View className="flex-1 bg-primary-600 p-5">
+      {/* Header */}
+      <View className="mt-10 mb-6">
+        <TextApp className="text-2xl font-bold text-white">
+          Alta de Clientes
+        </TextApp>
+        <TextApp className="text-white/70 mt-1">
+          {user?.nombre || 'Metre'} · Selecciona una opción
+        </TextApp>
+      </View>
+
+      {/* Opciones */}
+      <View className="flex-1 gap-4">
+        {/* Opción 1: Registro Express */}
+        <CustomButton
+          onPress={() => router.push('/(metre)/alta_cliente/alta_cliente_express')}
+          icon={<FontAwesome6 name="user-plus" size={24} color="#fff" />}
+          textContent="Registro Express"
+          variant="primary"
+          size="lg"
+          containerClassName="mb-2"
+        />
+        <TextApp className="text-white/60 text-sm text-center -mt-2 mb-4">
+          Registro rápido solo con DNI. Cliente queda activo automáticamente.
+        </TextApp>
+
+        {/* Opción 2: Registro Completo */}
+        <CustomButton
+          onPress={() => router.push('/(metre)/alta_cliente/alta_cliente_completo')}
+          icon={<FontAwesome6 name="id-card" size={24} color="#fff" />}
+          textContent="Registro Completo"
+          variant="secondary"
+          size="lg"
+          containerClassName="mb-2"
+        />
+        <TextApp className="text-white/60 text-sm text-center -mt-2">
+          Registro con todos los datos (foto, email, contraseña). Cliente queda pendiente de aprobación.
+        </TextApp>
+      </View>
+
+      {/* Footer */}
+      <View className="pb-5">
+        <TextApp className="text-white/40 text-xs text-center">
+          Los clientes registrados aparecerán en la lista de espera
+        </TextApp>
+      </View>
     </View>
   );
 }

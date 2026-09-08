@@ -1,155 +1,239 @@
-import { useState, useEffect, useMemo } from 'react';
-import { supabase } from '../lib/supabase';
-import { asignarMesaACliente } from '../services/tableService';
-import { useModal } from '../components/modal';
-import * as Haptics from 'expo-haptics';
+// hooks/useListaEspera.js
+import { useState, useEffect, useCallback } from 'react';
+import { supabase } from '@/lib/supabase';
+import { useModal } from '@/components';
+import { mesaService } from '@/services';
 
-export function useListaEspera() {
-  const [clientesEspera, setClientesEspera] = useState([]);
+export const useListaEspera = () => {
+  const [clientes, setClientes] = useState([]);
+  const [clientesFiltrados, setClientesFiltrados] = useState([]);
   const [loading, setLoading] = useState(true);
   const [busqueda, setBusqueda] = useState('');
-  const [selectedMesa, setSelectedMesa] = useState('1');
+  const [showSelectorMesa, setShowSelectorMesa] = useState(false);
+  const [clienteSeleccionado, setClienteSeleccionado] = useState(null);
+  const [mesasDisponibles, setMesasDisponibles] = useState([]);
+  
+  const { showAlert, showSuccess, showConfirm, ModalComponent } = useModal();
 
-  const { showAlert, showSuccess, showConfirm, modalElement } = useModal();
-
-  const cargarListaEspera = async (showLoading = true) => {
-    if (showLoading) setLoading(true);
+  const obtenerListaEspera = useCallback(async () => {
+    console.log('📡 Consultando lista de espera...');
+    setLoading(true);
     try {
       const { data, error } = await supabase
         .from('lista_espera')
-        .select('*, perfiles:cliente_id(nombre, apellido, dni, foto_url, email)')
-        .eq('estado', 'en_espera')
+        .select(`
+          id,
+          cliente_registrado_id,
+          comensales,
+          estado,
+          created_at
+        `)
+        .eq('estado', 'esperando')
+        .not('cliente_registrado_id', 'is', null)
         .order('created_at', { ascending: true });
 
-      if (error || !data || data.length === 0) {
-        // Datos de muestra amigables si aún no hay clientes anotados
-        setClientesEspera([
-          {
-            id: 'wait-1',
-            cliente_id: 'cli-101',
-            nombre: 'Carlos',
-            apellido: 'Gómez',
-            dni: '38123456',
-            email: 'carlos.gomez@gmail.com',
-            foto_url: 'https://i.pravatar.cc/150?img=11',
-            created_at: new Date(Date.now() - 15 * 60000).toISOString(),
-            comensales: 4,
-            tiempo_espera: '15 min',
-          },
-          {
-            id: 'wait-2',
-            cliente_id: 'cli-102',
-            nombre: 'Lucía',
-            apellido: 'Fernández',
-            dni: '40987654',
-            email: 'lucia.f@gmail.com',
-            foto_url: 'https://i.pravatar.cc/150?img=5',
-            created_at: new Date(Date.now() - 8 * 60000).toISOString(),
-            comensales: 2,
-            tiempo_espera: '8 min',
-          },
-          {
-            id: 'wait-3',
-            cliente_id: 'cli-103',
-            nombre: 'Matías',
-            apellido: 'Rossi',
-            dni: '42555666',
-            email: 'matias.rossi@hotmail.com',
-            foto_url: 'https://i.pravatar.cc/150?img=12',
-            created_at: new Date(Date.now() - 3 * 60000).toISOString(),
-            comensales: 6,
-            tiempo_espera: '3 min',
-          },
-        ]);
-      } else {
-        const formateados = data.map((item) => ({
-          id: item.id,
-          cliente_id: item.cliente_id,
-          nombre: item.perfiles?.nombre || item.nombre || 'Cliente',
-          apellido: item.perfiles?.apellido || item.apellido || '',
-          dni: item.perfiles?.dni || item.dni || 'S/D',
-          email: item.perfiles?.email || item.email || '',
-          foto_url: item.perfiles?.foto_url || item.foto_url || '',
-          created_at: item.created_at,
-          comensales: item.cant_personas || 2,
-          tiempo_espera: 'En espera',
-        }));
-        setClientesEspera(formateados);
+      if (error) {
+        console.error('❌ Error en consulta:', error);
+        throw error;
       }
-    } catch (err) {
-      console.error('Error cargando lista de espera:', err);
+
+      console.log('📦 Datos de lista_espera:', data);
+
+      if (!data || data.length === 0) {
+        console.log('⚠️ No hay clientes en espera');
+        setClientes([]);
+        setClientesFiltrados([]);
+        setLoading(false);
+        return;
+      }
+
+      const ids = data.map(item => item.cliente_registrado_id);
+      console.log('🔑 IDs de clientes:', ids);
+
+      const { data: perfiles, error: perfilesError } = await supabase
+        .from('perfiles')
+        .select('id, nombre, apellido, dni, foto_url')
+        .in('id', ids);
+
+      if (perfilesError) {
+        console.error('❌ Error en perfiles:', perfilesError);
+        throw perfilesError;
+      }
+
+      console.log('👤 Perfiles encontrados:', perfiles);
+
+      const clientesConTiempo = data.map(item => {
+        const perfil = perfiles?.find(p => p.id === item.cliente_registrado_id);
+        
+        if (!perfil) {
+          console.warn(`⚠️ Perfil no encontrado para ID: ${item.cliente_registrado_id}`);
+        }
+
+        return {
+          id: item.cliente_registrado_id,
+          lista_espera_id: item.id,
+          comensales: item.comensales || 1,
+          tiempo_espera: calcularTiempoEspera(item.created_at),
+          nombre: perfil?.nombre || 'Cliente',
+          apellido: perfil?.apellido || 'Sin apellido',
+          dni: perfil?.dni || 'Sin DNI',
+          foto_url: perfil?.foto_url || null,
+        };
+      });
+
+      console.log('✅ Clientes procesados:', clientesConTiempo);
+      setClientes(clientesConTiempo);
+      setClientesFiltrados(clientesConTiempo);
+    } catch (error) {
+      console.error('❌ Error al obtener lista de espera:', error);
+      showAlert('Error', 'No se pudo cargar la lista de espera');
     } finally {
-      if (showLoading) setLoading(false);
+      setLoading(false);
+    }
+  }, []);
+
+  // ✅ Nueva función para abrir el selector de mesas
+  const abrirSelectorMesas = async (cliente) => {
+    try {
+      // Obtener mesas libres
+      const result = await mesaService.getLibres();
+      if (!result.ok) {
+        showAlert('Error', result.error);
+        return;
+      }
+
+      if (result.data.length === 0) {
+        showAlert('Sin mesas', 'No hay mesas disponibles para asignar');
+        return;
+      }
+
+      setMesasDisponibles(result.data);
+      setClienteSeleccionado(cliente);
+      setShowSelectorMesa(true);
+    } catch (error) {
+      console.error('❌ Error al obtener mesas:', error);
+      showAlert('Error', 'No se pudo obtener las mesas disponibles');
     }
   };
 
+  // ✅ Función para asignar la mesa seleccionada
+  const handleSeleccionarMesa = async (mesaId, cliente) => {
+    try {
+      setShowSelectorMesa(false);
+      
+      const mesa = mesasDisponibles.find(m => m.id === mesaId);
+      if (!mesa) {
+        showAlert('Error', 'Mesa no encontrada');
+        return;
+      }
+
+      const asignarResult = await mesaService.asignarClienteAMesa(
+        mesa.id,
+        cliente.id,
+        cliente.lista_espera_id,
+        cliente.comensales || 1
+      );
+
+      if (!asignarResult.ok) {
+        showAlert('Error', asignarResult.error);
+        return;
+      }
+
+      showSuccess(
+        '¡Mesa Asignada!',
+        `${cliente.nombre} ${cliente.apellido} asignado a Mesa ${mesa.numero}`
+      );
+      obtenerListaEspera();
+    } catch (error) {
+      console.error('❌ Error al asignar mesa:', error);
+      showAlert('Error', 'No se pudo asignar la mesa');
+    }
+  };
+
+  // ✅ Versión simplificada de handleAsignarMesa (ahora abre el selector)
+  const handleAsignarMesa = async (cliente) => {
+    await abrirSelectorMesas(cliente);
+  };
+
+  const handleCancelarEspera = async (cliente) => {
+    try {
+      showConfirm(
+        'Cancelar Espera',
+        `¿Remover a ${cliente.nombre} ${cliente.apellido} de la lista de espera?`,
+        {
+          acceptText: 'Remover',
+          onAccept: async () => {
+            const { error } = await supabase
+              .from('lista_espera')
+              .update({ estado: 'cancelado' })
+              .eq('id', cliente.lista_espera_id);
+
+            if (error) throw error;
+
+            showSuccess('Cliente removido', `${cliente.nombre} ${cliente.apellido} ha sido removido`);
+            obtenerListaEspera();
+          },
+          onCancel: () => {}
+        }
+      );
+    } catch (error) {
+      console.error('❌ Error al cancelar espera:', error);
+      showAlert('Error', 'No se pudo remover al cliente');
+    }
+  };
+
+  const calcularTiempoEspera = (createdAt) => {
+    if (!createdAt) return 'Hace un momento';
+    try {
+      const entrada = new Date(createdAt);
+      const ahora = new Date();
+      const diffMs = ahora - entrada;
+      const diffMin = Math.floor(diffMs / 60000);
+      
+      if (diffMin < 1) return 'Hace un momento';
+      if (diffMin < 60) return `Hace ${diffMin} min`;
+      const diffHoras = Math.floor(diffMin / 60);
+      return `Hace ${diffHoras}h ${diffMin % 60}min`;
+    } catch (e) {
+      return 'Hace un momento';
+    }
+  };
+
+  // Efecto para cargar al inicio
   useEffect(() => {
-    cargarListaEspera();
+    obtenerListaEspera();
   }, []);
 
-  const clientesFiltrados = useMemo(() => {
-    return clientesEspera.filter((c) => {
-      const termino = busqueda.toLowerCase().trim();
-      return (
-        !termino ||
-        c.nombre?.toLowerCase().includes(termino) ||
-        c.apellido?.toLowerCase().includes(termino) ||
-        c.dni?.includes(termino) ||
-        c.email?.toLowerCase().includes(termino)
-      );
-    });
-  }, [clientesEspera, busqueda]);
+  // Efecto para filtrar
+  useEffect(() => {
+    if (!busqueda.trim()) {
+      setClientesFiltrados(clientes);
+      return;
+    }
 
-  const handleAsignarMesa = (cliente, numeroMesa = '1') => {
-    showConfirm(
-      'Asignar Mesa',
-      `¿Asignar Mesa #${numeroMesa} a ${cliente.nombre} ${cliente.apellido} (${cliente.comensales} personas)?`,
-      {
-        acceptText: `Asignar Mesa #${numeroMesa}`,
-        onAccept: async () => {
-          const res = await asignarMesaACliente({
-            registroId: cliente.id,
-            clienteId: cliente.cliente_id,
-            mesaNumero: numeroMesa,
-          });
-
-          // Si es dato local de muestra o exitoso en Supabase
-          await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-          showSuccess(
-            '¡Mesa Asignada!',
-            `${cliente.nombre} ${cliente.apellido} fue asignado a la Mesa #${numeroMesa}.`
-          );
-          setClientesEspera((prev) => prev.filter((item) => item.id !== cliente.id));
-        },
-      }
+    const filtrados = clientes.filter(cliente => 
+      cliente.nombre?.toLowerCase().includes(busqueda.toLowerCase()) ||
+      cliente.apellido?.toLowerCase().includes(busqueda.toLowerCase()) ||
+      cliente.dni?.includes(busqueda)
     );
-  };
-
-  const handleCancelarEspera = (cliente) => {
-    showConfirm(
-      'Quitar de Lista de Espera',
-      `¿Deseás remover a ${cliente.nombre} ${cliente.apellido} de la lista de espera?`,
-      {
-        acceptText: 'Quitar',
-        acceptVariant: 'danger',
-        onAccept: async () => {
-          await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-          showAlert('Removido', `${cliente.nombre} fue removido de la lista.`);
-          setClientesEspera((prev) => prev.filter((item) => item.id !== cliente.id));
-        },
-      }
-    );
-  };
+    setClientesFiltrados(filtrados);
+  }, [busqueda, clientes]);
 
   return {
     clientesFiltrados,
-    totalEnEspera: clientesEspera.length,
+    totalEnEspera: clientesFiltrados.length,
     loading,
     busqueda,
     setBusqueda,
     handleAsignarMesa,
     handleCancelarEspera,
-    recargar: cargarListaEspera,
-    modalElement,
+    modalElement: <ModalComponent />,
+    refetch: obtenerListaEspera,
+    // ✅ Nuevos estados para el selector
+    showSelectorMesa,
+    mesasDisponibles,
+    clienteSeleccionado,
+    handleSeleccionarMesa,
+    setShowSelectorMesa,
   };
-}
+};

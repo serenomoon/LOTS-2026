@@ -11,7 +11,16 @@ import { QrScannerModal } from '@/components';
 
 export default function PedidosScreen() {
     const router = useRouter();
-    const { cartItems, removeFromCart, total, tiempoEstimadoTotal, clearCart, mesaId, updateMesaId } = useCart();
+    const { 
+        cartItems, 
+        removeFromCart, 
+        total, 
+        tiempoEstimadoTotal, 
+        clearCart, 
+        mesaId, 
+        mesaNumero, // ✅ Ahora viene del contexto
+        updateMesaId 
+    } = useCart();
     const { user } = useAuth();
     const [loading, setLoading] = useState(false);
     const [showQrModal, setShowQrModal] = useState(false);
@@ -22,14 +31,15 @@ export default function PedidosScreen() {
             setShowQrModal(true);
             return;
         }
-        await placeOrder(mesaId);
+        await placeOrder(mesaId, mesaNumero);
     };
 
-    const placeOrder = async (idMesa) => {
+    const placeOrder = async (idMesa, numMesa) => {
         setLoading(true);
         const result = await crearPedido({
             userId: user?.id,
             mesaId: idMesa,
+            mesaNumero: numMesa || '?',
             cartItems: cartItems,
             total: total,
             tiempoEstimado: tiempoEstimadoTotal
@@ -38,24 +48,54 @@ export default function PedidosScreen() {
         setLoading(false);
 
         if (result.success) {
-            Alert.alert("¡Éxito!", "Tu pedido ha sido enviado.", [
-                {
-                    text: "OK", onPress: () => {
-                        clearCart();
-                        router.back();
+            Alert.alert(
+                "¡Pedido Enviado!",
+                `Tu pedido para la Mesa #${numMesa || '?'} ha sido enviado a la cocina.`,
+                [
+                    {
+                        text: "OK", 
+                        onPress: () => {
+                            clearCart();
+                            router.back();
+                        }
                     }
-                }
-            ]);
+                ]
+            );
         } else {
             Alert.alert("Error", "No se pudo crear el pedido: " + result.error);
         }
     };
 
     const handleScanMesa = (data) => {
-        if (data) {
-            updateMesaId(data);
-            // Mostrar una alerta y no enviar directamente, para que el usuario confirme que es la mesa correcta
-            Alert.alert("Mesa escaneada", "Mesa asignada correctamente. Confirma tu pedido.");
+        if (!data) return;
+        
+        try {
+            // Intentar parsear el JSON del QR
+            const qrData = typeof data === 'string' ? JSON.parse(data) : data;
+            console.log('📱 QR escaneado en pedidos:', qrData);
+            
+            if (qrData.mesaId) {
+                // ✅ Actualizar tanto ID como número
+                updateMesaId(qrData.mesaId, qrData.mesaNumero);
+                Alert.alert(
+                    "✅ Mesa asignada", 
+                    `Mesa ${qrData.mesaNumero || ''} asignada correctamente. Confirma tu pedido.`
+                );
+            } else if (typeof data === 'string' && data.length > 10) {
+                // Si solo es un ID (fallback)
+                updateMesaId(data);
+                Alert.alert("✅ Mesa asignada", "Mesa asignada correctamente. Confirma tu pedido.");
+            } else {
+                Alert.alert("Error", "QR inválido. Por favor escanea el QR de tu mesa.");
+            }
+        } catch (error) {
+            // Si no es JSON, intentar como texto plano
+            if (typeof data === 'string' && data.length > 10) {
+                updateMesaId(data);
+                Alert.alert("✅ Mesa asignada", "Mesa asignada correctamente. Confirma tu pedido.");
+            } else {
+                Alert.alert("Error", "QR inválido. Por favor escanea el QR de tu mesa.");
+            }
         }
     };
 
@@ -110,14 +150,19 @@ export default function PedidosScreen() {
                             <TextApp className="text-secondary-500 text-3xl font-bold">${total.toFixed(2)}</TextApp>
                         </View>
 
-                        {/* Add a button to manually trigger scan if they want to change table */}
                         {mesaId && (
-                            <View className="mb-4">
-                                <TextApp className="text-center text-gray-300 mb-2">Mesa asignada: {mesaId.slice(0,8)}...</TextApp>
+                            <View className="mb-4 bg-primary-700 p-3 rounded-xl">
+                                <TextApp className="text-center text-gray-300 mb-1">
+                                    🪑 Mesa {mesaNumero || 'Asignada'}
+                                </TextApp>
+                                <TextApp className="text-center text-gray-500 text-xs">
+                                    ID: {mesaId.slice(0,8)}...
+                                </TextApp>
                                 <CustomButton
-                                    textContent="Cambiar Mesa (Escanear)"
+                                    textContent="Cambiar Mesa"
                                     variant="outline"
                                     size="sm"
+                                    containerClassName="mt-2"
                                     onPress={() => setShowQrModal(true)}
                                 />
                             </View>

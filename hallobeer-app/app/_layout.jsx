@@ -26,11 +26,9 @@ export default function RootLayout() {
   useEffect(() => {
   const comprobarNotificaciones = async () => {
     const permissions = await Notifications.getPermissionsAsync();
-    console.log('PERMISOS NOTIFICACIONES:', permissions);
 
     if (Platform.OS === 'android') {
       const channels = await Notifications.getNotificationChannelsAsync();
-      console.log('CANALES NOTIFICACIONES:', channels);
     }
   };
 
