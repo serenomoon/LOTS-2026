@@ -15,6 +15,15 @@ import { useAuth } from '@/hooks';
 import { useFonts, Creepster_400Regular } from '@expo-google-fonts/creepster';
 import { FontAwesome6 } from '@expo/vector-icons';
 import { supabase } from '@/lib/supabase';
+import Constants from 'expo-constants';
+
+// Configurar el projectId de Firebase
+Notifications.setNotificationChannelAsync('default', {
+  name: 'Default',
+  importance: Notifications.AndroidImportance.MAX,
+  vibrationPattern: [0, 250, 250, 250],
+  lightColor: '#FF231F7C',
+});
 
 // Función para registrar el token
 const registerForPushNotifications = async (userId) => {
@@ -25,11 +34,17 @@ const registerForPushNotifications = async (userId) => {
       return;
     }
 
-    const token = (await Notifications.getExpoPushTokenAsync()).data;
+    const projectId = Constants.expoConfig?.extra?.eas?.projectId;
+    // Obtener el token PASANDO EL projectId EXPLÍCITAMENTE
+    const tokenData = await Notifications.getExpoPushTokenAsync({
+      projectId,
+    });
+
+    const token = tokenData.data;
     console.log('Token de notificaciones:', token);
 
     const { error } = await supabase
-      .from('usuarios')
+      .from('perfiles')
       .update({ push_token: token })
       .eq('id', userId);
 

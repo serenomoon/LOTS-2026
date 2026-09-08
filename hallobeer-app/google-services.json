@@ -7,9 +7,9 @@
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:1023335718258:android:6e725cddf29488edbd11eb",
+        "mobilesdk_app_id": "1:1023335718258:android:fb7532c816272ea0bd11eb",
         "android_client_info": {
-          "package_name": "com.anonymous.hallobeerapp"
+          "package_name": "com.hallobeerapp"
         }
       },
       "oauth_client": [],

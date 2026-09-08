@@ -1,8 +1,54 @@
 import { supabase } from "../lib/supabase";
 import { uploadEmployeePhoto } from "./storageService";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import { enviarNotificacion } from "./notificationService";
 
 export const CLIENT_REGISTRATION_IN_PROGRESS = "client_registration_in_progress";
+
+// 🔔 Función para enviar notificación a dueños/supervisores
+// const enviarNotificacionNuevoCliente = async (nombre, apellido, dni) => {
+//   try {
+//     const { data: usuarios, error } = await supabase
+//       .from('perfiles')
+//       .select('push_token')
+//       .in('rol', ['admin'])
+//       .not('push_token', 'is', null);
+
+//     if (error) throw error;
+//     if (!usuarios || usuarios.length === 0) {
+//       console.log('⚠️ No hay dueños/supervisores con token registrado');
+//       return;
+//     }
+
+//     const tokens = usuarios.map(u => u.push_token);
+//     console.log('TOKENS ENCONTRADOS:', tokens);
+
+//     const response = await fetch('https://exp.host/--/api/v2/push/send', {
+//       method: 'POST',
+//       headers: {
+//         'Content-Type': 'application/json',
+//       },
+//       body: JSON.stringify({
+//         to: tokens,
+//         title: '📋 Nuevo Cliente Registrado',
+//         body: `${nombre} ${apellido} (DNI: ${dni}) está pendiente de aprobación.`,
+//         sound: 'default',
+//         data: {
+//           type: 'nuevo_cliente',
+//           nombre: nombre,
+//           apellido: apellido,
+//           dni: dni,
+//         },
+//       }),
+//     });
+
+//     const result = await response.json();
+//     console.log('✅ Notificaciones enviadas:', result);
+
+//   } catch (error) {
+//     console.error('❌ Error enviando notificación:', error);
+//   }
+// };
 
 export const registerClient = async (clientData) => {
     try {
@@ -32,7 +78,6 @@ export const registerClient = async (clientData) => {
             password,
         });
 
-
         if (authError) {
             throw authError;
         }
@@ -59,12 +104,19 @@ export const registerClient = async (clientData) => {
             cuil: cuil,
             foto_url: photoResult.url,
             rol: "cliente",
-            estado: "pendiente", // Los clientes necesitan aprobación del admin para poder loguearse
+            estado: "pendiente",
         });
 
         if (profileError) {
             throw profileError;
         }
+
+        // Como enviar notificacion y a quien:
+        await enviarNotificacion({
+            destinatarios: ["admin"],
+            titulo: "📋 Nuevo Cliente Registrado",
+            mensaje: `${firstName} ${lastName} (DNI: ${dni}) está pendiente de aprobación.`,
+        });
 
         await supabase.auth.signOut();
 
@@ -131,4 +183,4 @@ export const rechazarCliente = async (clienteId) => {
     } catch (error) {
         return { ok: false, error: error.message };
     }
-};
+};

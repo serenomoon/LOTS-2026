@@ -28,7 +28,7 @@
         "resizeMode": "contain",
         "backgroundColor": "#38055b"
       },
-      "package": "com.anonymous.hallobeerapp",
+      "package": "com.hallobeerapp",
       "googleServicesFile": "./android/app/google-services.json"
     },
     "web": {
@@ -43,9 +43,17 @@
         {
           "icon": "./assets/images/icons/icon_512x512.png",
           "color": "#38055b",
-          "sounds": ["./assets/sounds/notification.wav"]
+          "sounds": [
+            "./assets/sounds/notification.wav"
+          ]
         }
       ]
-    ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "9a37d4f4-d63e-44de-9373-bc44a57838ff"
+      }
+    },
+    "owner": "serenomoon"
   }
 }
