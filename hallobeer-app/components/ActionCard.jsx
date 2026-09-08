@@ -183,7 +183,7 @@ export function ActionCard({
           {statusBadgeText ? (
             <View className="flex-row items-center flex-1 mr-2">
               <View className="w-2 h-2 rounded-full bg-emerald-400 mr-2" />
-              <Text className="text-xs text-primary-200 font-medium" numberOfLines={1}>
+              <Text className="text-sm text-primary-200 font-medium" numberOfLines={1}>
                 {statusBadgeText}
               </Text>
             </View>
@@ -191,7 +191,7 @@ export function ActionCard({
 
           {onDetailPress && (
             <TouchableOpacity onPress={onDetailPress} activeOpacity={0.7}>
-              <Text className="text-xs font-bold text-[#2b9e82]">
+              <Text className="text-sm font-bold text-[#2b9e82]">
                 {detailButtonText}
               </Text>
             </TouchableOpacity>

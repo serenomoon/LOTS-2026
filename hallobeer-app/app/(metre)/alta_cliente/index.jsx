@@ -13,10 +13,10 @@ export default function AltaClienteScreen() {
     <View className="flex-1 bg-primary-600 p-5">
       {/* Header */}
       <View className="mt-10 mb-6">
-        <TextApp className="text-2xl font-bold text-white">
+        <TextApp className="text-3xl font-bold text-white">
           Alta de Clientes
         </TextApp>
-        <TextApp className="text-white/70 mt-1">
+        <TextApp className="text-white/70 mt-1 text-base" >
           {user?.nombre || 'Metre'} · Selecciona una opción
         </TextApp>
       </View>
@@ -32,7 +32,7 @@ export default function AltaClienteScreen() {
           size="lg"
           containerClassName="mb-2"
         />
-        <TextApp className="text-white/60 text-sm text-center -mt-2 mb-4">
+        <TextApp className="text-white/60 text-base text-center -mt-2 mb-4">
           Registro rápido solo con DNI. Cliente queda activo automáticamente.
         </TextApp>
 
@@ -45,14 +45,14 @@ export default function AltaClienteScreen() {
           size="lg"
           containerClassName="mb-2"
         />
-        <TextApp className="text-white/60 text-sm text-center -mt-2">
+        <TextApp className="text-white/60 text-base text-center -mt-2">
           Registro con todos los datos (foto, email, contraseña). Cliente queda pendiente de aprobación.
         </TextApp>
       </View>
 
       {/* Footer */}
       <View className="pb-5">
-        <TextApp className="text-white/40 text-xs text-center">
+        <TextApp className="text-white/40 text-sm text-center">
           Los clientes registrados aparecerán en la lista de espera
         </TextApp>
       </View>

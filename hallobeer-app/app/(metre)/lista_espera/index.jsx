@@ -103,8 +103,8 @@ export default function ListaEsperaScreen() {
             <ActionCard
               imageUri={item.foto_url}
               title={`${item.nombre} ${item.apellido}`}
-              subtitle={`👥 ${item.comensales} personas • DNI: ${item.dni}`}
-              detailText={`Email: Sin email`}
+              subtitle={`• DNI: ${item.dni}`}
+              detailText={null}
               timeAgo={item.tiempo_espera}
               statusBadgeText="En espera de asignación"
               acceptText="Asignar Mesa"

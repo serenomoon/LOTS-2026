@@ -1,5 +1,5 @@
 // components/ModalMesa.jsx
-import { View, Text, Image, TouchableOpacity, ScrollView } from 'react-native';
+import { View, Text, Image, TouchableOpacity } from 'react-native';
 import { FontAwesome6 } from '@expo/vector-icons';
 import { CustomButton } from './CustomButton';
 
