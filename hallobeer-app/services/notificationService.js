@@ -128,4 +128,27 @@ export const notificarAsignacionMesa = async ({
   }
 };
 
+export const enviarNotificacionDirecta = async (token, titulo, mensaje, data) => {
+  try {
+    if (!token) return;
+
+    const response = await fetch("https://exp.host/--/api/v2/push/send", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        to: token,        // <- El token individual del cliente
+        title: titulo,
+        body: mensaje,
+        sound: "default",
+        data,
+      }),
+    });
+
+    const result = await response.json();
+    return result;
+  } catch (error) {
+    console.error(error.message);
+  }
+};
+
 export { enviarNotificacion };

@@ -1,7 +1,8 @@
 import { supabase } from "../lib/supabase";
 import { uploadEmployeePhoto } from "./storageService";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { enviarNotificacion } from "./notificationService";
+import { enviarNotificacion, enviarNotificacionDirecta } from "./notificationService";
+
 
 export const CLIENT_REGISTRATION_IN_PROGRESS = "client_registration_in_progress";
 
@@ -120,7 +121,30 @@ export const aprobarCliente = async (clienteId) => {
             .update({ estado: 'aprobado' })
             .eq('id', clienteId)
             .select();
+
         if (error) throw error;
+
+        const cliente = data[0];
+
+        // 1. Notificación Push
+        if (cliente?.push_token) {
+            await enviarNotificacionDirecta(
+                cliente.push_token,
+                '¡Cuenta Aprobada!',
+                `Hola ${cliente.nombre}, tu cuenta en HalloBeer ha sido aprobada. ¡Ya podés ingresar!`
+            );
+        }
+
+        // 2. Correo electrónico automático por Edge Function
+        if (cliente?.email) {
+            await supabase.functions.invoke('send-email', {
+                body: {
+                    email: cliente.email,
+                    nombre: cliente.nombre || 'Cliente',
+                    tipo: 'aprobado'
+                }
+            });
+        }
 
         return { ok: true, data };
 
@@ -138,6 +162,28 @@ export const rechazarCliente = async (clienteId) => {
             .select();
 
         if (error) throw error;
+
+        const cliente = data[0];
+
+        // 1. Notificación Push
+        if (cliente?.push_token) {
+            await enviarNotificacionDirecta(
+                cliente.push_token,
+                'Solicitud de Registro Rechazada',
+                `Hola ${cliente.nombre}, lamentamos informarte que tu solicitud de registro en HalloBeer ha sido rechazada.`
+            );
+        }
+
+        // 2. Correo electrónico automático por Edge Function
+        if (cliente?.email) {
+            await supabase.functions.invoke('send-email', {
+                body: {
+                    email: cliente.email,
+                    nombre: cliente.nombre || 'Cliente',
+                    tipo: 'rechazado'
+                }
+            });
+        }
 
         return { ok: true, data };
 
