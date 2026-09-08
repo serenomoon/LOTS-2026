@@ -1,6 +1,6 @@
 import { View, Text, FlatList, Image, TouchableOpacity, ActivityIndicator } from 'react-native';
 import { useState, useEffect } from 'react';
-import { router } from 'expo-router';
+import { useLocalSearchParams, router } from 'expo-router';
 import { getProducts } from '@/services/productService';
 import { TextApp } from '@/components/text';
 import { useCart } from '@/hooks/useCart';
@@ -9,10 +9,19 @@ import { Ionicons } from '@expo/vector-icons';
 export default function MenuScreen() {
     const [products, setProducts] = useState([]);
     const [loading, setLoading] = useState(true);
-    const { addToCart, cartItems, total } = useCart();
+    const { addToCart, cartItems, total, clearCart } = useCart();
+    
+    // ✅ Obtener parámetros de la URL (desde el QR)
+    const params = useLocalSearchParams();
+    const mesaId = params.mesaId || params.mesa;
+    const mesaNumero = params.mesaNumero || params.mesa;
+    const clienteId = params.clienteId;
 
     useEffect(() => {
         fetchProducts();
+        
+        // Limpiar el carrito al entrar (opcional)
+        // clearCart();
     }, []);
 
     const fetchProducts = async () => {
@@ -49,9 +58,23 @@ export default function MenuScreen() {
 
     return (
         <View className="flex-1 bg-primary-600 px-4 pt-10">
-            <View className="flex-row justify-between items-center mb-6 mt-4">
+            {/* Header con información de la mesa */}
+            <View className="flex-row justify-between items-center mb-2 mt-4">
                 <TextApp className="text-3xl font-bold text-secondary-500">Menú</TextApp>
+                {mesaNumero && (
+                    <View className="bg-secondary-500/20 px-4 py-2 rounded-full">
+                        <TextApp className="text-secondary-500 font-bold">
+                            Mesa {mesaNumero}
+                        </TextApp>
+                    </View>
+                )}
             </View>
+            
+            {mesaNumero && (
+                <TextApp className="text-primary-300 text-xs mb-4">
+                    📱 Escanea el QR de tu mesa para hacer pedidos
+                </TextApp>
+            )}
 
             {loading ? (
                 <View className="flex-1 justify-center items-center">
@@ -73,7 +96,10 @@ export default function MenuScreen() {
                 <View className="absolute bottom-5 left-4 right-4">
                     <TouchableOpacity 
                         className="bg-secondary-500 p-4 rounded-full flex-row justify-between items-center shadow-lg"
-                        onPress={() => router.push('/(cliente)/cliente_home/pedidos')}
+                        onPress={() => router.push({
+                            pathname: '/(cliente)/cliente_home/pedidos',
+                            params: { mesaId, mesaNumero, clienteId }
+                        })}
                     >
                         <View className="flex-row items-center">
                             <Ionicons name="cart" size={24} color="white" />

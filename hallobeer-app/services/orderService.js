@@ -68,21 +68,47 @@ export const marcarPedidoListo = async ({ pedidoId, mozoId, mesaNumero }) => {
     return { success: true };
 };
 
-export const crearPedido = async ({ userId, mesaId, cartItems, total, tiempoEstimado }) => {
+export const crearPedido = async ({ 
+    userId, 
+    mesaId, 
+    mesaNumero, // ✅ Agregar para notificaciones
+    cartItems, 
+    total, 
+    tiempoEstimado 
+}) => {
     try {
         if (!mesaId) {
             throw new Error("Debe escanear el QR de su mesa para poder hacer un pedido.");
         }
 
-        // 1. Insertar el pedido
+        // 1. Verificar que la mesa existe y está ocupada
+        const { data: mesa, error: mesaError } = await supabase
+            .from('mesas')
+            .select('id, numero, estado, cliente_asignado_id')
+            .eq('id', mesaId)
+            .single();
+
+        if (mesaError) throw mesaError;
+        
+        if (mesa.estado !== 'ocupada') {
+            throw new Error("La mesa no está ocupada. Por favor, solicite una mesa primero.");
+        }
+
+        // 2. Verificar que el cliente está asignado a esta mesa
+        if (mesa.cliente_asignado_id !== userId) {
+            throw new Error("No estás asignado a esta mesa. Por favor, escanea el QR de tu mesa.");
+        }
+
+        // 3. Insertar el pedido
         const { data: pedidoData, error: pedidoError } = await supabase
             .from('pedidos')
             .insert({
                 cliente_registrado_id: userId,
                 mesa_id: mesaId,
-                estado: 'pendiente', // Asumimos 'pendiente' como estado inicial
+                estado: 'pendiente',
                 total: total,
-                tiempo_estimado_total: tiempoEstimado
+                tiempo_estimado_total: tiempoEstimado,
+                created_at: new Date().toISOString()
             })
             .select()
             .single();
@@ -91,12 +117,14 @@ export const crearPedido = async ({ userId, mesaId, cartItems, total, tiempoEsti
 
         const pedidoId = pedidoData.id;
 
-        // 2. Insertar los items del pedido
+        // 4. Insertar los items del pedido
         const itemsToInsert = cartItems.map(item => ({
             pedido_id: pedidoId,
             producto_id: item.id,
             cantidad: item.cantidad,
-            estado: 'pendiente' // Asumimos 'pendiente'
+            precio_unitario: item.precio,
+            subtotal: item.precio * item.cantidad,
+            estado: 'pendiente'
         }));
 
         const { error: itemsError } = await supabase
@@ -105,9 +133,21 @@ export const crearPedido = async ({ userId, mesaId, cartItems, total, tiempoEsti
 
         if (itemsError) throw itemsError;
 
-        // Notificar a la cocina/bar (opcional en esta etapa de creación, 
-        // pero podemos reutilizar la lógica de confirmarPedido si se confirma directo)
-        
+        // 5. Notificar a la cocina y bar
+        await sendPushNotificationAsync({
+            targetRole: 'cocinero',
+            title: '🍳 ¡Nuevo Pedido!',
+            body: `La Mesa #${mesaNumero || mesa.numero} envió una comanda para preparar.`,
+            data: { pedidoId, mesaNumero: mesaNumero || mesa.numero }
+        });
+
+        await sendPushNotificationAsync({
+            targetRole: 'bartender',
+            title: '🍺 ¡Nuevo Pedido de Bebidas!',
+            body: `La Mesa #${mesaNumero || mesa.numero} pidió bebidas.`,
+            data: { pedidoId, mesaNumero: mesaNumero || mesa.numero }
+        });
+
         return { success: true, pedidoId };
     } catch (error) {
         console.error('Error al crear pedido:', error.message);
