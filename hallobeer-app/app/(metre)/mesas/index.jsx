@@ -1,19 +1,26 @@
-import { useState, useCallback } from 'react';
-import { View, ScrollView, TouchableOpacity, RefreshControl, Image } from 'react-native';
+import { useState, useCallback, useMemo } from 'react';
+import { View, ScrollView, TouchableOpacity, RefreshControl, Image, Modal } from 'react-native';
 import { useRouter, useFocusEffect } from 'expo-router';
 import { TextApp, CustomButton, useModal } from '@/components';
 import { mesaService } from '@/services';
+import { useListaEspera } from '@/hooks';
 import * as Haptics from 'expo-haptics';
 import { useAuth } from '@/hooks';
 import { FontAwesome6 } from '@expo/vector-icons';
+import { ModalMesa } from '@/components/ModalMesa';
 
 export default function MesasAdminScreen() {
     const router = useRouter();
     const { user } = useAuth();
-    const { showAlert, ModalComponent } = useModal();
+    const { showAlert, showSuccess, showConfirm, ModalComponent } = useModal();
+    const { clientesFiltrados, refetch: refetchListaEspera } = useListaEspera();
+
     const [mesas, setMesas] = useState([]);
     const [loading, setLoading] = useState(true);
     const [refreshing, setRefreshing] = useState(false);
+    const [modalVisible, setModalVisible] = useState(false);
+    const [mesaSeleccionada, setMesaSeleccionada] = useState(null);
+    const [clienteAsignado, setClienteAsignado] = useState(null);
 
     useFocusEffect(
         useCallback(() => {
@@ -44,32 +51,74 @@ export default function MesasAdminScreen() {
     const onRefresh = () => {
         setRefreshing(true);
         cargarMesas();
+        refetchListaEspera();
     };
 
-    const toggleEstadoMesa = async (mesa) => {
-        try {
-            const nuevoEstado = mesa.estado === 'libre' ? 'ocupada' : 'libre';
+    const handleAbrirModalMesa = async (mesa) => {
+        console.log('🔍 Abriendo modal para mesa:', mesa);
+        console.log('🔍 Estado de la mesa:', mesa.estado);
+        console.log('🔍 Cliente asignado ID:', mesa.cliente_asignado_id);
 
-            const result = await mesaService.cambiarEstado(mesa.id, nuevoEstado);
+        setMesaSeleccionada(mesa);
+
+        if (mesa.estado === 'ocupada' && mesa.cliente_asignado_id) {
+            console.log('🔍 Buscando detalles del cliente...');
+            const result = await mesaService.getMesaConDetalles(mesa.id);
+            console.log('🔍 Resultado cliente:', result);
+            if (result.ok && result.data) {
+                setClienteAsignado(result.data.perfiles || null);
+            }
+        } else {
+            setClienteAsignado(null);
+        }
+
+        setModalVisible(true);
+    };
+
+    const handleLiberarMesa = async () => {
+        if (!mesaSeleccionada) return;
+
+        const confirmado = await new Promise((resolve) => {
+            showConfirm(
+                'Liberar Mesa',
+                `¿Estás seguro que quieres liberar la mesa ${mesaSeleccionada.numero}?`,
+                {
+                    acceptText: 'Liberar',
+                    onAccept: () => resolve(true),
+                    onCancel: () => resolve(false),
+                }
+            );
+        });
+
+        if (!confirmado) return;
+
+        try {
+            const result = await mesaService.liberarMesa(mesaSeleccionada.id);
 
             if (!result.ok) {
                 showAlert('Error', result.error);
                 return;
             }
 
-            setMesas(mesas.map(m =>
-                m.id === mesa.id ? { ...m, estado: nuevoEstado } : m
-            ));
-
-            Haptics.notificationAsync(
-                nuevoEstado === 'libre'
-                    ? Haptics.NotificationFeedbackType.Success
-                    : Haptics.NotificationFeedbackType.Warning
-            );
+            showSuccess('Mesa Liberada', `Mesa ${mesaSeleccionada.numero} liberada correctamente`);
+            setModalVisible(false);
+            cargarMesas();
+            refetchListaEspera();
+            Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
         } catch (error) {
-            console.error('Error actualizando mesa:', error);
-            showAlert('Error', 'No se pudo actualizar la mesa');
+            showAlert('Error', 'No se pudo liberar la mesa');
         }
+    };
+
+    const handleAsignarCliente = () => {
+        setModalVisible(false);
+        // Navegar a la lista de espera para seleccionar cliente
+        router.push('/(metre)/lista_espera');
+    };
+
+    const handleVerListaEspera = () => {
+        setModalVisible(false);
+        router.push('/(metre)/lista_espera');
     };
 
     const getTipoInfo = (tipo) => {
@@ -78,7 +127,7 @@ export default function MesasAdminScreen() {
             'estandar': { icon: <FontAwesome6 name="chair" size={20} color="#3B82F6" />, color: '#3B82F6', label: 'Estándar' },
             'movilidad_reducida': { icon: <FontAwesome6 name="wheelchair" size={20} color="#10B981" />, color: '#10B981', label: 'Movilidad Reducida' },
         };
-        return tipos[tipo] || { icon: <FontAwesome6 name="chair" size={20} color="#6B7280" />, color: '#6B7280', label: tipo };
+        return tipos[tipo] || { icon: <FontAwesome6 name="chair" size={20} color="#6B7280" />, color: '#6B7280', label: tipo || 'Estándar' };
     };
 
     const esAdminOSupervisor = user?.rol === 'admin' || user?.rol === 'supervisor';
@@ -131,10 +180,9 @@ export default function MesasAdminScreen() {
                             return (
                                 <TouchableOpacity
                                     key={mesa.id}
-                                    className={`w-[48%] bg-primary-700/80 rounded-xl p-4 mb-4 border-2 ${
-                                        isLibre ? 'border-primary-400' : 'border-error'
-                                    }`}
-                                    onPress={() => toggleEstadoMesa(mesa)}
+                                    className={`w-[48%] bg-primary-700/80 rounded-xl p-4 mb-4 border-2 ${isLibre ? 'border-primary-400' : 'border-error'
+                                        }`}
+                                    onPress={() => handleAbrirModalMesa(mesa)}
                                     activeOpacity={0.7}
                                 >
                                     {mesa.foto && (
@@ -150,9 +198,8 @@ export default function MesasAdminScreen() {
                                             Mesa {mesa.numero}
                                         </TextApp>
                                         <View
-                                            className={`px-2 py-1 rounded-full ${
-                                                isLibre ? 'bg-primary-500' : 'bg-error'
-                                            }`}
+                                            className={`px-2 py-1 rounded-full ${isLibre ? 'bg-primary-500' : 'bg-error'
+                                                }`}
                                         >
                                             <TextApp className="text-white text-xs font-bold">
                                                 {isLibre ? 'LIBRE' : 'OCUPADA'}
@@ -169,8 +216,14 @@ export default function MesasAdminScreen() {
                                         </TextApp>
                                     </View>
 
+                                    {!isLibre && mesa.cliente_asignado_id && (
+                                        <TextApp className="text-primary-300 text-[10px] mt-1">
+                                            👤 Cliente asignado
+                                        </TextApp>
+                                    )}
+
                                     <TextApp className="text-primary-300/70 text-[10px] mt-2 text-center">
-                                        Tocá para cambiar estado
+                                        Tocá para gestionar
                                     </TextApp>
                                 </TouchableOpacity>
                             );
@@ -178,6 +231,17 @@ export default function MesasAdminScreen() {
                     </View>
                 )}
             </ScrollView>
+
+            {/* Modal de Mesa */}
+            <ModalMesa
+                visible={modalVisible}
+                mesa={mesaSeleccionada}
+                clienteAsignado={clienteAsignado}
+                onClose={() => setModalVisible(false)}
+                onLiberar={handleLiberarMesa}
+                onAsignarCliente={handleAsignarCliente}
+                onVerListaEspera={handleVerListaEspera}
+            />
 
             <ModalComponent />
         </View>

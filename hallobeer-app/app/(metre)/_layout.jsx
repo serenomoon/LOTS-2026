@@ -41,7 +41,7 @@ export default function MetreLayout() {
         />
 
         <Tabs.Screen
-          name="alta_cliente/index"
+          name="alta_cliente"
           options={{
             title: 'Alta Clientes',
             tabBarIcon: ({ color, size }) => (

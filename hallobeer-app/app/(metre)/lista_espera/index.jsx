@@ -1,10 +1,17 @@
+// app/(metre)/lista_espera/index.tsx
 import { View, FlatList, ActivityIndicator, Text, TouchableOpacity, TextInput } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useState } from 'react';
 import { TextApp, ActionCard, HeaderBar } from '@/components';
 import { useListaEspera } from '@/hooks';
 import { Ionicons } from '@expo/vector-icons';
+import { FontAwesome6 } from '@expo/vector-icons';
+import { AgregarClienteEsperaModal } from '@/components/AgregarClienteEsperaModal';
+import { SeleccionarMesaModal } from '@/components/SeleccionarMesaModal';
 
 export default function ListaEsperaScreen() {
+  const [showAgregarModal, setShowAgregarModal] = useState(false);
+
   const {
     clientesFiltrados,
     totalEnEspera,
@@ -14,7 +21,18 @@ export default function ListaEsperaScreen() {
     handleAsignarMesa,
     handleCancelarEspera,
     modalElement,
+    refetch,
+    // ✅ Nuevos valores del hook
+    showSelectorMesa,
+    mesasDisponibles,
+    clienteSeleccionado,
+    handleSeleccionarMesa,
+    setShowSelectorMesa,
   } = useListaEspera();
+
+  const handleClienteAgregado = () => {
+    refetch?.();
+  };
 
   return (
     <SafeAreaView className="flex-1 bg-background px-4 pt-2" edges={['top', 'left', 'right']}>
@@ -32,6 +50,14 @@ export default function ListaEsperaScreen() {
           </View>
           <Text className="text-xs text-primary-300">Asigná mesas y gestioná el ingreso al salón</Text>
         </View>
+
+        {/* Botón para agregar cliente a lista de espera */}
+        <TouchableOpacity
+          onPress={() => setShowAgregarModal(true)}
+          className="bg-accent-500 p-2 rounded-full"
+        >
+          <FontAwesome6 name="user-plus" size={20} color="#1a1a2e" />
+        </TouchableOpacity>
       </View>
 
       {/* BUSCADOR */}
@@ -40,7 +66,7 @@ export default function ListaEsperaScreen() {
         <TextInput
           value={busqueda}
           onChangeText={setBusqueda}
-          placeholder="Buscar por nombre, DNI o email..."
+          placeholder="Buscar por nombre o DNI..."
           placeholderTextColor="#9ca3af"
           className="flex-1 text-sm text-bone-100 font-body p-0"
         />
@@ -78,16 +104,39 @@ export default function ListaEsperaScreen() {
               imageUri={item.foto_url}
               title={`${item.nombre} ${item.apellido}`}
               subtitle={`👥 ${item.comensales} personas • DNI: ${item.dni}`}
-              detailText={`Email: ${item.email}`}
+              detailText={`Email: Sin email`}
               timeAgo={item.tiempo_espera}
               statusBadgeText="En espera de asignación"
-              onAccept={() => handleAsignarMesa(item, '1')}
+              acceptText="Asignar Mesa"
+              acceptIcon={<FontAwesome6 name="chair" size={14} color="#fff" />}
+              acceptVariant="primary"
+              onAccept={() => handleAsignarMesa(item)}
+              rejectText="Quitar"
+              rejectIcon={<FontAwesome6 name="times" size={14} color="#fff" />}
+              rejectVariant="secondary"
               onReject={() => handleCancelarEspera(item)}
             />
           )}
         />
       )}
 
+      {/* Modal para agregar cliente a lista de espera */}
+      <AgregarClienteEsperaModal
+        visible={showAgregarModal}
+        onClose={() => setShowAgregarModal(false)}
+        onAgregado={handleClienteAgregado}
+      />
+
+      {/* ✅ Modal para seleccionar mesa */}
+      <SeleccionarMesaModal
+        visible={showSelectorMesa}
+        mesas={mesasDisponibles}
+        cliente={clienteSeleccionado}
+        onClose={() => setShowSelectorMesa(false)}
+        onSeleccionar={handleSeleccionarMesa}
+      />
+
+      {/* ModalComponent */}
       {modalElement}
     </SafeAreaView>
   );

@@ -35,6 +35,182 @@ export const mesaService = {
     }
   },
 
+  async asignarClienteAMesa(mesaId, clienteId, listaEsperaId, comensales = 1) {
+    try {
+      // 1. Actualizar la mesa
+      const { error: mesaError } = await supabase
+        .from('mesas')
+        .update({
+          estado: 'ocupada',
+          cliente_asignado_id: clienteId,
+          lista_espera_id: listaEsperaId,
+          comensales_asignados: comensales,
+          hora_asignacion: new Date().toISOString()
+        })
+        .eq('id', mesaId);
+
+      if (mesaError) throw mesaError;
+
+      // 2. Actualizar la lista de espera
+      const { error: listaError } = await supabase
+        .from('lista_espera')
+        .update({
+          estado: 'asignado',
+          mesa_asignada_id: mesaId,
+          hora_asignacion: new Date().toISOString()
+        })
+        .eq('id', listaEsperaId);
+
+      if (listaError) throw listaError;
+
+      return { ok: true };
+    } catch (error) {
+      console.error('❌ Error asignando cliente a mesa:', error);
+      return { ok: false, error: error.message };
+    }
+  },
+
+  async liberarMesa(mesaId) {
+    try {
+      // 1. Obtener datos de la mesa
+      const { data: mesa, error: getError } = await supabase
+      .from('mesas')
+      .select('cliente_asignado_id, lista_espera_id')
+      .eq('id', mesaId)
+      .single();
+      
+      if (getError) throw getError;
+      
+      // 2. Actualizar la lista de espera (si tiene)
+      console.log("error aca");
+      if (mesa?.lista_espera_id) {
+        const { error: listaError } = await supabase
+        .from('lista_espera')
+        .update({
+          estado: 'cancelado',
+            // hora_finalizacion: new Date().toISOString()
+          })
+          .eq('id', mesa.lista_espera_id);
+
+          if (listaError) throw listaError;
+        }
+        
+      // 3. Liberar la mesa
+      
+      const { error: mesaError } = await supabase
+      .from('mesas')
+      .update({
+        estado: 'libre',
+        cliente_asignado_id: null,
+        lista_espera_id: null,
+        comensales_asignados: null,
+        hora_asignacion: null
+      })
+      .eq('id', mesaId);
+      console.log("hasta aca error aca");
+
+      if (mesaError) throw mesaError;
+
+      return { ok: true };
+    } catch (error) {
+      console.error('❌ Error liberando mesa:', error);
+      return { ok: false, error: error.message };
+    }
+  },
+
+  async getMesaConDetalles(mesaId) {
+    try {
+      const { data, error } = await supabase
+        .from('mesas')
+        .select(`
+          *,
+          perfiles:cliente_asignado_id (
+            id,
+            nombre,
+            apellido,
+            dni,
+            foto_url
+          )
+        `)
+        .eq('id', mesaId)
+        .single();
+
+      if (error) throw error;
+      return { ok: true, data };
+    } catch (error) {
+      console.error('❌ Error obteniendo mesa con detalles:', error);
+      return { ok: false, error: error.message };
+    }
+  },
+
+  // ✅ Obtener todas las mesas con estado de ocupación
+  async getAllConEstado() {
+    try {
+      const { data, error } = await supabase
+        .from('mesas')
+        .select(`
+          *,
+          cliente:cliente_asignado_id (
+            id,
+            nombre,
+            apellido,
+            dni,
+            foto_url
+          )
+        `)
+        .order('numero', { ascending: true });
+
+      if (error) throw error;
+      return { ok: true, data: data || [] };
+    } catch (error) {
+      console.error('❌ Error obteniendo mesas con estado:', error);
+      return { ok: false, error: error.message };
+    }
+  },
+
+  // ✅ Obtener mesas ocupadas
+  async getOcupadas() {
+    try {
+      const { data, error } = await supabase
+        .from('mesas')
+        .select(`
+          *,
+          cliente:cliente_asignado_id (
+            id,
+            nombre,
+            apellido,
+            dni,
+            foto_url
+          )
+        `)
+        .eq('estado', 'ocupada')
+        .order('numero', { ascending: true });
+
+      if (error) throw error;
+      return { ok: true, data: data || [] };
+    } catch (error) {
+      console.error('❌ Error obteniendo mesas ocupadas:', error);
+      return { ok: false, error: error.message };
+    }
+  },
+
+  // ✅ Verificar si una mesa está libre
+  async estaLibre(mesaId) {
+    try {
+      const { data, error } = await supabase
+        .from('mesas')
+        .select('estado')
+        .eq('id', mesaId)
+        .single();
+
+      if (error) throw error;
+      return { ok: true, libre: data?.estado === 'libre' };
+    } catch (error) {
+      console.error('❌ Error verificando estado de mesa:', error);
+      return { ok: false, error: error.message };
+    }
+  },
+
   // Verificar si existe una mesa por número
   async checkExists(numero) {
     try {

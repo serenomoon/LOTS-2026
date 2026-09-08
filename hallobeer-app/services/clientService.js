@@ -50,6 +50,7 @@ export const CLIENT_REGISTRATION_IN_PROGRESS = "client_registration_in_progress"
 //   }
 // };
 
+// clientService.js - Modificar registerClient
 export const registerClient = async (clientData) => {
     try {
         const {
@@ -61,6 +62,7 @@ export const registerClient = async (clientData) => {
             cuil,
             rol = "cliente",
             photoUri,
+            keepSession = false, // 👈 Nuevo flag
         } = clientData;
 
         if (!email || !password || !firstName || !lastName || !dni || !cuil || !photoUri) {
@@ -111,14 +113,16 @@ export const registerClient = async (clientData) => {
             throw profileError;
         }
 
-        // Como enviar notificacion y a quien:
         await enviarNotificacion({
             destinatarios: ["admin"],
             titulo: "📋 Nuevo Cliente Registrado",
             mensaje: `${firstName} ${lastName} (DNI: ${dni}) está pendiente de aprobación.`,
         });
 
-        await supabase.auth.signOut();
+        // 👇 Solo cerrar sesión si NO se solicita mantener la sesión
+        if (!keepSession) {
+            await supabase.auth.signOut();
+        }
 
         return {
             ok: true, data: {
@@ -181,6 +185,196 @@ export const rechazarCliente = async (clienteId) => {
         return { ok: true, data };
 
     } catch (error) {
+        return { ok: false, error: error.message };
+    }
+};
+
+// clientService.js - Modificar registerClientExpress
+export const registerClientExpress = async (clientData) => {
+    try {
+        const {
+            firstName,
+            lastName,
+            dni,
+            email,
+            rol = "cliente_express",
+            keepSession = false, // 👈 Nuevo flag
+        } = clientData;
+
+        // Validaciones mínimas
+        if (!firstName || !lastName) {
+            throw new Error("Nombre y apellido son requeridos");
+        }
+
+        if (!dni) {
+            throw new Error("El DNI es requerido");
+        }
+
+        // Verificar si el cliente ya existe por DNI
+        const { data: existingClient, error: searchError } = await supabase
+            .from('perfiles')
+            .select('id, dni')
+            .eq('dni', dni)
+            .single();
+
+        if (existingClient) {
+            // Si ya existe, actualizar estado
+            const { error: updateError } = await supabase
+                .from('perfiles')
+                .update({ 
+                    estado: 'activo',
+                    ultimo_acceso: new Date().toISOString()
+                })
+                .eq('id', existingClient.id);
+
+            if (updateError) throw updateError;
+
+            return {
+                ok: true, 
+                data: {
+                    id: existingClient.id,
+                    nombre: firstName,
+                    apellido: lastName,
+                    dni: dni,
+                    existe: true
+                },
+                message: "Cliente ya existente, reactivado correctamente"
+            };
+        }
+
+        // Generar CUIL automático
+        const cuilGenerado = `20${dni}9`;
+        
+        // Generar contraseña automática
+        const autoPassword = `Temp${dni.slice(-4)}${firstName.slice(0,2).toUpperCase()}`;
+
+        // Crear email temporal si no se proporciona
+        const emailTemp = email || `cliente_${dni}@local.temp`;
+
+        // Crear usuario en auth
+        const { data: authData, error: authError } = await supabase.auth.signUp({
+            email: emailTemp,
+            password: autoPassword,
+        });
+
+        if (authError) {
+            throw authError;
+        }
+
+        const userId = authData.user?.id;
+
+        if (!userId || !authData.session) {
+            throw new Error(
+                "No se pudo iniciar la sesión. Desactiva la confirmación de email en Supabase para completar el registro."
+            );
+        }
+
+        // Crear perfil del cliente express (sin foto)
+        const { error: profileError } = await supabase.from("perfiles").insert({
+            id: userId,
+            nombre: firstName,
+            apellido: lastName,
+            dni: dni,
+            cuil: cuilGenerado,
+            foto_url: null,
+            rol: "cliente",
+            estado: "activo", // No requiere aprobación
+        });
+
+        if (profileError) {
+            throw profileError;
+        }
+
+        // 👇 Solo cerrar sesión si NO se solicita mantener la sesión
+        if (!keepSession) {
+            await supabase.auth.signOut();
+        }
+
+        // Enviar notificación al administrador
+        await enviarNotificacion({
+            destinatarios: ["admin"],
+            titulo: "📋 Nuevo Cliente Express",
+            mensaje: `${firstName} ${lastName} (DNI: ${dni}) registrado por el metre.`,
+        });
+
+        return {
+            ok: true,
+            data: {
+                id: userId,
+                nombre: firstName,
+                apellido: lastName,
+                dni: dni,
+                cuil: cuilGenerado,
+                email: emailTemp,
+                password: autoPassword,
+                existe: false
+            },
+            message: "Cliente registrado exitosamente"
+        };
+
+    } catch (error) {
+        console.error('❌ Error en registro express:', error);
+        return { 
+            ok: false, 
+            error: error.message || "Error al registrar cliente express" 
+        };
+    }
+};
+
+export const agregarClienteAListaEspera = async (clienteId, comensales = 1) => {
+    try {
+        console.log('📝 Agregando a lista de espera:', { clienteId, comensales });
+        
+        // Verificar que el cliente existe
+        const { data: cliente, error: clienteError } = await supabase
+            .from('perfiles')
+            .select('id, nombre, apellido, estado')
+            .eq('id', clienteId)
+            .single();
+
+        if (clienteError) {
+            console.error('❌ Error verificando cliente:', clienteError);
+            throw clienteError;
+        }
+        
+        if (!cliente) throw new Error("Cliente no encontrado");
+
+        // Verificar que no está ya en lista de espera activa
+        const { data: enEspera, error: esperaError } = await supabase
+            .from('lista_espera')
+            .select('id')
+            .eq('cliente_registrado_id', clienteId)
+            .eq('estado', 'esperando')
+            .maybeSingle();
+
+        if (enEspera) {
+            return { 
+                ok: false, 
+                error: "El cliente ya está en la lista de espera" 
+            };
+        }
+
+        // Agregar a lista de espera
+        const { data, error } = await supabase
+            .from('lista_espera')
+            .insert({
+                cliente_registrado_id: clienteId,
+                comensales: comensales,
+                estado: 'esperando',
+                created_at: new Date().toISOString()
+            })
+            .select();
+
+        if (error) {
+            console.error('❌ Error insertando:', error);
+            throw error;
+        }
+
+        console.log('✅ Cliente agregado a lista de espera:', data);
+        return { ok: true, data };
+
+    } catch (error) {
+        console.error('❌ Error al agregar a lista de espera:', error);
         return { ok: false, error: error.message };
     }
 };
