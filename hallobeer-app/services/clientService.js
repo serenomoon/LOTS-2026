@@ -56,6 +56,7 @@ export const registerClient = async (clientData) => {
 
         const { error: profileError } = await supabase.from("perfiles").insert({
             id: userId,
+            email: email,
             nombre: firstName,
             apellido: lastName,
             dni: dni,
