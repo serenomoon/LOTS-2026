@@ -35,7 +35,7 @@ export default function AprobacionesScreen() {
               <Text className="text-xs font-bold text-white">{totalClientes}</Text>
             </View>
           </View>
-          <Text className="text-xs text-primary-300">Revisá y validá nuevos accesos al bar</Text>
+          <Text className="text-s text-primary-300">Revisá y validá nuevos accesos al bar</Text>
         </View>
 
         {totalClientes > 0 && (

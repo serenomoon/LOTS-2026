@@ -8,6 +8,7 @@ import { crearPedido } from '@/services/orderService';
 import { Ionicons } from '@expo/vector-icons';
 import { CustomButton } from '@/components/CustomButton';
 import { QrScannerModal } from '@/components';
+import { mesaService } from '@/services/mesaService';
 
 export default function PedidosScreen() {
     const router = useRouter();
@@ -16,14 +17,16 @@ export default function PedidosScreen() {
         removeFromCart, 
         total, 
         tiempoEstimadoTotal, 
-        clearCart, 
+        clearCart,
+        clearMesa,
         mesaId, 
-        mesaNumero, // ✅ Ahora viene del contexto
+        mesaNumero,
         updateMesaId 
     } = useCart();
     const { user } = useAuth();
     const [loading, setLoading] = useState(false);
     const [showQrModal, setShowQrModal] = useState(false);
+    const [liberandoMesa, setLiberandoMesa] = useState(false);
 
     const handleConfirm = async () => {
         if (cartItems.length === 0) return;
@@ -70,26 +73,22 @@ export default function PedidosScreen() {
         if (!data) return;
         
         try {
-            // Intentar parsear el JSON del QR
             const qrData = typeof data === 'string' ? JSON.parse(data) : data;
             console.log('📱 QR escaneado en pedidos:', qrData);
             
             if (qrData.mesaId) {
-                // ✅ Actualizar tanto ID como número
                 updateMesaId(qrData.mesaId, qrData.mesaNumero);
                 Alert.alert(
                     "✅ Mesa asignada", 
                     `Mesa ${qrData.mesaNumero || ''} asignada correctamente. Confirma tu pedido.`
                 );
             } else if (typeof data === 'string' && data.length > 10) {
-                // Si solo es un ID (fallback)
                 updateMesaId(data);
                 Alert.alert("✅ Mesa asignada", "Mesa asignada correctamente. Confirma tu pedido.");
             } else {
                 Alert.alert("Error", "QR inválido. Por favor escanea el QR de tu mesa.");
             }
         } catch (error) {
-            // Si no es JSON, intentar como texto plano
             if (typeof data === 'string' && data.length > 10) {
                 updateMesaId(data);
                 Alert.alert("✅ Mesa asignada", "Mesa asignada correctamente. Confirma tu pedido.");
@@ -97,6 +96,36 @@ export default function PedidosScreen() {
                 Alert.alert("Error", "QR inválido. Por favor escanea el QR de tu mesa.");
             }
         }
+    };
+
+    const handleLiberarMesa = async () => {
+        if (!mesaId) return;
+
+        Alert.alert(
+            'Finalizar mesa',
+            '¿Querés liberar esta mesa y desvincularla del cliente?',
+            [
+                { text: 'Cancelar', style: 'cancel' },
+                {
+                    text: 'Sí, liberar',
+                    style: 'destructive',
+                    onPress: async () => {
+                        setLiberandoMesa(true);
+                        const result = await mesaService.liberarMesa(mesaId);
+                        setLiberandoMesa(false);
+
+                        if (result.ok) {
+                            await clearMesa();
+                            Alert.alert('Mesa liberada', 'La mesa quedó disponible nuevamente.');
+                            router.back();
+                            return;
+                        }
+
+                        Alert.alert('Error', result.error || 'No se pudo liberar la mesa.');
+                    }
+                }
+            ]
+        );
     };
 
     const renderItem = ({ item }) => (
@@ -164,6 +193,14 @@ export default function PedidosScreen() {
                                     size="sm"
                                     containerClassName="mt-2"
                                     onPress={() => setShowQrModal(true)}
+                                />
+                                <CustomButton
+                                    textContent="Finalizar Mesa"
+                                    variant="secondary"
+                                    size="sm"
+                                    containerClassName="mt-2"
+                                    onPress={handleLiberarMesa}
+                                    loading={liberandoMesa}
                                 />
                             </View>
                         )}

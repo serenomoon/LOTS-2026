@@ -1,4 +1,8 @@
-import { View, Text, Image, TouchableOpacity, ScrollView, Share } from 'react-native';
+// components/ModalMesa.jsx
+import { View, Text, Image, TouchableOpacity } from 'react-native';
+
+import { ScrollView, Share } from 'react-native';
+
 import { FontAwesome6 } from '@expo/vector-icons';
 import { CustomButton } from './CustomButton';
 import QRCode from 'react-native-qrcode-svg';

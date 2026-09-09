@@ -69,8 +69,13 @@ export const CartProvider = ({ children }) => {
 
     const clearCart = () => {
         setCartItems([]);
-        // ✅ Limpiar también la mesa al vaciar el carrito
-        updateMesaId(null);
+    };
+
+    const clearMesa = async () => {
+        setMesaId(null);
+        setMesaNumero(null);
+        await AsyncStorage.removeItem('mesaId');
+        await AsyncStorage.removeItem('mesaNumero');
     };
 
     const total = cartItems.reduce((acc, item) => acc + (item.precio * item.cantidad), 0);
@@ -81,11 +86,12 @@ export const CartProvider = ({ children }) => {
             cartItems, 
             addToCart, 
             removeFromCart, 
-            clearCart, 
+            clearCart,
+            clearMesa,
             total, 
             tiempoEstimadoTotal,
             mesaId, 
-            mesaNumero, // ✅ Exportar el número de mesa
+            mesaNumero,
             updateMesaId,
         }}>
             {children}

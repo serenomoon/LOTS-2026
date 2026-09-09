@@ -14,12 +14,11 @@ import { useForm } from '@/hooks';
 import { registerClient } from '@/services';
 import { FontAwesome6 } from '@expo/vector-icons';
 import { parsearDNI } from '@/utils';
-import { QrScannerModal, CameraCaptureModal } from '@/components';
+import { CameraCaptureModal } from '@/components';
 
 export default function AltaClienteCompletoScreen() {
     const router = useRouter();
     const { showAlert, showSuccess, ModalComponent } = useModal();
-    const [showQrModal, setShowQrModal] = useState(false);
     const [showCameraModal, setShowCameraModal] = useState(false);
 
     const {
@@ -114,16 +113,6 @@ export default function AltaClienteCompletoScreen() {
                     submitButtonText="Registrar cliente"
                     loading={loading}
                     onSubmit={handleSubmit}
-                    extraButtons={
-                        <CustomButton
-                            onPress={() => setShowQrModal(true)}
-                            icon={<FontAwesome6 name="id-card" size={18} color="#2b9e82" />}
-                            textContent="Escanear DNI"
-                            variant="outline"
-                            size="md"
-                            containerClassName="mb-4"
-                        />
-                    }
                 >
                     <CustomInput
                         label="Nombre"
@@ -211,12 +200,6 @@ export default function AltaClienteCompletoScreen() {
                             ℹ️ El cliente quedará en estado "pendiente" hasta que un administrador lo apruebe.
                         </Text>
                     </View>
-
-                    <QrScannerModal
-                        visible={showQrModal}
-                        onClose={() => setShowQrModal(false)}
-                        onScan={handleScanDNI}
-                    />
 
                     <CameraCaptureModal
                         visible={showCameraModal}

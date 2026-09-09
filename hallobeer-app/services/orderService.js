@@ -1,6 +1,21 @@
 import { supabase } from "../lib/supabase";
 import { sendPushNotificationAsync } from "./pushService";
 
+const getProductType = (item = {}) => {
+    const rawType = item?.tipo ?? item?.categoria ?? item?.category ?? item?.tipoProducto ?? "";
+    const normalized = String(rawType).toLowerCase().trim();
+
+    if (["bebida", "trago", "drink", "cocktail", "barra"].includes(normalized)) {
+        return "bebida";
+    }
+
+    if (["plato", "comida", "food", "entrada", "principal", "postre"].includes(normalized)) {
+        return "plato";
+    }
+
+    return "plato";
+};
+
 export const confirmarPedido = async ({ pedidoId, mesaNumero }) => {
 
     // Actualizar el estado a 'confirmado' en la tabla pedidos en Supabase
@@ -71,7 +86,7 @@ export const marcarPedidoListo = async ({ pedidoId, mozoId, mesaNumero }) => {
 export const crearPedido = async ({ 
     userId, 
     mesaId, 
-    mesaNumero, // ✅ Agregar para notificaciones
+    mesaNumero,
     cartItems, 
     total, 
     tiempoEstimado 
@@ -79,6 +94,10 @@ export const crearPedido = async ({
     try {
         if (!mesaId) {
             throw new Error("Debe escanear el QR de su mesa para poder hacer un pedido.");
+        }
+
+        if (!Array.isArray(cartItems) || cartItems.length === 0) {
+            throw new Error("Tu carrito está vacío. Agrega productos antes de confirmar.");
         }
 
         // 1. Verificar que la mesa existe y está ocupada
@@ -98,6 +117,19 @@ export const crearPedido = async ({
         if (mesa.cliente_asignado_id !== userId) {
             throw new Error("No estás asignado a esta mesa. Por favor, escanea el QR de tu mesa.");
         }
+
+        const itemsPorSector = {
+            plato: cartItems.filter(item => getProductType(item) === 'plato'),
+            bebida: cartItems.filter(item => getProductType(item) === 'bebida')
+        };
+
+        const platosResumen = itemsPorSector.plato
+            .map(item => `${item.cantidad}x ${item.nombre}`)
+            .join(', ');
+
+        const bebidasResumen = itemsPorSector.bebida
+            .map(item => `${item.cantidad}x ${item.nombre}`)
+            .join(', ');
 
         // 3. Insertar el pedido
         const { data: pedidoData, error: pedidoError } = await supabase
@@ -122,8 +154,6 @@ export const crearPedido = async ({
             pedido_id: pedidoId,
             producto_id: item.id,
             cantidad: item.cantidad,
-            precio_unitario: item.precio,
-            subtotal: item.precio * item.cantidad,
             estado: 'pendiente'
         }));
 
@@ -133,20 +163,24 @@ export const crearPedido = async ({
 
         if (itemsError) throw itemsError;
 
-        // 5. Notificar a la cocina y bar
-        await sendPushNotificationAsync({
-            targetRole: 'cocinero',
-            title: '🍳 ¡Nuevo Pedido!',
-            body: `La Mesa #${mesaNumero || mesa.numero} envió una comanda para preparar.`,
-            data: { pedidoId, mesaNumero: mesaNumero || mesa.numero }
-        });
+        // 5. Notificar a cocina y/o bar según corresponda
+        if (itemsPorSector.plato.length > 0) {
+            await sendPushNotificationAsync({
+                targetRole: 'cocinero',
+                title: '🍳 ¡Nueva comanda de cocina!',
+                body: `La Mesa #${mesaNumero || mesa.numero} pidió: ${platosResumen || 'Platos'}.`,
+                data: { pedidoId, mesaNumero: mesaNumero || mesa.numero, sector: 'cocina' }
+            });
+        }
 
-        await sendPushNotificationAsync({
-            targetRole: 'bartender',
-            title: '🍺 ¡Nuevo Pedido de Bebidas!',
-            body: `La Mesa #${mesaNumero || mesa.numero} pidió bebidas.`,
-            data: { pedidoId, mesaNumero: mesaNumero || mesa.numero }
-        });
+        if (itemsPorSector.bebida.length > 0) {
+            await sendPushNotificationAsync({
+                targetRole: 'bartender',
+                title: '🍺 ¡Nueva comanda de barra!',
+                body: `La Mesa #${mesaNumero || mesa.numero} pidió bebidas: ${bebidasResumen || 'Bebidas'}.`,
+                data: { pedidoId, mesaNumero: mesaNumero || mesa.numero, sector: 'bar' }
+            });
+        }
 
         return { success: true, pedidoId };
     } catch (error) {
