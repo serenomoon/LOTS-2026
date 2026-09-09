@@ -78,8 +78,10 @@ export default function PedidosCocinaScreen() {
               title={`Mesa #${item.mesa_numero} — ${item.cliente}`}
               subtitle={`👨‍🍳 ${item.tiempo_transcurrido}`}
               detailText={`🍳 ${item.platos_resumen}`}
+              details={item.detalle || []}
               timeAgo={item.tiempo_transcurrido}
               statusBadgeText="En marcha en cocina"
+              detailButtonText="Ver detalles"
               onAccept={() => handleMarcarListo(item)}
             />
           )}

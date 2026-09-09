@@ -1,29 +1,42 @@
 import { supabase } from "../lib/supabase";
 import { sendPushNotificationAsync } from "./pushService";
 
-const getProductType = (item = {}) => {
-    const rawType = item?.tipo ?? item?.categoria ?? item?.category ?? item?.tipoProducto ?? "";
+const normalizeProductType = (value) => {
+    const rawType = value ?? '';
     const normalized = String(rawType).toLowerCase().trim();
 
-    if (["bebida", "trago", "drink", "cocktail", "barra"].includes(normalized)) {
+    if (["bebida", "trago", "drink", "cocktail", "barra", "cerveza", "vino", "licor"].includes(normalized)) {
         return "bebida";
     }
 
-    if (["plato", "comida", "food", "entrada", "principal", "postre"].includes(normalized)) {
+    if (["plato", "comida", "food", "entrada", "principal", "postre", "hamburguesa", "pizza", "milanesa"].includes(normalized)) {
         return "plato";
     }
 
-    return "plato";
+    return null;
+};
+
+const getProductType = (item = {}) => {
+    return normalizeProductType(item?.tipo ?? item?.categoria ?? item?.category ?? item?.tipoProducto) ?? "plato";
 };
 
 export const confirmarPedido = async ({ pedidoId, mesaNumero }) => {
+    const { data: itemsPedido, error: itemsError } = await supabase
+        .from('pedido_items')
+        .select('cantidad, productos:producto_id(id, tipo, nombre)')
+        .eq('pedido_id', pedidoId);
 
-    // Actualizar el estado a 'confirmado' en la tabla pedidos en Supabase
+    if (itemsError) {
+        console.error('Error al leer productos del pedido:', itemsError.message);
+        return { success: false, error: itemsError.message };
+    }
+
+    const tienePlatos = (itemsPedido || []).some(item => normalizeProductType(item.productos?.tipo) === 'plato');
+    const tieneBebidas = (itemsPedido || []).some(item => normalizeProductType(item.productos?.tipo) === 'bebida');
+
     const { error } = await supabase
         .from('pedidos')
-        .update({
-            estado: 'confirmado',
-        })
+        .update({ estado: 'confirmado' })
         .eq('id', pedidoId);
 
     if (error) {
@@ -31,23 +44,26 @@ export const confirmarPedido = async ({ pedidoId, mesaNumero }) => {
         return { success: false, error: error.message };
     }
 
-    // Notificar a la cocina y bar por su rol
-    await sendPushNotificationAsync({
-        targetRole: 'cocinero',
-        title: '🍳 ¡Nuevo Pedido!',
-        body: `La Mesa #${mesaNumero} envió una comanda para preparar.`,
-        data: { pedidoId, mesaNumero }
-    });
+    if (tienePlatos) {
+        await sendPushNotificationAsync({
+            targetRole: 'cocinero',
+            title: '🍳 ¡Nuevo Pedido!',
+            body: `La Mesa #${mesaNumero} envió una comanda para preparar.`,
+            data: { pedidoId, mesaNumero, sector: 'cocina' }
+        });
+    }
 
-    await sendPushNotificationAsync({
-        targetRole: 'bartender',
-        title: '🍺 ¡Nuevo Pedido de Bebidas!',
-        body: `La Mesa #${mesaNumero} pidió bebidas.`,
-        data: { pedidoId, mesaNumero }
-    });
+    if (tieneBebidas) {
+        await sendPushNotificationAsync({
+            targetRole: 'bartender',
+            title: '🍺 ¡Nuevo Pedido de Bebidas!',
+            body: `La Mesa #${mesaNumero} pidió bebidas.`,
+            data: { pedidoId, mesaNumero, sector: 'bar' }
+        });
+    }
 
     return { success: true };
-}
+};
 
 export const marcarPedidoListo = async ({ pedidoId, mozoId, mesaNumero }) => {
     // Actualizar el estado a 'listo' en la tabla pedidos en Supabase
@@ -118,10 +134,30 @@ export const crearPedido = async ({
             throw new Error("No estás asignado a esta mesa. Por favor, escanea el QR de tu mesa.");
         }
 
+        const productIds = [...new Set(cartItems.map(item => item.id).filter(Boolean))];
+        const { data: productosCatalogo, error: productosError } = await supabase
+            .from('productos')
+            .select('id, nombre, tipo')
+            .in('id', productIds);
+
+        if (productosError) throw productosError;
+
+        const productoPorId = new Map((productosCatalogo || []).map(producto => [producto.id, producto]));
+
         const itemsPorSector = {
-            plato: cartItems.filter(item => getProductType(item) === 'plato'),
-            bebida: cartItems.filter(item => getProductType(item) === 'bebida')
+            plato: [],
+            bebida: [],
         };
+
+        cartItems.forEach((item) => {
+            const producto = productoPorId.get(item.id) ?? { tipo: getProductType(item), nombre: item.nombre };
+            const tipoActual = normalizeProductType(producto.tipo) || getProductType(item);
+            if (tipoActual === 'bebida') {
+                itemsPorSector.bebida.push(item);
+            } else {
+                itemsPorSector.plato.push(item);
+            }
+        });
 
         const platosResumen = itemsPorSector.plato
             .map(item => `${item.cantidad}x ${item.nombre}`)
