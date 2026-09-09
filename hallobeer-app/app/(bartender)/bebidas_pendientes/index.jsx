@@ -78,8 +78,10 @@ export default function BebidasPendientesScreen() {
               title={`Mesa #${item.mesa_numero} — ${item.cliente}`}
               subtitle={`🍹 ${item.tiempo_transcurrido}`}
               detailText={`🍺 ${item.bebidas_resumen}`}
+              details={item.detalle || []}
               timeAgo={item.tiempo_transcurrido}
               statusBadgeText="En marcha en barra"
+              detailButtonText="Ver detalles"
               onAccept={() => handleMarcarListo(item)}
             />
           )}

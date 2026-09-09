@@ -117,7 +117,7 @@ export default function PedidosScreen() {
                         if (result.ok) {
                             await clearMesa();
                             Alert.alert('Mesa liberada', 'La mesa quedó disponible nuevamente.');
-                            router.back();
+                            router.replace('/(cliente)/cliente_home');
                             return;
                         }
 
