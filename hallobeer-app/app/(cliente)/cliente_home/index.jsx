@@ -1,23 +1,49 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { View, ScrollView, Text, TouchableOpacity } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { TextApp, CustomButton, HeaderBar, QrScannerModal, useModal } from '@/components';
 import { FontAwesome6 } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
+import { useCart } from '@/hooks/useCart';
 
 export default function ClienteHomeScreen() {
   const router = useRouter();
   const [showQrModal, setShowQrModal] = useState(false);
   const [mesaActual, setMesaActual] = useState(null);
+  const { mesaId, mesaNumero, updateMesaId } = useCart();
 
   const { showSuccess, showAlert, modalElement } = useModal();
+
+  useEffect(() => {
+    setMesaActual(mesaNumero || null);
+  }, [mesaNumero]);
 
   const handleScanQr = (data) => {
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
 
+    try {
+      const qrData = typeof data === 'string' ? JSON.parse(data) : data;
+
+      if (qrData?.mesaId || qrData?.mesaNumero || qrData?.id) {
+        const mesaIdFromQr = qrData.mesaId || qrData.id || null;
+        const mesaNumeroFromQr = qrData.mesaNumero || qrData.numero || qrData.mesa || null;
+        updateMesaId(mesaIdFromQr, mesaNumeroFromQr);
+        setMesaActual(mesaNumeroFromQr || mesaNumero || null);
+        showSuccess(
+          '¡Mesa Escaneada!',
+          `Ingresaste correctamente a la Mesa #${mesaNumeroFromQr || mesaActual || 'asignada'}. Ahora podés hacer tus pedidos.`
+        );
+        return;
+      }
+    } catch (error) {
+      // fallback para QR simple de número o texto
+    }
+
     if (data.includes('mesa') || data.includes('Mesa') || !isNaN(data)) {
       const numero = data.replace(/\D/g, '') || '4';
+      const idFallback = mesaId || data;
+      updateMesaId(idFallback, numero);
       setMesaActual(numero);
       showSuccess(
         '¡Mesa Escaneada!',

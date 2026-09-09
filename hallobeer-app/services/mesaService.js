@@ -1,4 +1,5 @@
 import { supabase } from '../lib/supabase';
+import { enviarNotificacion } from './notificationService';
 import { uploadMesaPhoto } from './storageService';
 
 export const mesaService = {
@@ -36,39 +37,105 @@ export const mesaService = {
   },
 
   async asignarClienteAMesa(mesaId, clienteId, listaEsperaId, comensales = 1) {
-    try {
-      // 1. Actualizar la mesa
-      const { error: mesaError } = await supabase
+  try {
+    console.log('📝 Asignando cliente a mesa:', { mesaId, clienteId, listaEsperaId, comensales });
+
+    // ✅ 0. Obtener datos del cliente y la mesa para la notificación
+    const [clienteResult, mesaResult] = await Promise.all([
+      supabase
+        .from('perfiles')
+        .select('id, nombre, apellido, push_token')
+        .eq('id', clienteId)
+        .maybeSingle(), // ✅ Usar maybeSingle en lugar de single
+      supabase
         .from('mesas')
-        .update({
-          estado: 'ocupada',
-          cliente_asignado_id: clienteId,
-          lista_espera_id: listaEsperaId,
-          comensales_asignados: comensales,
-          hora_asignacion: new Date().toISOString()
-        })
-        .eq('id', mesaId);
+        .select('numero')
+        .eq('id', mesaId)
+        .single()
+    ]);
 
-      if (mesaError) throw mesaError;
+    console.log('📊 clienteResult:', clienteResult);
+    console.log('📊 mesaResult:', mesaResult);
 
-      // 2. Actualizar la lista de espera
-      const { error: listaError } = await supabase
-        .from('lista_espera')
-        .update({
-          estado: 'asignado',
-          mesa_asignada_id: mesaId,
-          hora_asignacion: new Date().toISOString()
-        })
-        .eq('id', listaEsperaId);
+    const cliente = clienteResult?.data || null;
+    const mesa = mesaResult?.data || null;
 
-      if (listaError) throw listaError;
+    console.log('👤 Cliente encontrado:', cliente);
+    console.log('📱 Push token del cliente:', cliente?.push_token);
 
-      return { ok: true };
-    } catch (error) {
-      console.error('❌ Error asignando cliente a mesa:', error);
-      return { ok: false, error: error.message };
+    // Si no se encuentra el cliente, registrar error pero continuar
+    if (!cliente) {
+      console.error('❌ Cliente no encontrado con ID:', clienteId);
     }
-  },
+
+    // 1. Actualizar la mesa
+    const { error: mesaError } = await supabase
+      .from('mesas')
+      .update({
+        estado: 'ocupada',
+        cliente_asignado_id: clienteId,
+        lista_espera_id: listaEsperaId,
+        comensales_asignados: comensales,
+        hora_asignacion: new Date().toISOString()
+      })
+      .eq('id', mesaId);
+
+    if (mesaError) throw mesaError;
+
+    // 2. Actualizar la lista de espera
+    const { error: listaError } = await supabase
+      .from('lista_espera')
+      .update({
+        estado: 'asignado',
+        mesa_asignada_id: mesaId,
+        hora_asignacion: new Date().toISOString()
+      })
+      .eq('id', listaEsperaId);
+
+    if (listaError) throw listaError;
+
+    // ✅ 3. Enviar notificación al cliente (solo si se encontró el cliente)
+    if (cliente) {
+      console.log('📤 Enviando notificación al cliente...');
+      
+      await enviarNotificacion({
+        destinatarios: ["cliente"],
+        titulo: "🪑 ¡Mesa Asignada!",
+        mensaje: `Hola ${cliente.nombre || 'cliente'}, se te ha asignado la Mesa #${mesa?.numero || '?'}. ¡Buen provecho!`,
+        data: {
+          type: "mesa_asignada",
+          mesaId: mesaId,
+          mesaNumero: mesa?.numero || '?',
+          clienteId: clienteId,
+          screen: "menu",
+          // clienteEmail: cliente.email,
+        }
+      });
+
+      // ✅ También notificar al admin y metre
+      await enviarNotificacion({
+        destinatarios: ["admin", "metre"],
+        titulo: "🪑 Mesa Asignada",
+        mensaje: `Cliente ${cliente.nombre} ${cliente.apellido || ''} asignado a la Mesa #${mesa?.numero || '?'}`,
+        data: {
+          type: "mesa_asignada",
+          mesaId: mesaId,
+          mesaNumero: mesa?.numero || '?',
+          clienteId: clienteId,
+        }
+      });
+
+      console.log(`✅ Notificaciones enviadas para cliente ${cliente.nombre}`);
+    } else {
+      console.warn('⚠️ No se pudo enviar notificación: cliente no encontrado');
+    }
+
+    return { ok: true };
+  } catch (error) {
+    console.error('❌ Error asignando cliente a mesa:', error);
+    return { ok: false, error: error.message };
+  }
+},
 
   async liberarMesa(mesaId) {
     try {
