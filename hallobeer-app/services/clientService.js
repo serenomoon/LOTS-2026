@@ -1,56 +1,12 @@
 import { supabase } from "../lib/supabase";
 import { uploadEmployeePhoto } from "./storageService";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { enviarNotificacion } from "./notificationService";
+import { enviarNotificacion, enviarNotificacionDirecta } from "./notificationService";
+
 
 export const CLIENT_REGISTRATION_IN_PROGRESS = "client_registration_in_progress";
 
-// 🔔 Función para enviar notificación a dueños/supervisores
-// const enviarNotificacionNuevoCliente = async (nombre, apellido, dni) => {
-//   try {
-//     const { data: usuarios, error } = await supabase
-//       .from('perfiles')
-//       .select('push_token')
-//       .in('rol', ['admin'])
-//       .not('push_token', 'is', null);
 
-//     if (error) throw error;
-//     if (!usuarios || usuarios.length === 0) {
-//       console.log('⚠️ No hay dueños/supervisores con token registrado');
-//       return;
-//     }
-
-//     const tokens = usuarios.map(u => u.push_token);
-//     console.log('TOKENS ENCONTRADOS:', tokens);
-
-//     const response = await fetch('https://exp.host/--/api/v2/push/send', {
-//       method: 'POST',
-//       headers: {
-//         'Content-Type': 'application/json',
-//       },
-//       body: JSON.stringify({
-//         to: tokens,
-//         title: '📋 Nuevo Cliente Registrado',
-//         body: `${nombre} ${apellido} (DNI: ${dni}) está pendiente de aprobación.`,
-//         sound: 'default',
-//         data: {
-//           type: 'nuevo_cliente',
-//           nombre: nombre,
-//           apellido: apellido,
-//           dni: dni,
-//         },
-//       }),
-//     });
-
-//     const result = await response.json();
-//     console.log('✅ Notificaciones enviadas:', result);
-
-//   } catch (error) {
-//     console.error('❌ Error enviando notificación:', error);
-//   }
-// };
-
-// clientService.js - Modificar registerClient
 export const registerClient = async (clientData) => {
     try {
         const {
@@ -100,6 +56,7 @@ export const registerClient = async (clientData) => {
 
         const { error: profileError } = await supabase.from("perfiles").insert({
             id: userId,
+            email: email,
             nombre: firstName,
             apellido: lastName,
             dni: dni,
@@ -164,7 +121,31 @@ export const aprobarCliente = async (clienteId) => {
             .from('perfiles')
             .update({ estado: 'aprobado' })
             .eq('id', clienteId)
+            .select();
+
         if (error) throw error;
+
+        const cliente = data[0];
+
+        // 1. Notificación Push
+        if (cliente?.push_token) {
+            await enviarNotificacionDirecta(
+                cliente.push_token,
+                '¡Cuenta Aprobada!',
+                `Hola ${cliente.nombre}, tu cuenta en HalloBeer ha sido aprobada. ¡Ya podés ingresar!`
+            );
+        }
+
+        // 2. Correo electrónico automático por Edge Function
+        if (cliente?.email) {
+            await supabase.functions.invoke('send-email', {
+                body: {
+                    email: cliente.email,
+                    nombre: cliente.nombre || 'Cliente',
+                    tipo: 'aprobado'
+                }
+            });
+        }
 
         return { ok: true, data };
 
@@ -178,9 +159,32 @@ export const rechazarCliente = async (clienteId) => {
         const { data, error } = await supabase
             .from('perfiles')
             .update({ estado: 'rechazado' })
-            .eq('id', clienteId);
+            .eq('id', clienteId)
+            .select();
 
         if (error) throw error;
+
+        const cliente = data[0];
+
+        // 1. Notificación Push
+        if (cliente?.push_token) {
+            await enviarNotificacionDirecta(
+                cliente.push_token,
+                'Solicitud de Registro Rechazada',
+                `Hola ${cliente.nombre}, lamentamos informarte que tu solicitud de registro en HalloBeer ha sido rechazada.`
+            );
+        }
+
+        // 2. Correo electrónico automático por Edge Function
+        if (cliente?.email) {
+            await supabase.functions.invoke('send-email', {
+                body: {
+                    email: cliente.email,
+                    nombre: cliente.nombre || 'Cliente',
+                    tipo: 'rechazado'
+                }
+            });
+        }
 
         return { ok: true, data };
 
