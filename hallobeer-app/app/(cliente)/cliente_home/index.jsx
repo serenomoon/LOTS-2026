@@ -6,18 +6,55 @@ import { TextApp, CustomButton, HeaderBar, QrScannerModal, useModal } from '@/co
 import { FontAwesome6 } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
 import { useCart } from '@/hooks/useCart';
+import { useAuth } from '@/hooks/useAuth';
+import { supabase } from '@/lib/supabase';
 
 export default function ClienteHomeScreen() {
   const router = useRouter();
+  const { user } = useAuth();
   const [showQrModal, setShowQrModal] = useState(false);
   const [mesaActual, setMesaActual] = useState(null);
-  const { mesaId, mesaNumero, updateMesaId } = useCart();
+  const { mesaId, mesaNumero, updateMesaId, clearMesa } = useCart();
 
   const { showSuccess, showAlert, modalElement } = useModal();
 
   useEffect(() => {
-    setMesaActual(mesaNumero || null);
-  }, [mesaNumero]);
+    const validarMesaAsignada = async () => {
+      if (!mesaId || !user?.id) {
+        setMesaActual(null);
+        return;
+      }
+
+      try {
+        const { data, error } = await supabase
+          .from('mesas')
+          .select('id, numero, estado, cliente_asignado_id')
+          .eq('id', mesaId)
+          .maybeSingle();
+
+        if (error || !data) {
+          await clearMesa();
+          setMesaActual(null);
+          return;
+        }
+
+        const sigueAsignada = data.estado === 'ocupada' && data.cliente_asignado_id === user.id;
+
+        if (!sigueAsignada) {
+          await clearMesa();
+          setMesaActual(null);
+          showAlert('Mesa liberada', 'La mesa fue liberada por el metre y ya no tenés acceso al menú.');
+          return;
+        }
+
+        setMesaActual(data.numero || mesaNumero || null);
+      } catch (error) {
+        console.error('Error validando mesa del cliente:', error);
+      }
+    };
+
+    validarMesaAsignada();
+  }, [mesaId, mesaNumero, user?.id]);
 
   const handleScanQr = (data) => {
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
