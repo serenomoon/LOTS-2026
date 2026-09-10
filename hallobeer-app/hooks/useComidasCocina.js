@@ -16,51 +16,43 @@ export function useComidasCocina() {
     try {
       const { data, error } = await supabase
         .from('pedidos')
-        .select('*, perfiles:cliente_registrado_id(nombre, apellido), mesas:mesa_id(numero)')
+        .select('*, perfiles:cliente_registrado_id(nombre, apellido), mesas:mesa_id(numero), pedido_items:pedido_items(cantidad, productos:producto_id(id, nombre, tipo))')
         .eq('estado', 'confirmado')
         .order('created_at', { ascending: true });
 
-      if (error || !data || data.length === 0) {
-        // Datos de muestra amigables para el Cocinero
-        setComidas([
-          {
-            id: 'cocina-1',
-            mesa_numero: '4',
-            platos_resumen: '2x Hamburguesa HalloBeer Doble, 1x Papas con Cheddar',
-            cliente: 'Juan Pérez',
-            foto_url: 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=150',
-            tiempo_transcurrido: 'Hace 8 min',
-          },
-          {
-            id: 'cocina-2',
-            mesa_numero: '2',
-            platos_resumen: '1x Pizza Napolitana Especial, 1x Empanadas de Carne',
-            cliente: 'María Soria',
-            foto_url: 'https://images.unsplash.com/photo-1513104890138-7c749659a591?w=150',
-            tiempo_transcurrido: 'Hace 14 min',
-          },
-          {
-            id: 'cocina-3',
-            mesa_numero: '8',
-            platos_resumen: '3x Milanesa a la Suiza con Papas Fritas',
-            cliente: 'Roberto Gómez',
-            foto_url: 'https://images.unsplash.com/photo-1544025162-d76694265947?w=150',
-            tiempo_transcurrido: 'Hace 3 min',
-          },
-        ]);
-      } else {
-        const formateados = data.map((item) => ({
-          id: item.id,
-          mesa_numero: item.mesas?.numero || '1',
-          platos_resumen: 'Comanda de cocina en marcha',
-          cliente: `${item.perfiles?.nombre || 'Mesa'} ${item.perfiles?.apellido || ''}`,
-          foto_url: 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=150',
-          tiempo_transcurrido: 'En marcha',
-        }));
-        setComidas(formateados);
+      if (error || !data) {
+        setComidas([]);
+        return;
       }
+
+      const formateados = data
+        .map((pedido) => {
+          const detalle = (pedido.pedido_items || [])
+            .map((pedidoItem) => ({
+              nombre: pedidoItem.productos?.nombre || 'Producto',
+              cantidad: pedidoItem.cantidad || 0,
+              tipo: pedidoItem.productos?.tipo || 'plato',
+            }))
+            .filter((item) => item.tipo === 'plato' && item.cantidad > 0);
+
+          if (!detalle.length) return null;
+
+          return {
+            id: pedido.id,
+            mesa_numero: pedido.mesas?.numero || '1',
+            platos_resumen: detalle.map((item) => `${item.cantidad}x ${item.nombre}`).join(', '),
+            cliente: `${pedido.perfiles?.nombre || 'Mesa'} ${pedido.perfiles?.apellido || ''}`,
+            foto_url: 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=150',
+            tiempo_transcurrido: 'En marcha',
+            detalle,
+          };
+        })
+        .filter(Boolean);
+
+      setComidas(formateados);
     } catch (err) {
       console.error('Error al cargar comanda de cocina:', err);
+      setComidas([]);
     } finally {
       if (showLoading) setLoading(false);
     }

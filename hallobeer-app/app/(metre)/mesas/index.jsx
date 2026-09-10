@@ -211,9 +211,6 @@ export default function MesasAdminScreen() {
                                         <View className="mr-2">
                                             {tipoInfo.icon}
                                         </View>
-                                        <TextApp className="text-primary-300 text-xs">
-                                            {tipoInfo.label} • {mesa.capacidad} p.
-                                        </TextApp>
                                     </View>
 
                                     {!isLibre && mesa.cliente_asignado_id && (

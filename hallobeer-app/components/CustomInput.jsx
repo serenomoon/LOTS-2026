@@ -42,12 +42,12 @@ export const CustomInput = ({
           {labelRight}
         </View>
       )}
-      <View className={`flex-row items-center bg-primary-800 rounded-xl px-4 border ${borderStyle} ${multiline ? "py-2" : "h-14"}`}>
+      <View className={`flex-row bg-primary-800 rounded-xl px-4 border ${borderStyle} ${multiline ? "items-start py-3 min-h-[120px]" : "items-center h-14"}`}>
         {icon &&
-          <Text className="mr-3 text-lg">{icon}</Text>
+          <Text className={`mr-3 text-lg ${multiline ? "mt-1" : ""}`}>{icon}</Text>
         }
 
-        <TextInput className={`flex-1 text-bone-100 font-body text-base ${inputClassName}`}
+        <TextInput className={`flex-1 text-bone-100 font-body text-base ${multiline ? "pt-0.5" : ""} ${inputClassName}`}
           placeholderTextColor="#B56FDD"
           onFocus={() => setIsFocused(true)}
           onBlur={() => setIsFocused(false)}
@@ -57,6 +57,8 @@ export const CustomInput = ({
           onChangeText={onChangeText}
           keyboardType={keyboardType}
           multiline={multiline}
+          numberOfLines={multiline ? 6 : 1}
+          textAlignVertical={multiline ? "top" : "center"}
           {...rest}
         />
 

@@ -108,7 +108,7 @@ export function usePedidosMozo() {
       'Confirmar Pedido',
       `¿Confirmar el pedido de Mesa #${pedido.mesa_numero} ($${pedido.total.toLocaleString()}) y marchar a cocina/bar?`,
       {
-        acceptText: 'Confirmar y Marchar',
+        acceptText: 'Confirmar Pedido',
         onAccept: async () => {
           await confirmarPedido({ pedidoId: pedido.id, mesaNumero: pedido.mesa_numero });
           await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);

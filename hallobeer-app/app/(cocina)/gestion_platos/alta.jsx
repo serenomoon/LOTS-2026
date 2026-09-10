@@ -110,6 +110,9 @@ export default function AltaPlatoScreen() {
                 value={values.descripcion}
                 onChangeText={(text) => handleChange("descripcion", text)}
                 multiline={true}
+                numberOfLines={6}
+                textAlignVertical="top"
+                inputClassName="min-h-[120px]"
                 error={errors.descripcion}
             />
             <CustomInput

@@ -56,7 +56,7 @@ export function HeaderBar({ subtitle, onNotificationPress }) {
       <View className="flex-row items-center gap-x-2">
         <View className="bg-primary-800 px-2.5 py-1 rounded-full border border-primary-400/40 flex-row items-center">
           <Text className="text-xs mr-1">{emoji}</Text>
-          <Text className="text-xs font-bold text-bone-100">{roleLabel}</Text>
+          <Text className="text-s font-bold text-bone-100">{roleLabel}</Text>
         </View>
         <TouchableOpacity
           onPress={onNotificationPress}
