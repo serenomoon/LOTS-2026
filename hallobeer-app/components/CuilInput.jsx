@@ -44,20 +44,25 @@ export function CuilInput({
     return (
         <View className="mb-4 w-full">
             {label && (
-                <Text className="text-bone-200 text-sm font-medium mb-1.5 ml-1">
-                    {label}
-                </Text>
+                <View className="flex-row justify-between items-center mb-1.5 px-0.5">
+                    <Text className="text-bone-100 font-body font-bold text-sm uppercase tracking-wider">
+                        {label}
+                    </Text>
+                    <Text className="text-purple-300/80 font-body text-xs font-semibold">
+                        Prefijo - DNI - Dígito
+                    </Text>
+                </View>
             )}
 
             <View
-                className={`flex-row items-center bg-primary-800 border rounded-xl px-3 py-2 ${
-                    error ? "border-error" : "border-primary-500/40"
+                className={`flex-row items-center bg-primary-700/90 border rounded-xl px-3 py-2 ${
+                    error ? "border-error" : "border-primary-500/50"
                 }`}
             >
-                <FontAwesome6 name="file-invoice" size={18} color="#9A46CB" className="mr-2" />
+                <FontAwesome6 name="file-invoice" size={18} color="#A9E85E" className="mr-2" />
 
                 {/* 1. PREFIJO (2 DÍGITOS) */}
-                <View className="w-12 bg-primary-900/80 border border-primary-500/30 rounded-lg px-2 py-1 items-center justify-center">
+                <View className="w-12 bg-primary-800 border border-primary-500/40 rounded-lg px-2 py-1 items-center justify-center">
                     <TextInput
                         className="text-bone-100 font-bold text-base text-center p-0 w-full"
                         value={prefijo}
@@ -65,24 +70,24 @@ export function CuilInput({
                         keyboardType="numeric"
                         maxLength={2}
                         placeholder="20"
-                        placeholderTextColor="#6B7280"
+                        placeholderTextColor="#CD9AEA"
                         selectTextOnFocus
                     />
                 </View>
 
-                <Text className="text-bone-300 font-bold text-lg mx-2">-</Text>
+                <Text className="text-bone-200 font-bold text-lg mx-2">-</Text>
 
                 {/* 2. DNI (CENTRAL AUTOCOMPLETADO - READONLY) */}
-                <View className="flex-1 bg-primary-900/60 border border-primary-500/30 rounded-lg px-3 py-2 items-center justify-center">
-                    <Text className="text-bone-100 font-body font-bold text-base tracking-wider">
+                <View className="flex-1 bg-primary-800/80 border border-primary-500/40 rounded-lg px-3 py-2 items-center justify-center">
+                    <Text className="text-accent-300 font-body font-bold text-base tracking-wider">
                         {dni ? dni.padStart(8, '0') : "DNI"}
                     </Text>
                 </View>
 
-                <Text className="text-bone-300 font-bold text-lg mx-2">-</Text>
+                <Text className="text-bone-200 font-bold text-lg mx-2">-</Text>
 
                 {/* 3. VERIFICADOR (1 DÍGITO) */}
-                <View className="w-10 bg-primary-900/80 border border-primary-500/30 rounded-lg px-2 py-1 items-center justify-center">
+                <View className="w-10 bg-primary-800 border border-primary-500/40 rounded-lg px-2 py-1 items-center justify-center">
                     <TextInput
                         ref={verificadorRef}
                         className="text-bone-100 font-bold text-base text-center p-0 w-full"
@@ -91,7 +96,7 @@ export function CuilInput({
                         keyboardType="numeric"
                         maxLength={1}
                         placeholder="9"
-                        placeholderTextColor="#6B7280"
+                        placeholderTextColor="#CD9AEA"
                         selectTextOnFocus
                     />
                 </View>

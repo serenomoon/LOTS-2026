@@ -1,11 +1,20 @@
 import { View, ScrollView, TouchableOpacity } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
-import { TextApp, CustomButton, CustomInput, useModal } from '@/components';
+import { TextApp, CustomButton, CustomInput, BackButton, useModal } from '@/components';
 import * as Notifications from 'expo-notifications';
 
 const TestScreen = () => {
     const router = useRouter();
     const { showAlert, showSuccess, showWarning, showConfirm, ModalComponent } = useModal();
+
+    const handleBack = () => {
+        if (router.canGoBack()) {
+            router.back();
+        } else {
+            router.replace('/(auth)/login');
+        }
+    };
 
     const handleTestAlert = () => {
         showAlert(
@@ -69,17 +78,16 @@ const TestScreen = () => {
     };
 
     return (
-        <ScrollView className="flex-1 bg-background px-5 py-8" contentContainerStyle={{ paddingBottom: 60 }}>
-            <TouchableOpacity onPress={() => router.replace('/(auth)/login')} className="mb-4 mt-2">
-                <TextApp className="text-accent-500 text-base font-bold">← Volver al Login</TextApp>
-            </TouchableOpacity>
+        <SafeAreaView edges={['top', 'left', 'right']} className="flex-1 bg-background">
+            <ScrollView className="flex-1 px-5 py-2" contentContainerStyle={{ paddingBottom: 60 }}>
+                <BackButton onBack={handleBack} />
 
-            <TextApp className="text-3xl font-display text-accent-500 text-center mb-2 tracking-wide">
-                Showcase de Componentes
-            </TextApp>
-            <TextApp className="text-sm font-body text-bone-300 text-center mb-8">
-                Prueba interactiva de Modales, Inputs y Notificaciones según la guía de estilo
-            </TextApp>
+                <TextApp className="text-3xl font-display text-accent-500 text-center mb-2 tracking-wide">
+                    Showcase de Componentes
+                </TextApp>
+                <TextApp className="text-sm font-body text-bone-300 text-center mb-8">
+                    Prueba interactiva de Modales, Inputs y Notificaciones según la guía de estilo
+                </TextApp>
 
             {/* SECCIÓN NOTIFICACIONES */}
             <TextApp className="text-xs uppercase font-bold text-secondary-300 mb-3 tracking-wider border-l-2 border-accent-500 pl-2">
@@ -151,8 +159,43 @@ const TestScreen = () => {
                 error="El DNI debe contener solo números."
             />
 
+            {/* SECCIÓN TIPOGRAFÍAS */}
+            <TextApp className="text-xs uppercase font-bold text-secondary-300 mb-3 mt-6 tracking-wider border-l-2 border-accent-500 pl-2">
+                4. Muestra Comparativa de Tipografías
+            </TextApp>
+
+            <View className="bg-primary-700/80 border border-primary-500/40 rounded-2xl p-4 gap-4 mb-6">
+                <View>
+                    <TextApp className="text-xs text-primary-300 font-bold uppercase mb-1">A. Creepster (Branding / Logo)</TextApp>
+                    <TextApp className="text-2xl font-display text-accent-500">HALLOBEER CERVECERÍA</TextApp>
+                </View>
+
+                <View className="border-t border-primary-500/30 pt-3">
+                    <TextApp className="text-xs text-primary-300 font-bold uppercase mb-2">B. Fredoka (Títulos de Maqueta)</TextApp>
+                    <View className="gap-1.5">
+                        <TextApp className="text-xl font-fredoka-bold text-bone-100">Alta de Empleado — Fredoka Bold (700)</TextApp>
+                        <TextApp className="text-xl font-fredoka-semibold text-bone-100">Alta de Empleado — Fredoka SemiBold (600)</TextApp>
+                        <TextApp className="text-xl font-fredoka-medium text-bone-100">Alta de Empleado — Fredoka Medium (500)</TextApp>
+                        <TextApp className="text-xl font-fredoka-regular text-bone-100">Alta de Empleado — Fredoka Regular (400)</TextApp>
+                        <TextApp className="text-xl font-fredoka-light text-bone-100">Alta de Empleado — Fredoka Light (300)</TextApp>
+                    </View>
+                </View>
+
+                <View className="border-t border-primary-500/30 pt-3">
+                    <TextApp className="text-xs text-primary-300 font-bold uppercase mb-2">C. Nunito (Cuerpo, Formularios y Botones)</TextApp>
+                    <View className="gap-1.5">
+                        <TextApp className="text-lg font-black text-bone-100">Alta de Empleado — Nunito Black (900)</TextApp>
+                        <TextApp className="text-lg font-extrabold text-accent-400">SIGUIENTE PASO — Nunito ExtraBold (800)</TextApp>
+                        <TextApp className="text-base font-bold text-bone-100">CORREO ELECTRÓNICO — Nunito Bold (700)</TextApp>
+                        <TextApp className="text-sm font-medium text-bone-200">Paso 1 de 3: Datos personales — Nunito SemiBold (600)</TextApp>
+                        <TextApp className="text-sm font-body text-bone-300">Texto base de párrafos e inputs — Nunito Regular (400)</TextApp>
+                    </View>
+                </View>
+            </View>
+
             <ModalComponent />
         </ScrollView>
+    </SafeAreaView>
     );
 };
 

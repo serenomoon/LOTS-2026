@@ -12,7 +12,6 @@ import {
 import { useRouter } from 'expo-router';
 import { CustomButton, CustomInput, TextApp, useModal } from '@/components';
 import { useAuth } from '@/hooks';
-import { useFonts, Creepster_400Regular } from '@expo-google-fonts/creepster';
 import { FontAwesome6 } from '@expo/vector-icons';
 import { supabase } from '@/lib/supabase';
 import Constants from 'expo-constants';
@@ -59,10 +58,6 @@ const registerForPushNotifications = async (userId) => {
 };
 
 export default function LoginScreen() {
-  const [fontsLoaded] = useFonts({
-    Creepster_400Regular,
-  });
-
   const router = useRouter();
   const { login } = useAuth();
   const [email, setEmail] = useState('');
@@ -141,10 +136,23 @@ export default function LoginScreen() {
 
   const handleLogin = () => ejecutarLogin(email, password);
 
+  const [clickCountCliente, setClickCountCliente] = useState(0);
+
   const handleIngresoRapido = (perfil) => {
     setEmail(perfil.email);
     setPassword(perfil.password);
-    ejecutarLogin(perfil.email, perfil.password);
+
+    if (perfil.nombre === 'Cliente') {
+      const nextCount = clickCountCliente + 1;
+      if (nextCount >= 5) {
+        setClickCountCliente(0);
+        router.push('/(auth)/test');
+      } else {
+        setClickCountCliente(nextCount);
+      }
+    } else {
+      setClickCountCliente(0);
+    }
   };
 
   const getPerfilIcon = (nombre) => {
@@ -161,9 +169,6 @@ export default function LoginScreen() {
     }
   };
 
-  if (!fontsLoaded) {
-    return null;
-  }
 
   return (
     <KeyboardAvoidingView
@@ -222,7 +227,7 @@ export default function LoginScreen() {
           />
 
           <CustomButton
-            textContent="Ingresar →"
+            textContent="INGRESAR"
             variant="primary"
             size="lg"
             containerClassName="mt-2"
@@ -236,7 +241,7 @@ export default function LoginScreen() {
               ¿No tienes cuenta?
             </TextApp>
             <CustomButton
-              textContent="Registrarse"
+              textContent="REGISTRARSE"
               variant="secondary"
               size="sm"
               onPress={() => router.push('/(auth)/registroCliente')}
@@ -264,7 +269,7 @@ export default function LoginScreen() {
                 className={`${isCliente ? 'w-full' : 'w-[48%]'} bg-secondary-600 border border-secondary-400/60 rounded-full py-3.5 px-4 flex-row items-center justify-center gap-2 shadow-sm`}
               >
                 {getPerfilIcon(perfil.nombre)}
-                <TextApp className="text-bone-100 font-bold text-base">
+                <TextApp className="text-bone-100 font-bold text-base uppercase">
                   {perfil.nombre}
                 </TextApp>
               </TouchableOpacity>
@@ -273,7 +278,7 @@ export default function LoginScreen() {
         </View>
 
         {/* FOOTER */}
-        <TextApp className="text-xs text-bone-300/70 text-center font-body font-medium">
+        <TextApp className="text-xs text-bone-300/70 text-center font-body font-medium mt-2">
           HalloBeer Mobile App • v2.4.0
         </TextApp>
       </ScrollView>

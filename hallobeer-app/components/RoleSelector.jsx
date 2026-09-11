@@ -15,13 +15,13 @@ export const RoleSelector = ({ selectedRole, onSelectedRole }) => {
 
     return (
         <View className="mb-4 w-full">
-            <Text className="text-bone-200 text-sm font-medium mb-1.5 ml-1">
+            <Text className="text-bone-100 font-body font-bold text-sm uppercase tracking-wider mb-1.5 ml-1">
                 Puesto o Rol
             </Text>
 
             <TouchableOpacity
                 onPress={() => setModalVisible(true)}
-                className="w-full bg-primary-800 border border-primary-500/40 rounded-xl px-4 py-3.5 flex-row items-center justify-between"
+                className="w-full bg-primary-700/90 border border-primary-500/50 rounded-xl px-4 py-3.5 flex-row items-center justify-between"
                 activeOpacity={0.7}
             >
                 <View className="flex-row items-center gap-3">
@@ -30,7 +30,7 @@ export const RoleSelector = ({ selectedRole, onSelectedRole }) => {
                         {activeRole.label}
                     </Text>
                 </View>
-                <FontAwesome6 name="chevron-down" size={16} color="#9A46CB" />
+                <FontAwesome6 name="chevron-down" size={16} color="#A9E85E" />
             </TouchableOpacity>
 
             <Modal
@@ -43,7 +43,7 @@ export const RoleSelector = ({ selectedRole, onSelectedRole }) => {
                     <View className="flex-1 bg-black/70 justify-center items-center px-6">
                         <TouchableWithoutFeedback>
                             <View className="w-full bg-primary-900 border-2 border-primary-500/50 rounded-2xl p-5 shadow-xl">
-                                <Text className="text-accent-400 font-display text-lg font-bold mb-4 text-center">
+                                <Text className="text-accent-400 font-black text-lg mb-4 text-center">
                                     Seleccionar Puesto / Rol
                                 </Text>
 

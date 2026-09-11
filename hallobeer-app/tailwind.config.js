@@ -92,10 +92,19 @@ module.exports = {
         },
       },
       fontFamily: {
-        // Fuente "goteante" tipo la del logo, para títulos/splash screens
-        display: ["Creepster", "sans-serif"],
-        // Fuente legible para el resto de la app (cuerpo de texto, formularios)
-        body: ["Nunito", "sans-serif"],
+        sans: ["Nunito_400Regular", "sans-serif"],
+        body: ["Nunito_400Regular", "sans-serif"],
+        medium: ["Nunito_600SemiBold", "sans-serif"],
+        bold: ["Nunito_700Bold", "sans-serif"],
+        extrabold: ["Nunito_800ExtraBold", "sans-serif"],
+        black: ["Nunito_900Black", "sans-serif"],
+        display: ["Creepster_400Regular", "sans-serif"],
+        fredoka: ["Fredoka_700Bold", "sans-serif"],
+        "fredoka-light": ["Fredoka_300Light", "sans-serif"],
+        "fredoka-regular": ["Fredoka_400Regular", "sans-serif"],
+        "fredoka-medium": ["Fredoka_500Medium", "sans-serif"],
+        "fredoka-semibold": ["Fredoka_600SemiBold", "sans-serif"],
+        "fredoka-bold": ["Fredoka_700Bold", "sans-serif"],
       },
     },
   },

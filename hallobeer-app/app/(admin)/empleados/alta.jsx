@@ -26,6 +26,7 @@ import { FontAwesome6 } from '@expo/vector-icons';
 export default function AltaEmpleadoScreen() {
     const { showAlert, showSuccess, ModalComponent } = useModal();
     const [step, setStep] = useState(1);
+    const [stepLoading, setStepLoading] = useState(false);
     const [showQrModal, setShowQrModal] = useState(false);
     const [showCameraModal, setShowCameraModal] = useState(false);
 
@@ -174,8 +175,12 @@ export default function AltaEmpleadoScreen() {
             return;
         }
 
-        setStep(2);
-        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+        setStepLoading(true);
+        setTimeout(() => {
+            setStep(2);
+            setStepLoading(false);
+            Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+        }, 700);
     };
 
     const handleNextFromStep2 = () => {
@@ -205,43 +210,53 @@ export default function AltaEmpleadoScreen() {
             return;
         }
 
-        setStep(3);
-        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+        setStepLoading(true);
+        setTimeout(() => {
+            setStep(3);
+            setStepLoading(false);
+            Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+        }, 700);
+    };
+
+    const STEP_SUBTITLES = {
+        1: "Paso 1 de 3: Datos personales y legajo",
+        2: "Paso 2 de 3: Credenciales de acceso",
+        3: "Paso 3 de 3: Asignación de rol y foto de perfil"
     };
 
     return (
         <FormScreen
             title="Alta de Empleado"
-            subtitle="Registro de nuevo personal en el sistema"
-            submitButtonText={step === 3 ? "Registrar Empleado" : null}
+            subtitle={STEP_SUBTITLES[step]}
+            submitButtonText={null}
             loading={loading}
             onSubmit={handleSubmit}
         >
             {/* --- PASOS HEADER (STEP INDICATOR) --- */}
-            <View className="flex-row items-center justify-between mb-6 px-4 py-3.5 bg-primary-800 rounded-xl border border-primary-500/30">
+            <View className="flex-row items-center justify-between mb-6 px-4 py-3.5 bg-primary-700/80 rounded-xl border border-primary-500/40">
                 <TouchableOpacity onPress={() => setStep(1)} className="flex-row items-center gap-2">
-                    <View className={`w-6 h-6 rounded-full items-center justify-center ${step >= 1 ? "bg-secondary-500" : "bg-primary-900 border border-primary-500/20"}`}>
-                        <Text className={`font-bold text-xs ${step >= 1 ? "text-bone-100" : "text-bone-400"}`}>1</Text>
+                    <View className={`w-6 h-6 rounded-full items-center justify-center ${step >= 1 ? "bg-secondary-500" : "bg-primary-800 border border-primary-500/30"}`}>
+                        <Text className={`font-bold text-xs ${step >= 1 ? "text-bone-100" : "text-bone-300"}`}>1</Text>
                     </View>
-                    <Text className={`font-bold text-sm ${step === 1 ? "text-bone-100" : "text-bone-400"}`}>Datos</Text>
+                    <Text className={`font-bold text-sm ${step === 1 ? "text-bone-100" : "text-bone-300"}`}>Datos</Text>
                 </TouchableOpacity>
 
-                <View className={`flex-1 h-0.5 mx-3 ${step >= 2 ? "bg-secondary-500" : "bg-primary-700"}`} />
+                <View className={`flex-1 h-0.5 mx-3 ${step >= 2 ? "bg-secondary-500" : "bg-primary-500/40"}`} />
 
                 <TouchableOpacity onPress={() => step > 2 && setStep(2)} className="flex-row items-center gap-2">
-                    <View className={`w-6 h-6 rounded-full items-center justify-center ${step >= 2 ? "bg-secondary-500" : "bg-primary-900 border border-primary-500/20"}`}>
-                        <Text className={`font-bold text-xs ${step >= 2 ? "text-bone-100" : "text-bone-400"}`}>2</Text>
+                    <View className={`w-6 h-6 rounded-full items-center justify-center ${step >= 2 ? "bg-secondary-500" : "bg-primary-800 border border-primary-500/30"}`}>
+                        <Text className={`font-bold text-xs ${step >= 2 ? "text-bone-100" : "text-bone-300"}`}>2</Text>
                     </View>
-                    <Text className={`font-bold text-sm ${step === 2 ? "text-bone-100" : "text-bone-400"}`}>Acceso</Text>
+                    <Text className={`font-bold text-sm ${step === 2 ? "text-bone-100" : "text-bone-300"}`}>Acceso</Text>
                 </TouchableOpacity>
 
-                <View className={`flex-1 h-0.5 mx-3 ${step >= 3 ? "bg-secondary-500" : "bg-primary-700"}`} />
+                <View className={`flex-1 h-0.5 mx-3 ${step >= 3 ? "bg-secondary-500" : "bg-primary-500/40"}`} />
 
                 <View className="flex-row items-center gap-2">
-                    <View className={`w-6 h-6 rounded-full items-center justify-center ${step >= 3 ? "bg-secondary-500" : "bg-primary-900 border border-primary-500/20"}`}>
-                        <Text className={`font-bold text-xs ${step >= 3 ? "text-bone-100" : "text-bone-400"}`}>3</Text>
+                    <View className={`w-6 h-6 rounded-full items-center justify-center ${step >= 3 ? "bg-secondary-500" : "bg-primary-800 border border-primary-500/30"}`}>
+                        <Text className={`font-bold text-xs ${step >= 3 ? "text-bone-100" : "text-bone-300"}`}>3</Text>
                     </View>
-                    <Text className={`font-bold text-sm ${step === 3 ? "text-bone-100" : "text-bone-400"}`}>Perfil</Text>
+                    <Text className={`font-bold text-sm ${step === 3 ? "text-bone-100" : "text-bone-300"}`}>Perfil</Text>
                 </View>
             </View>
 
@@ -251,16 +266,17 @@ export default function AltaEmpleadoScreen() {
 
                     <CustomButton
                         onPress={() => setShowQrModal(true)}
-                        icon={<FontAwesome6 name="id-card" size={16} color="#2b9e82" />}
+                        icon={<FontAwesome6 name="id-card" size={16} color="#A9E85E" />}
                         textContent="Autocompletar escaneando DNI"
                         variant="outline"
                         size="md"
-                        containerClassName="mb-4"
+                        containerClassName="mb-4 bg-primary-700/80 border-accent-500/50"
+                        textClassName="text-accent-400 font-extrabold"
                     />
 
                     <CustomInput
                         label="Nombre"
-                        icon={<FontAwesome6 name="user" size={18} color="#9A46CB" />}
+                        icon={<FontAwesome6 name="user" size={18} color="#A9E85E" />}
                         placeholder="Nombre del empleado"
                         value={values.nombre}
                         onChangeText={(text) => handleChange("nombre", text)}
@@ -269,7 +285,7 @@ export default function AltaEmpleadoScreen() {
 
                     <CustomInput
                         label="Apellido"
-                        icon={<FontAwesome6 name="user" size={18} color="#9A46CB" />}
+                        icon={<FontAwesome6 name="user" size={18} color="#A9E85E" />}
                         placeholder="Apellido del empleado"
                         value={values.apellido}
                         onChangeText={(text) => handleChange("apellido", text)}
@@ -278,7 +294,7 @@ export default function AltaEmpleadoScreen() {
 
                     <CustomInput
                         label="DNI"
-                        icon={<FontAwesome6 name="id-card" size={18} color="#9A46CB" />}
+                        icon={<FontAwesome6 name="id-card" size={18} color="#A9E85E" />}
                         placeholder="Número de DNI sin puntos"
                         value={values.dni}
                         onChangeText={(text) => handleChange("dni", text)}
@@ -295,11 +311,14 @@ export default function AltaEmpleadoScreen() {
                     />
 
                     <CustomButton
-                        textContent="Siguiente paso ➡️"
+                        textContent="SIGUIENTE PASO"
                         onPress={handleNextFromStep1}
                         variant="primary"
                         size="lg"
-                        containerClassName="mt-4"
+                        loading={stepLoading}
+                        disabled={stepLoading}
+                        containerClassName="mt-6 rounded-full"
+                        textClassName="font-bold text-primary-900 text-base uppercase tracking-wider"
                     />
                 </View>
             )}
@@ -309,7 +328,7 @@ export default function AltaEmpleadoScreen() {
                 <View>
                     <CustomInput
                         label="Correo Electrónico"
-                        icon={<FontAwesome6 name="envelope" size={18} color="#9A46CB" />}
+                        icon={<FontAwesome6 name="envelope" size={18} color="#A9E85E" />}
                         placeholder="email@ejemplo.com"
                         value={values.email}
                         onChangeText={(text) => handleChange("email", text)}
@@ -322,7 +341,7 @@ export default function AltaEmpleadoScreen() {
 
                     <CustomInput
                         label="Contraseña"
-                        icon={<FontAwesome6 name="lock" size={18} color="#9A46CB" />}
+                        icon={<FontAwesome6 name="lock" size={18} color="#A9E85E" />}
                         placeholder="Mínimo 8 caracteres (mayús., minús., núm.)"
                         value={values.password}
                         onChangeText={(text) => handleChange("password", text)}
@@ -335,7 +354,7 @@ export default function AltaEmpleadoScreen() {
 
                     <CustomInput
                         label="Repetir Contraseña"
-                        icon={<FontAwesome6 name="lock" size={18} color="#9A46CB" />}
+                        icon={<FontAwesome6 name="lock" size={18} color="#A9E85E" />}
                         placeholder="Confirme su contraseña"
                         value={values.confirmPassword}
                         onChangeText={(text) => handleChange("confirmPassword", text)}
@@ -346,21 +365,28 @@ export default function AltaEmpleadoScreen() {
                         error={errors.confirmPassword}
                     />
 
-                    <View className="flex-row gap-3 mt-4">
+                    <View className="flex-row gap-3 mt-6">
                         <View className="flex-1">
                             <CustomButton
-                                textContent="⬅️ Anterior"
+                                textContent="ANTERIOR"
                                 onPress={() => setStep(1)}
                                 variant="outline"
-                                size="md"
+                                size="lg"
+                                disabled={stepLoading}
+                                containerClassName="rounded-full"
+                                textClassName="font-bold text-bone-100 text-sm uppercase tracking-wider"
                             />
                         </View>
                         <View className="flex-1">
                             <CustomButton
-                                textContent="Siguiente paso ➡️"
+                                textContent="SIGUIENTE PASO"
                                 onPress={handleNextFromStep2}
                                 variant="primary"
-                                size="md"
+                                size="lg"
+                                loading={stepLoading}
+                                disabled={stepLoading}
+                                containerClassName="rounded-full"
+                                textClassName="font-bold text-primary-900 text-sm uppercase tracking-wider"
                             />
                         </View>
                     </View>
@@ -375,7 +401,7 @@ export default function AltaEmpleadoScreen() {
                         onSelectedRole={(role) => handleChange("rol", role)}
                     />
 
-                    <Text className="text-accent-400 font-display font-bold uppercase tracking-wider text-xs mt-2 mb-2">
+                    <Text className="text-accent-400 font-bold uppercase tracking-wider text-xs mt-2 mb-2">
                         📸 Foto de Perfil
                     </Text>
 
@@ -398,13 +424,29 @@ export default function AltaEmpleadoScreen() {
                         <Text className="text-error text-xs text-center mt-1 font-body">{errors.fotoUri}</Text>
                     )}
 
-                    <CustomButton
-                        textContent="⬅️ Volver al paso 2"
-                        onPress={() => setStep(2)}
-                        variant="outline"
-                        size="md"
-                        containerClassName="mt-4 mb-2"
-                    />
+                    <View className="flex-row gap-3 mt-6">
+                        <View className="flex-1">
+                            <CustomButton
+                                textContent="ANTERIOR"
+                                onPress={() => setStep(2)}
+                                variant="outline"
+                                size="lg"
+                                containerClassName="rounded-full"
+                                textClassName="font-bold text-bone-100 text-sm uppercase tracking-wider"
+                            />
+                        </View>
+                        <View className="flex-1">
+                            <CustomButton
+                                textContent="REGISTRAR"
+                                onPress={handleSubmit}
+                                variant="primary"
+                                size="lg"
+                                loading={loading}
+                                containerClassName="rounded-full"
+                                textClassName="font-bold text-primary-900 text-sm uppercase tracking-wider"
+                            />
+                        </View>
+                    </View>
                 </View>
             )}
 

@@ -8,16 +8,19 @@ import { BackButton } from "./BackButton";
 
 export function FormScreen({
     title,
+    subtitle,
     submitButtonText,
     onSubmit,
     loading = false,
     extraButtons,
     onBack,
+    showBackButton = true,
     onSuccess,
     validateForm,
     getFieldValues, 
     containerClassName = "flex-1 bg-background px-5 py-2",
-    titleClassName = "text-3xl font-display text-accent-500 text-center mb-6 tracking-wide",
+    titleClassName = "text-3xl font-fredoka text-accent-500 text-center mb-1.5 tracking-wide",
+    subtitleClassName = "text-base font-bold text-bone-200 text-center mb-6 tracking-wide",
     children
 }) {
     const router = useRouter();
@@ -73,9 +76,10 @@ export function FormScreen({
                     contentContainerStyle={{ paddingBottom: 50 }}
                     keyboardShouldPersistTaps="handled"
                 >
-                    <BackButton onBack={handleBack} />
+                    {showBackButton && <BackButton onBack={handleBack} />}
 
-                    <Text className={titleClassName}>{title}</Text>
+                    {Boolean(title) && <Text className={titleClassName}>{title}</Text>}
+                    {Boolean(subtitle) && <Text className={subtitleClassName}>{subtitle}</Text>}
 
                     {children}
 
