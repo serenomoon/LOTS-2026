@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo } from 'react';
 import { supabase } from '../lib/supabase';
-import { confirmarPedido } from '../services/orderService';
+import { confirmarPedido, rechazarPedido } from '../services/orderService';
 import { useModal } from '../components/modal';
 import * as Haptics from 'expo-haptics';
 
@@ -63,6 +63,7 @@ export function usePedidosMozo() {
         const formateados = data.map((item) => ({
           id: item.id,
           mesa_numero: item.mesas?.numero || item.mesa_numero || '1',
+          cliente_id: item.cliente_registrado_id,
           cliente_nombre: `${item.perfiles?.nombre || 'Cliente'} ${item.perfiles?.apellido || ''}`,
           cliente_foto: item.perfiles?.foto_url || '',
           total: item.total || 0,
@@ -132,6 +133,50 @@ export function usePedidosMozo() {
     );
   };
 
+  // Rechazar Pedido de Cliente -> Vuelve al cliente para corrección
+  const handleRechazarPedido = (pedido) => {
+    showConfirm(
+      'Rechazar Pedido',
+      `¿Estás seguro que querés rechazar el pedido de la Mesa #${pedido.mesa_numero}? El cliente tendrá que modificarlo y volver a enviarlo.`,
+      {
+        acceptText: 'Sí, rechazar',
+        onAccept: async () => {
+          // Acá podríamos tener el ID del cliente guardado en pedido, por suerte la query a supabase trae perfiles
+          // pero el id del cliente original es `cliente_registrado_id`.
+          // Tendríamos que buscar ese ID en la base de datos o si viene en el `item` pasarlo.
+          // En `cargarPedidos` no estamos trayendo el `cliente_registrado_id` directo, lo agregamos.
+          const result = await rechazarPedido({ 
+            pedidoId: pedido.id, 
+            clienteId: pedido.cliente_id, 
+            mesaNumero: pedido.mesa_numero 
+          });
+          
+          if (!result.success) {
+            showAlert('Error', `No se pudo rechazar el pedido: ${result.error}`);
+            return;
+          }
+          
+          await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
+          showSuccess(
+            'Pedido Rechazado',
+            `El pedido de la Mesa #${pedido.mesa_numero} fue rechazado. Se notificó al cliente.`
+          );
+          setPedidos((prev) =>
+            prev.map((item) =>
+              item.id === pedido.id
+                ? {
+                    ...item,
+                    estado: 'cancelado',
+                    estado_badge: '❌ Rechazado',
+                  }
+                : item
+            )
+          );
+        },
+      }
+    );
+  };
+
   // Marcar Servido en Mesa
   const handleServirPedido = (pedido) => {
     showConfirm(
@@ -155,6 +200,7 @@ export function usePedidosMozo() {
     busqueda,
     setBusqueda,
     handleConfirmarPedido,
+    handleRechazarPedido,
     handleServirPedido,
     recargar: cargarPedidos,
     modalElement,

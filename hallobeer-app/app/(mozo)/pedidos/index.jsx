@@ -11,6 +11,7 @@ export default function PedidosScreen() {
     busqueda,
     setBusqueda,
     handleConfirmarPedido,
+    handleRechazarPedido,
     handleServirPedido,
     modalElement,
   } = usePedidosMozo();
@@ -67,7 +68,13 @@ export default function PedidosScreen() {
               statusBadgeText={item.estado_badge}
               detailButtonText="Ver Comanda ›"
               onAccept={item.estado === 'pendiente' ? () => handleConfirmarPedido(item) : null}
-              onReject={item.estado === 'listo' ? () => handleServirPedido(item) : null}
+              onReject={
+                item.estado === 'pendiente'
+                  ? () => handleRechazarPedido(item)
+                  : item.estado === 'listo'
+                  ? () => handleServirPedido(item)
+                  : null
+              }
             />
           )}
         />

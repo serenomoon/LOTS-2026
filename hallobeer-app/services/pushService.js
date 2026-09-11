@@ -177,16 +177,21 @@ export const sendPushNotificationAsync = async ({ targetUserIds = [], targetRole
         data: data,
     }));
 
-    const response = await fetch('https://exp.host/--/api/v2/push/send', {
-        method: 'POST',
-        headers: {
-            Accept: 'application/json',
-            'Accept-encoding': 'gzip, deflate',
-            'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(messages),
-    });
+    try {
+        const response = await fetch('https://exp.host/--/api/v2/push/send', {
+            method: 'POST',
+            headers: {
+                Accept: 'application/json',
+                'Accept-encoding': 'gzip, deflate',
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify(messages),
+        });
 
-    return response.ok;
+        return response.ok;
+    } catch (e) {
+        console.error('Error al enviar notificaciones push:', e.message);
+        return false;
+    }
 }
 
