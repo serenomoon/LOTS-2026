@@ -140,27 +140,27 @@ export function ActionCard({
         />
 
         <View className="flex-1 mr-2">
-          <Text className="font-bold text-bone-100 text-base" numberOfLines={1}>
+          <Text className="font-bold text-bone-100 text-xl" numberOfLines={1}>
             {title}
           </Text>
 
           {(subtitle || timeAgo) && (
             <View className="flex-row items-center gap-x-2 mt-0.5">
               {subtitle && (
-                <Text className="text-xs text-bone-200 font-semibold">
+                <Text className="text-[13px] text-bone-200 font-semibold">
                   {subtitle}
                 </Text>
               )}
               {timeAgo && (
                 <View className="bg-primary-900 px-1.5 py-0.5 rounded-md border border-primary-400/40">
-                  <Text className="text-[10px] text-accent-400 font-bold">{timeAgo}</Text>
+                  <Text className="text-[12px] text-accent-400 font-bold">{timeAgo}</Text>
                 </View>
               )}
             </View>
           )}
 
           {detailText && (
-            <Text className="text-xs text-bone-200 font-medium mt-0.5" numberOfLines={1}>
+            <Text className="text-[12px] text-bone-200 font-medium mt-0.5" numberOfLines={1}>
               {detailText}
             </Text>
           )}

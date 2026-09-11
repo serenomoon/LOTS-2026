@@ -2,7 +2,7 @@ import { View, Text, TextInput, FlatList, TouchableOpacity, ActivityIndicator } 
 import { useState } from 'react';
 import { supabase } from '@/lib/supabase';
 import { agregarClienteAListaEspera } from '@/services';
-import { CustomButton } from '@/components';
+import { CustomButton } from './CustomButton';
 import { FontAwesome6 } from '@expo/vector-icons';
 
 export function AgregarClienteEsperaModal({ visible, onClose, onAgregado }) {
