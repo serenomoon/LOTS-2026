@@ -38,7 +38,6 @@ export const mesaService = {
 
   async asignarClienteAMesa(mesaId, clienteId, listaEsperaId, comensales = 1) {
   try {
-    console.log('📝 Asignando cliente a mesa:', { mesaId, clienteId, listaEsperaId, comensales });
 
     // ✅ 0. Obtener datos del cliente y la mesa para la notificación
     const [clienteResult, mesaResult] = await Promise.all([
@@ -54,14 +53,8 @@ export const mesaService = {
         .single()
     ]);
 
-    console.log('📊 clienteResult:', clienteResult);
-    console.log('📊 mesaResult:', mesaResult);
-
     const cliente = clienteResult?.data || null;
     const mesa = mesaResult?.data || null;
-
-    console.log('👤 Cliente encontrado:', cliente);
-    console.log('📱 Push token del cliente:', cliente?.push_token);
 
     // Si no se encuentra el cliente, registrar error pero continuar
     if (!cliente) {
@@ -96,7 +89,6 @@ export const mesaService = {
 
     // ✅ 3. Enviar notificación al cliente (solo si se encontró el cliente)
     if (cliente) {
-      console.log('📤 Enviando notificación al cliente...');
       
       await enviarNotificacion({
         destinatarios: ["cliente"],
@@ -125,9 +117,9 @@ export const mesaService = {
         }
       });
 
-      console.log(`✅ Notificaciones enviadas para cliente ${cliente.nombre}`);
+      console.log(`✅ Notificaciones enviadas`);
     } else {
-      console.warn('⚠️ No se pudo enviar notificación: cliente no encontrado');
+      console.warn('❌ No se pudo enviar notificación: cliente no encontrado');
     }
 
     return { ok: true };

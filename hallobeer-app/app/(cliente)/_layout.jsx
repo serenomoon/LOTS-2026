@@ -6,7 +6,7 @@ import { getTabScreenOptions, DEFAULT_TAB_ICON_SIZE } from '@/constants/tabConfi
 
 export default function ClienteLayout() {
   return (
-    <ProtectedRoute allowedRoles={['cliente']}>
+    <ProtectedRoute allowedRoles={['cliente', 'cliente_anonimo']}>
       <CartProvider>
         <Tabs screenOptions={getTabScreenOptions()}>
           <Tabs.Screen

@@ -8,6 +8,7 @@ import * as Haptics from 'expo-haptics';
 import { useCart } from '@/hooks/useCart';
 import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/lib/supabase';
+import { agregarClienteAListaEspera, enviarNotificacion } from '@/services';
 
 export default function ClienteHomeScreen() {
   const router = useRouter();
@@ -56,8 +57,30 @@ export default function ClienteHomeScreen() {
     validarMesaAsignada();
   }, [mesaId, mesaNumero, user?.id]);
 
-  const handleScanQr = (data) => {
+  const handleScanQr = async (data) => {
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+
+    const dataString = typeof data === 'string' ? data.toLowerCase() : JSON.stringify(data).toLowerCase();
+
+    // Verificamos si es un QR de entrada antes de intentar parsear como JSON
+    if (dataString.includes('entrada') || dataString.includes('ingreso') || dataString.includes('bar')) {
+      setShowQrModal(false);
+      const res = await agregarClienteAListaEspera(user.id, 1);
+      if (res.ok) {
+          await enviarNotificacion({
+              destinatarios: ["metre"],
+              titulo: "📋 Nuevo cliente en espera",
+              mensaje: `${user.nombre || 'Un cliente'} se ha anotado en la lista de espera.`
+          });
+          showSuccess(
+              '¡Lista de Espera!', 
+              'Te has anotado en la lista de espera. El metre te asignará una mesa pronto.'
+          );
+      } else {
+          showAlert('Aviso', res.error || 'No se pudo anotar en la lista de espera.');
+      }
+      return;
+    }
 
     try {
       const qrData = typeof data === 'string' ? JSON.parse(data) : data;
@@ -85,11 +108,6 @@ export default function ClienteHomeScreen() {
       showSuccess(
         '¡Mesa Escaneada!',
         `Ingresaste correctamente a la Mesa #${numero}. Ahora podés hacer tus pedidos.`
-      );
-    } else if (data.includes('ingreso') || data.includes('bar')) {
-      showSuccess(
-        '¡Ingreso al Bar!',
-        'Te anotaste en la Lista de Espera de HalloBeer. El Mêtre te asignará mesa a la brevedad.'
       );
     } else {
       showAlert('Código QR Registrado', `Escaneaste: ${data}`);

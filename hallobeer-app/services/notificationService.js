@@ -8,7 +8,7 @@ const enviarNotificacion = async ({
 }) => {
   try {
     let tokens = [];
-    
+
     // ✅ Si el destinatario es "cliente", buscar por clienteId
     if (destinatarios.includes("cliente") && data.clienteId) {
       // Buscar token del cliente por ID
@@ -19,12 +19,12 @@ const enviarNotificacion = async ({
         .maybeSingle();
 
       if (clienteError) {
-        console.log("⚠️ Error buscando cliente:", clienteError);
+        console.error("❌ Error buscando cliente:", clienteError);
       } else if (cliente?.push_token) {
         tokens.push(cliente.push_token);
-        console.log("✅ Token de cliente encontrado");
+        console.log("✅ Token encontrado");
       } else {
-        console.log("⚠️ Cliente sin token de notificación");
+        console.warn("❌ Cliente sin token");
       }
     }
 
@@ -40,7 +40,7 @@ const enviarNotificacion = async ({
       if (error) {
         // Si el error es por el enum, ignorar
         if (error.code === '22P02') {
-          console.warn('⚠️ Rol no válido en enum:', otrosRoles);
+          console.warn('❌ Rol no válido:', otrosRoles);
         } else {
           throw error;
         }
@@ -53,12 +53,9 @@ const enviarNotificacion = async ({
     }
 
     if (tokens.length === 0) {
-      console.log("⚠️ No hay destinatarios con token registrado");
+      console.warn("❌ Sin destinatarios");
       return;
     }
-
-    console.log("🔔 Destinatarios:", destinatarios);
-    console.log("🔔 Tokens encontrados:", tokens);
 
     const response = await fetch(
       "https://exp.host/--/api/v2/push/send",
@@ -129,6 +126,10 @@ export const notificarAsignacionMesa = async ({
 };
 
 export const enviarNotificacionDirecta = async (token, titulo, mensaje, data) => {
+  if (Platform.OS === 'web') {
+    console.log("✅ [WEB] Simulación directa");
+    return { success: true, simulated: true };
+  }
   try {
     if (!token) return;
 

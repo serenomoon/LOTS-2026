@@ -1,5 +1,5 @@
 // hooks/useListaEspera.js
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { supabase } from '@/lib/supabase';
 import { useModal } from '@/components';
 import { mesaService } from '@/services';
@@ -14,9 +14,27 @@ export const useListaEspera = () => {
   const [mesasDisponibles, setMesasDisponibles] = useState([]);
   
   const { showAlert, showSuccess, showConfirm, ModalComponent } = useModal();
+  const channelRef = useRef(null);
+  const isSubscribedRef = useRef(false);
+
+  const calcularTiempoEspera = (createdAt) => {
+    if (!createdAt) return 'Hace un momento';
+    try {
+      const entrada = new Date(createdAt);
+      const ahora = new Date();
+      const diffMs = ahora - entrada;
+      const diffMin = Math.floor(diffMs / 60000);
+      
+      if (diffMin < 1) return 'Hace un momento';
+      if (diffMin < 60) return `Hace ${diffMin} min`;
+      const diffHoras = Math.floor(diffMin / 60);
+      return `Hace ${diffHoras}h ${diffMin % 60}min`;
+    } catch (e) {
+      return 'Hace un momento';
+    }
+  };
 
   const obtenerListaEspera = useCallback(async () => {
-    console.log('📡 Consultando lista de espera...');
     setLoading(true);
     try {
       const { data, error } = await supabase
@@ -32,15 +50,9 @@ export const useListaEspera = () => {
         .not('cliente_registrado_id', 'is', null)
         .order('created_at', { ascending: true });
 
-      if (error) {
-        console.error('❌ Error en consulta:', error);
-        throw error;
-      }
-
-      console.log('📦 Datos de lista_espera:', data);
+      if (error) throw error;
 
       if (!data || data.length === 0) {
-        console.log('⚠️ No hay clientes en espera');
         setClientes([]);
         setClientesFiltrados([]);
         setLoading(false);
@@ -48,26 +60,16 @@ export const useListaEspera = () => {
       }
 
       const ids = data.map(item => item.cliente_registrado_id);
-      console.log('🔑 IDs de clientes:', ids);
 
       const { data: perfiles, error: perfilesError } = await supabase
         .from('perfiles')
         .select('id, nombre, apellido, dni, foto_url')
         .in('id', ids);
 
-      if (perfilesError) {
-        console.error('❌ Error en perfiles:', perfilesError);
-        throw perfilesError;
-      }
-
-      console.log('👤 Perfiles encontrados:', perfiles);
+      if (perfilesError) throw perfilesError;
 
       const clientesConTiempo = data.map(item => {
         const perfil = perfiles?.find(p => p.id === item.cliente_registrado_id);
-        
-        if (!perfil) {
-          console.warn(`⚠️ Perfil no encontrado para ID: ${item.cliente_registrado_id}`);
-        }
 
         return {
           id: item.cliente_registrado_id,
@@ -81,7 +83,6 @@ export const useListaEspera = () => {
         };
       });
 
-      console.log('✅ Clientes procesados:', clientesConTiempo);
       setClientes(clientesConTiempo);
       setClientesFiltrados(clientesConTiempo);
     } catch (error) {
@@ -92,10 +93,74 @@ export const useListaEspera = () => {
     }
   }, []);
 
-  // ✅ Nueva función para abrir el selector de mesas
+  // ✅ Cargar datos iniciales (solo una vez)
+  useEffect(() => {
+    obtenerListaEspera();
+  }, []);
+
+  // ✅ Suscripción en tiempo real (independiente)
+  useEffect(() => {
+    // Si ya hay una suscripción activa, no crear otra
+    if (isSubscribedRef.current) {
+      console.log('⚠️ Ya hay una suscripción activa, saltando...');
+      return;
+    }
+
+    console.log('📡 Iniciando suscripción en tiempo real...');
+    isSubscribedRef.current = true;
+
+    // Crear canal con nombre único para evitar conflictos
+    const channelName = `lista_espera_changes_${Date.now()}`;
+    
+    // se activa el realtime en subase con algo asi:
+    // ALTER PUBLICATION supabase_realtime ADD TABLE lista_espera;
+
+    const channel = supabase
+      .channel(channelName)
+      .on(
+        'postgres_changes',
+        {
+          event: '*',
+          schema: 'public',
+          table: 'lista_espera',
+        },
+        (payload) => {
+          console.log('🔔 Cambio detectado:', payload.eventType);
+          obtenerListaEspera();
+        }
+      )
+      .subscribe((status, err) => {
+        console.log('📡 Estado suscripción:', status);
+        if (status === 'SUBSCRIBED') {
+          console.log('✅ Conectado a tiempo real');
+        }
+        if (status === 'CHANNEL_ERROR') {
+          console.error('❌ Error:', err);
+          isSubscribedRef.current = false;
+        }
+        if (status === 'CLOSED') {
+          isSubscribedRef.current = false;
+        }
+      });
+
+    channelRef.current = channel;
+
+    return () => {
+      console.log('🧹 Limpiando suscripción');
+      isSubscribedRef.current = false;
+      
+      if (channelRef.current) {
+        const channelToRemove = channelRef.current;
+        channelRef.current = null;
+        supabase.removeChannel(channelToRemove).catch((err) => {
+          console.log('⚠️ Error al remover canal:', err);
+        });
+      }
+    };
+  }, [obtenerListaEspera]);
+
   const abrirSelectorMesas = async (cliente) => {
     try {
-      // Obtener mesas libres
       const result = await mesaService.getLibres();
       if (!result.ok) {
         showAlert('Error', result.error);
@@ -116,7 +181,6 @@ export const useListaEspera = () => {
     }
   };
 
-  // ✅ Función para asignar la mesa seleccionada
   const handleSeleccionarMesa = async (mesaId, cliente) => {
     try {
       setShowSelectorMesa(false);
@@ -143,14 +207,12 @@ export const useListaEspera = () => {
         '¡Mesa Asignada!',
         `${cliente.nombre} ${cliente.apellido} asignado a Mesa ${mesa.numero}`
       );
-      obtenerListaEspera();
     } catch (error) {
       console.error('❌ Error al asignar mesa:', error);
       showAlert('Error', 'No se pudo asignar la mesa');
     }
   };
 
-  // ✅ Versión simplificada de handleAsignarMesa (ahora abre el selector)
   const handleAsignarMesa = async (cliente) => {
     await abrirSelectorMesas(cliente);
   };
@@ -171,7 +233,6 @@ export const useListaEspera = () => {
             if (error) throw error;
 
             showSuccess('Cliente removido', `${cliente.nombre} ${cliente.apellido} ha sido removido`);
-            obtenerListaEspera();
           },
           onCancel: () => {}
         }
@@ -182,29 +243,6 @@ export const useListaEspera = () => {
     }
   };
 
-  const calcularTiempoEspera = (createdAt) => {
-    if (!createdAt) return 'Hace un momento';
-    try {
-      const entrada = new Date(createdAt);
-      const ahora = new Date();
-      const diffMs = ahora - entrada;
-      const diffMin = Math.floor(diffMs / 60000);
-      
-      if (diffMin < 1) return 'Hace un momento';
-      if (diffMin < 60) return `Hace ${diffMin} min`;
-      const diffHoras = Math.floor(diffMin / 60);
-      return `Hace ${diffHoras}h ${diffMin % 60}min`;
-    } catch (e) {
-      return 'Hace un momento';
-    }
-  };
-
-  // Efecto para cargar al inicio
-  useEffect(() => {
-    obtenerListaEspera();
-  }, []);
-
-  // Efecto para filtrar
   useEffect(() => {
     if (!busqueda.trim()) {
       setClientesFiltrados(clientes);
@@ -229,7 +267,6 @@ export const useListaEspera = () => {
     handleCancelarEspera,
     modalElement: <ModalComponent />,
     refetch: obtenerListaEspera,
-    // ✅ Nuevos estados para el selector
     showSelectorMesa,
     mesasDisponibles,
     clienteSeleccionado,

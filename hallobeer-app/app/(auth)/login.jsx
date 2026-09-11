@@ -118,6 +118,7 @@ export default function LoginScreen() {
             break;
 
           case 'cliente':
+          case 'cliente_anonimo':
             router.replace('/(cliente)/cliente_home/');
             break;
 
@@ -227,7 +228,17 @@ export default function LoginScreen() {
           />
 
           <CustomButton
-            textContent="INGRESAR"
+            textContent="Ingresar como anónimo"
+            variant="outline"
+            size="sm"
+            containerClassName="mt-4 mb-2 border-secondary-400"
+            textClassName="text-secondary-400"
+            onPress={() => router.push('/(auth)/anonimo')}
+            disabled={loading}
+          />
+
+          <CustomButton
+            textContent="Ingresar →"
             variant="primary"
             size="lg"
             containerClassName="mt-2"
