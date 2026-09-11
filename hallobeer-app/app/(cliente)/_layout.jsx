@@ -2,13 +2,14 @@ import { Tabs } from 'expo-router';
 import { FontAwesome6 } from '@expo/vector-icons';
 import { ProtectedRoute } from '@/components';
 import { CartProvider } from '@/context/CartContext';
-import { getTabScreenOptions, DEFAULT_TAB_ICON_SIZE } from '@/constants/tabConfig';
+import { useTabScreenOptions, DEFAULT_TAB_ICON_SIZE } from '@/constants/tabConfig';
 
 export default function ClienteLayout() {
+  const tabOptions = useTabScreenOptions();
   return (
     <ProtectedRoute allowedRoles={['cliente', 'cliente_anonimo']}>
       <CartProvider>
-        <Tabs screenOptions={getTabScreenOptions()}>
+        <Tabs screenOptions={tabOptions}>
           <Tabs.Screen
             name="cliente_home"
             options={{
