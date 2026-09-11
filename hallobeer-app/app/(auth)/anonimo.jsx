@@ -11,10 +11,12 @@ import {
 } from "@/components";
 import { useForm } from "@/hooks";
 import { registerAnonymousClient } from "@/services";
+import { useAuth } from "@/hooks";
 import { FontAwesome6 } from '@expo/vector-icons';
 
 export default function IngresoAnonimoScreen() {
     const router = useRouter();
+    const { refreshSession } = useAuth();
     const { showSuccess, ModalComponent } = useModal();
     const [showCameraModal, setShowCameraModal] = useState(false);
 
@@ -51,6 +53,9 @@ export default function IngresoAnonimoScreen() {
                 throw new Error(res.error || "Error al ingresar como anónimo");
             }
 
+            // Actualizar la sesión en el contexto de autenticación
+            await refreshSession();
+
             showSuccess("¡Bienvenido!", "Has ingresado como cliente anónimo.", {
                 acceptText: "Ir a solicitar mesa",
                 onAccept: () => router.replace("/(cliente)/cliente_home/") 
@@ -83,7 +88,7 @@ export default function IngresoAnonimoScreen() {
 
             <CustomButton
                 onPress={() => setShowCameraModal(true)}
-                icon={<FontAwesome6 name="camera" size={18} color="#1FA372" />}
+                icon={<FontAwesome6 name="camera" size={18} color="#ffffff" />}
                 textContent={values.fotoUri ? "Cambiar Foto" : "Tomar Foto de Perfil"}
                 variant="secondary"
                 size="md"

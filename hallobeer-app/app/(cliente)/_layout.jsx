@@ -5,7 +5,7 @@ import { CartProvider } from '@/context/CartContext';
 
 export default function ClienteLayout() {
   return (
-    <ProtectedRoute allowedRoles={['cliente']}>
+    <ProtectedRoute allowedRoles={['cliente', 'cliente_anonimo']}>
       <CartProvider>
         <Tabs
           screenOptions={{

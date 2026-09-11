@@ -16,7 +16,6 @@ export const useListaEspera = () => {
   const { showAlert, showSuccess, showConfirm, ModalComponent } = useModal();
 
   const obtenerListaEspera = useCallback(async () => {
-    console.log('📡 Consultando lista de espera...');
     setLoading(true);
     try {
       const { data, error } = await supabase
@@ -37,10 +36,7 @@ export const useListaEspera = () => {
         throw error;
       }
 
-      console.log('📦 Datos de lista_espera:', data);
-
       if (!data || data.length === 0) {
-        console.log('⚠️ No hay clientes en espera');
         setClientes([]);
         setClientesFiltrados([]);
         setLoading(false);
@@ -48,7 +44,6 @@ export const useListaEspera = () => {
       }
 
       const ids = data.map(item => item.cliente_registrado_id);
-      console.log('🔑 IDs de clientes:', ids);
 
       const { data: perfiles, error: perfilesError } = await supabase
         .from('perfiles')
@@ -60,13 +55,11 @@ export const useListaEspera = () => {
         throw perfilesError;
       }
 
-      console.log('👤 Perfiles encontrados:', perfiles);
-
       const clientesConTiempo = data.map(item => {
         const perfil = perfiles?.find(p => p.id === item.cliente_registrado_id);
         
         if (!perfil) {
-          console.warn(`⚠️ Perfil no encontrado para ID: ${item.cliente_registrado_id}`);
+          console.warn(`❌ Perfil no encontrado para ID: ${item.cliente_registrado_id}`);
         }
 
         return {
@@ -81,7 +74,6 @@ export const useListaEspera = () => {
         };
       });
 
-      console.log('✅ Clientes procesados:', clientesConTiempo);
       setClientes(clientesConTiempo);
       setClientesFiltrados(clientesConTiempo);
     } catch (error) {

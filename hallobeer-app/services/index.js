@@ -15,3 +15,4 @@ export * from './storageService';
 export * from './tableService';
 export * from './clientService';
 export * from './surveyService';
+export * from './notificationService';

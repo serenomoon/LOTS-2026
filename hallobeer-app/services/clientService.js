@@ -400,6 +400,9 @@ export const registerAnonymousClient = async (clientData) => {
         const emailTemp = `anon_${tempId}@anon.local`;
         const autoPassword = `Anon${tempId}`;
 
+        // Importante: setear flag para que useAuth no intente auto-crear el perfil
+        await AsyncStorage.setItem("client_registration_in_progress", "true");
+
         // Crear usuario en auth
         const { data: authData, error: authError } = await supabase.auth.signUp({
             email: emailTemp,
@@ -464,5 +467,7 @@ export const registerAnonymousClient = async (clientData) => {
             ok: false, 
             error: error.message || "Error al registrar cliente anónimo" 
         };
+    } finally {
+        await AsyncStorage.removeItem("client_registration_in_progress");
     }
 };
