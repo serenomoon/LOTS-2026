@@ -29,7 +29,10 @@
         "backgroundColor": "#38055b"
       },
       "package": "com.hallobeerapp",
-      "googleServicesFile": "./android/app/google-services.json"
+      "googleServicesFile": "./android/app/google-services.json",
+      "navigationBar": {
+        "visible": "sticky-immersive"
+      }
     },
     "web": {
       "favicon": "./assets/images/icons/icon_96x96.png"
