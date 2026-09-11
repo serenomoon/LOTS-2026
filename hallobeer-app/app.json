@@ -20,7 +20,7 @@
     },
     "android": {
       "adaptiveIcon": {
-        "foregroundImage": "./assets/images/icons/icon_512x512.png",
+        "foregroundImage": "./assets/images/logo_apk.png",
         "backgroundColor": "#38055b"
       },
       "splash": {
