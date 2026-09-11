@@ -32,7 +32,7 @@ export default function AprobacionesScreen() {
         count={totalClientes}
         subtitle="Revisá y validá nuevos accesos al bar"
         actionLabel={totalClientes > 0 ? "Aprobar Todos" : null}
-        actionIcon={totalClientes > 0 ? <Ionicons name="checkmark-done" size={16} color="#8FD943" style={{ marginRight: 4 }} /> : null}
+        actionIcon={totalClientes > 0 ? <Ionicons name="checkmark-done" size={16} color="#8FD943" /> : null}
         onActionPress={totalClientes > 0 ? handleAprobarTodos : null}
       />
 
