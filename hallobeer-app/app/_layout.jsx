@@ -23,6 +23,7 @@ import {
   Fredoka_600SemiBold,
   Fredoka_700Bold,
 } from '@expo-google-fonts/fredoka';
+import { NotificationProvider } from '@/context/NotificationContext';
 
 LogBox.ignoreLogs([
   'expo-notifications: Android Push notifications',
@@ -54,16 +55,16 @@ export default function RootLayout() {
   });
 
   useEffect(() => {
-  const comprobarNotificaciones = async () => {
-    const permissions = await Notifications.getPermissionsAsync();
+    const comprobarNotificaciones = async () => {
+      const permissions = await Notifications.getPermissionsAsync();
 
-    if (Platform.OS === 'android') {
-      const channels = await Notifications.getNotificationChannelsAsync();
-    }
-  };
+      if (Platform.OS === 'android') {
+        const channels = await Notifications.getNotificationChannelsAsync();
+      }
+    };
 
-  comprobarNotificaciones();
-}, []);
+    comprobarNotificaciones();
+  }, []);
 
   useEffect(() => {
     if (Platform.OS === 'android') {
@@ -96,19 +97,21 @@ export default function RootLayout() {
   return (
     <SafeAreaProvider>
       <AuthProvider>
-        <Stack
-          screenOptions={{
-            headerShown: false,
-          }}
-        >
-          <Stack.Screen name="(auth)" />
-          <Stack.Screen name="(admin)" />
-          <Stack.Screen name="(supervisor)" />
-          <Stack.Screen name="(cocina)" />
-          <Stack.Screen name="(mozo)" />
-          <Stack.Screen name="(bartender)" />
-          <Stack.Screen name="(cliente)" />
-        </Stack>
+        <NotificationProvider>
+          <Stack
+            screenOptions={{
+              headerShown: false,
+            }}
+          >
+            <Stack.Screen name="(auth)" />
+            <Stack.Screen name="(admin)" />
+            <Stack.Screen name="(supervisor)" />
+            <Stack.Screen name="(cocina)" />
+            <Stack.Screen name="(mozo)" />
+            <Stack.Screen name="(bartender)" />
+            <Stack.Screen name="(cliente)" />
+          </Stack>
+        </NotificationProvider>
       </AuthProvider>
     </SafeAreaProvider>
   );

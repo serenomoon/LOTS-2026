@@ -1,7 +1,10 @@
+// components/HeaderBar.jsx
 import { View, Text, Image, TouchableOpacity } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
+import { useRouter } from 'expo-router'; // ✅ Agregar
 import { useAuth } from '../hooks/useAuth';
+import { useNotificaciones } from '@/hooks'; // ✅ Para el badge
 import { TextApp } from './text';
 
 const tailwindConfig = require('../tailwind.config');
@@ -29,9 +32,23 @@ const DEFAULT_SUBTITLES = {
   cliente: 'EXPERIENCIA RESTOBAR',
 };
 
+// ✅ Mapeo de rol → ruta de notificaciones
+const RUTAS_NOTIFICACIONES = {
+  admin: '/(admin)/notificaciones',
+  dueño: '/(admin)/notificaciones',
+  supervisor: '/(admin)/notificaciones',
+  cocinero: '/(cocina)/notificaciones',
+  mozo: '/(mozo)/notificaciones',
+  bartender: '/(bartender)/notificaciones',
+  metre: '/(metre)/notificaciones',
+  cliente: '/(cliente)/cliente_home/notificaciones',
+};
+
 export function HeaderBar({ subtitle, onNotificationPress }) {
   const insets = useSafeAreaInsets();
+  const router = useRouter(); // ✅ Hook de navegación
   const { user, getUserRoleLabel } = useAuth();
+  const { noLeidas } = useNotificaciones(); // ✅ Badge de no leídas
 
   const userRole = user?.rol || 'cliente';
   const roleLabel = getUserRoleLabel() || 'Usuario';
@@ -39,6 +56,19 @@ export function HeaderBar({ subtitle, onNotificationPress }) {
   const displaySubtitle = subtitle || DEFAULT_SUBTITLES[userRole] || 'RESTOBAR';
 
   const dynamicPaddingTop = Math.max(insets.top, 12);
+
+  // ✅ Manejar click en notificaciones
+  const handleNotificationPress = () => {
+    // Si viene una función personalizada, la usa
+    if (onNotificationPress) {
+      onNotificationPress();
+      return;
+    }
+
+    // Si no, navega a la ruta correspondiente al rol
+    const ruta = RUTAS_NOTIFICACIONES[userRole] || '/(cliente)/cliente_home/notificaciones';
+    router.push(ruta);
+  };
 
   return (
     <View style={{ paddingTop: dynamicPaddingTop }} className="flex-row items-center justify-between mb-4">
@@ -68,11 +98,20 @@ export function HeaderBar({ subtitle, onNotificationPress }) {
       {/* SECCIÓN DERECHA: NOTIFICACIONES */}
       <View className="flex-row items-center">
         <TouchableOpacity
-          onPress={onNotificationPress}
+          onPress={handleNotificationPress}
           activeOpacity={0.7}
-          className="w-[40px] h-[40px] rounded-full bg-primary-800 border border-primary-500/40 justify-center items-center shadow-sm"
+          className="w-[40px] h-[40px] rounded-full bg-primary-800 border border-primary-500/40 justify-center items-center shadow-sm relative"
         >
           <Ionicons name="notifications-outline" size={22} color={colors.accent[500]} />
+          
+          {/* ✅ Badge de no leídas */}
+          {noLeidas > 0 && (
+            <View className="absolute -top-1 -right-1 bg-halloween rounded-full min-w-[18px] h-[18px] items-center justify-center px-1 border-2 border-primary-800">
+              <Text className="text-bone-100 text-[10px] font-bold">
+                {noLeidas > 99 ? '99+' : noLeidas}
+              </Text>
+            </View>
+          )}
         </TouchableOpacity>
       </View>
     </View>

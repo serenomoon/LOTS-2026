@@ -1,4 +1,3 @@
-// components/modal.jsx
 import { Modal, View, TouchableOpacity, Text } from "react-native";
 import { useState, useRef, useCallback } from 'react';
 import { CustomButton } from "./CustomButton";
@@ -19,6 +18,8 @@ export const ModalApp = ({
   onAccept,
   onCancel,
   onClose,
+  children, // ✅ NUEVO: contenido personalizado
+  size = 'default', // ✅ NUEVO: 'default' | 'large'
 }) => {
 
   const handleResult = (result) => {
@@ -35,14 +36,14 @@ export const ModalApp = ({
     }
   };
 
-
-
   const defaultIcon = icon || (
     type === 'alert' ? '🚨' :
       type === 'success' ? '✅' :
         type === 'warning' ? '⚠️' :
           type === 'confirm' ? '❓' : 'ℹ️'
   );
+
+  const maxWidthClass = size === 'large' ? 'max-w-md' : 'max-w-sm';
 
   return (
     <Modal
@@ -62,9 +63,9 @@ export const ModalApp = ({
       >
         <TouchableOpacity
           activeOpacity={1}
-          className="bg-primary-700 border border-primary-400 w-full max-w-sm rounded-2xl p-6 items-center shadow-2xl"
+          className={`bg-primary-700 border border-primary-400 w-full ${maxWidthClass} rounded-2xl p-6 items-center shadow-2xl`}
         >
-          {defaultIcon && (
+          {defaultIcon && !children && (
             <View className="w-14 h-14 rounded-full bg-primary-800 border border-primary-400/60 items-center justify-center mb-3">
               <Text className="text-2xl">{defaultIcon}</Text>
             </View>
@@ -80,6 +81,13 @@ export const ModalApp = ({
             <Text className="text-center font-body text-bone-200 text-sm mb-6 leading-relaxed">
               {texto}
             </Text>
+          )}
+
+          {/* ✅ Contenido personalizado (reemplaza icono + texto) */}
+          {children && (
+            <View className="w-full mb-4">
+              {children}
+            </View>
           )}
 
           <View className="flex-row gap-3 w-full justify-center">
@@ -109,7 +117,7 @@ export const ModalApp = ({
   );
 };
 
-// Hook personalizado para alertas y diálogos
+// ✅ Extender useModal para soportar contenido custom
 export const useModal = () => {
   const modalIdRef = useRef(0);
   const [modalProps, setModalProps] = useState({
@@ -127,6 +135,8 @@ export const useModal = () => {
     cancelVariant: 'outline',
     onAccept: null,
     onCancel: null,
+    children: null, // ✅ NUEVO
+    size: 'default', // ✅ NUEVO
   });
 
   const modalPropsRef = useRef(modalProps);
@@ -135,6 +145,39 @@ export const useModal = () => {
   const openModal = (props) => {
     modalIdRef.current += 1;
     setModalProps({ visible: true, ...props });
+  };
+
+  // ✅ NUEVA función: modal con contenido personalizado
+  const showCustom = ({
+    title,
+    children,
+    icon,
+    acceptText = 'Cerrar',
+    cancelText,
+    onAccept,
+    onCancel,
+    showCancelButton = false,
+    acceptVariant = 'primary',
+    cancelVariant = 'outline',
+    dismissible = true,
+    size = 'default',
+  }) => {
+    openModal({
+      title,
+      children,
+      icon,
+      type: 'custom',
+      dismissible,
+      showAcceptButton: true,
+      showCancelButton,
+      acceptText,
+      cancelText: cancelText || 'Cancelar',
+      acceptVariant,
+      cancelVariant,
+      onAccept: onAccept || null,
+      onCancel: onCancel || null,
+      size,
+    });
   };
 
   const showAlert = (title, texto, options = {}) => {
@@ -232,7 +275,7 @@ export const useModal = () => {
   };
 
   const hideModal = () => {
-    setModalProps(prev => ({ ...prev, visible: false }));
+    setModalProps(prev => ({ ...prev, visible: false, children: null }));
   };
 
   const handleResult = async (result) => {
@@ -265,6 +308,7 @@ export const useModal = () => {
     showSuccess,
     showWarning,
     showConfirm,
+    showCustom,
     hideModal,
     modalProps,
     modalElement,

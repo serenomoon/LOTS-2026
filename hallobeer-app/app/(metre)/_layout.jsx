@@ -62,6 +62,14 @@ export default function MetreLayout() {
             ),
           }}
         />
+
+        <Tabs.Screen
+          name="notificaciones/index"
+          options={{
+            href: null,
+          }}
+        />
+        
       </Tabs>
     </ProtectedRoute>
   );

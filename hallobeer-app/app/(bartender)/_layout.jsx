@@ -48,6 +48,13 @@ export default function BartenderLayout() {
             ),
           }}
         />
+
+        <Tabs.Screen
+          name="notificaciones/index"
+          options={{
+            href: null,
+          }}
+        />
       </Tabs>
     </ProtectedRoute>
   );

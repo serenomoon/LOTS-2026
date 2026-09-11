@@ -26,3 +26,4 @@ export * from './ModalMesa';
 export * from './CuilInput';
 export * from './SectionHeader';
 export * from './SearchBar';
+export * from './NotificacionesScreen';

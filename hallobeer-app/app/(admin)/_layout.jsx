@@ -76,6 +76,13 @@ export default function AdminLayout() {
             ),
           }}
         />
+
+        <Tabs.Screen
+          name="notificaciones/index"
+          options={{
+            href: null,
+          }}
+        />
       </Tabs>
     </ProtectedRoute>
   );
