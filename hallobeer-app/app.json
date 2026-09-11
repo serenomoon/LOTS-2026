@@ -4,7 +4,7 @@
     "slug": "hallobeer-app",
     "version": "1.0.0",
     "orientation": "portrait",
-    "icon": "./assets/images/icons/icon_512x512.png",
+    "icon": "./assets/images/logo_apk.png",
     "scheme": "hallobeer",
     "userInterfaceStyle": "light",
     "splash": {
