@@ -29,7 +29,7 @@ export function SeleccionarMesaModal({
             Seleccionar Mesa
           </Text>
           <TouchableOpacity onPress={onClose}>
-            <FontAwesome6 name="times" size={24} color="#9ca3af" />
+            <FontAwesome6 name="xmark" size={24} color="#9ca3af" />
           </TouchableOpacity>
         </View>
 

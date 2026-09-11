@@ -1,5 +1,5 @@
 import { View, Text, TextInput, FlatList, TouchableOpacity, ActivityIndicator } from 'react-native';
-import { useState } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { supabase } from '@/lib/supabase';
 import { agregarClienteAListaEspera } from '@/services';
 import { CustomButton } from '@/components';
@@ -11,19 +11,19 @@ export function AgregarClienteEsperaModal({ visible, onClose, onAgregado }) {
     const [loading, setLoading] = useState(false);
     const [comensales, setComensales] = useState('1');
 
-    const buscarClientes = async () => {
-        if (busqueda.length < 3) {
+    // ✅ Función de búsqueda
+    const buscarClientes = useCallback(async (texto) => {
+        if (!texto || texto.length < 3) {
             setResultados([]);
             return;
         }
         
         setLoading(true);
         try {
-            // ✅ Eliminamos 'email' de la búsqueda porque no existe en la tabla
             const { data, error } = await supabase
                 .from('perfiles')
                 .select('id, nombre, apellido, dni')
-                .or(`nombre.ilike.%${busqueda}%,apellido.ilike.%${busqueda}%,dni.ilike.%${busqueda}%`)
+                .or(`nombre.ilike.%${texto}%,apellido.ilike.%${texto}%,dni.ilike.%${texto}%`)
                 .eq('rol', 'cliente')
                 .neq('estado', 'rechazado')
                 .limit(20);
@@ -35,20 +35,43 @@ export function AgregarClienteEsperaModal({ visible, onClose, onAgregado }) {
         } finally {
             setLoading(false);
         }
-    };
+    }, []);
+
+    // ✅ Debounce: espera 400ms después de que el usuario deja de escribir
+    useEffect(() => {
+        const timer = setTimeout(() => {
+            buscarClientes(busqueda);
+        }, 400);
+
+        return () => clearTimeout(timer);
+    }, [busqueda, buscarClientes]);
+
+    // ✅ Resetear al cerrar
+    useEffect(() => {
+        if (!visible) {
+            setBusqueda('');
+            setResultados([]);
+            setComensales('1');
+        }
+    }, [visible]);
 
     const handleAgregar = async (cliente) => {
         const res = await agregarClienteAListaEspera(cliente.id, parseInt(comensales) || 1);
         if (res.ok) {
             onAgregado?.(cliente);
             onClose();
-            // Resetear el estado
             setBusqueda('');
             setResultados([]);
             setComensales('1');
         } else {
             alert(res.error || "Error al agregar a la lista de espera");
         }
+    };
+
+    // ✅ Limpiar búsqueda
+    const handleLimpiar = () => {
+        setBusqueda('');
+        setResultados([]);
     };
 
     if (!visible) return null;
@@ -62,24 +85,36 @@ export function AgregarClienteEsperaModal({ visible, onClose, onAgregado }) {
 
                 {/* Buscador */}
                 <View className="flex-row gap-2 mb-4">
-                    <TextInput
-                        className="flex-1 bg-primary-700 rounded-xl px-4 py-3 text-bone-100"
-                        placeholder="Buscar por nombre o DNI"
-                        placeholderTextColor="#9ca3af"
-                        value={busqueda}
-                        onChangeText={setBusqueda}
-                        onSubmitEditing={buscarClientes}
-                    />
+                    <View className="flex-1 bg-primary-700 rounded-xl flex-row items-center px-4">
+                        <FontAwesome6 name="magnifying-glass" size={16} color="#9ca3af" />
+                        <TextInput
+                            className="flex-1 py-3 px-3 text-bone-100"
+                            placeholder="Buscar por nombre o DNI"
+                            placeholderTextColor="#9ca3af"
+                            value={busqueda}
+                            onChangeText={setBusqueda}
+                            onSubmitEditing={() => buscarClientes(busqueda)}
+                            autoCorrect={false}
+                            autoCapitalize="none"
+                        />
+                        {busqueda.length > 0 && (
+                            <TouchableOpacity onPress={handleLimpiar}>
+                                <FontAwesome6 name="xmark" size={16} color="#9ca3af" />
+                            </TouchableOpacity>
+                        )}
+                    </View>
+                    
+                    {/* Botón manual por si el usuario quiere forzar la búsqueda */}
                     <TouchableOpacity 
-                        onPress={buscarClientes}
+                        onPress={() => buscarClientes(busqueda)}
                         className="bg-accent-500 px-4 rounded-xl justify-center"
                     >
-                        <FontAwesome6 name="search" size={18} color="#1a1a2e" />
+                        <FontAwesome6 name="magnifying-glass" size={18} color="#1a1a2e" />
                     </TouchableOpacity>
                 </View>
 
                 {/* Comensales */}
-                <View className="mb-4">
+                {/* <View className="mb-4">
                     <Text className="text-bone-100 text-sm mb-1">Comensales:</Text>
                     <TextInput
                         className="bg-primary-700 rounded-xl px-4 py-3 text-bone-100"
@@ -89,7 +124,7 @@ export function AgregarClienteEsperaModal({ visible, onClose, onAgregado }) {
                         placeholder="1"
                         placeholderTextColor="#9ca3af"
                     />
-                </View>
+                </View> */}
 
                 {/* Resultados */}
                 {loading ? (
@@ -101,6 +136,7 @@ export function AgregarClienteEsperaModal({ visible, onClose, onAgregado }) {
                     <FlatList
                         data={resultados}
                         keyExtractor={(item) => item.id}
+                        keyboardShouldPersistTaps="handled"
                         renderItem={({ item }) => (
                             <TouchableOpacity
                                 onPress={() => handleAgregar(item)}
@@ -114,7 +150,7 @@ export function AgregarClienteEsperaModal({ visible, onClose, onAgregado }) {
                                         DNI: {item.dni}
                                     </Text>
                                 </View>
-                                <FontAwesome6 name="plus-circle" size={24} color="#2b9e82" />
+                                <FontAwesome6 name="circle-plus" size={24} color="#2b9e82" />
                             </TouchableOpacity>
                         )}
                         ListEmptyComponent={() => (

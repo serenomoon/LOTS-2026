@@ -90,7 +90,7 @@ export default function ListaEsperaScreen() {
               acceptVariant="primary"
               onAccept={() => handleAsignarMesa(item)}
               rejectText="Quitar"
-              rejectIcon={<FontAwesome6 name="times" size={14} color="#fff" />}
+              rejectIcon={<FontAwesome6 name="xmark" size={14} color="#fff" />}
               rejectVariant="secondary"
               onReject={() => handleCancelarEspera(item)}
             />

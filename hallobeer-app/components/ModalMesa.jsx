@@ -105,9 +105,9 @@ export function ModalMesa({
                                 <Text className="text-primary-300 text-xs">
                                     DNI: {clienteAsignado.dni}
                                 </Text>
-                                <Text className="text-primary-300 text-xs">
+                                {/* <Text className="text-primary-300 text-xs">
                                     Comensales: {mesa.comensales_asignados || 1}
-                                </Text>
+                                </Text> */}
                             </View>
                         </View>
                     </View>
