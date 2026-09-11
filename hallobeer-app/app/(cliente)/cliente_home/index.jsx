@@ -9,15 +9,94 @@ import { useCart } from '@/hooks/useCart';
 import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/lib/supabase';
 import { agregarClienteAListaEspera, enviarNotificacion } from '@/services';
+import { confirmarRecepcionPedido, obtenerPedidoActualCliente, rechazarRecepcionPedido } from '@/services/orderService';
 
+const obtenerEstadoPedido = (estado) => {
+    const mapa = {
+      pendiente: 'Pendiente',
+      confirmado: 'Pedido confirmado',
+      listo: 'Listo para entregar',
+      entregado: 'Pedido entregado',
+      cancelado: 'Pedido rechazado',
+      en_preparacion: 'En preparación',
+    };
+
+    return mapa[estado] || 'En revisión';
+  };
 export default function ClienteHomeScreen() {
   const router = useRouter();
   const { user } = useAuth();
   const [showQrModal, setShowQrModal] = useState(false);
   const [mesaActual, setMesaActual] = useState(null);
+  const [pedidoActual, setPedidoActual] = useState(null);
+  const [actualizandoPedido, setActualizandoPedido] = useState(false);
+  const [respuestaPedidoEnviada, setRespuestaPedidoEnviada] = useState(null);
   const { mesaId, mesaNumero, updateMesaId, clearMesa } = useCart();
 
   const { showSuccess, showAlert, modalElement } = useModal();
+
+  const cargarPedidoActual = async (idPedidoOverride) => {
+    if (!user?.id) return;
+    if (respuestaPedidoEnviada && !idPedidoOverride) return;
+
+    if (idPedidoOverride) {
+      const { data, error } = await supabase
+        .from('pedidos')
+        .select('*, pedido_items:pedido_items(cantidad, productos:producto_id(id, nombre, tipo))')
+        .eq('id', idPedidoOverride)
+        .maybeSingle();
+
+      if (!error && data) {
+        setPedidoActual(data);
+        return;
+      }
+    }
+
+    const { pedido } = await obtenerPedidoActualCliente({ userId: user.id, mesaId: mesaId || undefined });
+    setPedidoActual(pedido);
+  };
+
+  useEffect(() => {
+    if (!user?.id) return;
+
+    const channel = supabase
+      .channel(`pedido-cliente-${user.id}`)
+      .on(
+        'postgres_changes',
+        {
+          event: '*',
+          schema: 'public',
+          table: 'pedidos',
+        },
+        (payload) => {
+          const nuevoPedido = payload.new || payload.old;
+          if (!nuevoPedido) return;
+
+          const esPedidoDelCliente = nuevoPedido.cliente_registrado_id === user.id;
+          if (!esPedidoDelCliente) return;
+
+          if (!respuestaPedidoEnviada) {
+            cargarPedidoActual(nuevoPedido.id);
+          }
+        }
+      )
+      .subscribe();
+
+    if (!respuestaPedidoEnviada) {
+      cargarPedidoActual();
+    }
+
+    const intervalo = setInterval(() => {
+      if (!respuestaPedidoEnviada) {
+        cargarPedidoActual();
+      }
+    }, 10000);
+
+    return () => {
+      clearInterval(intervalo);
+      supabase.removeChannel(channel);
+    };
+  }, [user?.id, mesaId, respuestaPedidoEnviada]);
 
   useEffect(() => {
     const validarMesaAsignada = async () => {
@@ -44,6 +123,8 @@ export default function ClienteHomeScreen() {
         if (!sigueAsignada) {
           await clearMesa();
           setMesaActual(null);
+          setPedidoActual(null);
+          setRespuestaPedidoEnviada(null);
           showAlert('Mesa liberada', 'La mesa fue liberada por el metre y ya no tenés acceso al menú.');
           return;
         }
@@ -55,7 +136,77 @@ export default function ClienteHomeScreen() {
     };
 
     validarMesaAsignada();
+
+    if (!mesaId || !user?.id) return;
+
+    const channel = supabase
+      .channel(`mesa-cliente-${user.id}-${mesaId}`)
+      .on(
+        'postgres_changes',
+        {
+          event: '*',
+          schema: 'public',
+          table: 'mesas',
+          filter: `id=eq.${mesaId}`,
+        },
+        async (payload) => {
+          const mesaActualizada = payload.new || payload.old;
+          if (!mesaActualizada) return;
+
+          const sigueAsignada = mesaActualizada.estado === 'ocupada' && mesaActualizada.cliente_asignado_id === user.id;
+
+          if (!sigueAsignada) {
+            await clearMesa();
+            setMesaActual(null);
+            setPedidoActual(null);
+            setRespuestaPedidoEnviada(null);
+            showAlert('Mesa liberada', 'La mesa fue liberada por el metre y ya no tenés acceso al menú.');
+          } else {
+            setMesaActual(mesaActualizada.numero || mesaNumero || null);
+          }
+        }
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
   }, [mesaId, mesaNumero, user?.id]);
+
+  const manejarRespuestaPedido = async (tipo) => {
+    if (!pedidoActual?.id) return;
+
+    setActualizandoPedido(true);
+
+    const accion = tipo === 'confirmado'
+      ? confirmarRecepcionPedido({ pedidoId: pedidoActual.id })
+      : rechazarRecepcionPedido({ pedidoId: pedidoActual.id });
+
+    const resultado = await accion;
+    setActualizandoPedido(false);
+
+    if (resultado?.success) {
+      const nuevoEstado = tipo === 'confirmado' ? 'confirmado' : 'cancelado';
+      setRespuestaPedidoEnviada(nuevoEstado);
+      setPedidoActual((prev) => (prev ? { ...prev, estado: nuevoEstado } : prev));
+
+      const mensaje = tipo === 'confirmado'
+        ? 'Pedido confirmado correctamente.'
+        : 'Se registró que el pedido no llegó a destino.';
+
+      showSuccess('Estado actualizado', mensaje);
+      return;
+    }
+
+    showAlert('Error', resultado?.error || 'No se pudo actualizar el estado del pedido.');
+  };
+
+  const respuestaClienteRegistrada = ['confirmado', 'cancelado'].includes(respuestaPedidoEnviada);
+  const estadosPedidoVisibles = ['pendiente', 'confirmado', 'en_preparacion', 'listo', 'entregado', 'cancelado'];
+  const mostrarCardPedido = pedidoActual && estadosPedidoVisibles.includes(pedidoActual.estado);
+  const mostrarBotonesConfirmacion = pedidoActual?.estado === 'entregado' && !respuestaClienteRegistrada;
+  const pedidoFinalizado = respuestaClienteRegistrada;
+  const tituloPedido = pedidoFinalizado ? 'Pedido finalizado' : 'Pedido en curso';
 
   const handleScanQr = async (data) => {
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
@@ -152,6 +303,53 @@ export default function ClienteHomeScreen() {
             onPress={() => setShowQrModal(true)}
           />
         </View>
+
+        {mostrarCardPedido && (
+          <View className="bg-primary-700 border border-primary-500/40 rounded-2xl p-4 mb-5 shadow-lg">
+            <View className="flex-row items-center justify-between mb-2">
+              <TextApp className="text-lg font-bold text-bone-100">{tituloPedido}</TextApp>
+              <View className="bg-primary-800 border border-primary-400/40 px-2 py-1 rounded-full">
+                <TextApp className="text-[10px] font-bold text-accent-400">#{pedidoActual.id.slice(0, 8)}</TextApp>
+              </View>
+            </View>
+
+            <TextApp className="text-sm text-primary-200 mb-2">
+              Mesa #{mesaActual || pedidoActual.mesa_numero || 'Asignada'}
+            </TextApp>
+
+            <TextApp className="text-xs text-bone-200 mb-2">
+              {pedidoActual.pedido_items?.map((item) => `${item.cantidad}x ${item.productos?.nombre || 'Producto'}`).join(', ') || 'Detalle del pedido'}
+            </TextApp>
+
+            <View className="flex-row items-center justify-between mb-3">
+              <TextApp className="text-xs text-primary-300">Estado:</TextApp>
+              <TextApp className="text-xs font-bold text-accent-400">
+                {obtenerEstadoPedido(pedidoActual.estado)}
+              </TextApp>
+            </View>
+
+            {mostrarBotonesConfirmacion && (
+              <View className="flex-row gap-2 mt-2">
+                <CustomButton
+                  textContent="Confirmar"
+                  variant="primary"
+                  size="sm"
+                  containerClassName="flex-1"
+                  onPress={() => manejarRespuestaPedido('confirmado')}
+                  loading={actualizandoPedido}
+                />
+                <CustomButton
+                  textContent="Rechazado"
+                  variant="danger"
+                  size="sm"
+                  containerClassName="flex-1"
+                  onPress={() => manejarRespuestaPedido('rechazado')}
+                  loading={actualizandoPedido}
+                />
+              </View>
+            )}
+          </View>
+        )}
 
         {/* SECCIÓN DE ACCIONES RÁPIDAS */}
         <TextApp className="text-lg font-bold text-bone-100 mb-3">Acciones Rápidas</TextApp>

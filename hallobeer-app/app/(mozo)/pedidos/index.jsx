@@ -68,13 +68,16 @@ export default function PedidosScreen() {
               statusBadgeText={item.estado_badge}
               detailButtonText="Ver Comanda ›"
               onAccept={item.estado === 'pendiente' ? () => handleConfirmarPedido(item) : null}
+
               onReject={
-                item.estado === 'pendiente'
-                  ? () => handleRechazarPedido(item)
-                  : item.estado === 'listo'
-                  ? () => handleServirPedido(item)
-                  : null
-              }
+              item.estado === 'pendiente'
+                ? () => handleRechazarPedido(item)
+                : item.estado === 'listo'
+                ? () => handleServirPedido(item)
+                : null
+                }
+              rejectText={item.estado === 'listo' ? 'Entregar' : undefined}
+              rejectVariant="secondary"
             />
           )}
         />

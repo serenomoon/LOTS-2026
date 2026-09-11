@@ -60,6 +60,21 @@ export function useComidasCocina() {
 
   useEffect(() => {
     cargarComidas();
+
+    const channel = supabase
+      .channel('comidas-cocina-realtime')
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'pedidos' },
+        () => {
+          cargarComidas(false);
+        }
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
   }, []);
 
   const comidasFiltradas = useMemo(() => {
