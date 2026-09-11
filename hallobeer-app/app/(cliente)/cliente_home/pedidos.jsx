@@ -1,29 +1,33 @@
-import { View, Text, FlatList, TouchableOpacity, Alert } from 'react-native';
+import { View, Text, FlatList, TouchableOpacity } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { TextApp } from '@/components/text';
 import { useCart } from '@/hooks/useCart';
 import { useAuth } from '@/hooks/useAuth';
-import { crearPedido } from '@/services/orderService';
+import { crearPedido, reenviarPedidoModificado } from '@/services/orderService';
 import { Ionicons } from '@expo/vector-icons';
 import { CustomButton } from '@/components/CustomButton';
-import { QrScannerModal } from '@/components';
+import { QrScannerModal, useModal } from '@/components';
 import { mesaService } from '@/services/mesaService';
 
 export default function PedidosScreen() {
     const router = useRouter();
     const { 
         cartItems, 
+        addToCart,
         removeFromCart, 
+        deleteFromCart,
         total, 
         tiempoEstimadoTotal, 
         clearCart,
         clearMesa,
         mesaId, 
         mesaNumero,
-        updateMesaId 
+        updateMesaId,
+        rejectedPedidoId
     } = useCart();
     const { user } = useAuth();
+    const { showAlert, showSuccess, showConfirm, modalElement } = useModal();
     const [loading, setLoading] = useState(false);
     const [showQrModal, setShowQrModal] = useState(false);
     const [liberandoMesa, setLiberandoMesa] = useState(false);
@@ -39,33 +43,42 @@ export default function PedidosScreen() {
 
     const placeOrder = async (idMesa, numMesa) => {
         setLoading(true);
-        const result = await crearPedido({
-            userId: user?.id,
-            mesaId: idMesa,
-            mesaNumero: numMesa || '?',
-            cartItems: cartItems,
-            total: total,
-            tiempoEstimado: tiempoEstimadoTotal
-        });
+        let result;
+        
+        if (rejectedPedidoId) {
+            result = await reenviarPedidoModificado({
+                pedidoId: rejectedPedidoId,
+                mesaNumero: numMesa || '?',
+                cartItems: cartItems,
+                total: total,
+                tiempoEstimado: tiempoEstimadoTotal
+            });
+        } else {
+            result = await crearPedido({
+                userId: user?.id,
+                mesaId: idMesa,
+                mesaNumero: numMesa || '?',
+                cartItems: cartItems,
+                total: total,
+                tiempoEstimado: tiempoEstimadoTotal
+            });
+        }
         
         setLoading(false);
 
         if (result.success) {
-            Alert.alert(
+            showSuccess(
                 "¡Pedido Enviado!",
                 `Tu pedido para la Mesa #${numMesa || '?'} ha sido enviado a la cocina.`,
-                [
-                    {
-                        text: "OK", 
-                        onPress: () => {
-                            clearCart();
-                            router.back();
-                        }
+                {
+                    onClose: () => {
+                        clearCart();
+                        router.back();
                     }
-                ]
+                }
             );
         } else {
-            Alert.alert("Error", "No se pudo crear el pedido: " + result.error);
+            showAlert("Error", "No se pudo crear el pedido: " + result.error);
         }
     };
 
@@ -78,22 +91,22 @@ export default function PedidosScreen() {
             
             if (qrData.mesaId) {
                 updateMesaId(qrData.mesaId, qrData.mesaNumero);
-                Alert.alert(
+                showSuccess(
                     "✅ Mesa asignada", 
                     `Mesa ${qrData.mesaNumero || ''} asignada correctamente. Confirma tu pedido.`
                 );
             } else if (typeof data === 'string' && data.length > 10) {
                 updateMesaId(data);
-                Alert.alert("✅ Mesa asignada", "Mesa asignada correctamente. Confirma tu pedido.");
+                showSuccess("✅ Mesa asignada", "Mesa asignada correctamente. Confirma tu pedido.");
             } else {
-                Alert.alert("Error", "QR inválido. Por favor escanea el QR de tu mesa.");
+                showAlert("Error", "QR inválido. Por favor escanea el QR de tu mesa.");
             }
         } catch (error) {
             if (typeof data === 'string' && data.length > 10) {
                 updateMesaId(data);
-                Alert.alert("✅ Mesa asignada", "Mesa asignada correctamente. Confirma tu pedido.");
+                showSuccess("✅ Mesa asignada", "Mesa asignada correctamente. Confirma tu pedido.");
             } else {
-                Alert.alert("Error", "QR inválido. Por favor escanea el QR de tu mesa.");
+                showAlert("Error", "QR inválido. Por favor escanea el QR de tu mesa.");
             }
         }
     };
@@ -101,44 +114,65 @@ export default function PedidosScreen() {
     const handleLiberarMesa = async () => {
         if (!mesaId) return;
 
-        Alert.alert(
+        showConfirm(
             'Finalizar mesa',
             '¿Querés liberar esta mesa y desvincularla del cliente?',
-            [
-                { text: 'Cancelar', style: 'cancel' },
-                {
-                    text: 'Sí, liberar',
-                    style: 'destructive',
-                    onPress: async () => {
-                        setLiberandoMesa(true);
-                        const result = await mesaService.liberarMesa(mesaId);
-                        setLiberandoMesa(false);
+            {
+                acceptText: 'Sí, liberar',
+                onAccept: async () => {
+                    setLiberandoMesa(true);
+                    const result = await mesaService.liberarMesa(mesaId);
+                    setLiberandoMesa(false);
 
-                        if (result.ok) {
-                            await clearMesa();
-                            Alert.alert('Mesa liberada', 'La mesa quedó disponible nuevamente.');
-                            router.replace('/(cliente)/cliente_home');
-                            return;
-                        }
-
-                        Alert.alert('Error', result.error || 'No se pudo liberar la mesa.');
+                    if (result.ok) {
+                        await clearMesa();
+                        showSuccess('Mesa liberada', 'La mesa quedó disponible nuevamente.');
+                        router.replace('/(cliente)/cliente_home');
+                        return;
                     }
+
+                    showAlert('Error', result.error || 'No se pudo liberar la mesa.');
                 }
-            ]
+            }
         );
     };
 
     const renderItem = ({ item }) => (
-        <View className="flex-row justify-between items-center bg-primary-700 p-4 rounded-xl mb-3 border border-secondary-500">
-            <View className="flex-1">
-                <TextApp className="text-lg font-bold text-white">{item.nombre}</TextApp>
-                <TextApp className="text-secondary-500">${item.precio} x {item.cantidad}</TextApp>
-            </View>
-            <View className="flex-row items-center">
-                <TextApp className="text-xl font-bold text-white mr-4">${(item.precio * item.cantidad).toFixed(2)}</TextApp>
-                <TouchableOpacity onPress={() => removeFromCart(item.id)} className="p-2 bg-red-500 rounded-full">
-                    <Ionicons name="trash" size={20} color="white" />
+        <View className="bg-primary-700 p-4 rounded-xl mb-3 border border-secondary-500">
+            <View className="flex-row justify-between items-start mb-2">
+                <View className="flex-1 pr-2">
+                    <TextApp className="text-lg font-bold text-white leading-tight">{item.nombre}</TextApp>
+                    <TextApp className="text-primary-300 text-xs">Precio unitario: ${item.precio}</TextApp>
+                </View>
+                <TouchableOpacity onPress={() => deleteFromCart(item.id)} className="p-2 -mr-2 -mt-2">
+                    <Ionicons name="trash-outline" size={22} color="#ef4444" />
                 </TouchableOpacity>
+            </View>
+            
+            <View className="flex-row justify-between items-center mt-1">
+                <View className="flex-row items-center bg-primary-800 rounded-full border border-primary-500/50">
+                    <TouchableOpacity 
+                        onPress={() => removeFromCart(item.id)} 
+                        className="w-10 h-10 justify-center items-center rounded-l-full"
+                    >
+                        <Ionicons name="remove" size={20} color="#8FD943" />
+                    </TouchableOpacity>
+                    
+                    <View className="w-8 justify-center items-center">
+                        <TextApp className="text-white font-bold text-lg">{item.cantidad}</TextApp>
+                    </View>
+                    
+                    <TouchableOpacity 
+                        onPress={() => addToCart(item)} 
+                        className="w-10 h-10 justify-center items-center rounded-r-full"
+                    >
+                        <Ionicons name="add" size={20} color="#8FD943" />
+                    </TouchableOpacity>
+                </View>
+                
+                <TextApp className="text-xl font-bold text-secondary-500">
+                    ${(item.precio * item.cantidad).toFixed(2)}
+                </TextApp>
             </View>
         </View>
     );
@@ -206,7 +240,7 @@ export default function PedidosScreen() {
                         )}
 
                         <CustomButton
-                            textContent={mesaId ? "Confirmar Pedido" : "Escanear Mesa para Pedir"}
+                            textContent={rejectedPedidoId ? "Reenviar Pedido Corregido" : (mesaId ? "Confirmar Pedido" : "Escanear Mesa para Pedir")}
                             onPress={handleConfirm}
                             loading={loading}
                         />
@@ -219,6 +253,7 @@ export default function PedidosScreen() {
                 onClose={() => setShowQrModal(false)}
                 onScan={handleScanMesa}
             />
+            {modalElement}
         </View>
     );
 }

@@ -204,6 +204,21 @@ export default function ClienteHomeScreen() {
             <TextApp className="text-[10px] text-primary-300 text-center">Opiná y Calificá</TextApp>
           </TouchableOpacity>
 
+          {/* BOTÓN HISTORIAL DE PEDIDOS */}
+          <TouchableOpacity
+            onPress={() => router.push('/(cliente)/cliente_home/historial')}
+            activeOpacity={0.8}
+            className="flex-1 bg-primary-800 border border-primary-500/30 p-4 rounded-2xl shadow-md items-center"
+          >
+            <View className="w-12 h-12 rounded-full bg-primary-700 justify-center items-center mb-2.5 border border-primary-400/40">
+              <Text className="text-2xl">🧾</Text>
+            </View>
+            <TextApp className="font-bold text-bone-100 text-sm mb-1 text-center">Mis Pedidos</TextApp>
+            <TextApp className="text-[10px] text-primary-300 text-center">Historial y estado</TextApp>
+          </TouchableOpacity>
+        </View>
+
+        <View className="flex-row gap-3 mb-5">
           {/* BOTÓN CHAT DE CONSULTAS */}
           <TouchableOpacity
             onPress={() => showAlert('Consultas de Mesa', 'Próximamente podrás chatear en vivo con el mozo asignado a tu mesa.')}
@@ -216,6 +231,9 @@ export default function ClienteHomeScreen() {
             <TextApp className="font-bold text-bone-100 text-sm mb-1 text-center">Consultas</TextApp>
             <TextApp className="text-[10px] text-primary-300 text-center">Chat en tiempo real</TextApp>
           </TouchableOpacity>
+
+          {/* ESPACIO VACÍO PARA COMPLETAR LA GRILLA */}
+          <View className="flex-1" />
         </View>
       </ScrollView>
 
