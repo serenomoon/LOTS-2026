@@ -144,19 +144,10 @@ export function ActionCard({
             {title}
           </Text>
 
-          {(subtitle || timeAgo) && (
-            <View className="flex-row items-center gap-x-2 mt-0.5">
-              {subtitle && (
-                <Text className="text-[13px] text-bone-200 font-semibold">
-                  {subtitle}
-                </Text>
-              )}
-              {timeAgo && (
-                <View className="bg-primary-900 px-1.5 py-0.5 rounded-md border border-primary-400/40">
-                  <Text className="text-[12px] text-accent-400 font-bold">{timeAgo}</Text>
-                </View>
-              )}
-            </View>
+          {subtitle && (
+            <Text className="text-[13px] text-bone-200 font-semibold mt-0.5">
+              {subtitle}
+            </Text>
           )}
 
           {detailText && (
@@ -166,27 +157,35 @@ export function ActionCard({
           )}
         </View>
 
-        <View className="flex-row gap-x-2.5 items-center">
-          {onAccept && (
-            <CustomButton
-              variant={acceptVariant}
-              size="none"
-              containerClassName="w-12 h-12 rounded-2xl items-center justify-center"
-              onPress={onAccept}
-            >
-              {acceptIcon || <Ionicons name="checkmark" size={26} color="#153805" />}
-            </CustomButton>
+        <View className="items-end justify-center">
+          {timeAgo && (
+            <View className="bg-primary-900 px-2 py-0.5 rounded-md border border-primary-400/40 mb-1.5 self-end">
+              <Text className="text-[11px] text-accent-400 font-bold uppercase">{timeAgo}</Text>
+            </View>
           )}
-          {onReject && (
-            <CustomButton
-              variant={rejectVariant}
-              size="none"
-              containerClassName="w-12 h-12 rounded-2xl items-center justify-center"
-              onPress={onReject}
-            >
-              {rejectIcon || <Ionicons name="close" size={26} color="#FFFFFF" />}
-            </CustomButton>
-          )}
+
+          <View className="flex-row gap-x-2.5 items-center">
+            {onAccept && (
+              <CustomButton
+                variant={acceptVariant}
+                size="none"
+                containerClassName="w-12 h-12 rounded-2xl items-center justify-center"
+                onPress={onAccept}
+              >
+                {acceptIcon || <Ionicons name="checkmark" size={26} color="#153805" />}
+              </CustomButton>
+            )}
+            {onReject && (
+              <CustomButton
+                variant={rejectVariant}
+                size="none"
+                containerClassName="w-12 h-12 rounded-2xl items-center justify-center"
+                onPress={onReject}
+              >
+                {rejectIcon || <Ionicons name="close" size={26} color="#FFFFFF" />}
+              </CustomButton>
+            )}
+          </View>
         </View>
       </View>
 
