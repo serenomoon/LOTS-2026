@@ -1,6 +1,6 @@
-import { View, FlatList, ActivityIndicator, Text, TouchableOpacity, TextInput } from 'react-native';
+import { View, FlatList, ActivityIndicator, Text } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { TextApp, ActionCard, HeaderBar } from '@/components';
+import { TextApp, ActionCard, HeaderBar, SectionHeader, SearchBar } from '@/components';
 import { useAprobacionesClientes } from '@/hooks';
 import { Ionicons } from '@expo/vector-icons';
 
@@ -23,49 +23,26 @@ export default function AprobacionesScreen() {
 
   return (
     <SafeAreaView className="flex-1 bg-background px-4" edges={['left', 'right']}>
-      {/* CABECERA SUPERIOR RESTOBAR (REUTILIZABLE) */}
+      {/* CABECERA SUPERIOR RESTOBAR */}
       <HeaderBar />
 
-      {/* TITULO DE SECCIÓN Y BOTÓN APROBAR TODOS */}
-      <View className="flex-row items-center justify-between mb-3 mt-1">
-        <View className="flex-1 mr-2">
-          <View className="flex-row items-center gap-x-2">
-            <Text className="text-xl font-bold text-bone-100">Clientes Pendientes</Text>
-            <View className="bg-primary-500 px-2 py-0.5 rounded-full">
-              <Text className="text-xs font-bold text-white">{totalClientes}</Text>
-            </View>
-          </View>
-          <Text className="text-xs font-medium text-bone-300 mt-0.5">Revisá y validá nuevos accesos al bar</Text>
-        </View>
-
-        {totalClientes > 0 && (
-          <TouchableOpacity
-            onPress={handleAprobarTodos}
-            activeOpacity={0.8}
-            className="bg-primary-800 border border-primary-400 px-3 py-1.5 rounded-xl flex-row items-center shadow-md"
-          >
-            <Ionicons name="checkmark-done" size={16} color="#8FD943" style={{ marginRight: 4 }} />
-            <Text className="text-xs font-extrabold text-accent-400">Aprobar Todos</Text>
-          </TouchableOpacity>
-        )}
-      </View>
+      {/* CABECERA DE SECCIÓN */}
+      <SectionHeader
+        title="Clientes Pendientes"
+        count={totalClientes}
+        subtitle="Revisá y validá nuevos accesos al bar"
+        actionLabel={totalClientes > 0 ? "Aprobar Todos" : null}
+        actionIcon={totalClientes > 0 ? <Ionicons name="checkmark-done" size={16} color="#8FD943" style={{ marginRight: 4 }} /> : null}
+        onActionPress={totalClientes > 0 ? handleAprobarTodos : null}
+      />
 
       {/* BUSCADOR */}
-      <View className="bg-primary-800/80 border border-primary-500/40 rounded-xl px-3.5 py-2.5 flex-row items-center mb-4">
-        <Ionicons name="search-outline" size={20} color="#9ca3af" style={{ marginRight: 10 }} />
-        <TextInput
-          value={busqueda}
-          onChangeText={setBusqueda}
-          placeholder="Buscar por nombre, DNI o email..."
-          placeholderTextColor="#9ca3af"
-          className="flex-1 text-base text-bone-100 font-body p-0"
-        />
-        {busqueda.length > 0 && (
-          <TouchableOpacity onPress={() => setBusqueda('')}>
-            <Ionicons name="close-circle" size={20} color="#9ca3af" />
-          </TouchableOpacity>
-        )}
-      </View>
+      <SearchBar
+        value={busqueda}
+        onChangeText={setBusqueda}
+        placeholder="Buscar por nombre, DNI o email..."
+        onClear={() => setBusqueda('')}
+      />
 
       {/* LISTA DE TARJETAS (FLATLIST) */}
       {loading ? (

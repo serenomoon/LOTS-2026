@@ -1,39 +1,20 @@
 import { Tabs } from 'expo-router';
 import { FontAwesome6 } from '@expo/vector-icons';
 import { ProtectedRoute } from '@/components';
+import { getTabScreenOptions, DEFAULT_TAB_ICON_SIZE } from '@/constants/tabConfig';
 
 export default function MozoLayout() {
   return (
     <ProtectedRoute allowedRoles={['mozo']}>
-      <Tabs
-        screenOptions={{
-          headerShown: false,
-          tabBarActiveTintColor: '#8FD943',
-          tabBarInactiveTintColor: '#B56FDD',
-
-          tabBarStyle: {
-            backgroundColor: '#551B73',
-            borderTopColor: '#8FD943',
-            paddingBottom: 5,
-            height: 60,
-          },
-
-          headerStyle: {
-            backgroundColor: '#551B73',
-          },
-
-          headerTintColor: '#8FD943',
-        }}
-      >
-
+      <Tabs screenOptions={getTabScreenOptions()}>
         <Tabs.Screen
           name="pedidos/index"
           options={{
             title: 'Pedidos',
-            tabBarIcon: ({ color, size }) => (
+            tabBarIcon: ({ color }) => (
               <FontAwesome6
                 name="bell-concierge"
-                size={size}
+                size={DEFAULT_TAB_ICON_SIZE}
                 color={color}
               />
             ),
@@ -44,10 +25,10 @@ export default function MozoLayout() {
           name="cobros_cuentas"
           options={{
             title: 'Cobros/Cuentas',
-            tabBarIcon: ({ color, size }) => (
+            tabBarIcon: ({ color }) => (
               <FontAwesome6
                 name="file-invoice-dollar"
-                size={size}
+                size={DEFAULT_TAB_ICON_SIZE}
                 color={color}
               />
             ),
@@ -58,10 +39,10 @@ export default function MozoLayout() {
           name="consultas_chat/index"
           options={{
             title: 'Chat',
-            tabBarIcon: ({ color, size }) => (
+            tabBarIcon: ({ color }) => (
               <FontAwesome6
                 name="comments"
-                size={size}
+                size={DEFAULT_TAB_ICON_SIZE}
                 color={color}
               />
             ),
@@ -72,10 +53,10 @@ export default function MozoLayout() {
           name="perfil"
           options={{
             title: 'Perfil',
-            tabBarIcon: ({ color, size }) => (
+            tabBarIcon: ({ color }) => (
               <FontAwesome6
                 name="user"
-                size={size}
+                size={DEFAULT_TAB_ICON_SIZE}
                 color={color}
               />
             ),

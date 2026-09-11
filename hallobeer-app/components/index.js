@@ -24,3 +24,5 @@ export * from './text';
 export * from './AgregarClienteEsperaModal';
 export * from './ModalMesa';
 export * from './CuilInput';
+export * from './SectionHeader';
+export * from './SearchBar';

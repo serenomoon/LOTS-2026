@@ -1,11 +1,10 @@
 // app/(metre)/lista_espera/index.tsx
-import { View, FlatList, ActivityIndicator, Text, TouchableOpacity, TextInput } from 'react-native';
+import { View, FlatList, ActivityIndicator, Text } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useState } from 'react';
-import { TextApp, ActionCard, HeaderBar } from '@/components';
+import { TextApp, ActionCard, HeaderBar, SectionHeader, SearchBar } from '@/components';
 import { useListaEspera } from '@/hooks';
-import { Ionicons } from '@expo/vector-icons';
-import { FontAwesome6 } from '@expo/vector-icons';
+import { Ionicons, FontAwesome6 } from '@expo/vector-icons';
 import { AgregarClienteEsperaModal } from '@/components/AgregarClienteEsperaModal';
 import { SeleccionarMesaModal } from '@/components/SeleccionarMesaModal';
 
@@ -22,7 +21,6 @@ export default function ListaEsperaScreen() {
     handleCancelarEspera,
     modalElement,
     refetch,
-    // ✅ Nuevos valores del hook
     showSelectorMesa,
     mesasDisponibles,
     clienteSeleccionado,
@@ -39,43 +37,23 @@ export default function ListaEsperaScreen() {
       {/* CABECERA SUPERIOR RESTOBAR */}
       <HeaderBar subtitle="GESTIÓN DE RECEPCIÓN" />
 
-      {/* TITULO DE SECCIÓN Y CONTADOR */}
-      <View className="flex-row items-center justify-between mb-3">
-        <View>
-          <View className="flex-row items-center gap-x-2">
-            <Text className="text-xl font-bold text-bone-100">Lista de Espera</Text>
-            <View className="bg-accent-500 px-2 py-0.5 rounded-full">
-              <Text className="text-xs font-bold text-primary-900">{totalEnEspera}</Text>
-            </View>
-          </View>
-          <Text className="text-xs text-primary-300">Asigná mesas y gestioná el ingreso al salón</Text>
-        </View>
-
-        {/* Botón para agregar cliente a lista de espera */}
-        <TouchableOpacity
-          onPress={() => setShowAgregarModal(true)}
-          className="bg-accent-500 p-2 rounded-full"
-        >
-          <FontAwesome6 name="user-plus" size={20} color="#1a1a2e" />
-        </TouchableOpacity>
-      </View>
+      {/* CABECERA DE SECCIÓN */}
+      <SectionHeader
+        title="Lista de Espera"
+        count={totalEnEspera}
+        subtitle="Asigná mesas y gestioná el ingreso al salón"
+        actionIcon={<FontAwesome6 name="user-plus" size={18} color="#1a1a2e" />}
+        actionButtonClassName="bg-accent-500 p-2.5 rounded-full"
+        onActionPress={() => setShowAgregarModal(true)}
+      />
 
       {/* BUSCADOR */}
-      <View className="bg-primary-800/80 border border-primary-500/40 rounded-xl px-3 py-2 flex-row items-center mb-3">
-        <Ionicons name="search-outline" size={18} color="#9ca3af" style={{ marginRight: 8 }} />
-        <TextInput
-          value={busqueda}
-          onChangeText={setBusqueda}
-          placeholder="Buscar por nombre o DNI..."
-          placeholderTextColor="#9ca3af"
-          className="flex-1 text-sm text-bone-100 font-body p-0"
-        />
-        {busqueda.length > 0 && (
-          <TouchableOpacity onPress={() => setBusqueda('')}>
-            <Ionicons name="close-circle" size={18} color="#9ca3af" />
-          </TouchableOpacity>
-        )}
-      </View>
+      <SearchBar
+        value={busqueda}
+        onChangeText={setBusqueda}
+        placeholder="Buscar por nombre o DNI..."
+        onClear={() => setBusqueda('')}
+      />
 
       {/* LISTA DE TARJETAS (FLATLIST) */}
       {loading ? (
