@@ -231,6 +231,7 @@ export default function MesasAdminScreen() {
 
             {/* Modal de Mesa */}
             <ModalMesa
+                userRol={user.rol}
                 visible={modalVisible}
                 mesa={mesaSeleccionada}
                 clienteAsignado={clienteAsignado}

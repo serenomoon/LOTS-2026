@@ -15,7 +15,8 @@ export function ModalMesa({
     onClose,
     onLiberar,
     onAsignarCliente,
-    onVerListaEspera
+    onVerListaEspera,
+    userRol
 }) {
     const [showQR, setShowQR] = useState(false);
 
@@ -42,6 +43,7 @@ export function ModalMesa({
         console.log('Compartir QR:', qrData);
         // Implementar lógica de compartir
     };
+    console.log(userRol);
 
     return (
         <View className="flex-1 bg-black/70 justify-center items-center p-4 absolute w-screen h-screen">
@@ -122,7 +124,7 @@ export function ModalMesa({
                 {/* QR Code - Solo si la mesa está ocupada y tiene cliente */}
                 {!isLibre && clienteAsignado && (
                     <View className="mb-4">
-                        <TouchableOpacity 
+                        <TouchableOpacity
                             onPress={() => setShowQR(!showQR)}
                             className="flex-row items-center justify-between bg-primary-700/50 p-3 rounded-xl"
                         >
@@ -132,14 +134,14 @@ export function ModalMesa({
                                     {showQR ? 'Ocultar QR' : 'Mostrar QR del Cliente'}
                                 </Text>
                             </View>
-                            <FontAwesome6 
-                                name={showQR ? 'chevron-up' : 'chevron-down'} 
-                                size={16} 
-                                color="#9ca3af" 
+                            <FontAwesome6
+                                name={showQR ? 'chevron-up' : 'chevron-down'}
+                                size={16}
+                                color="#9ca3af"
                             />
                         </TouchableOpacity>
 
-                        {showQR && (
+                        {showQR &&(
                             <View className="items-center bg-white p-4 rounded-xl mt-2">
                                 <QRCode
                                     value={qrData}
@@ -153,7 +155,7 @@ export function ModalMesa({
                                 <Text className="text-primary-600 text-xs text-center">
                                     Mesa {mesa.numero} • {clienteAsignado.nombre} {clienteAsignado.apellido}
                                 </Text>
-                                <TouchableOpacity 
+                                <TouchableOpacity
                                     onPress={handleCompartirQR}
                                     className="mt-2 bg-secondary-500 px-4 py-2 rounded-full"
                                 >
@@ -167,38 +169,42 @@ export function ModalMesa({
                 )}
 
                 {/* ACCIONES */}
-                <View className="w-full">
-                    {isLibre ? (
-                        // Mesa libre
-                        <>
+                {userRol == 'metre' ? (
+                    <View className="w-full">
+                        {isLibre ? (
+                            // Mesa libre
+                            <>
+                                <CustomButton
+                                    onPress={onAsignarCliente}
+                                    icon={<FontAwesome6 name="user-plus" size={18} color="#fff" />}
+                                    textContent="Asignar Cliente"
+                                    variant="primary"
+                                    size="md"
+                                    containerClassName="mb-2"
+                                />
+                                <CustomButton
+                                    onPress={onVerListaEspera}
+                                    icon={<FontAwesome6 name="clock" size={18} color="#fff" />}
+                                    textContent="Ver Lista de Espera"
+                                    variant="secondary"
+                                    size="md"
+                                />
+                            </>
+                        ) : (
+                            // Mesa ocupada
                             <CustomButton
-                                onPress={onAsignarCliente}
-                                icon={<FontAwesome6 name="user-plus" size={18} color="#fff" />}
-                                textContent="Asignar Cliente"
-                                variant="primary"
+                                onPress={onLiberar}
+                                icon={<FontAwesome6 name="door-open" size={18} color="#fff" />}
+                                textContent="Vaciar Mesa"
+                                variant="danger"
                                 size="md"
                                 containerClassName="mb-2"
                             />
-                            <CustomButton
-                                onPress={onVerListaEspera}
-                                icon={<FontAwesome6 name="clock" size={18} color="#fff" />}
-                                textContent="Ver Lista de Espera"
-                                variant="secondary"
-                                size="md"
-                            />
-                        </>
-                    ) : (
-                        // Mesa ocupada
-                        <CustomButton
-                            onPress={onLiberar}
-                            icon={<FontAwesome6 name="door-open" size={18} color="#fff" />}
-                            textContent="Vaciar Mesa"
-                            variant="danger"
-                            size="md"
-                            containerClassName="mb-2"
-                        />
-                    )}
-                </View>
+                        )}
+                    </View>
+                ) : (
+                    <></>
+                )}
 
                 {/* Botón cerrar */}
                 <CustomButton
