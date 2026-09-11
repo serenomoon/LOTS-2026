@@ -1,0 +1,107 @@
+import { useState, useEffect, useRef } from "react";
+import { View, Text, TextInput } from "react-native";
+import { FontAwesome6 } from "@expo/vector-icons";
+
+export function CuilInput({
+    dni,
+    value = "",
+    onChangeText,
+    error,
+    label = "CUIL"
+}) {
+    const verificadorRef = useRef(null);
+
+    // Separar los valores si value ya trae un CUIL de 11 dígitos
+    const cleanValue = String(value || "").replace(/\D/g, "");
+    const [prefijo, setPrefijo] = useState(cleanValue.slice(0, 2) || "20");
+    const [verificador, setVerificador] = useState(cleanValue.slice(10, 11) || "");
+
+    const dniPadded = dni ? String(dni).replace(/\D/g, "").padStart(8, "0") : "00000000";
+
+    // Actualizar el CUIL completo hacia el formulario padre
+    useEffect(() => {
+        if (prefijo && dniPadded && verificador !== undefined) {
+            const cuilCompleto = `${prefijo}${dniPadded}${verificador}`;
+            if (onChangeText && cuilCompleto !== value) {
+                onChangeText(cuilCompleto);
+            }
+        }
+    }, [prefijo, dniPadded, verificador]);
+
+    const handlePrefijoChange = (text) => {
+        const clean = text.replace(/\D/g, "");
+        setPrefijo(clean);
+        if (clean.length === 2 && verificadorRef.current) {
+            verificadorRef.current.focus();
+        }
+    };
+
+    const handleVerificadorChange = (text) => {
+        const clean = text.replace(/\D/g, "");
+        setVerificador(clean);
+    };
+
+    return (
+        <View className="mb-4 w-full">
+            {label && (
+                <Text className="text-bone-200 text-sm font-medium mb-1.5 ml-1">
+                    {label}
+                </Text>
+            )}
+
+            <View
+                className={`flex-row items-center bg-primary-800 border rounded-xl px-3 py-2 ${
+                    error ? "border-error" : "border-primary-500/40"
+                }`}
+            >
+                <FontAwesome6 name="file-invoice" size={18} color="#9A46CB" className="mr-2" />
+
+                {/* 1. PREFIJO (2 DÍGITOS) */}
+                <View className="w-12 bg-primary-900/80 border border-primary-500/30 rounded-lg px-2 py-1 items-center justify-center">
+                    <TextInput
+                        className="text-bone-100 font-bold text-base text-center p-0 w-full"
+                        value={prefijo}
+                        onChangeText={handlePrefijoChange}
+                        keyboardType="numeric"
+                        maxLength={2}
+                        placeholder="20"
+                        placeholderTextColor="#6B7280"
+                        selectTextOnFocus
+                    />
+                </View>
+
+                <Text className="text-bone-300 font-bold text-lg mx-2">-</Text>
+
+                {/* 2. DNI (CENTRAL AUTOCOMPLETADO - READONLY) */}
+                <View className="flex-1 bg-primary-900/60 border border-primary-500/30 rounded-lg px-3 py-2 items-center justify-center">
+                    <Text className="text-bone-100 font-body font-bold text-base tracking-wider">
+                        {dni ? dni.padStart(8, '0') : "DNI"}
+                    </Text>
+                </View>
+
+                <Text className="text-bone-300 font-bold text-lg mx-2">-</Text>
+
+                {/* 3. VERIFICADOR (1 DÍGITO) */}
+                <View className="w-10 bg-primary-900/80 border border-primary-500/30 rounded-lg px-2 py-1 items-center justify-center">
+                    <TextInput
+                        ref={verificadorRef}
+                        className="text-bone-100 font-bold text-base text-center p-0 w-full"
+                        value={verificador}
+                        onChangeText={handleVerificadorChange}
+                        keyboardType="numeric"
+                        maxLength={1}
+                        placeholder="9"
+                        placeholderTextColor="#6B7280"
+                        selectTextOnFocus
+                    />
+                </View>
+            </View>
+
+            {error && (
+                <Text className="text-error text-xs ml-1 mt-1 font-body">
+                    {error}
+                </Text>
+            )}
+        </View>
+    );
+}

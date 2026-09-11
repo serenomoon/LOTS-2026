@@ -12,6 +12,7 @@ const VARIANTS = {
 };
 
 const SIZES = {
+    none: "py-0 px-0",
     sm: "py-2 px-3",
     md: "py-3.5 px-5",
     lg: "py-4 px-6",

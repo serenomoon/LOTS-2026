@@ -5,6 +5,7 @@ import { TextApp } from '@/components/text';
 import { CustomInput, CustomButton, useModal, FormScreen } from '@/components';
 import { useForm } from '@/hooks';
 import { registerClientExpress } from '@/services';
+import { validarDNI, validarEmail } from '@/utils';
 import { FontAwesome6 } from '@expo/vector-icons';
 
 export default function AltaClienteExpressScreen() {
@@ -30,11 +31,11 @@ export default function AltaClienteExpressScreen() {
       if (!values.apellido) errors.apellido = "El apellido es requerido";
       if (!values.dni) {
         errors.dni = "El DNI es requerido";
-      } else if (!/^\d{7,8}$/.test(values.dni)) {
-        errors.dni = "DNI inválido (7 u 8 dígitos)";
+      } else if (!validarDNI(values.dni)) {
+        errors.dni = "DNI inválido (debe contener 7 u 8 dígitos numéricos)";
       }
-      if (values.email && !/\S+@\S+\.\S+/.test(values.email)) {
-        errors.email = "Email inválido";
+      if (values.email && !validarEmail(values.email)) {
+        errors.email = "Correo electrónico inválido (ej: usuario@ejemplo.com)";
       }
 
       return {
@@ -104,6 +105,7 @@ export default function AltaClienteExpressScreen() {
         value={values.dni}
         onChangeText={(text) => handleChange("dni", text)}
         keyboardType="numeric"
+        maxLength={8}
         error={errors.dni}
       />
 

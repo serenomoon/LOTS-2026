@@ -36,10 +36,21 @@ export default function AltaBebidaScreen() {
             const errors = {};
             if (!values.nombre) errors.nombre = "El nombre de la bebida es requerido";
             if (!values.descripcion) errors.descripcion = "La descripción es requerida";
-            if (!values.tiempo) errors.tiempo = "El tiempo de elaboración es requerido";
-            if (!values.precio) errors.precio = "El precio es requerido";
+
+            if (!values.tiempo) {
+                errors.tiempo = "El tiempo de elaboración es requerido";
+            } else if (isNaN(values.tiempo) || parseInt(values.tiempo) <= 0) {
+                errors.tiempo = "El tiempo debe ser un número entero mayor a 0 minutos";
+            }
+
+            if (!values.precio) {
+                errors.precio = "El precio es requerido";
+            } else if (isNaN(values.precio) || parseFloat(values.precio) <= 0) {
+                errors.precio = "El precio debe ser un número mayor a 0";
+            }
+
             if (values.fotos.length < 3) errors.fotos = "Debe agregar al menos 3 fotos";
-            
+
             return {
                 valid: Object.keys(errors).length === 0,
                 errors

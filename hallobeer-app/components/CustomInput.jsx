@@ -35,7 +35,7 @@ export const CustomInput = ({
       {(label || labelRight) && (
         <View className="flex-row justify-between items-center mb-1.5">
           {label && (
-            <Text className="text-bone-300 font-body font-bold text-xs uppercase tracking-wider">
+            <Text className="text-bone-300 font-body font-bold text-sm uppercase tracking-wider">
               {label}
             </Text>
           )}
@@ -71,7 +71,7 @@ export const CustomInput = ({
       </View>
 
       {error && (
-        <Text className="text-error text-xs font-body mt-1 ml-1">
+        <Text className="text-error text-sm font-body mt-1 ml-1">
           {error}
         </Text>
       )}

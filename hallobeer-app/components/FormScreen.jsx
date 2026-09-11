@@ -81,14 +81,16 @@ export function FormScreen({
 
                     {extraButtons}
 
-                    <CustomButton
-                        textContent={submitButtonText}
-                        onPress={handleSubmit}
-                        loading={loading}
-                        variant="primary"
-                        size="lg"
-                        containerClassName="mt-4 mb-8"
-                    />
+                    {Boolean(submitButtonText) && (
+                        <CustomButton
+                            textContent={submitButtonText}
+                            onPress={handleSubmit}
+                            loading={loading}
+                            variant="primary"
+                            size="lg"
+                            containerClassName="mt-4 mb-8"
+                        />
+                    )}
 
                     <ModalComponent />
                 </ScrollView>

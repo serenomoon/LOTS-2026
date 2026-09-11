@@ -11,7 +11,13 @@ import {
     FormScreen
 } from "@/components";
 import { useForm } from "@/hooks";
-import { parsearDNI } from "@/utils";
+import {
+    parsearDNI,
+    validarCuil,
+    validarDNI,
+    validarEmail,
+    validarPassword
+} from "@/utils";
 import { registerClient } from "@/services";
 import { FontAwesome6 } from '@expo/vector-icons';
 
@@ -36,6 +42,7 @@ export default function AltaClienteScreen() {
             cuil: "",
             email: "",
             password: "",
+            confirmPassword: "",
             rol: "cliente",
             fotoUri: ""
         },
@@ -43,10 +50,37 @@ export default function AltaClienteScreen() {
             const errors = {};
             if (!values.nombre) errors.nombre = "El nombre es requerido";
             if (!values.apellido) errors.apellido = "El apellido es requerido";
-            if (!values.dni) errors.dni = "El DNI es requerido";
-            if (!values.cuil) errors.cuil = "El CUIL es requerido";
-            if (!values.email) errors.email = "El correo electrónico es requerido";
-            if (!values.password) errors.password = "La contraseña es requerida";
+
+            if (!values.dni) {
+                errors.dni = "El DNI es requerido";
+            } else if (!validarDNI(values.dni)) {
+                errors.dni = "DNI inválido (debe contener 7 u 8 dígitos numéricos)";
+            }
+
+            if (!values.cuil) {
+                errors.cuil = "El CUIL es requerido";
+            } else if (!validarCuil(values.cuil, values.dni)) {
+                errors.cuil = "CUIL inválido (debe coincidir con el DNI y tener un dígito verificador válido)";
+            }
+
+            if (!values.email) {
+                errors.email = "El correo electrónico es requerido";
+            } else if (!validarEmail(values.email)) {
+                errors.email = "Correo electrónico inválido (ej: usuario@ejemplo.com)";
+            }
+
+            if (!values.password) {
+                errors.password = "La contraseña es requerida";
+            } else if (!validarPassword(values.password)) {
+                errors.password = "Contraseña débil (mínimo 8 caracteres, 1 mayúscula, 1 minúscula y 1 número)";
+            }
+
+            if (!values.confirmPassword) {
+                errors.confirmPassword = "Debe repetir la contraseña";
+            } else if (values.password !== values.confirmPassword) {
+                errors.confirmPassword = "Las contraseñas no coinciden";
+            }
+
             if (!values.fotoUri) errors.fotoUri = "La foto del cliente es requerida";
 
             return {
@@ -86,9 +120,6 @@ export default function AltaClienteScreen() {
             setFieldValue("nombre", parsed.nombres);
             setFieldValue("apellido", parsed.apellido);
             setFieldValue("dni", parsed.dni);
-
-            const cuilGenerado = `20${parsed.dni}9`;
-            setFieldValue("cuil", cuilGenerado);
 
             Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
         } else {
@@ -144,6 +175,7 @@ export default function AltaClienteScreen() {
                 value={values.dni}
                 onChangeText={(text) => handleChange("dni", text)}
                 keyboardType="numeric"
+                maxLength={8}
                 error={errors.dni}
             />
 
@@ -171,11 +203,21 @@ export default function AltaClienteScreen() {
             <CustomInput
                 label="Contraseña"
                 icon={<FontAwesome6 name="lock" size={18} color="#9A46CB" />}
-                placeholder="Mínimo 6 caracteres"
+                placeholder="Mínimo 8 caracteres (mayús., minús., núm.)"
                 value={values.password}
                 onChangeText={(text) => handleChange("password", text)}
                 secureTextEntry={true}
                 error={errors.password}
+            />
+
+            <CustomInput
+                label="Repetir Contraseña"
+                icon={<FontAwesome6 name="lock" size={18} color="#9A46CB" />}
+                placeholder="Confirme su contraseña"
+                value={values.confirmPassword}
+                onChangeText={(text) => handleChange("confirmPassword", text)}
+                secureTextEntry={true}
+                error={errors.confirmPassword}
             />
 
             <CustomButton
