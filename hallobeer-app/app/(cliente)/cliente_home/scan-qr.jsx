@@ -1,14 +1,17 @@
-import { View, Text, TouchableOpacity, Alert } from 'react-native';
+import { View, Text, TouchableOpacity } from 'react-native';
 import { useState } from 'react';
 import { useRouter } from 'expo-router';
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import { TextApp } from '@/components/text';
 import { FontAwesome6 } from '@expo/vector-icons';
 import { useAuth } from '@/hooks/useAuth';
+import { agregarClienteAListaEspera, enviarNotificacion } from '@/services';
+import { useModal } from '@/components';
 
 export default function ScanQRScreen() {
     const router = useRouter();
     const { user } = useAuth();
+    const { showAlert, showSuccess, ModalComponent } = useModal();
     const [permission, requestPermission] = useCameraPermissions();
     const [scanned, setScanned] = useState(false);
 
@@ -36,7 +39,7 @@ export default function ScanQRScreen() {
         );
     }
 
-    const handleBarCodeScanned = ({ data }) => {
+    const handleBarCodeScanned = async ({ data }) => {
         if (scanned) return;
         setScanned(true);
 
@@ -44,6 +47,26 @@ export default function ScanQRScreen() {
             // Intentar parsear el JSON del QR
             const qrData = JSON.parse(data);
             console.log('📱 QR escaneado:', qrData);
+
+            if (qrData.tipo === 'entrada') {
+                const res = await agregarClienteAListaEspera(user.id, 1); // Asumimos 1 comensal por defecto para anónimos
+                if (res.ok) {
+                    await enviarNotificacion({
+                        destinatarios: ["metre"],
+                        titulo: "📋 Nuevo cliente en espera",
+                        mensaje: `${user.nombre || 'Un cliente'} se ha anotado en la lista de espera.`
+                    });
+                    showSuccess(
+                        '¡Lista de Espera!', 
+                        'Te has anotado en la lista de espera. El metre te asignará una mesa pronto.',
+                        { acceptText: 'OK', onAccept: () => router.back() }
+                    );
+                } else {
+                    showAlert('Aviso', res.error || 'No se pudo anotar en la lista de espera.');
+                    setScanned(false);
+                }
+                return;
+            }
 
             // Verificar que tenga los datos necesarios
             if (qrData.mesaId && qrData.clienteId) {
@@ -57,7 +80,7 @@ export default function ScanQRScreen() {
                     }
                 });
             } else {
-                Alert.alert('Error', 'QR inválido. Por favor escanea el QR de la mesa.');
+                showAlert('Error', 'QR inválido. Por favor escanea el QR de la mesa o de entrada.');
                 setScanned(false);
             }
         } catch (error) {
@@ -76,7 +99,7 @@ export default function ScanQRScreen() {
                     }
                 });
             } else {
-                Alert.alert('Error', 'QR inválido. Por favor escanea el QR de la mesa.');
+                showAlert('Error', 'QR inválido. Por favor escanea el QR de la mesa.');
                 setScanned(false);
             }
         }
@@ -121,6 +144,8 @@ export default function ScanQRScreen() {
                     <Text className="text-white font-bold">Escanear de nuevo</Text>
                 </TouchableOpacity>
             )}
+            
+            <ModalComponent />
         </View>
     );
 }

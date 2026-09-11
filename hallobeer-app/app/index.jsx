@@ -26,6 +26,7 @@ export default function Index() {
       return <Redirect href="/(bartender)" />;
 
     case 'cliente':
+    case 'cliente_anonimo':
       return <Redirect href="/(cliente)" />;
 
     default:

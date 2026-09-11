@@ -152,6 +152,9 @@ export function AuthProvider({ children }) {
           apellido = 'Principal';
         }
 
+        // Generar un DNI temporal único para evitar conflictos con la base de datos
+        const tempDni = Date.now().toString().slice(-8);
+
         // Crear el perfil con estado 'aprobado'
         const { data: nuevoPerfil, error: createError } = await supabase
           .from('perfiles')
@@ -159,7 +162,7 @@ export function AuthProvider({ children }) {
             id: supabaseUser.id,
             nombre: nombre,
             apellido: apellido,
-            dni: '00000000',
+            dni: tempDni,
             foto_url: '',
             rol: rol,
             estado: 'aprobado'  // 👈 Usar 'aprobado' en lugar de 'activo'
@@ -306,6 +309,7 @@ export function AuthProvider({ children }) {
       hasPermission,
       getUserRoleLabel,
       isAuthenticated,
+      refreshSession: checkSession,
     }}>
       {children}
     </AuthContext.Provider>
