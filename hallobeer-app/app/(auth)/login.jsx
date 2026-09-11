@@ -181,8 +181,8 @@ export default function LoginScreen() {
         keyboardShouldPersistTaps="handled"
       >
         {/* LOGO SUPERIOR Y TÍTULOS */}
-        <View className="items-center mb-6">
-          <View className="w-16 h-16 rounded-2xl bg-primary-800 border border-primary-400/60 items-center justify-center mb-3 shadow-lg">
+        <View className="items-center mb-2">
+          <View className="w-16 h-16 rounded-2xl bg-primary-800 border border-primary-400/60 items-center justify-center mb-1 shadow-lg">
             <Image
               source={require('../../assets/images/logo.png')}
               className="w-11 h-11"
@@ -196,13 +196,13 @@ export default function LoginScreen() {
             HALLOBEER
           </TextApp>
 
-          <TextApp className="text-xs font-bold text-bone-300 uppercase tracking-widest text-center">
+          <TextApp className="text-xs font-extrabold text-bone-300 uppercase tracking-widest text-center">
             RESTOBAR • EXPERIENCIA CERVECERA
           </TextApp>
         </View>
 
         {/* TARJETA DEL FORMULARIO */}
-        <View className="bg-primary-700/90 border border-primary-400/50 rounded-3xl p-5 mb-6 shadow-2xl">
+        <View className="bg-primary-700/90 border border-primary-400/50 rounded-3xl p-5 mb-2 shadow-2xl">
           <CustomInput
             label="Correo electrónico"
             icon={<FontAwesome6 name="envelope" size={18} color="#8FD943" />}
@@ -217,7 +217,7 @@ export default function LoginScreen() {
             label="Contraseña"
             labelRight={
               <TouchableOpacity onPress={() => showAlert('Recuperación de Clave', 'Contacta al supervisor para restablecer tu contraseña.')}>
-                <TextApp className="text-sm font-bold text-accent-400">¿Olvidaste tu clave?</TextApp>
+                <TextApp className="text-base font-bold text-accent-400">¿Olvidaste tu clave?</TextApp>
               </TouchableOpacity>
             }
             icon={<FontAwesome6 name="lock" size={18} color="#8FD943" />}
@@ -228,26 +228,17 @@ export default function LoginScreen() {
           />
 
           <CustomButton
-            textContent="Ingresar como anónimo"
-            variant="outline"
-            size="sm"
-            containerClassName="mt-4 mb-2 border-secondary-400"
-            textClassName="text-secondary-400"
-            onPress={() => router.push('/(auth)/anonimo')}
-            disabled={loading}
-          />
-
-          <CustomButton
-            textContent="Ingresar →"
+            textContent="Ingresar"
+            textClassName="font-black uppercase tracking-wider text-[18px]"
             variant="primary"
             size="lg"
-            containerClassName="mt-2"
+            containerClassName="mt-1"
             onPress={handleLogin}
             disabled={loading}
             loading={loading}
           />
 
-          <View className="flex-row items-center justify-center mt-6">
+          <View className="flex-row items-center mt-4 justify-between">
             <TextApp className="text-base text-bone-300 font-body mr-2">
               ¿No tienes cuenta?
             </TextApp>
@@ -263,13 +254,13 @@ export default function LoginScreen() {
         {/* SECCIÓN DE INGRESO RÁPIDO */}
         <View className="flex-row items-center my-3 px-2">
           <View className="flex-1 h-[1px] bg-primary-400/30" />
-          <TextApp className="mx-3 text-sm font-bold text-accent-500 uppercase tracking-wider text-center">
+          <TextApp className="mx-3 text-base font-bold text-accent-500 uppercase tracking-wider text-center">
             INGRESO RÁPIDO POR PERFIL
           </TextApp>
           <View className="flex-1 h-[1px] bg-primary-400/30" />
         </View>
 
-        <View className="flex-row flex-wrap justify-between gap-y-2.5 mb-6">
+        <View className="flex-row flex-wrap justify-between gap-y-2 mb-2">
           {PERFILES_RAPIDOS.map((perfil, index) => {
             const isCliente = perfil.nombre === 'Cliente';
             return (
@@ -289,7 +280,7 @@ export default function LoginScreen() {
         </View>
 
         {/* FOOTER */}
-        <TextApp className="text-xs text-bone-300/70 text-center font-body font-medium mt-2">
+        <TextApp className="text-sm text-bone-300/70 text-center font-body font-medium mt-2">
           HalloBeer Mobile App • v2.4.0
         </TextApp>
       </ScrollView>

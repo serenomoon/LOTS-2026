@@ -1,7 +1,8 @@
-import { View, Text, TouchableOpacity } from 'react-native';
+import { View, Text, Image, TouchableOpacity } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
-import { useAuth } from '@/hooks';
+import { useAuth } from '../hooks/useAuth';
+import { TextApp } from './text';
 
 const tailwindConfig = require('../tailwind.config');
 const { colors } = tailwindConfig.theme.extend;
@@ -43,32 +44,33 @@ export function HeaderBar({ subtitle, onNotificationPress }) {
     <View style={{ paddingTop: dynamicPaddingTop }} className="flex-row items-center justify-between mb-4">
       {/* SECCIÓN IZQUIERDA: LOGO + TITULOS */}
       <View className="flex-row items-center flex-1 mr-3">
-        <View className="w-11 h-11 rounded-full bg-primary-800 border border-primary-400/60 justify-center items-center mr-2.5 shadow-sm">
-          <Text className="text-xl">🍺</Text>
+        <View className="w-11 h-11 rounded-full bg-primary-800 border border-primary-400/60 justify-center items-center mr-2.5 shadow-sm p-1.5 overflow-hidden">
+          <Image
+            source={require('../assets/images/logo.png')}
+            className="w-full h-full"
+            resizeMode="contain"
+          />
         </View>
         <View className="flex-1">
           <View className="flex-row items-center gap-x-2 flex-wrap mb-0.5">
-            <Text className="text-xl font-extrabold text-accent-500 font-display tracking-widest">HALLOBEER</Text>
-            <View className="bg-primary-800 px-2 py-0.5 rounded-md border border-primary-500/40">
-              <Text className="text-xs text-primary-300 font-bold tracking-wider">RESTOBAR</Text>
+            <TextApp className="text-2xl text-accent-500 tracking-widest" fontFamily="Creepster_400Regular">HALLOBEER</TextApp>
+            <View className="bg-primary-800 px-2 py-0.5 rounded-md border border-primary-500/40 flex-row items-center shadow-sm">
+              <Text className="text-xs mr-1">{emoji}</Text>
+              <TextApp className="text-[12px] text-accent-400 font-bold tracking-wider uppercase">{roleLabel}</TextApp>
             </View>
           </View>
-          <Text className="text-sm font-bold text-bone-300 tracking-wider" numberOfLines={1}>
+          <TextApp className="text-[14px] font-bold text-bone-300 tracking-wider" numberOfLines={1}>
             {displaySubtitle}
-          </Text>
+          </TextApp>
         </View>
       </View>
 
-      {/* SECCIÓN DERECHA: BADGE DE ROL + NOTIFICACIONES */}
-      <View className="flex-row items-center gap-x-2">
-        <View className="bg-primary-800 px-3 py-1.5 rounded-full border border-primary-400/40 flex-row items-center shadow-sm">
-          <Text className="text-sm mr-1">{emoji}</Text>
-          <Text className="text-sm font-bold text-bone-100">{roleLabel}</Text>
-        </View>
+      {/* SECCIÓN DERECHA: NOTIFICACIONES */}
+      <View className="flex-row items-center">
         <TouchableOpacity
           onPress={onNotificationPress}
           activeOpacity={0.7}
-          className="w-10 h-10 rounded-full bg-primary-800 border border-primary-500/40 justify-center items-center shadow-sm"
+          className="w-[40px] h-[40px] rounded-full bg-primary-800 border border-primary-500/40 justify-center items-center shadow-sm"
         >
           <Ionicons name="notifications-outline" size={22} color={colors.accent[500]} />
         </TouchableOpacity>

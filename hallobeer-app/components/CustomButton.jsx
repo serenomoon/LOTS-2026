@@ -1,8 +1,7 @@
-import { TouchableOpacity, Text } from "react-native";
+import { TouchableOpacity, Text, View } from "react-native";
 import { TextApp } from "./text";
 import { SpinnerLogoApp } from "./spinner";
 import * as Haptics from "expo-haptics";
-
 
 const VARIANTS = {
     primary: "bg-accent-500",                         // Verde lima neón (Acción principal / CTA)
@@ -18,7 +17,6 @@ const SIZES = {
     md: "py-3.5 px-5",
     lg: "py-4 px-6",
 };
-
 
 const TEXT_VARIANTS = {
     primary: "text-primary-900",
@@ -62,7 +60,6 @@ export const CustomButton = ({
 
     const finalContainerClass = `rounded-xl items-center justify-center flex-row ${variantClass} ${sizeClass} ${disabledClass} ${containerClassName}`;
 
-
     return (
         <TouchableOpacity
             className={finalContainerClass}
@@ -75,11 +72,17 @@ export const CustomButton = ({
                 <SpinnerLogoApp size={24} />
             ) : (
                 <>
-                    {icon && <Text className="mr-2 text-lg">{icon}</Text>}
+                    {icon && (
+                        typeof icon === 'string' ? (
+                            <Text className="mr-2 text-lg items-center justify-center">{icon}</Text>
+                        ) : (
+                            <View className="mr-2 items-center justify-center">{icon}</View>
+                        )
+                    )}
                     {children ? (
                         children
                     ) : (
-                        <TextApp className={`text-base ${textVariantClass} ${textClassName}`}>
+                        <TextApp className={`text-base text-center ${textVariantClass} ${textClassName}`} numberOfLines={1}>
                             {textContent}
                         </TextApp>
                     )}

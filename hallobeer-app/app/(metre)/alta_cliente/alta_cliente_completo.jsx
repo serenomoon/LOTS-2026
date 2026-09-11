@@ -124,6 +124,7 @@ export default function AltaClienteCompletoScreen() {
             <ScrollView className="flex-1 px-4" showsVerticalScrollIndicator={false}>
                 <FormScreen
                     title="Alta de Cliente"
+                    titleClassName="uppercase"
                     subtitle="Registro completo con todos los datos"
                     submitButtonText="Registrar cliente"
                     loading={loading}
@@ -208,7 +209,7 @@ export default function AltaClienteCompletoScreen() {
 
                     <CustomButton
                         onPress={() => setShowCameraModal(true)}
-                        icon={<FontAwesome6 name="camera" size={18} color="#1FA372" />}
+                        icon={<FontAwesome6 name="camera" size={18} color="#F9F6EE" />}
                         textContent={values.fotoUri ? "Cambiar Foto" : "Tomar Foto de Perfil"}
                         variant="secondary"
                         size="md"

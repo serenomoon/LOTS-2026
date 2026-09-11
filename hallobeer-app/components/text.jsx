@@ -44,7 +44,11 @@ export const TextApp = ({
   return (
     <Text 
       className={className} 
-      style={[{ fontFamily: finalFont }, style]} 
+      style={[
+        { fontFamily: finalFont },
+        style,
+        { fontWeight: 'normal' }
+      ]} 
       {...rest}
     >
       {children}
