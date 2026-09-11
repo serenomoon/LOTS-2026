@@ -205,7 +205,7 @@ export default function ClienteHomeScreen() {
   const estadosPedidoVisibles = ['pendiente', 'confirmado', 'en_preparacion', 'listo', 'entregado', 'cancelado'];
   const mostrarCardPedido = pedidoActual && estadosPedidoVisibles.includes(pedidoActual.estado);
   const mostrarBotonesConfirmacion = pedidoActual?.estado === 'entregado' && !respuestaClienteRegistrada;
-  const pedidoFinalizado = respuestaClienteRegistrada || ['confirmado', 'cancelado'].includes(pedidoActual?.estado);
+  const pedidoFinalizado = respuestaClienteRegistrada;
   const tituloPedido = pedidoFinalizado ? 'Pedido finalizado' : 'Pedido en curso';
 
   const handleScanQr = async (data) => {

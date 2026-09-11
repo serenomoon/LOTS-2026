@@ -32,6 +32,13 @@ export default function ClienteHomeLayout() {
             headerShown: false,
           }}
         />
+
+        <Stack.Screen
+          name="notificaciones/index"
+          options={{
+            headerShown: false,
+          }}
+        />
       </Stack>
     </CartProvider>
   );

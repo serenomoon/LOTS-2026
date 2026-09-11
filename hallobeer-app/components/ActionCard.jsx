@@ -95,6 +95,7 @@
 //   );
 // }
 // components/ActionCard.tsx
+
 import React, { useState } from 'react';
 import { View, Text, Image, TouchableOpacity } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -174,52 +175,53 @@ export function ActionCard({
         />
 
         <View className="flex-1 mr-2">
-          <Text className="font-bold text-bone-100 text-base" numberOfLines={1}>
+          <Text className="font-bold text-bone-100 text-xl" numberOfLines={1}>
             {title}
           </Text>
 
-          {(subtitle || timeAgo) && (
-            <View className="flex-row items-center gap-x-2 mt-0.5">
-              {subtitle && (
-                <Text className="text-xs text-bone-200 font-semibold">
-                  {subtitle}
-                </Text>
-              )}
-              {timeAgo && (
-                <View className="bg-primary-900 px-1.5 py-0.5 rounded-md border border-primary-400/40">
-                  <Text className="text-[10px] text-accent-400 font-bold">{timeAgo}</Text>
-                </View>
-              )}
-            </View>
+          {subtitle && (
+            <Text className="text-[13px] text-bone-200 font-semibold mt-0.5">
+              {subtitle}
+            </Text>
           )}
 
           {detailText && (
-            <Text className="text-xs text-bone-200 font-medium mt-0.5" numberOfLines={1}>
+            <Text className="text-[12px] text-bone-200 font-medium mt-0.5" numberOfLines={1}>
               {detailText}
             </Text>
           )}
         </View>
 
-        <View className="flex-row gap-x-2.5 items-center">
-          {renderActionButton({
-            onPress: onAccept,
-            variant: acceptVariant,
-            text: acceptText,
-            icon: acceptIcon,
-            isDanger: false,
-            small: Boolean(acceptText),
-          })}
-          {renderActionButton({
-            onPress: onReject,
-            variant: rejectVariant,
-            text: rejectText,
-            icon: rejectIcon,
-            isDanger: true,
-            small: Boolean(rejectText),
-          })}
+        {/* Sección de Botones + Horario */}
+        <View className="items-end justify-center">
+          {timeAgo && (
+            <View className="bg-primary-900 px-2 py-0.5 rounded-md border border-primary-400/40 mb-1.5 self-end">
+              <Text className="text-[11px] text-accent-400 font-bold uppercase">{timeAgo}</Text>
+            </View>
+          )}
+
+          <View className="flex-row gap-x-2.5 items-center">
+            {renderActionButton({
+              onPress: onAccept,
+              variant: acceptVariant,
+              text: acceptText,
+              icon: acceptIcon,
+              isDanger: false,
+              small: Boolean(acceptText),
+            })}
+            {renderActionButton({
+              onPress: onReject,
+              variant: rejectVariant,
+              text: rejectText,
+              icon: rejectIcon,
+              isDanger: true,
+              small: Boolean(rejectText),
+            })}
+          </View>
         </View>
       </View>
 
+      {/* Sección Inferior de Detalle / Estado */}
       {(statusBadgeText || hasDetails || onDetailPress) && (
         <View className="border-t border-primary-500/30 pt-2.5 mt-3">
           <View className="flex-row items-center justify-between">

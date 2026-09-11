@@ -1,12 +1,13 @@
 import { Tabs } from 'expo-router';
 import { FontAwesome6 } from '@expo/vector-icons';
 import { ProtectedRoute } from '@/components';
-import { getTabScreenOptions, DEFAULT_TAB_ICON_SIZE } from '@/constants/tabConfig';
+import { useTabScreenOptions, DEFAULT_TAB_ICON_SIZE } from '@/constants/tabConfig';
 
 export default function AdminLayout() {
+  const tabOptions = useTabScreenOptions();
   return (
     <ProtectedRoute allowedRoles={['admin', 'supervisor']}>
-      <Tabs screenOptions={getTabScreenOptions()}>
+      <Tabs screenOptions={tabOptions}>
         <Tabs.Screen
           name="aprobaciones/index"
           options={{
@@ -74,6 +75,13 @@ export default function AdminLayout() {
                 color={color}
               />
             ),
+          }}
+        />
+
+        <Tabs.Screen
+          name="notificaciones/index"
+          options={{
+            href: null,
           }}
         />
       </Tabs>

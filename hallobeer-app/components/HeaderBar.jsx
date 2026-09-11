@@ -1,7 +1,11 @@
-import { View, Text, TouchableOpacity } from 'react-native';
+// components/HeaderBar.jsx
+import { View, Text, Image, TouchableOpacity } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
-import { useAuth } from '@/hooks';
+import { useRouter } from 'expo-router'; // ✅ Agregar
+import { useAuth } from '../hooks/useAuth';
+import { useNotificaciones } from '@/hooks'; // ✅ Para el badge
+import { TextApp } from './text';
 
 const tailwindConfig = require('../tailwind.config');
 const { colors } = tailwindConfig.theme.extend;
@@ -28,9 +32,23 @@ const DEFAULT_SUBTITLES = {
   cliente: 'EXPERIENCIA RESTOBAR',
 };
 
+// ✅ Mapeo de rol → ruta de notificaciones
+const RUTAS_NOTIFICACIONES = {
+  admin: '/(admin)/notificaciones',
+  dueño: '/(admin)/notificaciones',
+  supervisor: '/(admin)/notificaciones',
+  cocinero: '/(cocina)/notificaciones',
+  mozo: '/(mozo)/notificaciones',
+  bartender: '/(bartender)/notificaciones',
+  metre: '/(metre)/notificaciones',
+  cliente: '/(cliente)/cliente_home/notificaciones',
+};
+
 export function HeaderBar({ subtitle, onNotificationPress }) {
   const insets = useSafeAreaInsets();
+  const router = useRouter(); // ✅ Hook de navegación
   const { user, getUserRoleLabel } = useAuth();
+  const { noLeidas } = useNotificaciones(); // ✅ Badge de no leídas
 
   const userRole = user?.rol || 'cliente';
   const roleLabel = getUserRoleLabel() || 'Usuario';
@@ -39,38 +57,61 @@ export function HeaderBar({ subtitle, onNotificationPress }) {
 
   const dynamicPaddingTop = Math.max(insets.top, 12);
 
+  // ✅ Manejar click en notificaciones
+  const handleNotificationPress = () => {
+    // Si viene una función personalizada, la usa
+    if (onNotificationPress) {
+      onNotificationPress();
+      return;
+    }
+
+    // Si no, navega a la ruta correspondiente al rol
+    const ruta = RUTAS_NOTIFICACIONES[userRole] || '/(cliente)/cliente_home/notificaciones';
+    router.push(ruta);
+  };
+
   return (
     <View style={{ paddingTop: dynamicPaddingTop }} className="flex-row items-center justify-between mb-4">
       {/* SECCIÓN IZQUIERDA: LOGO + TITULOS */}
       <View className="flex-row items-center flex-1 mr-3">
-        <View className="w-11 h-11 rounded-full bg-primary-800 border border-primary-400/60 justify-center items-center mr-2.5 shadow-sm">
-          <Text className="text-xl">🍺</Text>
+        <View className="w-11 h-11 rounded-full bg-primary-800 border border-primary-400/60 justify-center items-center mr-2.5 shadow-sm p-1.5 overflow-hidden">
+          <Image
+            source={require('../assets/images/logo.png')}
+            className="w-full h-full"
+            resizeMode="contain"
+          />
         </View>
         <View className="flex-1">
           <View className="flex-row items-center gap-x-2 flex-wrap mb-0.5">
-            <Text className="text-xl font-extrabold text-accent-500 font-display tracking-widest">HALLOBEER</Text>
-            <View className="bg-primary-800 px-2 py-0.5 rounded-md border border-primary-500/40">
-              <Text className="text-xs text-primary-300 font-bold tracking-wider">RESTOBAR</Text>
+            <TextApp className="text-2xl text-accent-500 tracking-widest" fontFamily="Creepster_400Regular">HALLOBEER</TextApp>
+            <View className="bg-primary-800 px-2 py-0.5 rounded-md border border-primary-500/40 flex-row items-center shadow-sm">
+              <Text className="text-xs mr-1">{emoji}</Text>
+              <TextApp className="text-[12px] text-accent-400 font-bold tracking-wider uppercase">{roleLabel}</TextApp>
             </View>
           </View>
-          <Text className="text-sm font-bold text-bone-300 tracking-wider" numberOfLines={1}>
+          <TextApp className="text-[14px] font-bold text-bone-300 tracking-wider" numberOfLines={1}>
             {displaySubtitle}
-          </Text>
+          </TextApp>
         </View>
       </View>
 
-      {/* SECCIÓN DERECHA: BADGE DE ROL + NOTIFICACIONES */}
-      <View className="flex-row items-center gap-x-2">
-        <View className="bg-primary-800 px-3 py-1.5 rounded-full border border-primary-400/40 flex-row items-center shadow-sm">
-          <Text className="text-sm mr-1">{emoji}</Text>
-          <Text className="text-sm font-bold text-bone-100">{roleLabel}</Text>
-        </View>
+      {/* SECCIÓN DERECHA: NOTIFICACIONES */}
+      <View className="flex-row items-center">
         <TouchableOpacity
-          onPress={onNotificationPress}
+          onPress={handleNotificationPress}
           activeOpacity={0.7}
-          className="w-10 h-10 rounded-full bg-primary-800 border border-primary-500/40 justify-center items-center shadow-sm"
+          className="w-[40px] h-[40px] rounded-full bg-primary-800 border border-primary-500/40 justify-center items-center shadow-sm relative"
         >
           <Ionicons name="notifications-outline" size={22} color={colors.accent[500]} />
+          
+          {/* ✅ Badge de no leídas */}
+          {noLeidas > 0 && (
+            <View className="absolute -top-1 -right-1 bg-halloween rounded-full min-w-[18px] h-[18px] items-center justify-center px-1 border-2 border-primary-800">
+              <Text className="text-bone-100 text-[10px] font-bold">
+                {noLeidas > 99 ? '99+' : noLeidas}
+              </Text>
+            </View>
+          )}
         </TouchableOpacity>
       </View>
     </View>

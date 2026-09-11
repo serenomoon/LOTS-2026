@@ -7,7 +7,7 @@ export function SearchBar({
   placeholder = 'Buscar...',
   onClear,
   containerClassName = 'bg-primary-800/80 border border-primary-500/40 rounded-xl px-3.5 py-2.5 flex-row items-center mb-4 shadow-sm',
-  inputClassName = 'flex-1 text-base text-bone-100 font-body p-0',
+  inputClassName = 'flex-1 text-lg text-bone-100 font-body p-0',
   placeholderTextColor = '#9ca3af',
   iconColor = '#9ca3af',
   iconSize = 20,

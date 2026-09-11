@@ -23,7 +23,7 @@ Para poder ejecutar y depurar la aplicación en un celular físico, es necesario
 
 ### Iniciar la aplicación
 
-Para ejecutar la aplicación en Android:
+Para ejecutar la aplicación en Android en modo desarrollo (Debug):
 
 ```bash
 npx expo run:android --device
@@ -31,9 +31,45 @@ npx expo run:android --device
 
 Este comando muestra los dispositivos Android disponibles y permite elegir dónde ejecutar la aplicación.
 
-### Verificar dispositivos conectados
+#### Ejecutar en modo producción (Release)
 
-Para verificar los dispositivos conectados mediante **ADB**:
+Para compilar y ejecutar la versión optimizada de producción (Release) en un dispositivo físico:
+
+```bash
+npx expo run:android --device --variant release
+```
+
+o bien en el dispositivo predeterminado/conectado:
+
+```bash
+npx expo run:android --variant release
+```
+
+> **Nota:** La variante Release genera una build optimizada sin la sobrecarga del servidor de desarrollo de Metro, lo que ayuda a probar el rendimiento real en el teléfono y evita reinicios o desconexiones propias del modo Debug.
+
+---
+
+### Compilación independiente de APK e instalación por ADB
+
+Si querés generar el paquete binario (APK) una sola vez y luego distribuirlo a uno o varios celulares sin depender de recompilar cada vez:
+
+#### 1. Compilar el APK en Release (sin requerir celular conectado)
+
+Desde la carpeta `hallobeer-app/android`, ejecutá:
+
+```bash
+cd android
+./gradlew assembleRelease
+```
+
+*(Si querés la versión de prueba/desarrollo usá `./gradlew assembleDebug`).*
+
+El archivo APK generado quedará en:
+`hallobeer-app/android/app/build/outputs/apk/release/app-release.apk`
+
+#### 2. Verificar los dispositivos conectados
+
+Conectá los teléfonos por USB con la depuración activada y ejecutá:
 
 ```bash
 adb devices
@@ -43,19 +79,23 @@ adb devices
 
 ```text
 List of devices attached
-emulator-5554    device
-T610P            device
+dispositivo_01    device
+dispositivo_02    device
 ```
 
-Puedes tener un emulador y un celular físicamente conectados al mismo tiempo. Al ejecutar:
+#### 3. Instalar el APK en cada dispositivo
+
+Para instalar el APK compilado en cualquier celular conectado usando su identificador:
 
 ```bash
-npx expo run:android --device
+adb -s <ID_DISPOSITIVO> install -r android/app/build/outputs/apk/release/app-release.apk
 ```
 
-podrás seleccionar entre el emulador y el celular. Para ejecutar la aplicación en el otro dispositivo, simplemente vuelve a ejecutar el comando y elige el dispositivo correspondiente.
+> **Tip:** La opción `-r` reinstala la aplicación manteniendo los datos si ya estaba instalada en el dispositivo.
 
-> **Nota:** La aplicación se ejecuta como aplicación nativa (`com.hallobeerapp`), no desde Expo Go.
+---
+
+> **Importante:** La aplicación se ejecuta como aplicación nativa (`com.hallobeerapp`), no desde Expo Go.
 
 ---
 

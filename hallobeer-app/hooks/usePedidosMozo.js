@@ -71,7 +71,7 @@ export function usePedidosMozo() {
             item.estado === 'pendiente'
               ? '🟡 Pendiente de confirmación'
               : item.estado === 'confirmado'
-              ? '✅ Confirmado'
+              ? '✅ Confirmado por cliente'
               : item.estado === 'listo'
               ? '🟢 Listo para servir en mesa'
               : item.estado === 'entregado'
