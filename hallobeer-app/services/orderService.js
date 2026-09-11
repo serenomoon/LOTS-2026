@@ -91,6 +91,91 @@ export const confirmarPedido = async ({ pedidoId, mesaNumero }) => {
     return { success: true };
 };
 
+export const rechazarPedido = async ({ pedidoId, clienteId, mesaNumero }) => {
+    const { error } = await supabase
+        .from('pedidos')
+        .update({ estado: 'cancelado' })
+        .eq('id', pedidoId);
+
+    if (error) {
+        console.error('Error al rechazar pedido en Supabase:', error.message);
+        return { success: false, error: error.message };
+    }
+
+    if (clienteId) {
+        await sendPushNotificationAsync({
+            targetUserIds: [clienteId],
+            title: '⚠️ Pedido Rechazado',
+            body: `Tu pedido de la Mesa #${mesaNumero || '?'} fue rechazado por el mozo. Por favor, modifícalo y volvé a enviarlo.`,
+            data: { pedidoId, mesaNumero }
+        });
+    }
+
+    return { success: true };
+};
+
+export const reenviarPedidoModificado = async ({ 
+    pedidoId, 
+    mesaNumero, 
+    cartItems, 
+    total, 
+    tiempoEstimado 
+}) => {
+    try {
+        if (!Array.isArray(cartItems) || cartItems.length === 0) {
+            throw new Error("Tu carrito está vacío. Agrega productos antes de confirmar.");
+        }
+
+        // 1. Borrar los items anteriores
+        const { error: deleteError } = await supabase
+            .from('pedido_items')
+            .delete()
+            .eq('pedido_id', pedidoId);
+            
+        if (deleteError) throw deleteError;
+
+        // 2. Insertar los nuevos items
+        const itemsToInsert = cartItems.map(item => ({
+            pedido_id: pedidoId,
+            producto_id: item.id,
+            cantidad: item.cantidad,
+            estado: 'pendiente'
+        }));
+
+        const { error: itemsError } = await supabase
+            .from('pedido_items')
+            .insert(itemsToInsert);
+
+        if (itemsError) throw itemsError;
+
+        // 3. Actualizar estado del pedido a pendiente y el nuevo total
+        const { error: pedidoError } = await supabase
+            .from('pedidos')
+            .update({
+                estado: 'pendiente',
+                total: total,
+                tiempo_estimado_total: tiempoEstimado,
+                updated_at: new Date().toISOString()
+            })
+            .eq('id', pedidoId);
+
+        if (pedidoError) throw pedidoError;
+
+        // 4. Notificar a los mozos que el pedido fue corregido
+        await sendPushNotificationAsync({
+            targetRole: 'mozo',
+            title: '📝 Pedido Corregido',
+            body: `La Mesa #${mesaNumero || '?'} reenvió su pedido modificado.`,
+            data: { pedidoId, mesaNumero }
+        });
+
+        return { success: true };
+    } catch (error) {
+        console.error('Error al reenviar pedido modificado:', error.message);
+        return { success: false, error: error.message };
+    }
+};
+
 export const marcarPedidoListo = async ({ pedidoId, mozoId, mesaNumero }) => {
     const { error } = await supabase
         .from('pedidos')

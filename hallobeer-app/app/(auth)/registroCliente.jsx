@@ -44,6 +44,17 @@ const registerPushToken = async (userId) => {
     }
 };
 
+const translateSupabaseError = (errorMsg) => {
+    if (!errorMsg) return "Error desconocido";
+    const msg = errorMsg.toLowerCase();
+    if (msg.includes("user already registered")) return "El correo electrónico ya está registrado.";
+    if (msg.includes("duplicate key") && msg.includes("dni")) return "El DNI ingresado ya está registrado.";
+    if (msg.includes("duplicate key") && msg.includes("cuil")) return "El CUIL ingresado ya está registrado.";
+    if (msg.includes("duplicate key")) return "Uno de los datos ingresados (DNI, CUIL o Correo) ya existe.";
+    if (msg.includes("password should be at least")) return "La contraseña debe tener al menos 6 caracteres.";
+    return errorMsg;
+};
+
 export default function AltaClienteScreen() {
     const router = useRouter();
     const { refreshSession } = useAuth();
@@ -134,7 +145,8 @@ export default function AltaClienteScreen() {
                 });
 
                 if (!res.ok) {
-                    throw new Error(res.error || "Error al ingresar como anónimo");
+                    showAlert("Error de Registro", translateSupabaseError(res.error) || "Error al ingresar como anónimo");
+                    return;
                 }
 
                 if (res.data?.id) {
@@ -161,7 +173,8 @@ export default function AltaClienteScreen() {
                 });
 
                 if (!res.ok) {
-                    throw new Error(res.error || "Error al registrar cliente");
+                    showAlert("Error de Registro", translateSupabaseError(res.error) || "Error al registrar cliente");
+                    return;
                 }
 
                 showSuccess("¡Éxito!", "Cliente registrado correctamente.", {

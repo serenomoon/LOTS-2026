@@ -192,5 +192,31 @@ export const sendPushNotificationAsync = async ({ targetUserIds = [], targetRole
         console.warn('No se pudo enviar la notificación push:', error?.message || error);
         return false;
     }
+
+    const messages = pushTokens.map(token => ({
+        to: token,
+        sound: 'default',
+        title: title,
+        body: body,
+        data: data,
+    }));
+
+    try {
+        const response = await fetch('https://exp.host/--/api/v2/push/send', {
+            method: 'POST',
+            headers: {
+                Accept: 'application/json',
+                'Accept-encoding': 'gzip, deflate',
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify(messages),
+        });
+
+        return response.ok;
+    } catch (e) {
+        console.error('Error al enviar notificaciones push:', e.message);
+        return false;
+    }
+
 }
 
