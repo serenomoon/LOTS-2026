@@ -1,4 +1,5 @@
 import { TouchableOpacity, Text } from "react-native";
+import { TextApp } from "./text";
 import { SpinnerLogoApp } from "./spinner";
 import * as Haptics from "expo-haptics";
 
@@ -12,6 +13,7 @@ const VARIANTS = {
 };
 
 const SIZES = {
+    none: "py-0 px-0",
     sm: "py-2 px-3",
     md: "py-3.5 px-5",
     lg: "py-4 px-6",
@@ -19,11 +21,11 @@ const SIZES = {
 
 
 const TEXT_VARIANTS = {
-    primary: "text-primary-900 font-extrabold",       // Texto oscuro para máximo contraste sobre neón
-    secondary: "text-bone-100 font-bold",
-    purple: "text-bone-100 font-bold",
-    danger: "text-white font-bold",
-    outline: "text-bone-200 font-bold",
+    primary: "text-primary-900",
+    secondary: "text-bone-100",
+    purple: "text-bone-100",
+    danger: "text-white",
+    outline: "text-bone-200",
 };
 
 export const CustomButton = ({
@@ -37,7 +39,7 @@ export const CustomButton = ({
     haptic = true,
     icon,
     containerClassName = '',
-    textClassName = '',
+    textClassName = 'font-bold',
     ...rest
 }) => {
 
@@ -77,9 +79,9 @@ export const CustomButton = ({
                     {children ? (
                         children
                     ) : (
-                        <Text className={`font-bold text-base ${textVariantClass} ${textClassName}`}>
+                        <TextApp className={`text-base ${textVariantClass} ${textClassName}`}>
                             {textContent}
-                        </Text>
+                        </TextApp>
                     )}
                 </>
             )}

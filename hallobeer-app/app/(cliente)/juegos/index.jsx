@@ -121,7 +121,7 @@ export default function JuegosScreen() {
 
   // ✅ Menú principal de juegos
   return (
-    <SafeAreaView className="flex-1 bg-background px-4 pt-2" edges={['top', 'left', 'right']}>
+    <SafeAreaView className="flex-1 bg-background px-4" edges={['left', 'right']}>
       {/* CABECERA SUPERIOR RESTOBAR */}
       <HeaderBar subtitle="JUEGOS Y DESCUENTOS" />
 

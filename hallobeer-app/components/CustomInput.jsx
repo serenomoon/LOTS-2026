@@ -35,20 +35,20 @@ export const CustomInput = ({
       {(label || labelRight) && (
         <View className="flex-row justify-between items-center mb-1.5">
           {label && (
-            <Text className="text-bone-300 font-body font-bold text-xs uppercase tracking-wider">
+            <Text className="text-bone-100 font-body font-bold text-sm uppercase tracking-wider">
               {label}
             </Text>
           )}
           {labelRight}
         </View>
       )}
-      <View className={`flex-row bg-primary-800 rounded-xl px-4 border ${borderStyle} ${multiline ? "items-start py-3 min-h-[120px]" : "items-center h-14"}`}>
+      <View className={`flex-row bg-primary-700/90 rounded-xl px-4 border ${borderStyle} ${multiline ? "items-start py-3 min-h-[120px]" : "items-center h-14"}`}>
         {icon &&
           <Text className={`mr-3 text-lg ${multiline ? "mt-1" : ""}`}>{icon}</Text>
         }
 
         <TextInput className={`flex-1 text-bone-100 font-body text-base ${multiline ? "pt-0.5" : ""} ${inputClassName}`}
-          placeholderTextColor="#B56FDD"
+          placeholderTextColor="#CD9AEA"
           onFocus={() => setIsFocused(true)}
           onBlur={() => setIsFocused(false)}
           secureTextEntry={secureTextEntry && !showPassword}
@@ -64,14 +64,14 @@ export const CustomInput = ({
 
         {secureTextEntry && (
           <TouchableOpacity onPress={() => setShowPassword(!showPassword)}>
-            <FontAwesome6 name={showPassword ? "eye" : "eye-slash"} size={20} color="#B56FDD" />
+            <FontAwesome6 name={showPassword ? "eye" : "eye-slash"} size={20} color="#CD9AEA" />
           </TouchableOpacity>
         )}
 
       </View>
 
       {error && (
-        <Text className="text-error text-xs font-body mt-1 ml-1">
+        <Text className="text-error text-sm font-body mt-1 ml-1">
           {error}
         </Text>
       )}

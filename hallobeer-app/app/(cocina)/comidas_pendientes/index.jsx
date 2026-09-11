@@ -1,8 +1,7 @@
-import { View, FlatList, ActivityIndicator, Text, TouchableOpacity, TextInput } from 'react-native';
+import { View, FlatList, ActivityIndicator, Text } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { TextApp, ActionCard, HeaderBar } from '@/components';
+import { TextApp, ActionCard, HeaderBar, SectionHeader, SearchBar } from '@/components';
 import { useComidasCocina } from '@/hooks';
-import { Ionicons } from '@expo/vector-icons';
 
 export default function PedidosCocinaScreen() {
   const {
@@ -16,39 +15,24 @@ export default function PedidosCocinaScreen() {
   } = useComidasCocina();
 
   return (
-    <SafeAreaView className="flex-1 bg-background px-4 pt-2" edges={['top', 'left', 'right']}>
+    <SafeAreaView className="flex-1 bg-background px-4" edges={['left', 'right']}>
       {/* CABECERA SUPERIOR RESTOBAR */}
       <HeaderBar subtitle="PANEL DE COCINA" />
 
-      {/* TITULO DE SECCIÓN Y CONTADOR */}
-      <View className="flex-row items-center justify-between mb-3">
-        <View>
-          <View className="flex-row items-center gap-x-2">
-            <Text className="text-xl font-bold text-bone-100">Comidas en Marcha</Text>
-            <View className="bg-accent-500 px-2 py-0.5 rounded-full">
-              <Text className="text-xs font-bold text-primary-900">{totalComidas}</Text>
-            </View>
-          </View>
-          <Text className="text-xs text-primary-300">Preparación de comanda y aviso a salón</Text>
-        </View>
-      </View>
+      {/* CABECERA DE SECCIÓN */}
+      <SectionHeader
+        title="Comidas en Marcha"
+        count={totalComidas}
+        subtitle="Preparación de comanda y aviso a salón"
+      />
 
-      {/* BUSCADOR POR MESA O PLATO */}
-      <View className="bg-primary-800/80 border border-primary-500/40 rounded-xl px-3 py-2 flex-row items-center mb-3">
-        <Ionicons name="search-outline" size={18} color="#9ca3af" style={{ marginRight: 8 }} />
-        <TextInput
-          value={busqueda}
-          onChangeText={setBusqueda}
-          placeholder="Buscar por mesa (ej: 4), cliente o plato..."
-          placeholderTextColor="#9ca3af"
-          className="flex-1 text-sm text-bone-100 font-body p-0"
-        />
-        {busqueda.length > 0 && (
-          <TouchableOpacity onPress={() => setBusqueda('')}>
-            <Ionicons name="close-circle" size={18} color="#9ca3af" />
-          </TouchableOpacity>
-        )}
-      </View>
+      {/* BUSCADOR */}
+      <SearchBar
+        value={busqueda}
+        onChangeText={setBusqueda}
+        placeholder="Buscar por mesa (ej: 4), cliente o plato..."
+        onClear={() => setBusqueda('')}
+      />
 
       {/* LISTA DE COMANDAS (FLATLIST) */}
       {loading ? (

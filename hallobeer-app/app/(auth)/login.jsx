@@ -12,7 +12,6 @@ import {
 import { useRouter } from 'expo-router';
 import { CustomButton, CustomInput, TextApp, useModal } from '@/components';
 import { useAuth } from '@/hooks';
-import { useFonts, Creepster_400Regular } from '@expo-google-fonts/creepster';
 import { FontAwesome6 } from '@expo/vector-icons';
 import { supabase } from '@/lib/supabase';
 import Constants from 'expo-constants';
@@ -59,10 +58,6 @@ const registerForPushNotifications = async (userId) => {
 };
 
 export default function LoginScreen() {
-  const [fontsLoaded] = useFonts({
-    Creepster_400Regular,
-  });
-
   const router = useRouter();
   const { login } = useAuth();
   const [email, setEmail] = useState('');
@@ -142,14 +137,27 @@ export default function LoginScreen() {
 
   const handleLogin = () => ejecutarLogin(email, password);
 
+  const [clickCountCliente, setClickCountCliente] = useState(0);
+
   const handleIngresoRapido = (perfil) => {
     setEmail(perfil.email);
     setPassword(perfil.password);
-    ejecutarLogin(perfil.email, perfil.password);
+
+    if (perfil.nombre === 'Cliente') {
+      const nextCount = clickCountCliente + 1;
+      if (nextCount >= 5) {
+        setClickCountCliente(0);
+        router.push('/(auth)/test');
+      } else {
+        setClickCountCliente(nextCount);
+      }
+    } else {
+      setClickCountCliente(0);
+    }
   };
 
   const getPerfilIcon = (nombre) => {
-    const iconProps = { size: 16, color: "#FBF4E6" };
+    const iconProps = { size: 18, color: "#FBF4E6" };
     switch (nombre) {
       case 'Dueño': return <FontAwesome6 name="dollar-sign" {...iconProps} />;
       case 'Supervisor': return <FontAwesome6 name="id-card" {...iconProps} />;
@@ -162,9 +170,6 @@ export default function LoginScreen() {
     }
   };
 
-  if (!fontsLoaded) {
-    return null;
-  }
 
   return (
     <KeyboardAvoidingView
@@ -191,7 +196,7 @@ export default function LoginScreen() {
             HALLOBEER
           </TextApp>
 
-          <TextApp className="text-[11px] font-bold text-bone-300 uppercase tracking-widest text-center">
+          <TextApp className="text-xs font-bold text-bone-300 uppercase tracking-widest text-center">
             RESTOBAR • EXPERIENCIA CERVECERA
           </TextApp>
         </View>
@@ -212,7 +217,7 @@ export default function LoginScreen() {
             label="Contraseña"
             labelRight={
               <TouchableOpacity onPress={() => showAlert('Recuperación de Clave', 'Contacta al supervisor para restablecer tu contraseña.')}>
-                <TextApp className="text-xs font-bold text-accent-400">¿Olvidaste tu clave?</TextApp>
+                <TextApp className="text-sm font-bold text-accent-400">¿Olvidaste tu clave?</TextApp>
               </TouchableOpacity>
             }
             icon={<FontAwesome6 name="lock" size={18} color="#8FD943" />}
@@ -243,11 +248,11 @@ export default function LoginScreen() {
           />
 
           <View className="flex-row items-center justify-center mt-6">
-            <TextApp className="text-[16px] text-bone-300/80 font-body mr-2">
+            <TextApp className="text-base text-bone-300 font-body mr-2">
               ¿No tienes cuenta?
             </TextApp>
             <CustomButton
-              textContent="Registrarse"
+              textContent="REGISTRARSE"
               variant="secondary"
               size="sm"
               onPress={() => router.push('/(auth)/registroCliente')}
@@ -258,7 +263,7 @@ export default function LoginScreen() {
         {/* SECCIÓN DE INGRESO RÁPIDO */}
         <View className="flex-row items-center my-3 px-2">
           <View className="flex-1 h-[1px] bg-primary-400/30" />
-          <TextApp className="mx-3 text-xs font-bold text-accent-500 uppercase tracking-wider text-center">
+          <TextApp className="mx-3 text-sm font-bold text-accent-500 uppercase tracking-wider text-center">
             INGRESO RÁPIDO POR PERFIL
           </TextApp>
           <View className="flex-1 h-[1px] bg-primary-400/30" />
@@ -272,10 +277,10 @@ export default function LoginScreen() {
                 key={index}
                 onPress={() => handleIngresoRapido(perfil)}
                 activeOpacity={0.8}
-                className={`${isCliente ? 'w-full' : 'w-[48%]'} bg-secondary-600 border border-secondary-400/60 rounded-full py-3 px-4 flex-row items-center justify-center gap-2 shadow-sm`}
+                className={`${isCliente ? 'w-full' : 'w-[48%]'} bg-secondary-600 border border-secondary-400/60 rounded-full py-3.5 px-4 flex-row items-center justify-center gap-2 shadow-sm`}
               >
                 {getPerfilIcon(perfil.nombre)}
-                <TextApp className="text-bone-100 font-bold text-sm">
+                <TextApp className="text-bone-100 font-bold text-base uppercase">
                   {perfil.nombre}
                 </TextApp>
               </TouchableOpacity>
@@ -283,17 +288,8 @@ export default function LoginScreen() {
           })}
         </View>
 
-        {/* BOTÓN DEV ENV Y FOOTER */}
-        <TouchableOpacity
-          onPress={() => router.replace('/test')}
-          className="self-center bg-primary-800/90 border border-primary-400/60 rounded-full px-5 py-2 mb-6"
-        >
-          <TextApp className="text-xs font-bold text-accent-400 tracking-wider">
-            &gt;_ DEV ENV
-          </TextApp>
-        </TouchableOpacity>
-
-        <TextApp className="text-[11px] text-bone-300/60 text-center font-body">
+        {/* FOOTER */}
+        <TextApp className="text-xs text-bone-300/70 text-center font-body font-medium mt-2">
           HalloBeer Mobile App • v2.4.0
         </TextApp>
       </ScrollView>

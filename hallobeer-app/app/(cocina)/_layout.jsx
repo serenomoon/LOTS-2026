@@ -1,39 +1,20 @@
 import { Tabs } from 'expo-router';
 import { FontAwesome6 } from '@expo/vector-icons';
 import { ProtectedRoute } from '@/components';
+import { getTabScreenOptions, DEFAULT_TAB_ICON_SIZE } from '@/constants/tabConfig';
 
 export default function CocinaLayout() {
   return (
     <ProtectedRoute allowedRoles={['cocinero']}>
-      <Tabs
-        screenOptions={{
-          headerShown: false,
-          tabBarActiveTintColor: '#8FD943',
-          tabBarInactiveTintColor: '#B56FDD',
-
-          tabBarStyle: {
-            backgroundColor: '#551B73',
-            borderTopColor: '#8FD943',
-            paddingBottom: 5,
-            height: 60,
-          },
-
-          headerStyle: {
-            backgroundColor: '#551B73',
-          },
-
-          headerTintColor: '#8FD943',
-        }}
-      >
-
+      <Tabs screenOptions={getTabScreenOptions()}>
         <Tabs.Screen
           name="comidas_pendientes/index"
           options={{
             title: 'Comidas Pendientes',
-            tabBarIcon: ({ color, size }) => (
+            tabBarIcon: ({ color }) => (
               <FontAwesome6
                 name="fire"
-                size={size}
+                size={DEFAULT_TAB_ICON_SIZE}
                 color={color}
               />
             ),
@@ -44,10 +25,10 @@ export default function CocinaLayout() {
           name="gestion_platos"
           options={{
             title: 'Gestion Platos',
-            tabBarIcon: ({ color, size }) => (
+            tabBarIcon: ({ color }) => (
               <FontAwesome6
                 name="utensils"
-                size={size}
+                size={DEFAULT_TAB_ICON_SIZE}
                 color={color}
               />
             ),
@@ -58,10 +39,10 @@ export default function CocinaLayout() {
           name="perfil"
           options={{
             title: 'Perfil',
-            tabBarIcon: ({ color, size }) => (
+            tabBarIcon: ({ color }) => (
               <FontAwesome6
                 name="user"
-                size={size}
+                size={DEFAULT_TAB_ICON_SIZE}
                 color={color}
               />
             ),
