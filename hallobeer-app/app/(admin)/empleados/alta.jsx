@@ -224,14 +224,14 @@ export default function AltaEmpleadoScreen() {
         3: "Paso 3 de 3: Asignación de rol y foto de perfil"
     };
 
-    // BARRA INDICADORA DE PASOS (ABAJO DEL FORMULARIO CON PASOS FALTANTES EN ROJO)
+    // BARRA INDICADORA DE PASOS (ABAJO DEL FORMULARIO CON PASOS FALTANTES EN ROJO Y COMPLETADOS EN VERDE)
     const renderStepIndicatorBottom = () => (
         <View className="flex-row items-center justify-between mt-6 mb-2 px-4 py-3.5 bg-primary-700/80 rounded-xl border border-primary-500/40">
             <TouchableOpacity onPress={() => setStep(1)} className="flex-row items-center gap-2">
                 <View className={`w-6 h-6 rounded-full items-center justify-center ${step >= 1 ? "bg-secondary-500" : "bg-error/80 border border-error/50"}`}>
                     <Text className={`font-bold text-xs ${step >= 1 ? "text-bone-100" : "text-white"}`}>1</Text>
                 </View>
-                <Text className={`font-bold text-sm ${step === 1 ? "text-bone-100" : "text-red-300"}`}>Datos</Text>
+                <Text className={`font-bold text-sm ${step === 1 ? "text-bone-100" : step > 1 ? "text-accent-400" : "text-red-300"}`}>Datos</Text>
             </TouchableOpacity>
 
             <View className={`flex-1 h-0.5 mx-3 ${step >= 2 ? "bg-secondary-500" : "bg-error/50"}`} />
@@ -240,7 +240,7 @@ export default function AltaEmpleadoScreen() {
                 <View className={`w-6 h-6 rounded-full items-center justify-center ${step >= 2 ? "bg-secondary-500" : "bg-error/80 border border-error/50"}`}>
                     <Text className={`font-bold text-xs ${step >= 2 ? "text-bone-100" : "text-white"}`}>2</Text>
                 </View>
-                <Text className={`font-bold text-sm ${step === 2 ? "text-bone-100" : "text-red-300"}`}>Acceso</Text>
+                <Text className={`font-bold text-sm ${step === 2 ? "text-bone-100" : step > 2 ? "text-accent-400" : "text-red-300"}`}>Acceso</Text>
             </TouchableOpacity>
 
             <View className={`flex-1 h-0.5 mx-3 ${step >= 3 ? "bg-secondary-500" : "bg-error/50"}`} />
@@ -249,7 +249,7 @@ export default function AltaEmpleadoScreen() {
                 <View className={`w-6 h-6 rounded-full items-center justify-center ${step >= 3 ? "bg-secondary-500" : "bg-error/80 border border-error/50"}`}>
                     <Text className={`font-bold text-xs ${step === 3 ? "text-bone-100" : "text-white"}`}>3</Text>
                 </View>
-                <Text className={`font-bold text-sm ${step === 3 ? "text-bone-100" : "text-red-300"}`}>Perfil</Text>
+                <Text className={`font-bold text-sm ${step === 3 ? "text-bone-100" : step > 3 ? "text-accent-400" : "text-red-300"}`}>Perfil</Text>
             </View>
         </View>
     );
@@ -412,7 +412,7 @@ export default function AltaEmpleadoScreen() {
 
                     <CustomButton
                         onPress={() => setShowCameraModal(true)}
-                        icon={<FontAwesome6 name="camera" size={18} color="#1FA372" />}
+                        icon={<FontAwesome6 name="camera" size={18} color="#F9F6EE" />}
                         textContent={values.fotoUri ? "Cambiar Foto" : "Tomar Foto del Empleado"}
                         variant="secondary"
                         size="md"

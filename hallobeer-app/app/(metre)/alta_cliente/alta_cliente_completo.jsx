@@ -209,7 +209,7 @@ export default function AltaClienteCompletoScreen() {
 
                     <CustomButton
                         onPress={() => setShowCameraModal(true)}
-                        icon={<FontAwesome6 name="camera" size={18} color="#1FA372" />}
+                        icon={<FontAwesome6 name="camera" size={18} color="#F9F6EE" />}
                         textContent={values.fotoUri ? "Cambiar Foto" : "Tomar Foto de Perfil"}
                         variant="secondary"
                         size="md"

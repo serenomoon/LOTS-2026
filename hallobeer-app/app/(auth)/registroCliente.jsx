@@ -297,14 +297,14 @@ export default function AltaClienteScreen() {
         }
     };
 
-    // BARRA INDICADORA DE PASOS (ABAJO DEL FORMULARIO CON PASOS FALTANTES EN ROJO)
+    // BARRA INDICADORA DE PASOS (ABAJO DEL FORMULARIO CON PASOS FALTANTES EN ROJO Y COMPLETADOS EN VERDE)
     const renderStepIndicatorBottom = () => (
         <View className="flex-row items-center justify-between mt-6 mb-2 px-4 py-3 bg-primary-700/80 rounded-xl border border-primary-500/40">
             <TouchableOpacity onPress={() => setSubPaso(1)} className="flex-row items-center gap-2">
                 <View className={`w-6 h-6 rounded-full items-center justify-center ${subPaso >= 1 ? "bg-secondary-500" : "bg-error/80 border border-error/50"}`}>
                     <Text className={`font-bold text-xs ${subPaso >= 1 ? "text-bone-100" : "text-white"}`}>1</Text>
                 </View>
-                <Text className={`font-bold text-sm ${subPaso === 1 ? "text-bone-100" : "text-red-300"}`}>Datos</Text>
+                <Text className={`font-bold text-sm ${subPaso === 1 ? "text-bone-100" : subPaso > 1 ? "text-accent-400" : "text-red-300"}`}>Datos</Text>
             </TouchableOpacity>
 
             <View className={`flex-1 h-0.5 mx-3 ${subPaso >= 2 ? "bg-secondary-500" : "bg-error/50"}`} />
@@ -313,16 +313,16 @@ export default function AltaClienteScreen() {
                 <View className={`w-6 h-6 rounded-full items-center justify-center ${subPaso >= 2 ? "bg-secondary-500" : "bg-error/80 border border-error/50"}`}>
                     <Text className={`font-bold text-xs ${subPaso >= 2 ? "text-bone-100" : "text-white"}`}>2</Text>
                 </View>
-                <Text className={`font-bold text-sm ${subPaso === 2 ? "text-bone-100" : "text-red-300"}`}>Acceso</Text>
+                <Text className={`font-bold text-sm ${subPaso === 2 ? "text-bone-100" : subPaso > 2 ? "text-accent-400" : "text-red-300"}`}>Acceso</Text>
             </TouchableOpacity>
 
             <View className={`flex-1 h-0.5 mx-3 ${subPaso >= 3 ? "bg-secondary-500" : "bg-error/50"}`} />
 
             <View className="flex-row items-center gap-2">
                 <View className={`w-6 h-6 rounded-full items-center justify-center ${subPaso >= 3 ? "bg-secondary-500" : "bg-error/80 border border-error/50"}`}>
-                    <Text className={`font-bold text-xs ${subPaso === 3 ? "text-bone-100" : "text-white"}`}>3</Text>
+                    <Text className={`font-bold text-xs ${subPaso >= 3 ? "text-bone-100" : "text-white"}`}>3</Text>
                 </View>
-                <Text className={`font-bold text-sm ${subPaso === 3 ? "text-bone-100" : "text-red-300"}`}>Foto</Text>
+                <Text className={`font-bold text-sm ${subPaso === 3 ? "text-bone-100" : subPaso > 3 ? "text-accent-400" : "text-red-300"}`}>Foto</Text>
             </View>
         </View>
     );
@@ -438,7 +438,7 @@ export default function AltaClienteScreen() {
 
                     <CustomButton
                         onPress={() => setShowCameraModal(true)}
-                        icon={<FontAwesome6 name="camera" size={18} color="#1FA372" />}
+                        icon={<FontAwesome6 name="camera" size={18} color="#F9F6EE" />}
                         textContent={values.fotoUri ? "Cambiar Foto" : "Tomar Foto de Perfil"}
                         variant="secondary"
                         size="md"
@@ -463,7 +463,11 @@ export default function AltaClienteScreen() {
                         loading={loading}
                         containerClassName="mt-6 rounded-full"
                         textClassName="font-bold text-primary-900 text-base uppercase tracking-wider"
-                    {/* --- CLIENTE REGISTRADO (SUB-PASO 1: DATOS PERSONALES) --- */}
+                    />
+                </View>
+            )}
+
+            {/* --- CLIENTE REGISTRADO (SUB-PASO 1: DATOS PERSONALES) --- */}
             {!isAnonimo && subPaso === 1 && (
                 <View>
                     <CustomInput
@@ -513,7 +517,7 @@ export default function AltaClienteScreen() {
                     />
 
                     <CustomButton
-                        textContent="SIGUIENTE PASO →"
+                        textContent="SIGUIENTE PASO"
                         onPress={handleNextFromStep1}
                         variant="primary"
                         size="lg"
@@ -564,7 +568,7 @@ export default function AltaClienteScreen() {
                     <View className="flex-row gap-3 mt-6">
                         <View className="flex-1">
                             <CustomButton
-                                textContent="← ANTERIOR"
+                                textContent="ANTERIOR"
                                 onPress={() => setSubPaso(1)}
                                 variant="outline"
                                 size="lg"
@@ -575,7 +579,7 @@ export default function AltaClienteScreen() {
                         </View>
                         <View className="flex-1">
                             <CustomButton
-                                textContent="SIGUIENTE PASO →"
+                                textContent="SIGUIENTE PASO"
                                 onPress={handleNextFromStep2}
                                 variant="primary"
                                 size="lg"
@@ -594,13 +598,13 @@ export default function AltaClienteScreen() {
             {/* --- CLIENTE REGISTRADO (SUB-PASO 3: FOTO DE PERFIL) --- */}
             {!isAnonimo && subPaso === 3 && (
                 <View>
-                    <Text className="text-accent-400 font-bold uppercase tracking-wider text-xs mt-2 mb-2">
+                    <Text className="text-accent-400 font-bold uppercase tracking-wider text-base mt-2 mb-2">
                         📸 Foto de Perfil
                     </Text>
 
                     <CustomButton
                         onPress={() => setShowCameraModal(true)}
-                        icon={<FontAwesome6 name="camera" size={18} color="#1FA372" />}
+                        icon={<FontAwesome6 name="camera" size={18} color="#F9F6EE" />}
                         textContent={values.fotoUri ? "Cambiar Foto" : "Tomar Foto de Perfil"}
                         variant="secondary"
                         size="md"
@@ -620,7 +624,7 @@ export default function AltaClienteScreen() {
                     <View className="flex-row gap-3 mt-6">
                         <View className="flex-1">
                             <CustomButton
-                                textContent="← ANTERIOR"
+                                textContent="ANTERIOR"
                                 onPress={() => setSubPaso(2)}
                                 variant="outline"
                                 size="lg"
@@ -630,7 +634,7 @@ export default function AltaClienteScreen() {
                         </View>
                         <View className="flex-1">
                             <CustomButton
-                                textContent="REGISTRAR CLIENTE"
+                                textContent="REGISTRARSE"
                                 onPress={handleSubmit}
                                 variant="primary"
                                 size="lg"
