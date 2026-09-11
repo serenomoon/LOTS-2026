@@ -36,7 +36,7 @@ export default function AdminLayout() {
         />
 
         <Tabs.Screen
-          name="mesas/index"
+          name="mesas"
           options={{
             title: 'Mesas',
             tabBarIcon: ({ color }) => (
