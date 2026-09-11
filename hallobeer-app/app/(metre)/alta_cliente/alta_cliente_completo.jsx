@@ -124,6 +124,7 @@ export default function AltaClienteCompletoScreen() {
             <ScrollView className="flex-1 px-4" showsVerticalScrollIndicator={false}>
                 <FormScreen
                     title="Alta de Cliente"
+                    titleClassName="uppercase"
                     subtitle="Registro completo con todos los datos"
                     submitButtonText="Registrar cliente"
                     loading={loading}

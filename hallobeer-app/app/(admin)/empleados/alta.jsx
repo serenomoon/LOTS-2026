@@ -180,7 +180,7 @@ export default function AltaEmpleadoScreen() {
             setStep(2);
             setStepLoading(false);
             Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-        }, 700);
+        }, 400);
     };
 
     const handleNextFromStep2 = () => {
@@ -215,7 +215,7 @@ export default function AltaEmpleadoScreen() {
             setStep(3);
             setStepLoading(false);
             Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-        }, 700);
+        }, 400);
     };
 
     const STEP_SUBTITLES = {
@@ -223,6 +223,36 @@ export default function AltaEmpleadoScreen() {
         2: "Paso 2 de 3: Credenciales de acceso",
         3: "Paso 3 de 3: Asignación de rol y foto de perfil"
     };
+
+    // BARRA INDICADORA DE PASOS (ABAJO DEL FORMULARIO CON PASOS FALTANTES EN ROJO)
+    const renderStepIndicatorBottom = () => (
+        <View className="flex-row items-center justify-between mt-6 mb-2 px-4 py-3.5 bg-primary-700/80 rounded-xl border border-primary-500/40">
+            <TouchableOpacity onPress={() => setStep(1)} className="flex-row items-center gap-2">
+                <View className={`w-6 h-6 rounded-full items-center justify-center ${step >= 1 ? "bg-secondary-500" : "bg-error/80 border border-error/50"}`}>
+                    <Text className={`font-bold text-xs ${step >= 1 ? "text-bone-100" : "text-white"}`}>1</Text>
+                </View>
+                <Text className={`font-bold text-sm ${step === 1 ? "text-bone-100" : "text-red-300"}`}>Datos</Text>
+            </TouchableOpacity>
+
+            <View className={`flex-1 h-0.5 mx-3 ${step >= 2 ? "bg-secondary-500" : "bg-error/50"}`} />
+
+            <TouchableOpacity onPress={() => step > 1 && setStep(2)} className="flex-row items-center gap-2">
+                <View className={`w-6 h-6 rounded-full items-center justify-center ${step >= 2 ? "bg-secondary-500" : "bg-error/80 border border-error/50"}`}>
+                    <Text className={`font-bold text-xs ${step >= 2 ? "text-bone-100" : "text-white"}`}>2</Text>
+                </View>
+                <Text className={`font-bold text-sm ${step === 2 ? "text-bone-100" : "text-red-300"}`}>Acceso</Text>
+            </TouchableOpacity>
+
+            <View className={`flex-1 h-0.5 mx-3 ${step >= 3 ? "bg-secondary-500" : "bg-error/50"}`} />
+
+            <View className="flex-row items-center gap-2">
+                <View className={`w-6 h-6 rounded-full items-center justify-center ${step >= 3 ? "bg-secondary-500" : "bg-error/80 border border-error/50"}`}>
+                    <Text className={`font-bold text-xs ${step === 3 ? "text-bone-100" : "text-white"}`}>3</Text>
+                </View>
+                <Text className={`font-bold text-sm ${step === 3 ? "text-bone-100" : "text-red-300"}`}>Perfil</Text>
+            </View>
+        </View>
+    );
 
     return (
         <FormScreen
@@ -232,48 +262,9 @@ export default function AltaEmpleadoScreen() {
             loading={loading}
             onSubmit={handleSubmit}
         >
-            {/* --- PASOS HEADER (STEP INDICATOR) --- */}
-            <View className="flex-row items-center justify-between mb-6 px-4 py-3.5 bg-primary-700/80 rounded-xl border border-primary-500/40">
-                <TouchableOpacity onPress={() => setStep(1)} className="flex-row items-center gap-2">
-                    <View className={`w-6 h-6 rounded-full items-center justify-center ${step >= 1 ? "bg-secondary-500" : "bg-primary-800 border border-primary-500/30"}`}>
-                        <Text className={`font-bold text-xs ${step >= 1 ? "text-bone-100" : "text-bone-300"}`}>1</Text>
-                    </View>
-                    <Text className={`font-bold text-sm ${step === 1 ? "text-bone-100" : "text-bone-300"}`}>Datos</Text>
-                </TouchableOpacity>
-
-                <View className={`flex-1 h-0.5 mx-3 ${step >= 2 ? "bg-secondary-500" : "bg-primary-500/40"}`} />
-
-                <TouchableOpacity onPress={() => step > 2 && setStep(2)} className="flex-row items-center gap-2">
-                    <View className={`w-6 h-6 rounded-full items-center justify-center ${step >= 2 ? "bg-secondary-500" : "bg-primary-800 border border-primary-500/30"}`}>
-                        <Text className={`font-bold text-xs ${step >= 2 ? "text-bone-100" : "text-bone-300"}`}>2</Text>
-                    </View>
-                    <Text className={`font-bold text-sm ${step === 2 ? "text-bone-100" : "text-bone-300"}`}>Acceso</Text>
-                </TouchableOpacity>
-
-                <View className={`flex-1 h-0.5 mx-3 ${step >= 3 ? "bg-secondary-500" : "bg-primary-500/40"}`} />
-
-                <View className="flex-row items-center gap-2">
-                    <View className={`w-6 h-6 rounded-full items-center justify-center ${step >= 3 ? "bg-secondary-500" : "bg-primary-800 border border-primary-500/30"}`}>
-                        <Text className={`font-bold text-xs ${step >= 3 ? "text-bone-100" : "text-bone-300"}`}>3</Text>
-                    </View>
-                    <Text className={`font-bold text-sm ${step === 3 ? "text-bone-100" : "text-bone-300"}`}>Perfil</Text>
-                </View>
-            </View>
-
             {/* --- PASO 1: DATOS PERSONALES --- */}
             {step === 1 && (
                 <View>
-
-                    <CustomButton
-                        onPress={() => setShowQrModal(true)}
-                        icon={<FontAwesome6 name="id-card" size={16} color="#A9E85E" />}
-                        textContent="Autocompletar escaneando DNI"
-                        variant="outline"
-                        size="md"
-                        containerClassName="mb-4 bg-primary-700/80 border-accent-500/50"
-                        textClassName="text-accent-400 font-extrabold"
-                    />
-
                     <CustomInput
                         label="Nombre"
                         icon={<FontAwesome6 name="user" size={18} color="#A9E85E" />}
@@ -311,15 +302,27 @@ export default function AltaEmpleadoScreen() {
                     />
 
                     <CustomButton
+                        onPress={() => setShowQrModal(true)}
+                        icon={<FontAwesome6 name="id-card" size={16} color="#A9E85E" />}
+                        textContent="Autocompletar escaneando DNI"
+                        variant="outline"
+                        size="md"
+                        containerClassName="mt-2 bg-primary-700/80 border-accent-500/50"
+                        textClassName="text-accent-400 font-extrabold"
+                    />
+
+                    <CustomButton
                         textContent="SIGUIENTE PASO"
                         onPress={handleNextFromStep1}
                         variant="primary"
                         size="lg"
                         loading={stepLoading}
                         disabled={stepLoading}
-                        containerClassName="mt-6 rounded-full"
+                        containerClassName="mt-4 rounded-full"
                         textClassName="font-bold text-primary-900 text-base uppercase tracking-wider"
                     />
+
+                    {renderStepIndicatorBottom()}
                 </View>
             )}
 
@@ -356,7 +359,7 @@ export default function AltaEmpleadoScreen() {
                         label="Repetir Contraseña"
                         icon={<FontAwesome6 name="lock" size={18} color="#A9E85E" />}
                         placeholder="Confirme su contraseña"
-                        value={values.confirmPassword}
+                        value={values.password}
                         onChangeText={(text) => handleChange("confirmPassword", text)}
                         secureTextEntry={true}
                         autoComplete="off"
@@ -390,6 +393,8 @@ export default function AltaEmpleadoScreen() {
                             />
                         </View>
                     </View>
+
+                    {renderStepIndicatorBottom()}
                 </View>
             )}
 
@@ -447,6 +452,8 @@ export default function AltaEmpleadoScreen() {
                             />
                         </View>
                     </View>
+
+                    {renderStepIndicatorBottom()}
                 </View>
             )}
 

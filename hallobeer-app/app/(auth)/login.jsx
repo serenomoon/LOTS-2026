@@ -228,20 +228,10 @@ export default function LoginScreen() {
           />
 
           <CustomButton
-            textContent="Ingresar como anónimo"
-            variant="outline"
-            size="sm"
-            containerClassName="mt-4 mb-2 border-secondary-400"
-            textClassName="text-secondary-400"
-            onPress={() => router.push('/(auth)/anonimo')}
-            disabled={loading}
-          />
-
-          <CustomButton
             textContent="Ingresar →"
             variant="primary"
             size="lg"
-            containerClassName="mt-2"
+            containerClassName="mt-4"
             onPress={handleLogin}
             disabled={loading}
             loading={loading}
@@ -263,13 +253,13 @@ export default function LoginScreen() {
         {/* SECCIÓN DE INGRESO RÁPIDO */}
         <View className="flex-row items-center my-3 px-2">
           <View className="flex-1 h-[1px] bg-primary-400/30" />
-          <TextApp className="mx-3 text-sm font-bold text-accent-500 uppercase tracking-wider text-center">
+          <TextApp className="mx-3 text-base font-bold text-accent-500 uppercase tracking-wider text-center">
             INGRESO RÁPIDO POR PERFIL
           </TextApp>
           <View className="flex-1 h-[1px] bg-primary-400/30" />
         </View>
 
-        <View className="flex-row flex-wrap justify-between gap-y-2.5 mb-6">
+        <View className="flex-row flex-wrap justify-between gap-y-2 mb-6">
           {PERFILES_RAPIDOS.map((perfil, index) => {
             const isCliente = perfil.nombre === 'Cliente';
             return (
