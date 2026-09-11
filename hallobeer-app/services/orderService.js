@@ -20,6 +20,24 @@ const getProductType = (item = {}) => {
     return normalizeProductType(item?.tipo ?? item?.categoria ?? item?.category ?? item?.tipoProducto) ?? "plato";
 };
 
+export const actualizarEstadoPedido = async ({ pedidoId, estado }) => {
+    if (!pedidoId || !estado) {
+        return { success: false, error: 'Falta pedidoId o estado.' };
+    }
+
+    const { error } = await supabase
+        .from('pedidos')
+        .update({ estado })
+        .eq('id', pedidoId);
+
+    if (error) {
+        console.error('Error al actualizar estado del pedido:', error.message);
+        return { success: false, error: error.message };
+    }
+
+    return { success: true };
+};
+
 export const confirmarPedido = async ({ pedidoId, mesaNumero }) => {
     const { data: itemsPedido, error: itemsError } = await supabase
         .from('pedido_items')
@@ -45,33 +63,38 @@ export const confirmarPedido = async ({ pedidoId, mesaNumero }) => {
     }
 
     if (tienePlatos) {
-        await sendPushNotificationAsync({
-            targetRole: 'cocinero',
-            title: '🍳 ¡Nuevo Pedido!',
-            body: `La Mesa #${mesaNumero} envió una comanda para preparar.`,
-            data: { pedidoId, mesaNumero, sector: 'cocina' }
-        });
+        try {
+            await sendPushNotificationAsync({
+                targetRole: 'cocinero',
+                title: '🍳 ¡Nuevo Pedido!',
+                body: `La Mesa #${mesaNumero} envió una comanda para preparar.`,
+                data: { pedidoId, mesaNumero, sector: 'cocina' }
+            });
+        } catch (error) {
+            console.warn('Push cocina no enviado:', error?.message || error);
+        }
     }
 
     if (tieneBebidas) {
-        await sendPushNotificationAsync({
-            targetRole: 'bartender',
-            title: '🍺 ¡Nuevo Pedido de Bebidas!',
-            body: `La Mesa #${mesaNumero} pidió bebidas.`,
-            data: { pedidoId, mesaNumero, sector: 'bar' }
-        });
+        try {
+            await sendPushNotificationAsync({
+                targetRole: 'bartender',
+                title: '🍺 ¡Nuevo Pedido de Bebidas!',
+                body: `La Mesa #${mesaNumero} pidió bebidas.`,
+                data: { pedidoId, mesaNumero, sector: 'bar' }
+            });
+        } catch (error) {
+            console.warn('Push bar no enviado:', error?.message || error);
+        }
     }
 
     return { success: true };
 };
 
 export const marcarPedidoListo = async ({ pedidoId, mozoId, mesaNumero }) => {
-    // Actualizar el estado a 'listo' en la tabla pedidos en Supabase
     const { error } = await supabase
         .from('pedidos')
-        .update({
-            estado: 'listo',
-        })
+        .update({ estado: 'listo' })
         .eq('id', pedidoId);
 
     if (error) {
@@ -79,24 +102,108 @@ export const marcarPedidoListo = async ({ pedidoId, mozoId, mesaNumero }) => {
         return { success: false, error: error.message };
     }
 
-    // Notificar al mozo asignado o a todos los mozos por su rol
     if (mozoId) {
-        await sendPushNotificationAsync({
-            targetUserIds: [mozoId],
-            title: '🛎️ ¡Pedido Listo!',
-            body: `El pedido de la Mesa #${mesaNumero} está listo para servir.`,
-            data: { pedidoId, mesaNumero }
-        });
+        try {
+            await sendPushNotificationAsync({
+                targetUserIds: [mozoId],
+                title: '🛎️ ¡Pedido Listo!',
+                body: `El pedido de la Mesa #${mesaNumero} está listo para servir.`,
+                data: { pedidoId, mesaNumero }
+            });
+        } catch (error) {
+            console.warn('Push mozo listo no enviado:', error?.message || error);
+        }
     } else {
-        await sendPushNotificationAsync({
-            targetRole: 'mozo',
-            title: '🛎️ ¡Pedido Listo!',
-            body: `Un pedido de la Mesa #${mesaNumero} está listo para entregar.`,
-            data: { pedidoId, mesaNumero }
-        });
+        try {
+            await sendPushNotificationAsync({
+                targetRole: 'mozo',
+                title: '🛎️ ¡Pedido Listo!',
+                body: `Un pedido de la Mesa #${mesaNumero} está listo para entregar.`,
+                data: { pedidoId, mesaNumero }
+            });
+        } catch (error) {
+            console.warn('Push mozo listo no enviado:', error?.message || error);
+        }
     }
 
     return { success: true };
+};
+
+export const marcarPedidoEntregado = async ({ pedidoId, mesaNumero, mozoId }) => {
+    const { error } = await supabase
+        .from('pedidos')
+        .update({ estado: 'entregado' })
+        .eq('id', pedidoId);
+
+    if (error) {
+        console.error('Error al marcar pedido entregado en Supabase:', error.message);
+        return { success: false, error: error.message };
+    }
+
+    if (mozoId) {
+        try {
+            await sendPushNotificationAsync({
+                targetUserIds: [mozoId],
+                title: '✅ Pedido entregado',
+                body: `La Mesa #${mesaNumero} confirmó la entrega del pedido.`,
+                data: { pedidoId, mesaNumero, estado: 'entregado' }
+            });
+        } catch (error) {
+            console.warn('Push entrega no enviada:', error?.message || error);
+        }
+    }
+
+    return { success: true };
+};
+
+export const obtenerPedidoActualCliente = async ({ userId, mesaId }) => {
+    if (!userId) {
+        return { success: false, pedido: null, error: 'Falta userId.' };
+    }
+
+    let mesaActivaId = mesaId || null;
+
+    if (!mesaActivaId) {
+        const { data: mesaAsignada, error: mesaError } = await supabase
+            .from('mesas')
+            .select('id')
+            .eq('cliente_asignado_id', userId)
+            .eq('estado', 'ocupada')
+            .order('hora_asignacion', { ascending: false })
+            .limit(1)
+            .maybeSingle();
+
+        if (!mesaError && mesaAsignada?.id) {
+            mesaActivaId = mesaAsignada.id;
+        }
+    }
+
+    if (!mesaActivaId) {
+        return { success: true, pedido: null };
+    }
+
+    const { data, error } = await supabase
+        .from('pedidos')
+        .select('*, pedido_items:pedido_items(cantidad, productos:producto_id(id, nombre, tipo))')
+        .eq('cliente_registrado_id', userId)
+        .eq('mesa_id', mesaActivaId)
+        .order('created_at', { ascending: false })
+        .limit(1);
+
+    if (error) {
+        console.error('Error al obtener pedido actual del cliente:', error.message);
+        return { success: false, pedido: null, error: error.message };
+    }
+
+    return { success: true, pedido: data?.[0] || null };
+};
+
+export const confirmarRecepcionPedido = async ({ pedidoId }) => {
+    return actualizarEstadoPedido({ pedidoId, estado: 'confirmado' });
+};
+
+export const rechazarRecepcionPedido = async ({ pedidoId }) => {
+    return actualizarEstadoPedido({ pedidoId, estado: 'cancelado' });
 };
 
 export const crearPedido = async ({ 

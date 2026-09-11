@@ -60,6 +60,21 @@ export function useBebidasBar() {
 
   useEffect(() => {
     cargarBebidas();
+
+    const channel = supabase
+      .channel('bebidas-bar-realtime')
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'pedidos' },
+        () => {
+          cargarBebidas(false);
+        }
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
   }, []);
 
   const bebidasFiltradas = useMemo(() => {

@@ -131,6 +131,40 @@ export function ActionCard({
     setExpanded((prev) => !prev);
   };
 
+  const renderActionButton = ({
+    onPress,
+    variant,
+    text,
+    icon,
+    isDanger,
+    small = false,
+  }) => {
+    if (!onPress) return null;
+
+    if (text) {
+      return (
+        <CustomButton
+          variant={variant}
+          size={small ? 'sm' : 'md'}
+          textContent={text}
+          onPress={onPress}
+          containerClassName={isDanger ? 'px-4' : 'px-3'}
+        />
+      );
+    }
+
+    return (
+      <CustomButton
+        variant={variant}
+        size="none"
+        containerClassName="w-12 h-12 rounded-2xl items-center justify-center"
+        onPress={onPress}
+      >
+        {icon || <Ionicons name={isDanger ? 'close' : 'checkmark'} size={26} color={isDanger ? '#FFFFFF' : '#153805'} />}
+      </CustomButton>
+    );
+  };
+
   return (
     <View className="bg-primary-700 border border-primary-500/40 rounded-2xl p-4 mb-3 shadow-lg">
       <View className="flex-row items-center justify-between">
@@ -167,26 +201,22 @@ export function ActionCard({
         </View>
 
         <View className="flex-row gap-x-2.5 items-center">
-          {onAccept && (
-            <CustomButton
-              variant={acceptVariant}
-              size="none"
-              containerClassName="w-12 h-12 rounded-2xl items-center justify-center"
-              onPress={onAccept}
-            >
-              {acceptIcon || <Ionicons name="checkmark" size={26} color="#153805" />}
-            </CustomButton>
-          )}
-          {onReject && (
-            <CustomButton
-              variant={rejectVariant}
-              size="none"
-              containerClassName="w-12 h-12 rounded-2xl items-center justify-center"
-              onPress={onReject}
-            >
-              {rejectIcon || <Ionicons name="close" size={26} color="#FFFFFF" />}
-            </CustomButton>
-          )}
+          {renderActionButton({
+            onPress: onAccept,
+            variant: acceptVariant,
+            text: acceptText,
+            icon: acceptIcon,
+            isDanger: false,
+            small: Boolean(acceptText),
+          })}
+          {renderActionButton({
+            onPress: onReject,
+            variant: rejectVariant,
+            text: rejectText,
+            icon: rejectIcon,
+            isDanger: true,
+            small: Boolean(rejectText),
+          })}
         </View>
       </View>
 

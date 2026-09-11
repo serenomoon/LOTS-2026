@@ -112,7 +112,7 @@ export const useListaEspera = () => {
     // Crear canal con nombre único para evitar conflictos
     const channelName = `lista_espera_changes_${Date.now()}`;
     
-    // se activa el realtime en subase con algo asi:
+    // Realtime habilitado en Supabase con:
     // ALTER PUBLICATION supabase_realtime ADD TABLE lista_espera;
 
     const channel = supabase

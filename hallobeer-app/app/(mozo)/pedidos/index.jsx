@@ -68,6 +68,8 @@ export default function PedidosScreen() {
               detailButtonText="Ver Comanda ›"
               onAccept={item.estado === 'pendiente' ? () => handleConfirmarPedido(item) : null}
               onReject={item.estado === 'listo' ? () => handleServirPedido(item) : null}
+              rejectText={item.estado === 'listo' ? 'Entregar' : undefined}
+              rejectVariant="secondary"
             />
           )}
         />

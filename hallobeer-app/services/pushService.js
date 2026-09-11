@@ -133,60 +133,64 @@ export const unregisterPushTokenAsync = async (pushToken) => {
 }
 
 export const sendPushNotificationAsync = async ({ targetUserIds = [], targetRole = null, title, body, data = {} }) => {
+    try {
+        let pushTokens = [];
 
-    let pushTokens = [];
-
-    //Buscar los tokens en DB si nos enviaron IDS
-    if (targetUserIds.length > 0) {
-        const { data } = await supabase
-            .from('user_push_tokens')
-            .select('push_token')
-            .or(`perfil_id.in.(${targetUserIds.join(',')}),cliente_anonimo_id.in.(${targetUserIds.join(',')})`);
-
-        if (data) pushTokens = data.map(item => item.push_token);
-    }
-
-    //Buscar los tokens en DB si nos enviaron ROLES
-    else if (targetRole) {
-        const { data: perfiles } = await supabase
-            .from('perfiles')
-            .select('id')
-            .eq('rol', targetRole);
-
-        if (perfiles && perfiles.length > 0) {
-            const ids = perfiles.map(p => p.id);
+        //Buscar los tokens en DB si nos enviaron IDS
+        if (targetUserIds.length > 0) {
             const { data } = await supabase
                 .from('user_push_tokens')
                 .select('push_token')
-                .in('perfil_id', ids);
+                .or(`perfil_id.in.(${targetUserIds.join(',')}),cliente_anonimo_id.in.(${targetUserIds.join(',')})`);
 
             if (data) pushTokens = data.map(item => item.push_token);
         }
-    }
 
-    if (pushTokens.length === 0) {
-        console.log('No se encontraron tokens para los destinatarios.');
+        //Buscar los tokens en DB si nos enviaron ROLES
+        else if (targetRole) {
+            const { data: perfiles } = await supabase
+                .from('perfiles')
+                .select('id')
+                .eq('rol', targetRole);
+
+            if (perfiles && perfiles.length > 0) {
+                const ids = perfiles.map(p => p.id);
+                const { data } = await supabase
+                    .from('user_push_tokens')
+                    .select('push_token')
+                    .in('perfil_id', ids);
+
+                if (data) pushTokens = data.map(item => item.push_token);
+            }
+        }
+
+        if (pushTokens.length === 0) {
+            console.log('No se encontraron tokens para los destinatarios.');
+            return false;
+        }
+
+        const messages = pushTokens.map(token => ({
+            to: token,
+            sound: 'default',
+            title: title,
+            body: body,
+            data: data,
+        }));
+
+        const response = await fetch('https://exp.host/--/api/v2/push/send', {
+            method: 'POST',
+            headers: {
+                Accept: 'application/json',
+                'Accept-encoding': 'gzip, deflate',
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify(messages),
+        });
+
+        return response.ok;
+    } catch (error) {
+        console.warn('No se pudo enviar la notificación push:', error?.message || error);
         return false;
     }
-
-    const messages = pushTokens.map(token => ({
-        to: token,
-        sound: 'default',
-        title: title,
-        body: body,
-        data: data,
-    }));
-
-    const response = await fetch('https://exp.host/--/api/v2/push/send', {
-        method: 'POST',
-        headers: {
-            Accept: 'application/json',
-            'Accept-encoding': 'gzip, deflate',
-            'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(messages),
-    });
-
-    return response.ok;
 }
 

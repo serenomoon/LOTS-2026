@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo } from 'react';
 import { supabase } from '../lib/supabase';
-import { confirmarPedido } from '../services/orderService';
+import { confirmarPedido, marcarPedidoEntregado } from '../services/orderService';
 import { useModal } from '../components/modal';
 import * as Haptics from 'expo-haptics';
 
@@ -70,8 +70,12 @@ export function usePedidosMozo() {
           estado_badge:
             item.estado === 'pendiente'
               ? '🟡 Pendiente de confirmación'
+              : item.estado === 'confirmado'
+              ? '✅ Confirmado'
               : item.estado === 'listo'
               ? '🟢 Listo para servir en mesa'
+              : item.estado === 'entregado'
+              ? '✅ Pedido entregado'
               : '👨‍🍳 En preparación',
           items_resumen: 'Ver detalle de comanda',
           created_at: item.created_at,
@@ -88,6 +92,21 @@ export function usePedidosMozo() {
 
   useEffect(() => {
     cargarPedidos();
+
+    const channel = supabase
+      .channel('pedidos-mozo-realtime')
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'pedidos' },
+        () => {
+          cargarPedidos(false);
+        }
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
   }, []);
 
   const pedidosFiltrados = useMemo(() => {
@@ -122,7 +141,7 @@ export function usePedidosMozo() {
                 ? {
                     ...item,
                     estado: 'confirmado',
-                    estado_badge: '👨‍🍳 En preparación en Cocina/Bar',
+                    estado_badge: '✅ Confirmado',
                   }
                 : item
             )
@@ -140,9 +159,29 @@ export function usePedidosMozo() {
       {
         acceptText: 'Servir en Mesa',
         onAccept: async () => {
+          const result = await marcarPedidoEntregado({
+            pedidoId: pedido.id,
+            mesaNumero: pedido.mesa_numero,
+          });
+
+          if (!result.success) {
+            showAlert('Error', result.error || 'No se pudo marcar como entregado.');
+            return;
+          }
+
           await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
           showSuccess('¡Pedido Servido!', `El pedido de Mesa #${pedido.mesa_numero} fue entregado.`);
-          setPedidos((prev) => prev.filter((item) => item.id !== pedido.id));
+          setPedidos((prev) =>
+            prev.map((item) =>
+              item.id === pedido.id
+                ? {
+                    ...item,
+                    estado: 'entregado',
+                    estado_badge: '✅ Pedido entregado',
+                  }
+                : item
+            )
+          );
         },
       }
     );
