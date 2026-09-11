@@ -3,13 +3,16 @@ import { useState, useEffect } from 'react';
 import { supabase } from '@/lib/supabase';
 import { TextApp } from '@/components/text';
 import { useAuth } from '@/hooks/useAuth';
+import { useCart } from '@/hooks/useCart';
 import { useRouter } from 'expo-router';
 import { FontAwesome6 } from '@expo/vector-icons';
+import { CustomButton } from '@/components/CustomButton';
 
 export default function CompartidoPedidosScreen() {
   const [pedidos, setPedidos] = useState([]);
   const [loading, setLoading] = useState(true);
   const { user } = useAuth();
+  const { loadRejectedPedido } = useCart();
   const router = useRouter();
 
   useEffect(() => {
@@ -41,18 +44,55 @@ export default function CompartidoPedidosScreen() {
     }
   };
 
+  const handleEditRejectedPedido = async (pedido) => {
+    try {
+      setLoading(true);
+      const { data: items, error } = await supabase
+        .from('pedido_items')
+        .select('cantidad, productos:producto_id(id, nombre, precio)')
+        .eq('pedido_id', pedido.id);
+      
+      if (error) throw error;
+      
+      const formattedItems = items.map(item => ({
+        id: item.productos.id,
+        nombre: item.productos.nombre,
+        precio: item.productos.precio,
+        cantidad: item.cantidad
+      }));
+      
+      loadRejectedPedido(pedido.id, formattedItems);
+      router.push('/(cliente)/cliente_home/pedidos');
+    } catch (err) {
+      console.error('Error cargando pedido rechazado:', err.message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
   const renderItem = ({ item }) => {
     const isCompleted = item.estado === 'completado' || item.estado === 'entregado';
+    const isRejected = item.estado === 'cancelado';
+    
     return (
-      <View className="bg-primary-700 p-4 rounded-xl mb-4 border border-secondary-400">
+      <View className={`bg-primary-700 p-4 rounded-xl mb-4 border ${isRejected ? 'border-red-500' : 'border-secondary-400'}`}>
         <View className="flex-row justify-between mb-2">
           <TextApp className="font-bold text-secondary-400 text-lg">Pedido #{item.id.slice(0, 5)}</TextApp>
-          <TextApp className={`font-bold ${isCompleted ? 'text-bone-300' : 'text-accent-500'}`}>
+          <TextApp className={`font-bold ${isCompleted ? 'text-bone-300' : isRejected ? 'text-red-400' : 'text-accent-500'}`}>
             {item.estado.toUpperCase()}
           </TextApp>
         </View>
         <TextApp className="text-bone-100 mb-1">Total: ${item.total}</TextApp>
-        <TextApp className="text-primary-100 text-sm">Fecha: {new Date(item.created_at).toLocaleString()}</TextApp>
+        <TextApp className="text-primary-100 text-sm mb-3">Fecha: {new Date(item.created_at).toLocaleString()}</TextApp>
+        
+        {isRejected && user?.rol === 'cliente' && (
+          <CustomButton 
+            textContent="Corregir Pedido"
+            variant="danger"
+            size="sm"
+            onPress={() => handleEditRejectedPedido(item)}
+          />
+        )}
       </View>
     );
   };

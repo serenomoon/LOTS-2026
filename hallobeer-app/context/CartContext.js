@@ -7,6 +7,7 @@ export const CartProvider = ({ children }) => {
     const [cartItems, setCartItems] = useState([]);
     const [mesaId, setMesaId] = useState(null);
     const [mesaNumero, setMesaNumero] = useState(null); // ✅ Nuevo
+    const [rejectedPedidoId, setRejectedPedidoId] = useState(null); // ✅ Para modificar pedido rechazado
 
     useEffect(() => {
         const loadMesa = async () => {
@@ -67,8 +68,18 @@ export const CartProvider = ({ children }) => {
         });
     };
 
+    const deleteFromCart = (productId) => {
+        setCartItems((prevItems) => prevItems.filter(item => item.id !== productId));
+    };
+
     const clearCart = () => {
         setCartItems([]);
+        setRejectedPedidoId(null);
+    };
+
+    const loadRejectedPedido = (pedidoId, items) => {
+        setRejectedPedidoId(pedidoId);
+        setCartItems(items);
     };
 
     const clearMesa = async () => {
@@ -86,6 +97,7 @@ export const CartProvider = ({ children }) => {
             cartItems, 
             addToCart, 
             removeFromCart, 
+            deleteFromCart,
             clearCart,
             clearMesa,
             total, 
@@ -93,6 +105,9 @@ export const CartProvider = ({ children }) => {
             mesaId, 
             mesaNumero,
             updateMesaId,
+            rejectedPedidoId,
+            setRejectedPedidoId,
+            loadRejectedPedido,
         }}>
             {children}
         </CartContext.Provider>
