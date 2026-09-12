@@ -1,8 +1,7 @@
-import { View, FlatList, ActivityIndicator, Text, TouchableOpacity, TextInput } from 'react-native';
+import { View, FlatList, ActivityIndicator, Text } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { TextApp, ActionCard, HeaderBar } from '@/components';
+import { TextApp, ActionCard, HeaderBar, SectionHeader, SearchBar } from '@/components';
 import { usePedidosMozo } from '@/hooks';
-import { Ionicons } from '@expo/vector-icons';
 
 export default function PedidosScreen() {
   const {
@@ -12,44 +11,30 @@ export default function PedidosScreen() {
     busqueda,
     setBusqueda,
     handleConfirmarPedido,
+    handleRechazarPedido,
     handleServirPedido,
     modalElement,
   } = usePedidosMozo();
 
   return (
-    <SafeAreaView className="flex-1 bg-background px-4 pt-2" edges={['top', 'left', 'right']}>
+    <SafeAreaView className="flex-1 bg-background px-4" edges={['left', 'right']}>
       {/* CABECERA SUPERIOR RESTOBAR */}
       <HeaderBar subtitle="GESTIÓN DE PEDIDOS" />
 
-      {/* TITULO DE SECCIÓN Y CONTADOR */}
-      <View className="flex-row items-center justify-between mb-3">
-        <View>
-          <View className="flex-row items-center gap-x-2">
-            <Text className="text-xl font-bold text-bone-100">Pedidos de Salón</Text>
-            <View className="bg-accent-500 px-2 py-0.5 rounded-full">
-              <Text className="text-xs font-bold text-primary-900">{totalPedidos}</Text>
-            </View>
-          </View>
-          <Text className="text-xs text-primary-300">Confirmá comandas y entregá pedidos en mesa</Text>
-        </View>
-      </View>
+      {/* CABECERA DE SECCIÓN */}
+      <SectionHeader
+        title="Pedidos de Salón"
+        count={totalPedidos}
+        subtitle="Confirmá comandas y entregá pedidos en mesa"
+      />
 
-      {/* BUSCADOR POR MESA O CLIENTE */}
-      <View className="bg-primary-800/80 border border-primary-500/40 rounded-xl px-3 py-2 flex-row items-center mb-3">
-        <Ionicons name="search-outline" size={18} color="#9ca3af" style={{ marginRight: 8 }} />
-        <TextInput
-          value={busqueda}
-          onChangeText={setBusqueda}
-          placeholder="Buscar por mesa (ej: 4), cliente o producto..."
-          placeholderTextColor="#9ca3af"
-          className="flex-1 text-sm text-bone-100 font-body p-0"
-        />
-        {busqueda.length > 0 && (
-          <TouchableOpacity onPress={() => setBusqueda('')}>
-            <Ionicons name="close-circle" size={18} color="#9ca3af" />
-          </TouchableOpacity>
-        )}
-      </View>
+      {/* BUSCADOR */}
+      <SearchBar
+        value={busqueda}
+        onChangeText={setBusqueda}
+        placeholder="Buscar por mesa (ej: 4), cliente o producto..."
+        onClear={() => setBusqueda('')}
+      />
 
       {/* LISTA DE PEDIDOS (FLATLIST) */}
       {loading ? (
@@ -83,7 +68,16 @@ export default function PedidosScreen() {
               statusBadgeText={item.estado_badge}
               detailButtonText="Ver Comanda ›"
               onAccept={item.estado === 'pendiente' ? () => handleConfirmarPedido(item) : null}
-              onReject={item.estado === 'listo' ? () => handleServirPedido(item) : null}
+
+              onReject={
+              item.estado === 'pendiente'
+                ? () => handleRechazarPedido(item)
+                : item.estado === 'listo'
+                ? () => handleServirPedido(item)
+                : null
+                }
+              rejectText={item.estado === 'listo' ? 'Entregar' : undefined}
+              rejectVariant="secondary"
             />
           )}
         />

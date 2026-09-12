@@ -1,0 +1,153 @@
+// context/NotificationContext.jsx
+import { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react';
+import { supabase } from '@/lib/supabase';
+import { useAuth } from '@/hooks/useAuth';
+import {
+  obtenerNotificaciones,
+  contarNoLeidas,
+  marcarComoLeida,
+  marcarTodasComoLeidas,
+  eliminarNotificacion,
+} from '@/services/notificationHistoryService';
+
+const NotificationContext = createContext();
+
+export function NotificationProvider({ children }) {
+  const { user } = useAuth();
+  const [notificaciones, setNotificaciones] = useState([]);
+  const [noLeidas, setNoLeidas] = useState(0);
+  const [loading, setLoading] = useState(true);
+  
+  const channelRef = useRef(null);
+  const isSubscribedRef = useRef(false);
+
+  // ✅ Cargar datos
+  const cargar = useCallback(async () => {
+    if (!user?.id) {
+      setNotificaciones([]);
+      setNoLeidas(0);
+      setLoading(false);
+      return;
+    }
+
+    setLoading(true);
+    try {
+      const [resultNotifs, resultCount] = await Promise.all([
+        obtenerNotificaciones(user.id),
+        contarNoLeidas(user.id),
+      ]);
+
+      if (resultNotifs.ok) setNotificaciones(resultNotifs.data);
+      if (resultCount.ok) setNoLeidas(resultCount.count);
+    } catch (error) {
+      console.error('❌ Error cargando notificaciones:', error);
+    } finally {
+      setLoading(false);
+    }
+  }, [user?.id]);
+
+  useEffect(() => {
+    cargar();
+  }, [cargar]);
+
+  // ✅ Suscripción realtime (una sola global)
+  useEffect(() => {
+    if (!user?.id) return;
+    if (isSubscribedRef.current) return;
+
+    isSubscribedRef.current = true;
+    const channelName = `notificaciones_global_${user.id}_${Date.now()}`;
+
+    const channel = supabase
+      .channel(channelName)
+      .on(
+        'postgres_changes',
+        {
+          event: 'INSERT',
+          schema: 'public',
+          table: 'notificaciones',
+        },
+        (payload) => {
+          // ✅ Filtrar en cliente (más confiable que el filter del server)
+          if (payload.new?.usuario_id === user.id) {
+            console.log('🔔 Nueva notificación recibida');
+            setNotificaciones(prev => [payload.new, ...prev]);
+            setNoLeidas(prev => prev + 1);
+          }
+        }
+      )
+      .subscribe((status, err) => {
+        if (status === 'SUBSCRIBED') console.log('✅ Realtime notificaciones activo');
+        if (status === 'CHANNEL_ERROR') {
+          console.error('❌ Error realtime:', err);
+          isSubscribedRef.current = false;
+        }
+        if (status === 'CLOSED') isSubscribedRef.current = false;
+      });
+
+    channelRef.current = channel;
+
+    return () => {
+      isSubscribedRef.current = false;
+      if (channelRef.current) {
+        const ch = channelRef.current;
+        channelRef.current = null;
+        supabase.removeChannel(ch).catch(() => {});
+      }
+    };
+  }, [user?.id]);
+
+  // ✅ Acciones (actualizan estado local + BD)
+  const handleMarcarLeida = async (id) => {
+    // Actualizar UI primero (optimistic update)
+    setNotificaciones(prev =>
+      prev.map(n => n.id === id ? { ...n, leida: true } : n)
+    );
+    setNoLeidas(prev => Math.max(0, prev - 1));
+
+    // Luego BD
+    await marcarComoLeida(id);
+  };
+
+  const handleMarcarTodas = async () => {
+    if (!user?.id) return;
+
+    setNotificaciones(prev => prev.map(n => ({ ...n, leida: true })));
+    setNoLeidas(0);
+
+    await marcarTodasComoLeidas(user.id);
+  };
+
+  const handleEliminar = async (id) => {
+    // ✅ Verificar si estaba sin leer para restar
+    const notif = notificaciones.find(n => n.id === id);
+    const eraNoLeida = notif && !notif.leida;
+
+    setNotificaciones(prev => prev.filter(n => n.id !== id));
+    if (eraNoLeida) setNoLeidas(prev => Math.max(0, prev - 1));
+
+    await eliminarNotificacion(id);
+  };
+
+  return (
+    <NotificationContext.Provider value={{
+      notificaciones,
+      noLeidas,
+      loading,
+      refetch: cargar,
+      handleMarcarLeida,
+      handleMarcarTodas,
+      handleEliminar,
+    }}>
+      {children}
+    </NotificationContext.Provider>
+  );
+}
+
+export const useNotificaciones = () => {
+  const context = useContext(NotificationContext);
+  if (!context) {
+    throw new Error('useNotificaciones debe usarse dentro de NotificationProvider');
+  }
+  return context;
+};

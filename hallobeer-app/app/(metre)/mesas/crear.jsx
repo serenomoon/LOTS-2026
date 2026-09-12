@@ -41,11 +41,16 @@ export default function CrearMesaAdminScreen() {
     },
     validate: (values) => {
       const errors = {};
-      if (!values.numero) errors.numero = 'El número de mesa es obligatorio';
-      if (!values.capacidad || parseInt(values.capacidad) <= 0) {
-        errors.capacidad = 'La capacidad debe ser mayor a 0';
+      if (!values.numero) {
+        errors.numero = 'El número de mesa es obligatorio';
+      } else if (isNaN(values.numero) || parseInt(values.numero) <= 0) {
+        errors.numero = 'El número de mesa debe ser un número positivo mayor a 0';
       }
-      
+
+      if (!values.capacidad || isNaN(values.capacidad) || parseInt(values.capacidad) <= 0) {
+        errors.capacidad = 'La capacidad debe ser un número entero mayor a 0';
+      }
+
       return {
         valid: Object.keys(errors).length === 0,
         errors

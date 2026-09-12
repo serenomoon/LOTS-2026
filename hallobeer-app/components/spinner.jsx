@@ -2,7 +2,7 @@ import { useEffect, useRef } from "react";
 import { View, Animated, Easing } from "react-native";
 
 export const SpinnerLogoApp = ({
-  logoSource, // require('../../assets/images/logo.png')
+  logoSource = require('../assets/images/logo.png'),
   size = 100,
   duration = 2000
 }) => {
@@ -25,7 +25,7 @@ export const SpinnerLogoApp = ({
   });
 
   return (
-    <View className="flex-1 justify-center items-center">
+    <View className="justify-center items-center">
       <Animated.Image
         source={logoSource}
         style={{

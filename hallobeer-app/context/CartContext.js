@@ -6,23 +6,37 @@ export const CartContext = createContext();
 export const CartProvider = ({ children }) => {
     const [cartItems, setCartItems] = useState([]);
     const [mesaId, setMesaId] = useState(null);
+    const [mesaNumero, setMesaNumero] = useState(null); // ✅ Nuevo
+    const [rejectedPedidoId, setRejectedPedidoId] = useState(null); // ✅ Para modificar pedido rechazado
 
     useEffect(() => {
         const loadMesa = async () => {
             const savedMesaId = await AsyncStorage.getItem('mesaId');
+            const savedMesaNumero = await AsyncStorage.getItem('mesaNumero'); // ✅ Nuevo
             if (savedMesaId) {
                 setMesaId(savedMesaId);
+            }
+            if (savedMesaNumero) {
+                setMesaNumero(savedMesaNumero);
             }
         };
         loadMesa();
     }, []);
 
-    const updateMesaId = async (id) => {
+    const updateMesaId = async (id, numero) => {
         setMesaId(id);
+        setMesaNumero(numero || null);
+        
         if (id) {
             await AsyncStorage.setItem('mesaId', id);
+            if (numero) {
+                await AsyncStorage.setItem('mesaNumero', String(numero));
+            } else {
+                await AsyncStorage.removeItem('mesaNumero');
+            }
         } else {
             await AsyncStorage.removeItem('mesaId');
+            await AsyncStorage.removeItem('mesaNumero');
         }
     };
 
@@ -54,15 +68,46 @@ export const CartProvider = ({ children }) => {
         });
     };
 
-    const clearCart = () => setCartItems([]);
+    const deleteFromCart = (productId) => {
+        setCartItems((prevItems) => prevItems.filter(item => item.id !== productId));
+    };
+
+    const clearCart = () => {
+        setCartItems([]);
+        setRejectedPedidoId(null);
+    };
+
+    const loadRejectedPedido = (pedidoId, items) => {
+        setRejectedPedidoId(pedidoId);
+        setCartItems(items);
+    };
+
+    const clearMesa = async () => {
+        setMesaId(null);
+        setMesaNumero(null);
+        await AsyncStorage.removeItem('mesaId');
+        await AsyncStorage.removeItem('mesaNumero');
+    };
 
     const total = cartItems.reduce((acc, item) => acc + (item.precio * item.cantidad), 0);
     const tiempoEstimadoTotal = cartItems.reduce((acc, item) => Math.max(acc, item.tiempo_estimado || 0), 0);
 
     return (
         <CartContext.Provider value={{ 
-            cartItems, addToCart, removeFromCart, clearCart, total, tiempoEstimadoTotal,
-            mesaId, updateMesaId
+            cartItems, 
+            addToCart, 
+            removeFromCart, 
+            deleteFromCart,
+            clearCart,
+            clearMesa,
+            total, 
+            tiempoEstimadoTotal,
+            mesaId, 
+            mesaNumero,
+            updateMesaId,
+            rejectedPedidoId,
+            setRejectedPedidoId,
+            loadRejectedPedido,
         }}>
             {children}
         </CartContext.Provider>

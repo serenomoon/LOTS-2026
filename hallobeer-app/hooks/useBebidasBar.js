@@ -16,51 +16,43 @@ export function useBebidasBar() {
     try {
       const { data, error } = await supabase
         .from('pedidos')
-        .select('*, perfiles:cliente_registrado_id(nombre, apellido), mesas:mesa_id(numero)')
+        .select('*, perfiles:cliente_registrado_id(nombre, apellido), mesas:mesa_id(numero), pedido_items:pedido_items(cantidad, productos:producto_id(id, nombre, tipo))')
         .eq('estado', 'confirmado')
         .order('created_at', { ascending: true });
 
-      if (error || !data || data.length === 0) {
-        // Datos de muestra realistas para el Bartender
-        setBebidas([
-          {
-            id: 'bar-1',
-            mesa_numero: '4',
-            bebidas_resumen: '2x Pinta IPA 500ml (Cerveza Tirada), 1x Fernet Branca con Coca',
-            cliente: 'Juan Pérez',
-            foto_url: 'https://images.unsplash.com/photo-1514933651103-005eec06c04b?w=150',
-            tiempo_transcurrido: 'Hace 4 min',
-          },
-          {
-            id: 'bar-2',
-            mesa_numero: '2',
-            bebidas_resumen: '2x Honey Ale 500ml, 1x Gin Tonic de Frutos Rojos',
-            cliente: 'María Soria',
-            foto_url: 'https://images.unsplash.com/photo-1551024709-8f23befc6f87?w=150',
-            tiempo_transcurrido: 'Hace 9 min',
-          },
-          {
-            id: 'bar-3',
-            mesa_numero: '6',
-            bebidas_resumen: '4x Pinta Stout Negra 500ml',
-            cliente: 'Lucas Romero',
-            foto_url: 'https://images.unsplash.com/photo-1538488881523-4326c074ed88?w=150',
-            tiempo_transcurrido: 'Hace 2 min',
-          },
-        ]);
-      } else {
-        const formateados = data.map((item) => ({
-          id: item.id,
-          mesa_numero: item.mesas?.numero || '1',
-          bebidas_resumen: 'Comanda de barra en marcha',
-          cliente: `${item.perfiles?.nombre || 'Mesa'} ${item.perfiles?.apellido || ''}`,
-          foto_url: 'https://images.unsplash.com/photo-1514933651103-005eec06c04b?w=150',
-          tiempo_transcurrido: 'En marcha',
-        }));
-        setBebidas(formateados);
+      if (error || !data) {
+        setBebidas([]);
+        return;
       }
+
+      const formateados = data
+        .map((pedido) => {
+          const detalle = (pedido.pedido_items || [])
+            .map((pedidoItem) => ({
+              nombre: pedidoItem.productos?.nombre || 'Producto',
+              cantidad: pedidoItem.cantidad || 0,
+              tipo: pedidoItem.productos?.tipo || 'bebida',
+            }))
+            .filter((item) => item.tipo === 'bebida' && item.cantidad > 0);
+
+          if (!detalle.length) return null;
+
+          return {
+            id: pedido.id,
+            mesa_numero: pedido.mesas?.numero || '1',
+            bebidas_resumen: detalle.map((item) => `${item.cantidad}x ${item.nombre}`).join(', '),
+            cliente: `${pedido.perfiles?.nombre || 'Mesa'} ${pedido.perfiles?.apellido || ''}`,
+            foto_url: 'https://images.unsplash.com/photo-1514933651103-005eec06c04b?w=150',
+            tiempo_transcurrido: 'En marcha',
+            detalle,
+          };
+        })
+        .filter(Boolean);
+
+      setBebidas(formateados);
     } catch (err) {
       console.error('Error al cargar comanda de bar:', err);
+      setBebidas([]);
     } finally {
       if (showLoading) setLoading(false);
     }
@@ -68,6 +60,21 @@ export function useBebidasBar() {
 
   useEffect(() => {
     cargarBebidas();
+
+    const channel = supabase
+      .channel('bebidas-bar-realtime')
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'pedidos' },
+        () => {
+          cargarBebidas(false);
+        }
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
   }, []);
 
   const bebidasFiltradas = useMemo(() => {

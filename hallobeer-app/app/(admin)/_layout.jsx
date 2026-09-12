@@ -1,33 +1,21 @@
 import { Tabs } from 'expo-router';
 import { FontAwesome6 } from '@expo/vector-icons';
 import { ProtectedRoute } from '@/components';
+import { useTabScreenOptions, DEFAULT_TAB_ICON_SIZE } from '@/constants/tabConfig';
 
 export default function AdminLayout() {
+  const tabOptions = useTabScreenOptions();
   return (
     <ProtectedRoute allowedRoles={['admin', 'supervisor']}>
-      <Tabs
-        screenOptions={{
-          headerShown: false,
-
-          tabBarActiveTintColor: '#8FD943',
-          tabBarInactiveTintColor: '#B56FDD',
-
-          tabBarStyle: {
-            backgroundColor: '#551B73',
-            borderTopColor: '#8FD943',
-            paddingBottom: 5,
-            height: 60,
-          },
-        }}
-      >
+      <Tabs screenOptions={tabOptions}>
         <Tabs.Screen
           name="aprobaciones/index"
           options={{
             title: 'Aprobaciones',
-            tabBarIcon: ({ color, size }) => (
+            tabBarIcon: ({ color }) => (
               <FontAwesome6
                 name="clipboard-check"
-                size={size}
+                size={DEFAULT_TAB_ICON_SIZE}
                 color={color}
               />
             ),
@@ -38,10 +26,10 @@ export default function AdminLayout() {
           name="empleados"
           options={{
             title: 'Empleados',
-            tabBarIcon: ({ color, size }) => (
+            tabBarIcon: ({ color }) => (
               <FontAwesome6
                 name="users"
-                size={size}
+                size={DEFAULT_TAB_ICON_SIZE}
                 color={color}
               />
             ),
@@ -49,13 +37,13 @@ export default function AdminLayout() {
         />
 
         <Tabs.Screen
-          name="mesas/index"
+          name="mesas"
           options={{
             title: 'Mesas',
-            tabBarIcon: ({ color, size }) => (
+            tabBarIcon: ({ color }) => (
               <FontAwesome6
                 name="chair"
-                size={size}
+                size={DEFAULT_TAB_ICON_SIZE}
                 color={color}
               />
             ),
@@ -66,10 +54,10 @@ export default function AdminLayout() {
           name="estadisticas/index"
           options={{
             title: 'Estadísticas',
-            tabBarIcon: ({ color, size }) => (
+            tabBarIcon: ({ color }) => (
               <FontAwesome6
                 name="chart-pie"
-                size={size}
+                size={DEFAULT_TAB_ICON_SIZE}
                 color={color}
               />
             ),
@@ -80,13 +68,20 @@ export default function AdminLayout() {
           name="perfil"
           options={{
             title: 'Perfil',
-            tabBarIcon: ({ color, size }) => (
+            tabBarIcon: ({ color }) => (
               <FontAwesome6
                 name="user"
-                size={size}
+                size={DEFAULT_TAB_ICON_SIZE}
                 color={color}
               />
             ),
+          }}
+        />
+
+        <Tabs.Screen
+          name="notificaciones/index"
+          options={{
+            href: null,
           }}
         />
       </Tabs>
