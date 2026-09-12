@@ -243,20 +243,6 @@
 | ⬜ | **22** | Confirmar pago + Liberar mesa | Franco |
 | ⬜ | **23** | Ingreso por redes sociales (API) | Franco |
 
-### Puntos 15 al 23
-
-| Estado | Punto | Descripción | Responsable |
-|--------|-------|-------------|-------------|
-| ⬜ | **15** | Juegos y descuentos (3 juegos) | Saulo |
-| ⬜ | **16** | Cocina recibe pedidos (listado) | Axel |
-| ⬜ | **17** | Bar recibe pedidos (listado) | Axel |
-| ⬜ | **18** | Cocina/Bar avisan pedido listo (push) | Axel |
-| ⬜ | **19** | Mozo entrega pedido + Cliente confirma | Nicolas |
-| ⬜ | **20** | Encuesta + Gráficos (torta, barra, lineal) | Nicolas |
-| ⬜ | **21** | Cuenta + Propina (QR 5 niveles) | Franco |
-| ⬜ | **22** | Confirmar pago + Liberar mesa | Franco |
-| ⬜ | **23** | Ingreso por redes sociales (API) | Franco |
-
 ---
 
 ## Entregas y Fechas
