@@ -184,6 +184,30 @@
 | ⬜ | 6.2 | **Punto 22:** Confirmar pago + Liberar mesa | Frontend | 6.1 | Franco |
 | ⬜ | 6.3 | **Punto 23:** Ingreso por redes sociales (API) | Frontend | 0.4 | Franco |
 
+### FASE 4: Juegos y Cocina/Bar (Semana 6-7)
+
+| Estado | Orden | Tarea | Tipo | Depende de | Responsable |
+|--------|-------|-------|------|------------|-------------|
+| ⬜ | 4.1 | **Punto 15:** Juegos y descuentos (3 juegos) | Liderazgo | 3.1 | Saulo |
+| ⬜ | 4.2 | **Punto 16:** Cocina recibe pedidos (listado agrupado) | Backend | 3.3 | Axel |
+| ⬜ | 4.3 | **Punto 17:** Bar recibe pedidos (listado agrupado) | Backend | 3.3 | Axel |
+| ⬜ | 4.4 | **Punto 18:** Cocina/Bar avisan pedido listo (push) | Backend | 4.2, 4.3 | Axel |
+
+### FASE 5: Entrega y Encuesta (Semana 7-8)
+
+| Estado | Orden | Tarea | Tipo | Depende de | Responsable |
+|--------|-------|-------|------|------------|-------------|
+| ⬜ | 5.1 | **Punto 19:** Mozo entrega pedido + Cliente confirma | UI/UX | 4.4 | Nicolas |
+| ⬜ | 5.2 | **Punto 20:** Encuesta satisfacción + Gráficos | UI/UX | 5.1 | Nicolas |
+
+### FASE 6: Cuenta, Pago y Redes (Semana 8-9)
+
+| Estado | Orden | Tarea | Tipo | Depende de | Responsable |
+|--------|-------|-------|------|------------|-------------|
+| ⬜ | 6.1 | **Punto 21:** Cuenta + Propina (QR 5 niveles) | Frontend | 5.1 | Franco |
+| ⬜ | 6.2 | **Punto 22:** Confirmar pago + Liberar mesa | Frontend | 6.1 | Franco |
+| ⬜ | 6.3 | **Punto 23:** Ingreso por redes sociales (API) | Frontend | 0.4 | Franco |
+
 ---
 
 ## Distribución de Puntos (1 al 14)
@@ -214,6 +238,20 @@
 | 🟡 | **17** | Bar recibe pedidos (listado) | Axel |
 | 🟡 | **18** | Cocina/Bar avisan pedido listo (push) | Axel |
 | 🟢 | **19** | Mozo entrega pedido + Cliente confirma | Nicolas |
+| ⬜ | **20** | Encuesta + Gráficos (torta, barra, lineal) | Nicolas |
+| ⬜ | **21** | Cuenta + Propina (QR 5 niveles) | Franco |
+| ⬜ | **22** | Confirmar pago + Liberar mesa | Franco |
+| ⬜ | **23** | Ingreso por redes sociales (API) | Franco |
+
+### Puntos 15 al 23
+
+| Estado | Punto | Descripción | Responsable |
+|--------|-------|-------------|-------------|
+| ⬜ | **15** | Juegos y descuentos (3 juegos) | Saulo |
+| ⬜ | **16** | Cocina recibe pedidos (listado) | Axel |
+| ⬜ | **17** | Bar recibe pedidos (listado) | Axel |
+| ⬜ | **18** | Cocina/Bar avisan pedido listo (push) | Axel |
+| ⬜ | **19** | Mozo entrega pedido + Cliente confirma | Nicolas |
 | ⬜ | **20** | Encuesta + Gráficos (torta, barra, lineal) | Nicolas |
 | ⬜ | **21** | Cuenta + Propina (QR 5 niveles) | Franco |
 | ⬜ | **22** | Confirmar pago + Liberar mesa | Franco |
