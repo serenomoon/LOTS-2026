@@ -359,7 +359,7 @@ export default function AltaEmpleadoScreen() {
                         label="Repetir Contraseña"
                         icon={<FontAwesome6 name="lock" size={18} color="#A9E85E" />}
                         placeholder="Confirme su contraseña"
-                        value={values.password}
+                        value={values.confirmPassword}
                         onChangeText={(text) => handleChange("confirmPassword", text)}
                         secureTextEntry={true}
                         autoComplete="off"
