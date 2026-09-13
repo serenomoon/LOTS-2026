@@ -14,7 +14,7 @@ export function ProtectedRoute({
 
   useEffect(() => {
     if (!loading) {
-      if (!user) {
+      if (!user || (user.rol === 'cliente' && user.estado !== 'aprobado')) {
         router.replace('/(auth)/login');
         return;
       }
@@ -35,6 +35,7 @@ export function ProtectedRoute({
     );
   }
 
+  if (user?.rol === 'cliente' && user?.estado !== 'aprobado') return null;
   if (!user) return null;
   if (allowedRoles.length > 0 && !hasRole(allowedRoles)) return null;
 
