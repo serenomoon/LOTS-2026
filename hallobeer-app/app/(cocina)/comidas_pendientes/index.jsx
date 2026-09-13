@@ -1,7 +1,7 @@
 import { View, FlatList, ActivityIndicator, Text } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { TextApp, ActionCard, HeaderBar, SectionHeader, SearchBar } from '@/components';
-import { useComidasCocina } from '@/hooks';
+import { usePedidosCocina } from '@/hooks';
 
 export default function PedidosCocinaScreen() {
   const {
@@ -10,9 +10,11 @@ export default function PedidosCocinaScreen() {
     loading,
     busqueda,
     setBusqueda,
+    handleTomarPedido,
     handleMarcarListo,
+    handleRechazarPedido,
     modalElement,
-  } = useComidasCocina();
+  } = usePedidosCocina();
 
   return (
     <SafeAreaView className="flex-1 bg-background px-4" edges={['left', 'right']}>
@@ -56,19 +58,23 @@ export default function PedidosCocinaScreen() {
           keyExtractor={(item) => item.id}
           showsVerticalScrollIndicator={false}
           contentContainerStyle={{ paddingBottom: 20 }}
-          renderItem={({ item }) => (
-            <ActionCard
-              imageUri={item.foto_url}
-              title={`Mesa #${item.mesa_numero} — ${item.cliente}`}
-              subtitle={`👨‍🍳 ${item.tiempo_transcurrido}`}
-              detailText={`🍳 ${item.platos_resumen}`}
-              details={item.detalle || []}
-              timeAgo={item.tiempo_transcurrido}
-              statusBadgeText="En marcha en cocina"
-              detailButtonText="Ver detalles"
-              onAccept={() => handleMarcarListo(item)}
-            />
-          )}
+          renderItem={({ item }) => {
+            const esConfirmado = item.estado === 'confirmado';
+            return (
+              <ActionCard
+                imageUri={item.foto_url}
+                title={`Mesa #${item.mesa_numero} — ${item.cliente}`}
+                subtitle={`👨‍🍳 ${item.tiempo_transcurrido}`}
+                detailText={`🍳 ${item.platos_resumen}`}
+                details={item.detalle || []}
+                timeAgo={item.tiempo_transcurrido}
+                statusBadgeText={esConfirmado ? "🟡 Pendiente de aceptación" : "👨‍🍳 En preparación"}
+                detailButtonText="Ver detalles"
+                onAccept={() => esConfirmado ? handleTomarPedido(item) : handleMarcarListo(item)}
+                onReject={esConfirmado ? () => handleRechazarPedido(item) : null}
+              />
+            )
+          }}
         />
       )}
 

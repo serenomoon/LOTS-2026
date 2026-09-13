@@ -1,10 +1,10 @@
 import { useState, useEffect, useMemo } from 'react';
 import { supabase } from '../lib/supabase';
-import { marcarPedidoListo } from '../services/orderService';
+import { marcarPedidoListo, rechazarPedido, actualizarEstadoPedido } from '../services/orderService';
 import { useModal } from '../components/modal';
 import * as Haptics from 'expo-haptics';
 
-export function useBebidasBar() {
+export function usePedidosBar() {
   const [bebidas, setBebidas] = useState([]);
   const [loading, setLoading] = useState(true);
   const [busqueda, setBusqueda] = useState('');
@@ -17,7 +17,7 @@ export function useBebidasBar() {
       const { data, error } = await supabase
         .from('pedidos')
         .select('*, perfiles:cliente_registrado_id(nombre, apellido), mesas:mesa_id(numero), pedido_items:pedido_items(cantidad, productos:producto_id(id, nombre, tipo))')
-        .eq('estado', 'confirmado')
+        .in('estado', ['confirmado', 'en_preparacion'])
         .order('created_at', { ascending: true });
 
       if (error || !data) {
@@ -39,6 +39,7 @@ export function useBebidasBar() {
 
           return {
             id: pedido.id,
+            estado: pedido.estado,
             mesa_numero: pedido.mesas?.numero || '1',
             bebidas_resumen: detalle.map((item) => `${item.cantidad}x ${item.nombre}`).join(', '),
             cliente: `${pedido.perfiles?.nombre || 'Mesa'} ${pedido.perfiles?.apellido || ''}`,
@@ -89,6 +90,24 @@ export function useBebidasBar() {
     });
   }, [bebidas, busqueda]);
 
+  const handleTomarPedido = (bebida) => {
+    showConfirm(
+      'Aceptar Bebidas',
+      `¿Empezar la preparación de los tragos/cervezas de la Mesa #${bebida.mesa_numero}?`,
+      {
+        acceptText: '🍺 Empezar a Preparar',
+        onAccept: async () => {
+          await actualizarEstadoPedido({ pedidoId: bebida.id, estado: 'en_preparacion' });
+          await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+          showSuccess('¡Barra en marcha!', 'Comenzó la preparación de bebidas.');
+          setBebidas((prev) =>
+            prev.map((item) => (item.id === bebida.id ? { ...item, estado: 'en_preparacion' } : item))
+          );
+        },
+      }
+    );
+  };
+
   const handleMarcarListo = (bebida) => {
     showConfirm(
       'Bebidas Listas en Barra',
@@ -108,13 +127,34 @@ export function useBebidasBar() {
     );
   };
 
+  const handleRechazarPedido = (bebida) => {
+    showConfirm(
+      'Rechazar Bebidas',
+      `¿Confirmar que deseas rechazar la comanda de bebidas de la Mesa #${bebida.mesa_numero}?`,
+      {
+        acceptText: 'Rechazar',
+        onAccept: async () => {
+          await rechazarPedido({ pedidoId: bebida.id, mesaNumero: bebida.mesa_numero });
+          await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+          showSuccess(
+            'Comanda Rechazada',
+            'Se canceló la preparación de las bebidas'
+          );
+          setBebidas((prev) => prev.filter((item) => item.id !== bebida.id));
+        },
+      }
+    );
+  };
+
   return {
     bebidasFiltradas,
     totalBebidas: bebidas.length,
     loading,
     busqueda,
     setBusqueda,
+    handleTomarPedido,
     handleMarcarListo,
+    handleRechazarPedido,
     recargar: cargarBebidas,
     modalElement,
   };

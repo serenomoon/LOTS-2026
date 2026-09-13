@@ -1,10 +1,10 @@
 import { useState, useEffect, useMemo } from 'react';
 import { supabase } from '../lib/supabase';
-import { marcarPedidoListo } from '../services/orderService';
+import { marcarPedidoListo, rechazarPedido, actualizarEstadoPedido } from '../services/orderService';
 import { useModal } from '../components/modal';
 import * as Haptics from 'expo-haptics';
 
-export function useComidasCocina() {
+export function usePedidosCocina() {
   const [comidas, setComidas] = useState([]);
   const [loading, setLoading] = useState(true);
   const [busqueda, setBusqueda] = useState('');
@@ -17,7 +17,7 @@ export function useComidasCocina() {
       const { data, error } = await supabase
         .from('pedidos')
         .select('*, perfiles:cliente_registrado_id(nombre, apellido), mesas:mesa_id(numero), pedido_items:pedido_items(cantidad, productos:producto_id(id, nombre, tipo))')
-        .eq('estado', 'confirmado')
+        .in('estado', ['confirmado', 'en_preparacion'])
         .order('created_at', { ascending: true });
 
       if (error || !data) {
@@ -39,6 +39,7 @@ export function useComidasCocina() {
 
           return {
             id: pedido.id,
+            estado: pedido.estado,
             mesa_numero: pedido.mesas?.numero || '1',
             platos_resumen: detalle.map((item) => `${item.cantidad}x ${item.nombre}`).join(', '),
             cliente: `${pedido.perfiles?.nombre || 'Mesa'} ${pedido.perfiles?.apellido || ''}`,
@@ -89,6 +90,21 @@ export function useComidasCocina() {
     });
   }, [comidas, busqueda]);
 
+  const handleTomarPedido = (comida) => {
+    showConfirm(
+      `¿Empezar la preparación de la comanda de la Mesa #${comida.mesa_numero}?`,
+      {
+        acceptText: '✓ Notificar al Mozo',
+        onAccept: async () => {
+          await actualizarEstadoPedido({ pedidoId: comida.id, estado: 'en_preparacion' });
+          await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+          showSuccess('¡Comanda en marcha!', 'Comenzó la preparación en cocina.');
+          setComidas(prev => prev.map(item => item.id === comida.id ? { ...item, estado: 'en_preparacion' } : item))
+        },
+      }
+    );
+  };
+
   const handleMarcarListo = (comida) => {
     showConfirm(
       'Comida Lista',
@@ -107,14 +123,34 @@ export function useComidasCocina() {
       }
     );
   };
-
+  
+  const handleRechazarPedido = (comida) => {
+    showConfirm(
+      'Rechazar Plato',
+      `¿Confirmar que deseas rechazar la comanda de la Mesa #${comida.mesa_numero}?`,
+      {
+        acceptText: 'Rechazar',
+        onAccept: async () => {
+          await rechazarPedido({ pedidoId: comida.id, mesaNumero: comida.mesa_numero });
+          await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+          showSuccess(
+            'Comanda Rechazada',
+            `Se canceló la preparación de la comanda`
+          );
+          setComidas((prev) => prev.filter((item) => item.id !== comida.id));
+        },
+      }
+    );
+  };
   return {
     comidasFiltradas,
     totalComidas: comidas.length,
     loading,
     busqueda,
     setBusqueda,
+    handleTomarPedido,
     handleMarcarListo,
+    handleRechazarPedido,
     recargar: cargarComidas,
     modalElement,
   };
