@@ -1,6 +1,10 @@
 import { View, FlatList, ActivityIndicator, Text } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { TextApp, ActionCard, HeaderBar, SectionHeader, SearchBar } from '@/components';
+import { TextApp } from '../ui/text';
+import { ActionCard } from '../ui/ActionCard';
+import { SearchBar } from '../ui/SearchBar';
+import { SectionHeader } from '../ui/SectionHeader';
+import { HeaderBar } from './HeaderBar';
 
 export function ComandaPendienteLayout({
   tipo = 'cocina',

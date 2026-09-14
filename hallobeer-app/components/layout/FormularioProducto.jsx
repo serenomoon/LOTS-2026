@@ -1,11 +1,9 @@
 import { FontAwesome6 } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
-import {
-    CustomInput,
-    useModal,
-    MultiImagePickerField,
-    FormScreen
-} from '@/components';
+import { CustomInput } from '../ui/CustomInput';
+import { MultiImagePickerField } from '../ui/MultiImagePickerField';
+import { useModal } from '../modals/modal';
+import { FormScreen } from './FormScreen';
 import { registerPlato, checkPlatoExists } from '@/services';
 import { useForm } from '@/hooks/useForm';
 

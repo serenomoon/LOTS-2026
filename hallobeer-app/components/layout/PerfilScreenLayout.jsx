@@ -1,5 +1,6 @@
 import { View, Text } from 'react-native';
-import { TextApp, CustomButton } from '@/components';
+import { TextApp } from '../ui/text';
+import { CustomButton } from '../ui/CustomButton';
 import { useAuth } from '@/hooks/useAuth';
 
 export function PerfilScreenLayout() {

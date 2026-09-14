@@ -1,5 +1,6 @@
 import { FontAwesome6 } from '@expo/vector-icons';
-import { CustomInput, CuilInput } from '@/components';
+import { CustomInput } from './CustomInput';
+import { CuilInput } from './CuilInput';
 
 export function ClienteDatosPersonalesFields({
   values,

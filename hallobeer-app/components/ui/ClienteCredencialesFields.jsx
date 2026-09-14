@@ -1,5 +1,5 @@
 import { FontAwesome6 } from '@expo/vector-icons';
-import { CustomInput } from '@/components';
+import { CustomInput } from './CustomInput';
 
 export function ClienteCredencialesFields({
   values,
