@@ -129,6 +129,58 @@ export default function MesasScreen() {
 
     const esAdminOSupervisor = user?.rol === 'admin' || user?.rol === 'supervisor';
 
+    const handleEliminarMesa = async (mesa) => {
+        if (!esAdminOSupervisor) return;
+
+        // Por seguridad, no permitir eliminar mesas ocupadas
+        if (mesa.estado !== 'libre') {
+            showAlert(
+                'Mesa ocupada',
+                `No podés eliminar la Mesa ${mesa.numero} mientras está ocupada.`
+            );
+            return;
+        }
+
+        const confirmado = await new Promise((resolve) => {
+            showConfirm(
+                'Eliminar Mesa',
+                `¿Estás seguro que querés eliminar la Mesa ${mesa.numero}? Esta acción no se puede deshacer.`,
+                {
+                    acceptText: 'Eliminar',
+                    cancelText: 'Cancelar',
+                    acceptVariant: 'danger',
+                    onAccept: () => resolve(true),
+                    onCancel: () => resolve(false),
+                }
+            );
+        });
+
+        if (!confirmado) return;
+
+        try {
+            const result = await mesaService.delete(mesa.id);
+
+            if (!result.ok) {
+                showAlert('Error', result.error || 'No se pudo eliminar la mesa');
+                return;
+            }
+
+            showSuccess(
+                'Mesa eliminada',
+                `La Mesa ${mesa.numero} fue eliminada correctamente.`
+            );
+
+            await cargarMesas();
+
+            Haptics.notificationAsync(
+                Haptics.NotificationFeedbackType.Success
+            );
+        } catch (error) {
+            console.error('Error eliminando mesa:', error);
+            showAlert('Error', 'No se pudo eliminar la mesa');
+        }
+    };
+
     return (
         <View className="flex-1 bg-background">
             <View className="flex-row justify-between items-center px-5 pt-12 pb-3 bg-primary-800 border-b border-primary-500/20">
@@ -180,6 +232,12 @@ export default function MesasScreen() {
                                     className={`w-[48%] bg-primary-700/80 rounded-xl p-4 mb-4 border-2 ${isLibre ? 'border-primary-400' : 'border-error'
                                         }`}
                                     onPress={() => handleAbrirModalMesa(mesa)}
+                                    onLongPress={() => {
+                                        if (esAdminOSupervisor) {
+                                            handleEliminarMesa(mesa);
+                                        }
+                                    }}
+                                    delayLongPress={600}
                                     activeOpacity={0.7}
                                 >
                                     {mesa.foto && (
@@ -217,7 +275,9 @@ export default function MesasScreen() {
                                     )}
 
                                     <TextApp className="text-primary-300/70 text-[10px] mt-2 text-center">
-                                        Tocá para gestionar
+                                        {esAdminOSupervisor
+                                            ? 'Tocá para gestionar · Mantené para eliminar'
+                                            : 'Tocá para gestionar'}
                                     </TextApp>
                                 </TouchableOpacity>
                             );

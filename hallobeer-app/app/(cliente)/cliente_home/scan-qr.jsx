@@ -3,10 +3,11 @@ import { useState } from 'react';
 import { useRouter } from 'expo-router';
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import { TextApp } from '@/components/text';
-import { FontAwesome6 } from '@expo/vector-icons';
 import { useAuth } from '@/hooks/useAuth';
 import { agregarClienteAListaEspera, enviarNotificacion } from '@/services';
 import { useModal } from '@/components';
+import { supabase } from '@/lib/supabase';
+
 
 export default function ScanQRScreen() {
     const router = useRouter();
@@ -29,7 +30,7 @@ export default function ScanQRScreen() {
                 <TextApp className="text-white text-center mb-4">
                     Necesitamos acceso a la cámara para escanear el QR
                 </TextApp>
-                <TouchableOpacity 
+                <TouchableOpacity
                     className="bg-secondary-500 px-6 py-3 rounded-full"
                     onPress={requestPermission}
                 >
@@ -42,14 +43,14 @@ export default function ScanQRScreen() {
     const handleBarCodeScanned = async ({ data }) => {
         if (scanned) return;
         setScanned(true);
-
+        console.log("hola");
         try {
-            // Intentar parsear el JSON del QR
             const qrData = JSON.parse(data);
             console.log('📱 QR escaneado:', qrData);
 
+            // 📌 QR de ENTRADA AL LOCAL
             if (qrData.tipo === 'entrada') {
-                const res = await agregarClienteAListaEspera(user.id, 1); // Asumimos 1 comensal por defecto para anónimos
+                const res = await agregarClienteAListaEspera(user.id, 1);
                 if (res.ok) {
                     await enviarNotificacion({
                         destinatarios: ["metre"],
@@ -57,7 +58,7 @@ export default function ScanQRScreen() {
                         mensaje: `${user.nombre || 'Un cliente'} se ha anotado en la lista de espera.`
                     });
                     showSuccess(
-                        '¡Lista de Espera!', 
+                        '¡Lista de Espera!',
                         'Te has anotado en la lista de espera. El metre te asignará una mesa pronto.',
                         { acceptText: 'OK', onAccept: () => router.back() }
                     );
@@ -68,40 +69,110 @@ export default function ScanQRScreen() {
                 return;
             }
 
-            // Verificar que tenga los datos necesarios
-            if (qrData.mesaId && qrData.clienteId) {
-                // Navegar al menú con los datos de la mesa
+            // 📌 QR de MESA (validar que el cliente tenga esa mesa asignada)
+            if (qrData.tipo === 'mesa' && qrData.mesaId) {
+                console.log('📱 QR mesa:', qrData);
+                console.log('👤 Usuario:', user?.id);
+
+                // 1. Buscar la mesa únicamente por su ID
+                const { data: mesa, error } = await supabase
+                    .from('mesas')
+                    .select('id, numero, estado, cliente_asignado_id')
+                    .eq('id', qrData.mesaId)
+                    .maybeSingle();
+
+                if (error) {
+                    console.error('❌ Error buscando mesa:', error);
+                    throw error;
+                }
+
+                // 2. El QR apunta a una mesa que realmente no existe
+                if (!mesa) {
+                    console.error('❌ No existe mesa con ID:', qrData.mesaId);
+
+                    showAlert(
+                        '❌ Mesa no encontrada',
+                        'La mesa asociada a este código QR no existe.',
+                        { acceptText: 'Entendido' }
+                    );
+
+                    setScanned(false);
+                    return;
+                }
+
+                console.log('🪑 Mesa encontrada:', mesa);
+                console.log('👤 cliente_asignado_id:', mesa.cliente_asignado_id);
+                console.log('👤 user.id:', user?.id);
+
+                // 3. La mesa existe, pero pertenece a otro usuario
+                if (mesa.cliente_asignado_id !== user?.id) {
+                    showAlert(
+                        '🚫 Mesa No Asignada',
+                        `La Mesa ${mesa.numero} no te fue asignada. Esperá a que el metre te asigne una mesa.`,
+                        { acceptText: 'Entendido' }
+                    );
+
+                    setScanned(false);
+                    return;
+                }
+
+                // 4. Todo correcto
+                console.log('✅ Mesa asignada al usuario. Entrando al menú...');
+
                 router.push({
                     pathname: '/(cliente)/cliente_home/menu',
                     params: {
-                        mesaId: qrData.mesaId,
-                        mesaNumero: qrData.mesaNumero,
-                        clienteId: qrData.clienteId,
+                        mesaId: mesa.id,
+                        mesaNumero: mesa.numero,
+                        clienteId: user.id,
                     }
                 });
-            } else {
-                showAlert('Error', 'QR inválido. Por favor escanea el QR de la mesa o de entrada.');
-                setScanned(false);
+
+                return;
             }
+
+            // 📌 Compatibilidad con QR viejos (formato MESA-X-timestamp)
+            if (typeof data === 'string' && data.startsWith('MESA-')) {
+                const partes = data.split('-');
+                const mesaNumero = parseInt(partes[1]);
+
+                const { data: mesaAsignada, error } = await supabase
+                    .from('mesas')
+                    .select('id, numero, estado, cliente_asignado_id')
+                    .eq('numero', mesaNumero)
+                    .eq('cliente_asignado_id', user.id)
+                    .maybeSingle();
+
+                if (error) throw error;
+
+                if (!mesaAsignada) {
+                    showAlert(
+                        '🚫 Mesa No Asignada',
+                        `La Mesa ${mesaNumero} no te fue asignada. Esperá a que el metre te asigne una mesa.`,
+                        { acceptText: 'Entendido' }
+                    );
+                    setScanned(false);
+                    return;
+                }
+
+                router.push({
+                    pathname: '/(cliente)/cliente_home/menu',
+                    params: {
+                        mesaId: mesaAsignada.id,
+                        mesaNumero: mesaAsignada.numero,
+                        clienteId: user.id,
+                    }
+                });
+                return;
+            }
+
+            showAlert('Error', 'QR inválido. Escaneá el QR de la mesa o de entrada.');
+            setScanned(false);
+
         } catch (error) {
-            // Si no es JSON, intentar como URL
-            if (data.includes('mesa=')) {
-                // Extraer parámetros de la URL
-                const params = new URLSearchParams(data.split('?')[1]);
-                const mesaNumero = params.get('mesa');
-                const clienteId = params.get('cliente');
-                
-                router.push({
-                    pathname: '/(cliente)/cliente_home/menu',
-                    params: {
-                        mesaNumero: mesaNumero,
-                        clienteId: clienteId,
-                    }
-                });
-            } else {
-                showAlert('Error', 'QR inválido. Por favor escanea el QR de la mesa.');
-                setScanned(false);
-            }
+            console.error('Error escaneando QR:', error);
+            showAlert('Error', 'QR inválido. Por favor escanea el QR de la mesa o de entrada.');
+            setScanned(false);
         }
     };
 
@@ -127,7 +198,7 @@ export default function ScanQRScreen() {
             </View>
 
             {/* Botón para cancelar */}
-            <TouchableOpacity 
+            <TouchableOpacity
                 className="absolute bottom-10 left-0 right-0 items-center"
                 onPress={() => router.back()}
             >
@@ -137,14 +208,14 @@ export default function ScanQRScreen() {
             </TouchableOpacity>
 
             {scanned && (
-                <TouchableOpacity 
+                <TouchableOpacity
                     className="absolute top-10 right-5 bg-secondary-500 px-4 py-2 rounded-full"
                     onPress={() => setScanned(false)}
                 >
                     <Text className="text-white font-bold">Escanear de nuevo</Text>
                 </TouchableOpacity>
             )}
-            
+
             <ModalComponent />
         </View>
     );
