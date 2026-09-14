@@ -1,7 +1,7 @@
 // components/juegos/Memory/index.jsx
 import { useState, useEffect } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, Dimensions } from 'react-native';
-import { useModal } from '@/components';
+import { useModal, JuegoHeader } from '@/components';
 import { 
   crearTablero,
   verificarVictoria,
@@ -240,23 +240,14 @@ export default function MemoryGame({ onResultado, onVolverAlMenu }) {
 
   return (
     <View style={styles.container}>
-      <View style={styles.header}>
-        <Text style={styles.titulo}>🧠 Juego de Memoria</Text>
-        
-        <View style={styles.stats}>
-          <View style={styles.statItem}>
-            <Text style={styles.statLabel}>⏱️</Text>
-            <Text style={styles.statValue}>{formatearTiempo(tiempo)}</Text>
-          </View>
-          <View style={styles.statItem}>
-            <Text style={styles.statLabel}>🎯</Text>
-            <Text style={styles.statValue}>{paresEncontrados}/{paresTotales}</Text>
-          </View>
-          <View style={styles.statItem}>
-            <Text style={styles.statLabel}>🔄</Text>
-            <Text style={styles.statValue}>{movimientos}</Text>
-          </View>
-        </View>
+      <JuegoHeader
+        title="🧠 Juego de Memoria"
+        stats={[
+          { label: 'Tiempo', value: formatearTiempo(tiempo), icon: '⏱️' },
+          { label: 'Pares', value: `${paresEncontrados}/${paresTotales}`, icon: '🎯' },
+          { label: 'Movimientos', value: movimientos, icon: '🔄' }
+        ]}
+      />
         
         <Text style={styles.mensaje}>{mensaje}</Text>
       </View>
