@@ -182,6 +182,7 @@ export const useListaEspera = () => {
   };
 
   const handleSeleccionarMesa = async (mesaId, cliente) => {
+    console.log(mesaId, cliente);
     try {
       setShowSelectorMesa(false);
       

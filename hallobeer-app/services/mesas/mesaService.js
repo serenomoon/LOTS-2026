@@ -78,6 +78,7 @@ export const getAllMesasConEstado = async () => {
           foto_url
         )
       `)
+      .eq('activa', true)
       .order('numero', { ascending: true });
 
     if (error) throw error;
@@ -102,6 +103,7 @@ export const getMesasOcupadas = async () => {
           foto_url
         )
       `)
+      .eq('activa', true)
       .eq('estado', 'ocupada')
       .order('numero', { ascending: true });
 
@@ -135,9 +137,10 @@ export const checkMesaExists = async (numero) => {
       .from('mesas')
       .select('id')
       .eq('numero', numero)
-      .single();
+      .eq('activa', true)
+      .maybeSingle();
 
-    if (error && error.code !== 'PGRST116') throw error;
+    if (error) throw error;
     return { ok: true, exists: !!data };
   } catch (error) {
     console.error('Error verificando mesa:', error);
@@ -146,7 +149,11 @@ export const checkMesaExists = async (numero) => {
 };
 
 export const generateMesaQRCode = (numero) => {
-  return `MESA-${numero}-${Date.now()}`;
+  return JSON.stringify({
+    tipo: 'mesa',
+    mesaNumero: numero,
+    timestamp: Date.now(),
+  });
 };
 
 export const createMesa = async (mesaData) => {
@@ -174,8 +181,14 @@ export const createMesa = async (mesaData) => {
       fotoUrl = uploadResult.url;
     }
 
-    const codigoQR = generateMesaQRCode(numero);
+    // 1. Crear QR inicial
+    const codigoQRInicial = JSON.stringify({
+      tipo: 'mesa',
+      mesaNumero: parseInt(numero),
+      timestamp: Date.now(),
+    });
 
+    // 2. Insertar mesa
     const { data, error } = await supabase
       .from('mesas')
       .insert({
@@ -183,7 +196,7 @@ export const createMesa = async (mesaData) => {
         capacidad: parseInt(capacidad),
         tipo: tipo,
         estado: 'libre',
-        codigo_qr: codigoQR,
+        codigo_qr: codigoQRInicial,
         foto: fotoUrl,
       })
       .select()
@@ -191,7 +204,26 @@ export const createMesa = async (mesaData) => {
 
     if (error) throw error;
 
-    return { ok: true, data };
+    // 3. Generar QR definitivo con el ID real de la mesa
+    const codigoQR = JSON.stringify({
+      tipo: 'mesa',
+      mesaId: data.id,
+      mesaNumero: data.numero,
+    });
+
+    // 4. Actualizar mesa con QR definitivo
+    const { data: mesaActualizada, error: updateError } = await supabase
+      .from('mesas')
+      .update({
+        codigo_qr: codigoQR,
+      })
+      .eq('id', data.id)
+      .select()
+      .single();
+
+    if (updateError) throw updateError;
+
+    return { ok: true, data: mesaActualizada };
   } catch (error) {
     console.error('Error creando mesa:', error);
     return { ok: false, error: error.message };
@@ -237,13 +269,15 @@ export const deleteMesa = async (id) => {
   try {
     const { error } = await supabase
       .from('mesas')
-      .delete()
+      .update({
+        activa: false
+      })
       .eq('id', id);
 
     if (error) throw error;
     return { ok: true };
   } catch (error) {
-    console.error('Error eliminando mesa:', error);
+    console.error('Error desactivando mesa:', error);
     return { ok: false, error: error.message };
   }
 };

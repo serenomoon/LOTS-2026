@@ -70,7 +70,7 @@ export function NotificationProvider({ children }) {
         (payload) => {
           // ✅ Filtrar en cliente (más confiable que el filter del server)
           if (payload.new?.usuario_id === user.id) {
-            console.log('🔔 Nueva notificación recibida');
+            // console.log('🔔 Nueva notificación recibida');
             setNotificaciones(prev => [payload.new, ...prev]);
             setNoLeidas(prev => prev + 1);
           }

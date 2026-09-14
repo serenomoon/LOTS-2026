@@ -76,7 +76,7 @@ export default function RootLayout() {
   useEffect(() => {
     // Listener para notificaciones recibidas en primer plano
     const subscription = Notifications.addNotificationReceivedListener(notification => {
-      console.log('Notificación recibida:', notification);
+      // console.log('Notificación recibida:', notification);
     });
 
     // Listener para cuando el usuario toca una notificación
