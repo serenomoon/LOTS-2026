@@ -4,7 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router'; // ✅ Agregar
 import { useAuth } from '../hooks/useAuth';
-import { useNotificaciones } from '@/hooks'; // ✅ Para el badge
+import { useNotificaciones } from '@/context/NotificationContext';
 import { TextApp } from './text';
 
 const tailwindConfig = require('../tailwind.config');

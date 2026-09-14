@@ -1,7 +1,7 @@
 import { View, Text, FlatList, Image, TouchableOpacity, ActivityIndicator, Alert } from 'react-native';
 import { useState, useEffect } from 'react';
 import { useLocalSearchParams, router } from 'expo-router';
-import { getProducts } from '@/services/productService';
+import { getProducts } from '@/services';
 import { TextApp } from '@/components/text';
 import { useCart } from '@/hooks/useCart';
 import { useAuth } from '@/hooks/useAuth';

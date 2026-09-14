@@ -1,6 +1,5 @@
 import { supabase } from "@/lib/supabase";
 
-// ✅ Obtener notificaciones del usuario actual
 export const obtenerNotificaciones = async (userId) => {
   try {
     const { data, error } = await supabase
@@ -18,7 +17,6 @@ export const obtenerNotificaciones = async (userId) => {
   }
 };
 
-// ✅ Contar no leídas
 export const contarNoLeidas = async (userId) => {
   try {
     const { count, error } = await supabase
@@ -34,7 +32,6 @@ export const contarNoLeidas = async (userId) => {
   }
 };
 
-// ✅ Marcar como leída
 export const marcarComoLeida = async (notificacionId) => {
   try {
     const { error } = await supabase
@@ -49,7 +46,6 @@ export const marcarComoLeida = async (notificacionId) => {
   }
 };
 
-// ✅ Marcar todas como leídas
 export const marcarTodasComoLeidas = async (userId) => {
   try {
     const { error } = await supabase
@@ -65,7 +61,6 @@ export const marcarTodasComoLeidas = async (userId) => {
   }
 };
 
-// ✅ Eliminar notificación
 export const eliminarNotificacion = async (notificacionId) => {
   try {
     const { error } = await supabase

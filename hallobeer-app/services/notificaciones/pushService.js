@@ -1,35 +1,7 @@
-/**
- * 🔔 pushService.js — Servicio de Notificaciones Push para HalloBeer (Expo + Supabase)
- * 
- * 📌 EJEMPLOS RÁPIDOS DE USO:
- * 
- * 1. Registrar Token al Iniciar Sesión (Automático en useAuth.js):
- *    await registerForPushNotificationsAsync(user.id);
- * 
- * 2. Desregistrar Token al Cerrar Sesión (Automático en useAuth.js):
- *    await unregisterPushTokenAsync(storedPushToken);
- * 
- * 3. Enviar Notificación Push a un Rol Completo (ej: Cocineros):
- *    await sendPushNotificationAsync({
- *      targetRole: 'cocinero',
- *      title: '🍳 ¡Nuevo pedido!',
- *      body: 'La Mesa #4 envió una comanda con platos.',
- *      data: { mesaId: 4, pedidoId: 'uuid...' }
- *    });
- * 
- * 4. Enviar Notificación Push a Usuarios Específicos por ID (ej: Cliente):
- *    await sendPushNotificationAsync({
- *      targetUserIds: ['uuid-del-cliente'],
- *      title: '🍺 ¡Mesa Asignada!',
- *      body: 'Tu mesa #2 está lista. Podés tomar asiento.',
- *      data: { mesaNumero: 2 }
- *    });
- */
-
 import * as Notifications from 'expo-notifications';
 import * as Device from 'expo-device';
 import { Platform } from 'react-native';
-import { supabase } from '../lib/supabase';
+import { supabase } from '../../lib/supabase';
 import Constants from 'expo-constants';
 
 // Configurar comportamiento de notificaciones en primer plano (Foreground)
@@ -192,31 +164,4 @@ export const sendPushNotificationAsync = async ({ targetUserIds = [], targetRole
         console.warn('No se pudo enviar la notificación push:', error?.message || error);
         return false;
     }
-
-    const messages = pushTokens.map(token => ({
-        to: token,
-        sound: 'default',
-        title: title,
-        body: body,
-        data: data,
-    }));
-
-    try {
-        const response = await fetch('https://exp.host/--/api/v2/push/send', {
-            method: 'POST',
-            headers: {
-                Accept: 'application/json',
-                'Accept-encoding': 'gzip, deflate',
-                'Content-Type': 'application/json',
-            },
-            body: JSON.stringify(messages),
-        });
-
-        return response.ok;
-    } catch (e) {
-        console.error('Error al enviar notificaciones push:', e.message);
-        return false;
-    }
-
 }
-

@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo } from 'react';
 import { supabase } from '../lib/supabase';
-import { confirmarPedido, marcarPedidoEntregado, rechazarPedido } from '../services/orderService';
+import { confirmarPedido, marcarPedidoEntregado, rechazarPedido } from '../services';
 import { useModal } from '../components/modal';
 import * as Haptics from 'expo-haptics';
 

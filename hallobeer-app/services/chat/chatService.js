@@ -1,5 +1,5 @@
 import { supabase } from "@/lib/supabase";
-import { enviarNotificacion } from "./notificationService";
+import { enviarNotificacion } from "../notificaciones/notificacionService";
 
 export const obtenerMensajes = async (mesaID) => {
     try {
@@ -7,7 +7,7 @@ export const obtenerMensajes = async (mesaID) => {
             .from('mensajes_chat')
             .select('*, perfiles:remitente_id(nombre, apellido, rol)')
             .eq('pedido_id', mesaID)
-            .order('created_at', { ascending: true })
+            .order('created_at', { ascending: true });
 
         if (error) throw error;
 
@@ -17,7 +17,7 @@ export const obtenerMensajes = async (mesaID) => {
         console.error("Error en obtenerMensajes:", error.message);
         return [];
     }
-}
+};
 
 export const enviarMensaje = async ({ mesaId, remitenteId, clienteId, mensaje, esMozo }) => {
     try {
@@ -34,8 +34,7 @@ export const enviarMensaje = async ({ mesaId, remitenteId, clienteId, mensaje, e
         if (error) throw error;
 
         if (esMozo === false) {
-            await enviarNotificacion({ destinatarios: ['mozo'], titulo: '💬 Consulta de Mesa', mensaje: mensaje })
-
+            await enviarNotificacion({ destinatarios: ['mozo'], titulo: '💬 Consulta de Mesa', mensaje: mensaje });
         } else {
             await enviarNotificacion({
                 destinatarios: ['cliente'],
@@ -43,7 +42,6 @@ export const enviarMensaje = async ({ mesaId, remitenteId, clienteId, mensaje, e
                 mensaje: mensaje,
                 data: { clienteId: clienteId }
             });
-
         }
 
         return data;
@@ -52,8 +50,7 @@ export const enviarMensaje = async ({ mesaId, remitenteId, clienteId, mensaje, e
         console.error("Error en enviarMensaje:", error.message);
         return { ok: false, error: error.message };
     }
-
-}
+};
 
 export const suscribirMensajesMesa = (mesaId, callback) => {
     const channel = supabase

@@ -68,13 +68,13 @@ export default function RootLayout() {
 
   useEffect(() => {
     if (Platform.OS === 'android') {
-      NavigationBar.setVisibilityAsync('hidden');
-      NavigationBar.setBehaviorAsync('sticky-immersive');
+      NavigationBar.setVisibilityAsync('hidden').catch(() => {});
+      NavigationBar.setBehaviorAsync('sticky-immersive').catch(() => {});
 
       const subscription = NavigationBar.addVisibilityListener(({ visibility }) => {
         if (visibility === 'visible') {
           setTimeout(() => {
-            NavigationBar.setVisibilityAsync('hidden');
+            NavigationBar.setVisibilityAsync('hidden').catch(() => {});
           }, 2500);
         }
       });

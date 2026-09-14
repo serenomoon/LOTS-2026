@@ -1,7 +1,7 @@
 import { View, FlatList, ActivityIndicator, TouchableOpacity, Text } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { TextApp, HeaderBar, useModal } from '@/components';
-import { useNotificaciones } from '@/hooks';
+import { useNotificaciones } from '@/context/NotificationContext';
 import { FontAwesome6 } from '@expo/vector-icons';
 
 export function NotificacionesScreen({ subtitle = 'NOTIFICACIONES' }) {

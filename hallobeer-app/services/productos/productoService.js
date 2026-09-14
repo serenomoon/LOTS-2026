@@ -1,6 +1,5 @@
-import { supabase } from "../lib/supabase";
-import { uploadPlatoPhoto } from "./storageService"; 
-
+import { supabase } from "../../lib/supabase";
+import { uploadPlatoPhoto } from "../storage/storageService";
 
 export const checkProductExists = async (nombre) => {
     try {
@@ -11,10 +10,9 @@ export const checkProductExists = async (nombre) => {
 
         if (error) throw error;
 
-    
         return data && data.length > 0;
     } catch (error) {
-        console.error("Error verificando existencia del plato:", error.message);
+        console.error("Error verificando existencia del producto:", error.message);
         return true; 
     }
 };

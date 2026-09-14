@@ -1,4 +1,4 @@
-import { supabase } from '../lib/supabase';
+import { supabase } from '../../lib/supabase';
 
 export const uploadEmployeePhoto = async (uri, dni) => {
   try {
@@ -29,9 +29,7 @@ export const uploadEmployeePhoto = async (uri, dni) => {
 
 export const uploadPlatoPhoto = async (photoUri, nombre, index) => {
     try {
-
         const safeName = nombre.toLowerCase().replace(/[^a-z0-9]/g, '_');
-        
         const fileName = `plato_${safeName}_${index}_${Date.now()}.jpg`;
 
         const response = await fetch(photoUri);
@@ -67,7 +65,7 @@ export const uploadMesaPhoto = async (photoUri, numero) => {
         const fileBuffer = await response.arrayBuffer();
 
         const { data, error } = await supabase.storage
-            .from('mesas')  // 👈 Bucket para mesas
+            .from('mesas')
             .upload(fileName, fileBuffer, {
                 contentType: 'image/jpeg',
             });
