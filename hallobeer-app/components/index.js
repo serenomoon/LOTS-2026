@@ -30,6 +30,7 @@ export * from './layout/NotificacionesScreen';
 export * from './layout/ProtectedRoute';
 export * from './layout/PerfilScreenLayout';
 export * from './layout/FormularioProducto';
+export * from './layout/ComandaPendienteLayout';
 
 // Modales
 export * from './modals/modal';
