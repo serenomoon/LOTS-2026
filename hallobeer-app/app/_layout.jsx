@@ -28,6 +28,8 @@ import { NotificationProvider } from '@/context/NotificationContext';
 LogBox.ignoreLogs([
   'expo-notifications: Android Push notifications',
   '`expo-notifications` functionality is not fully supported in Expo Go',
+  '`setBehaviorAsync` is not supported with edge-to-edge enabled',
+  'Unable to activate keep awake',
 ]);
 
 Notifications.setNotificationHandler({
@@ -68,8 +70,8 @@ export default function RootLayout() {
 
   useEffect(() => {
     if (Platform.OS === 'android') {
-      NavigationBar.setVisibilityAsync('hidden');
-      NavigationBar.setBehaviorAsync('sticky-immersive');
+      NavigationBar.setVisibilityAsync('hidden').catch(() => {});
+      NavigationBar.setBehaviorAsync('sticky-immersive').catch(() => {});
     }
   }, []);
 
