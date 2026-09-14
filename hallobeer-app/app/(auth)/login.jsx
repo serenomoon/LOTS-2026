@@ -59,10 +59,11 @@ const registerForPushNotifications = async (userId) => {
 
 export default function LoginScreen() {
   const router = useRouter();
-  const { login } = useAuth();
+  const { login, logout } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
+
 
   const { showAlert, showConfirm, ModalComponent } = useModal();
 
@@ -118,6 +119,15 @@ export default function LoginScreen() {
             break;
 
           case 'cliente':
+            if (result.user.estado === "pendiente") {
+              showAlert('Error', 'Debe esperar a ser aprobado por el Dueño o Supervisor');
+              await logout();
+              break
+            } else if (result.user.estado === "rechazado") {
+              showAlert('Error', 'Su registro como cliente ha sido rechazado');
+              await logout();
+              break
+            }
           case 'cliente_anonimo':
             router.replace('/(cliente)/cliente_home/');
             break;

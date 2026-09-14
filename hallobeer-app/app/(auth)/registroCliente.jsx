@@ -563,6 +563,9 @@ export default function AltaClienteScreen() {
                         icon={<FontAwesome6 name="lock" size={18} color="#A9E85E" />}
                         placeholder="Mínimo 8 caracteres (mayús., minús., núm.)"
                         value={values.password}
+                        autoComplete="off"
+                        textContentType="none"
+                        importantForAutofill="no"
                         onChangeText={(text) => handleChange("password", text)}
                         secureTextEntry={true}
                         error={errors.password}
@@ -573,6 +576,9 @@ export default function AltaClienteScreen() {
                         icon={<FontAwesome6 name="lock" size={18} color="#A9E85E" />}
                         placeholder="Confirme su contraseña"
                         value={values.confirmPassword}
+                        autoComplete="off"
+                        textContentType="none"
+                        importantForAutofill="no"
                         onChangeText={(text) => handleChange("confirmPassword", text)}
                         secureTextEntry={true}
                         error={errors.confirmPassword}
