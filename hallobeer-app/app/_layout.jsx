@@ -70,6 +70,18 @@ export default function RootLayout() {
     if (Platform.OS === 'android') {
       NavigationBar.setVisibilityAsync('hidden');
       NavigationBar.setBehaviorAsync('sticky-immersive');
+
+      const subscription = NavigationBar.addVisibilityListener(({ visibility }) => {
+        if (visibility === 'visible') {
+          setTimeout(() => {
+            NavigationBar.setVisibilityAsync('hidden');
+          }, 2500);
+        }
+      });
+
+      return () => {
+        subscription.remove();
+      };
     }
   }, []);
 
