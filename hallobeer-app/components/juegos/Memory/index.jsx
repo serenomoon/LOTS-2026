@@ -249,8 +249,7 @@ export default function MemoryGame({ onResultado, onVolverAlMenu }) {
         ]}
       />
         
-        <Text style={styles.mensaje}>{mensaje}</Text>
-      </View>
+      <Text style={styles.mensaje}>{mensaje}</Text>
 
       <View style={styles.tablero}>
         {cartas.map((carta, index) => renderCarta(carta, index))}
