@@ -1,7 +1,7 @@
 import { useState, useEffect, useMemo } from 'react';
 import { supabase } from '../lib/supabase';
-import { marcarPedidoListo, rechazarPedido, actualizarEstadoPedido } from '../services/orderService';
-import { useModal } from '../components/modal';
+import { marcarPedidoListo, rechazarPedido, actualizarEstadoPedido } from '../services';
+import { useModal } from '@/components';
 import * as Haptics from 'expo-haptics';
 
 export function usePedidosBar() {
@@ -16,7 +16,7 @@ export function usePedidosBar() {
     try {
       const { data, error } = await supabase
         .from('pedidos')
-        .select('*, perfiles:cliente_registrado_id(nombre, apellido), mesas:mesa_id(numero), pedido_items:pedido_items(cantidad, productos:producto_id(id, nombre, tipo))')
+        .select('*, perfiles:cliente_registrado_id(nombre, apellido), mesas:mesa_id(numero), pedido_items:pedido_items(cantidad, estado, productos:producto_id(id, nombre, tipo))')
         .in('estado', ['confirmado', 'en_preparacion'])
         .order('created_at', { ascending: true });
 
@@ -32,8 +32,9 @@ export function usePedidosBar() {
               nombre: pedidoItem.productos?.nombre || 'Producto',
               cantidad: pedidoItem.cantidad || 0,
               tipo: pedidoItem.productos?.tipo || 'bebida',
+              estado: pedidoItem.estado || 'pendiente',
             }))
-            .filter((item) => item.tipo === 'bebida' && item.cantidad > 0);
+            .filter((item) => item.tipo === 'bebida' && item.cantidad > 0 && item.estado !== 'listo');
 
           if (!detalle.length) return null;
 
@@ -115,7 +116,7 @@ export function usePedidosBar() {
       {
         acceptText: '🍺 Notificar al Mozo',
         onAccept: async () => {
-          await marcarPedidoListo({ pedidoId: bebida.id, mesaNumero: bebida.mesa_numero });
+          await marcarPedidoListo({ pedidoId: bebida.id, mesaNumero: bebida.mesa_numero, tipoSector: 'bebida' });
           await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
           showSuccess(
             '¡Barra Notificada!',

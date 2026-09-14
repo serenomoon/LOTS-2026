@@ -1,5 +1,5 @@
 import { Stack } from 'expo-router';
-import { ProtectedRoute } from '@/components/ProtectedRoute';
+import { ProtectedRoute } from '@/components';
 
 export default function CompartidoLayout() {
   return (

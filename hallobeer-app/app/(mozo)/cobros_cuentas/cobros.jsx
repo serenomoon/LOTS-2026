@@ -1,5 +1,5 @@
 import { View, Text } from 'react-native';
-import { TextApp } from '@/components/text';
+import { TextApp } from '@/components';
 import { useAuth } from '@/hooks/useAuth';
 
 export default function CobrosScreen() {

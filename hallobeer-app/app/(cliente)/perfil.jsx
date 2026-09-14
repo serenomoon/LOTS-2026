@@ -1,8 +1,8 @@
 import { View, Text, TouchableOpacity } from 'react-native';
 import { useRouter } from 'expo-router';
-import { TextApp } from '../../components/text';
+import { TextApp } from '@/components';
 import { useAuth } from '../../hooks/useAuth';
-import { CustomButton } from '../../components/CustomButton';
+import { CustomButton } from '@/components';
 
 export default function PerfilScreen() {
   const router = useRouter();

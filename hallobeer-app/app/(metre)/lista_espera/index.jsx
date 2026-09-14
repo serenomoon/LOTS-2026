@@ -5,8 +5,7 @@ import { useState } from 'react';
 import { TextApp, ActionCard, HeaderBar, SectionHeader, SearchBar } from '@/components';
 import { useListaEspera } from '@/hooks';
 import { Ionicons, FontAwesome6 } from '@expo/vector-icons';
-import { AgregarClienteEsperaModal } from '@/components/AgregarClienteEsperaModal';
-import { SeleccionarMesaModal } from '@/components/SeleccionarMesaModal';
+import { AgregarClienteEsperaModal, SeleccionarMesaModal } from '@/components';
 
 export default function ListaEsperaScreen() {
   const [showAgregarModal, setShowAgregarModal] = useState(false);

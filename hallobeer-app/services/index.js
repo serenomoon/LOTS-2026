@@ -5,16 +5,35 @@
  * import { registerForPushNotificationsAsync, subscribeToRealtimeNotifications, confirmarPedido } from '../services';
  */
 
-export * from './employeeService';
-export * from './mesaService';
-export * from './orderService';
-export * from './productService';
-export * from './pushService';
-export * from './realtimeService';
-export * from './storageService';
-export * from './tableService';
-export * from './clientService';
-export * from './surveyService';
-export * from './notificationService';
-export * from './chatService';
+// Pedidos
+export * from './pedidos/pedidoClienteService';
+export * from './pedidos/pedidoPreparacionService';
+export * from './pedidos/pedidoMozoService';
 
+// Mesas
+export * from './mesas/mesaService';
+export * from './mesas/asignacionMesaService';
+
+// Usuarios
+export * from './usuarios/clienteService';
+export * from './usuarios/clienteRegistroService';
+export * from './usuarios/clienteAprobacionService';
+export * from './usuarios/empleadoService';
+
+// Notificaciones
+export * from './notificaciones/pushService';
+export * from './notificaciones/notificacionService';
+export * from './notificaciones/historialNotificacionesService';
+
+// Productos
+export * from './productos/productoService';
+
+// Chat & Realtime
+export * from './chat/chatService';
+export * from './chat/realtimeService';
+
+// Encuestas
+export * from './encuestas/encuestaService';
+
+// Storage
+export * from './storage/storageService';

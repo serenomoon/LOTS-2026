@@ -9,7 +9,7 @@ import { useCart } from '@/hooks/useCart';
 import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/lib/supabase';
 import { agregarClienteAListaEspera, enviarNotificacion } from '@/services';
-import { confirmarRecepcionPedido, obtenerPedidoActualCliente, rechazarRecepcionPedido } from '@/services/orderService';
+import { confirmarRecepcionPedido, obtenerPedidoActualCliente, rechazarRecepcionPedido } from '@/services';
 
 const obtenerEstadoPedido = (estado) => {
   const mapa = {

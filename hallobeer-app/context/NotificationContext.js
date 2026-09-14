@@ -8,7 +8,7 @@ import {
   marcarComoLeida,
   marcarTodasComoLeidas,
   eliminarNotificacion,
-} from '@/services/notificationHistoryService';
+} from '@/services';
 
 const NotificationContext = createContext();
 

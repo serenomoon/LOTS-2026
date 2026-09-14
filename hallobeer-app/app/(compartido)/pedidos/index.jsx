@@ -1,12 +1,12 @@
 import { View, FlatList, ActivityIndicator, TouchableOpacity } from 'react-native';
 import { useState, useEffect } from 'react';
 import { supabase } from '@/lib/supabase';
-import { TextApp } from '@/components/text';
+import { TextApp } from '@/components';
 import { useAuth } from '@/hooks/useAuth';
 import { useCart } from '@/hooks/useCart';
 import { useRouter } from 'expo-router';
 import { FontAwesome6 } from '@expo/vector-icons';
-import { CustomButton } from '@/components/CustomButton';
+import { CustomButton } from '@/components';
 
 export default function CompartidoPedidosScreen() {
   const [pedidos, setPedidos] = useState([]);

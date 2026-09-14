@@ -3,19 +3,18 @@ import { useState } from "react";
 import { View, Text, Image, TouchableOpacity } from "react-native";
 import * as Haptics from "expo-haptics";
 import { FontAwesome6 } from '@expo/vector-icons';
-import { 
-    CustomInput, 
-    useModal, 
-    CameraGalleryModal, 
-    CustomButton, 
-    FormScreen 
+import {
+    CustomInput,
+    useModal,
+    CustomButton,
+    FormScreen,
+    MultiImagePickerField
 } from "@/components";
 import { registerPlato, checkPlatoExists } from "@/services";
 import { useForm } from "@/hooks/useForm";
 
 export default function AltaPlatoScreen() {
     const { showAlert, showSuccess, showWarning, ModalComponent } = useModal();
-    const [showCameraModal, setShowCameraModal] = useState(false);
 
     const {
         values,
@@ -50,7 +49,7 @@ export default function AltaPlatoScreen() {
                 errors.precio = "El precio debe ser un número mayor a 0";
             }
 
-            if (values.fotos.length === 0) errors.fotos = "Debe agregar al menos una foto del plato";
+            if (values.fotos.length < 3) errors.fotos = "Debe agregar las 3 fotos del plato";
 
             return {
                 valid: Object.keys(errors).length === 0,
@@ -77,27 +76,12 @@ export default function AltaPlatoScreen() {
             if (!res.ok) {
                 throw new Error(res.error || "Error al registrar plato");
             }
-            
+
             showSuccess("¡Éxito!", "Plato registrado correctamente en el menú.");
             Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
             reset();
         }
     });
-
-    const handlePictureTaken = (uri) => {
-        if (values.fotos.length >= 3) {
-            showWarning("Límite alcanzado", "Solo puedes subir hasta 3 fotos por plato.");
-            return;
-        }
-        setFieldValue("fotos", [...values.fotos, uri]);
-        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-    };
-
-    const handleRemovePhoto = (index) => {
-        const newFotos = values.fotos.filter((_, i) => i !== index);
-        setFieldValue("fotos", newFotos);
-        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Light);
-    };
 
     return (
         <FormScreen
@@ -145,38 +129,11 @@ export default function AltaPlatoScreen() {
                 error={errors.precio}
             />
 
-            <CustomButton
-                onPress={() => setShowCameraModal(true)}
-                icon={<FontAwesome6 name="camera" size={18} color="#1FA372" />}
-                textContent={`Agregar Foto (${values.fotos.length}/3)`}
-                variant="secondary"
-                size="md"
-                containerClassName="mb-3 mt-2"
-                disabled={values.fotos.length >= 3}
-            />
-
-            <View className="flex-row justify-center gap-3 mb-4">
-                {values.fotos.map((foto, index) => (
-                    <View key={index} className="relative mt-2">
-                        <Image
-                            source={{ uri: foto }}
-                            className="w-24 h-24 rounded-lg border-2 border-secondary-500"
-                            resizeMode="cover"
-                        />
-                        <TouchableOpacity
-                            className="absolute -top-2 -right-2 bg-error w-7 h-7 rounded-full items-center justify-center shadow-sm border-2 border-primary-900"
-                            onPress={() => handleRemovePhoto(index)}
-                        >
-                            <Text className="text-white font-bold text-xs">X</Text>
-                        </TouchableOpacity>
-                    </View>
-                ))}
-            </View>
-
-            <CameraGalleryModal
-                visible={showCameraModal}
-                onClose={() => setShowCameraModal(false)}
-                onPictureTaken={handlePictureTaken}
+            <MultiImagePickerField
+                images={values.fotos}
+                onImagesChange={(newFotos) => setFieldValue("fotos", newFotos)}
+                maxImages={3}
+                error={errors.fotos}
             />
 
             <ModalComponent />

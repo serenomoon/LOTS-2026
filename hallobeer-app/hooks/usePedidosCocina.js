@@ -1,7 +1,7 @@
 import { useState, useEffect, useMemo } from 'react';
 import { supabase } from '../lib/supabase';
-import { marcarPedidoListo, rechazarPedido, actualizarEstadoPedido } from '../services/orderService';
-import { useModal } from '../components/modal';
+import { marcarPedidoListo, rechazarPedido, actualizarEstadoPedido } from '../services';
+import { useModal } from '@/components';
 import * as Haptics from 'expo-haptics';
 
 export function usePedidosCocina() {
@@ -16,7 +16,7 @@ export function usePedidosCocina() {
     try {
       const { data, error } = await supabase
         .from('pedidos')
-        .select('*, perfiles:cliente_registrado_id(nombre, apellido), mesas:mesa_id(numero), pedido_items:pedido_items(cantidad, productos:producto_id(id, nombre, tipo))')
+        .select('*, perfiles:cliente_registrado_id(nombre, apellido), mesas:mesa_id(numero), pedido_items:pedido_items(cantidad, estado, productos:producto_id(id, nombre, tipo))')
         .in('estado', ['confirmado', 'en_preparacion'])
         .order('created_at', { ascending: true });
 
@@ -32,8 +32,9 @@ export function usePedidosCocina() {
               nombre: pedidoItem.productos?.nombre || 'Producto',
               cantidad: pedidoItem.cantidad || 0,
               tipo: pedidoItem.productos?.tipo || 'plato',
+              estado: pedidoItem.estado || 'pendiente'
             }))
-            .filter((item) => item.tipo === 'plato' && item.cantidad > 0);
+            .filter((item) => item.tipo === 'plato' && item.cantidad > 0 && item.estado !== 'listo');
 
           if (!detalle.length) return null;
 
@@ -112,7 +113,7 @@ export function usePedidosCocina() {
       {
         acceptText: '✓ Notificar al Mozo',
         onAccept: async () => {
-          await marcarPedidoListo({ pedidoId: comida.id, mesaNumero: comida.mesa_numero });
+          await marcarPedidoListo({ pedidoId: comida.id, mesaNumero: comida.mesa_numero, tipoSector: 'plato' });
           await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
           showSuccess(
             '¡Comanda Lista!',

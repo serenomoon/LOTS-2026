@@ -2,7 +2,7 @@ import { View, ScrollView, Text, Image } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import * as Haptics from 'expo-haptics';
-import { TextApp } from '@/components/text';
+import { TextApp } from '@/components';
 import {
     CustomInput,
     CustomButton,
