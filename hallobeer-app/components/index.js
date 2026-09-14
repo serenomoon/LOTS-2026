@@ -26,6 +26,7 @@ export * from './layout/FormScreen';
 export * from './layout/HeaderBar';
 export * from './layout/NotificacionesScreen';
 export * from './layout/ProtectedRoute';
+export * from './layout/PerfilScreenLayout';
 
 // Modales
 export * from './modals/modal';
