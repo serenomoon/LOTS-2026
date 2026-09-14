@@ -28,8 +28,10 @@ import { NotificationProvider } from '@/context/NotificationContext';
 LogBox.ignoreLogs([
   'expo-notifications: Android Push notifications',
   '`expo-notifications` functionality is not fully supported in Expo Go',
-  '`setBehaviorAsync` is not supported with edge-to-edge enabled',
+  'setBehaviorAsync',
   'Unable to activate keep awake',
+  'ExpoNavigationBar',
+  'Call to function',
 ]);
 
 Notifications.setNotificationHandler({
