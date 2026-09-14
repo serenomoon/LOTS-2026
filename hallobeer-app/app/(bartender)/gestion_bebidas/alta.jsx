@@ -5,8 +5,7 @@ import { FontAwesome6 } from '@expo/vector-icons';
 import { 
     CustomInput, 
     useModal, 
-    CameraGalleryModal, 
-    CustomButton, 
+    MultiImagePickerField, 
     FormScreen 
 } from "@/components";
 import { registerPlato, checkPlatoExists } from "@/services";
@@ -14,7 +13,6 @@ import { useForm } from "@/hooks/useForm";
 
 export default function AltaBebidaScreen() {
     const { showAlert, showSuccess, showWarning, ModalComponent } = useModal();
-    const [showCameraModal, setShowCameraModal] = useState(false);
 
     const {
         values,
@@ -83,22 +81,6 @@ export default function AltaBebidaScreen() {
         }
     });
 
-    const handlePictureTaken = (uri) => {
-        if (values.fotos.length >= 3) {
-            showWarning("Límite alcanzado", "Solo puedes subir hasta 3 fotos por bebida.");
-            return;
-        }
-        setFieldValue("fotos", [...values.fotos, uri]);
-        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-        setShowCameraModal(false);
-    };
-
-    const handleRemovePhoto = (index) => {
-        const newFotos = values.fotos.filter((_, i) => i !== index);
-        setFieldValue("fotos", newFotos);
-        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Light);
-    };
-
     return (
         <FormScreen
             title="Agregar Nueva Bebida"
@@ -145,38 +127,11 @@ export default function AltaBebidaScreen() {
                 error={errors.precio}
             />
 
-            <CustomButton
-                onPress={() => setShowCameraModal(true)}
-                icon={<FontAwesome6 name="camera" size={18} color="#1FA372" />}
-                textContent={`Agregar Foto (${values.fotos.length}/3)`}
-                variant="secondary"
-                size="md"
-                containerClassName="mb-3 mt-2"
-                disabled={values.fotos.length >= 3}
-            />
-
-            <View className="flex-row justify-center gap-3 mb-4">
-                {values.fotos.map((foto, index) => (
-                    <View key={index} className="relative mt-2">
-                        <Image
-                            source={{ uri: foto }}
-                            className="w-24 h-24 rounded-lg border-2 border-secondary-500"
-                            resizeMode="cover"
-                        />
-                        <TouchableOpacity
-                            className="absolute -top-2 -right-2 bg-error w-7 h-7 rounded-full items-center justify-center shadow-sm border-2 border-primary-900"
-                            onPress={() => handleRemovePhoto(index)}
-                        >
-                            <Text className="text-white font-bold text-xs">X</Text>
-                        </TouchableOpacity>
-                    </View>
-                ))}
-            </View>
-
-            <CameraGalleryModal
-                visible={showCameraModal}
-                onClose={() => setShowCameraModal(false)}
-                onPictureTaken={handlePictureTaken}
+            <MultiImagePickerField
+                images={values.fotos}
+                onImagesChange={(newFotos) => setFieldValue("fotos", newFotos)}
+                maxImages={3}
+                error={errors.fotos}
             />
 
             <ModalComponent />

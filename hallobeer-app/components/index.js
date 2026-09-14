@@ -27,3 +27,5 @@ export * from './CuilInput';
 export * from './SectionHeader';
 export * from './SearchBar';
 export * from './NotificacionesScreen';
+export * from './MultiImagePickerField';
+
