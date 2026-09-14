@@ -1,5 +1,7 @@
 import { ComandaPendienteLayout } from '@/components';
+import { usePedidosBar } from '@/hooks';
 
 export default function BebidasPendientesScreen() {
-  return <ComandaPendienteLayout tipo="bar" />;
+  const comandaData = usePedidosBar();
+  return <ComandaPendienteLayout tipo="bar" {...comandaData} />;
 }

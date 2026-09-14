@@ -1,5 +1,7 @@
 import { ComandaPendienteLayout } from '@/components';
+import { usePedidosCocina } from '@/hooks';
 
 export default function PedidosCocinaScreen() {
-  return <ComandaPendienteLayout tipo="cocina" />;
+  const comandaData = usePedidosCocina();
+  return <ComandaPendienteLayout tipo="cocina" {...comandaData} />;
 }

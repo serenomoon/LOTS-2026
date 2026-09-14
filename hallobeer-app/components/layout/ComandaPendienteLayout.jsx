@@ -1,30 +1,22 @@
 import { View, FlatList, ActivityIndicator, Text } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { TextApp, ActionCard, HeaderBar, SectionHeader, SearchBar } from '@/components';
-import { usePedidosBar, usePedidosCocina } from '@/hooks';
 
-export function ComandaPendienteLayout({ tipo = 'cocina' }) {
+export function ComandaPendienteLayout({
+  tipo = 'cocina',
+  bebidasFiltradas = [],
+  comidasFiltradas = [],
+  totalBebidas = 0,
+  totalComidas = 0,
+  loading = false,
+  busqueda = '',
+  setBusqueda,
+  handleTomarPedido,
+  handleMarcarListo,
+  handleRechazarPedido,
+  modalElement
+}) {
   const isBar = tipo === 'bar';
-
-  const barData = usePedidosBar();
-  const cocinaData = usePedidosCocina();
-
-  const data = isBar ? barData : cocinaData;
-
-  const {
-    bebidasFiltradas,
-    comidasFiltradas,
-    totalBebidas,
-    totalComidas,
-    loading,
-    busqueda,
-    setBusqueda,
-    handleTomarPedido,
-    handleMarcarListo,
-    handleRechazarPedido,
-    modalElement
-  } = data;
-
   const listaItems = isBar ? bebidasFiltradas : comidasFiltradas;
   const totalCount = isBar ? totalBebidas : totalComidas;
 
@@ -45,7 +37,7 @@ export function ComandaPendienteLayout({ tipo = 'cocina' }) {
         value={busqueda}
         onChangeText={setBusqueda}
         placeholder={isBar ? "Buscar por mesa (ej: 4), cliente o bebida..." : "Buscar por mesa (ej: 4), cliente o plato..."}
-        onClear={() => setBusqueda('')}
+        onClear={() => setBusqueda && setBusqueda('')}
       />
 
       {/* LISTA DE COMANDAS (FLATLIST) */}
