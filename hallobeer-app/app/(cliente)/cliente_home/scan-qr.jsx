@@ -2,7 +2,7 @@ import { View, Text, TouchableOpacity } from 'react-native';
 import { useState } from 'react';
 import { useRouter } from 'expo-router';
 import { CameraView, useCameraPermissions } from 'expo-camera';
-import { TextApp } from '@/components/text';
+import { TextApp } from '@/components';
 import { FontAwesome6 } from '@expo/vector-icons';
 import { useAuth } from '@/hooks/useAuth';
 import { agregarClienteAListaEspera, enviarNotificacion } from '@/services';

@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect } from "react";
 import { Modal, View, Text, Image, TouchableOpacity, StyleSheet } from "react-native";
 import { CameraView, useCameraPermissions } from "expo-camera";
-import { CustomButton } from "./CustomButton";
+import { CustomButton } from "../ui/CustomButton";
 
 export const CameraCaptureModal = ({ visible, onClose, onPictureTaken }) => {
 

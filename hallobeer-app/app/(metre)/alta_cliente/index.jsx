@@ -1,6 +1,6 @@
 import { View, Text } from 'react-native';
 import { useRouter } from 'expo-router';
-import { TextApp } from '@/components/text';
+import { TextApp } from '@/components';
 import { useAuth } from '@/hooks/useAuth';
 import { CustomButton } from '@/components';
 import { FontAwesome6 } from '@expo/vector-icons';

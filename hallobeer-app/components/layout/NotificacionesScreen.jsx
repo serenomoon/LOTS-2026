@@ -1,6 +1,8 @@
 import { View, FlatList, ActivityIndicator, TouchableOpacity, Text } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { TextApp, HeaderBar, useModal } from '@/components';
+import { TextApp } from '../ui/text';
+import { useModal } from '../modals/modal';
+import { HeaderBar } from './HeaderBar';
 import { useNotificaciones } from '@/context/NotificationContext';
 import { FontAwesome6 } from '@expo/vector-icons';
 

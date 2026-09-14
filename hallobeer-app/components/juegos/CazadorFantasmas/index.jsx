@@ -8,7 +8,7 @@ import {
   CONFIG,
   PERSONAJES,
 } from './logic';
-import { useModal } from '@/components/modal';
+import { useModal } from '@/components';
 
 const { width } = Dimensions.get('window');
 const CELL_SIZE = (width - 60) / CONFIG.COLUMNAS;

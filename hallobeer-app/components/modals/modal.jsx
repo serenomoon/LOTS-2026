@@ -1,6 +1,6 @@
 import { Modal, View, TouchableOpacity, Text } from "react-native";
 import { useState, useRef, useCallback } from 'react';
-import { CustomButton } from "./CustomButton";
+import { CustomButton } from "../ui/CustomButton";
 
 export const ModalApp = ({
   visible = false,

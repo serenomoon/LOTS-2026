@@ -1,7 +1,7 @@
 // components/juegos/Memory/index.jsx
 import { useState, useEffect } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, Dimensions } from 'react-native';
-import { useModal } from '@/components/modal';
+import { useModal } from '@/components';
 import { 
   crearTablero,
   verificarVictoria,

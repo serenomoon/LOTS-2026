@@ -7,7 +7,7 @@ import { useListaEspera } from '@/hooks';
 import * as Haptics from 'expo-haptics';
 import { useAuth } from '@/hooks';
 import { FontAwesome6 } from '@expo/vector-icons';
-import { ModalMesa } from '@/components/ModalMesa';
+import { ModalMesa } from '@/components';
 
 export default function MesasScreen() {
     const router = useRouter();

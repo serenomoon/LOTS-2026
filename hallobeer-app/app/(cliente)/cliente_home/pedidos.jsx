@@ -1,12 +1,12 @@
 import { View, Text, FlatList, TouchableOpacity } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { TextApp } from '@/components/text';
+import { TextApp } from '@/components';
 import { useCart } from '@/hooks/useCart';
 import { useAuth } from '@/hooks/useAuth';
 import { crearPedido, reenviarPedidoModificado } from '@/services';
 import { Ionicons } from '@expo/vector-icons';
-import { CustomButton } from '@/components/CustomButton';
+import { CustomButton } from '@/components';
 import { QrScannerModal, useModal } from '@/components';
 import { mesaService } from '@/services';
 

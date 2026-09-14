@@ -1,7 +1,7 @@
 import { View, Text } from 'react-native';
 import { useRouter } from 'expo-router';
 import * as Haptics from 'expo-haptics';
-import { TextApp } from '@/components/text';
+import { TextApp } from '@/components';
 import { CustomInput, CustomButton, useModal, FormScreen } from '@/components';
 import { useForm } from '@/hooks';
 import { registerClientExpress } from '@/services';

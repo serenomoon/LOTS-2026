@@ -1,6 +1,6 @@
 import { View, Text, FlatList, TouchableOpacity } from 'react-native';
 import { FontAwesome6 } from '@expo/vector-icons';
-import { CustomButton } from './CustomButton';
+import { CustomButton } from '../ui/CustomButton';
 
 export function SeleccionarMesaModal({ 
   visible, 

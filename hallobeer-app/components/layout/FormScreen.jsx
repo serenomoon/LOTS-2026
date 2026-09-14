@@ -2,9 +2,9 @@ import { Text, ScrollView, KeyboardAvoidingView, Platform } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 import * as Haptics from "expo-haptics";
-import { useModal } from "./modal";
-import { CustomButton } from "./CustomButton";
-import { BackButton } from "./BackButton";
+import { useModal } from "../modals/modal";
+import { CustomButton } from "../ui/CustomButton";
+import { BackButton } from "../ui/BackButton";
 
 export function FormScreen({
     title,

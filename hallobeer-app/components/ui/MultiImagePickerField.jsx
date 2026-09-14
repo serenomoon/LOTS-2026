@@ -3,8 +3,8 @@ import { View, Text, Image, TouchableOpacity, Alert } from "react-native";
 import * as Haptics from "expo-haptics";
 import { FontAwesome6 } from "@expo/vector-icons";
 import { CustomButton } from "./CustomButton";
-import { CameraGalleryModal } from "./CameraGalleryModal";
-import { useModal } from "./modal";
+import { CameraGalleryModal } from "../modals/CameraGalleryModal";
+import { useModal } from "../modals/modal";
 
 export const MultiImagePickerField = ({
     images = [],

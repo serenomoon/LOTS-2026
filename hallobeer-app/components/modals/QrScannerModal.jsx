@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { Modal, View, Text, TouchableOpacity, StyleSheet } from "react-native";
 import { CameraView, useCameraPermissions } from 'expo-camera';
-import { CustomButton } from './CustomButton';
+import { CustomButton } from '../ui/CustomButton';
 
 export const QrScannerModal = ({ visible, onClose, onScan }) => {
 

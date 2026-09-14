@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { View, ActivityIndicator, TextInput, TouchableOpacity, FlatList, ScrollView } from 'react-native';
-import { TextApp } from '@/components/text';
+import { TextApp } from '@/components';
 import { useAuth } from '@/hooks/useAuth';
 import { mesaService, obtenerMensajes, suscribirMensajesMesa, enviarMensaje } from '@/services';
 import { supabase } from '@/lib/supabase';

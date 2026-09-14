@@ -4,7 +4,7 @@ import { View, Text, Image, TouchableOpacity } from 'react-native';
 import { ScrollView, Share } from 'react-native';
 
 import { FontAwesome6 } from '@expo/vector-icons';
-import { CustomButton } from './CustomButton';
+import { CustomButton } from '../ui/CustomButton';
 import QRCode from 'react-native-qrcode-svg';
 import { useState } from 'react';
 

@@ -2,30 +2,36 @@
  * 📦 components/index.js — Barrel Export de Componentes para HalloBeer
  * 
  * Permite importar cualquier componente desde una sola línea limpia:
- * import { CustomButton, CustomInput, useModal, FormScreen } from '../../../components';
+ * import { CustomButton, CustomInput, useModal, FormScreen } from '@/components';
  */
 
-export * from './CustomButton';
-export * from './CustomInput';
-export * from './FormScreen';
-export * from './BackButton';
-export * from './ActionCard';
-export * from './HeaderBar';
-export * from './FilterChips';
-export * from './RoleSelector';
-export * from './CameraCaptureModal';
-export * from './CameraGalleryModal';
-export * from './QrScannerModal';
-export * from './ProtectedRoute';
-export * from './card';
-export * from './modal';
-export * from './spinner';
-export * from './text';
-export * from './AgregarClienteEsperaModal';
-export * from './ModalMesa';
-export * from './CuilInput';
-export * from './SectionHeader';
-export * from './SearchBar';
-export * from './NotificacionesScreen';
-export * from './MultiImagePickerField';
+// UI / Atómicos
+export * from './ui/CustomButton';
+export * from './ui/CustomInput';
+export * from './ui/CuilInput';
+export * from './ui/BackButton';
+export * from './ui/SearchBar';
+export * from './ui/FilterChips';
+export * from './ui/RoleSelector';
+export * from './ui/MultiImagePickerField';
+export * from './ui/ActionCard';
+export * from './ui/SectionHeader';
+export * from './ui/TabDinamico';
+export * from './ui/card';
+export * from './ui/spinner';
+export * from './ui/text';
 
+// Layout
+export * from './layout/FormScreen';
+export * from './layout/HeaderBar';
+export * from './layout/NotificacionesScreen';
+export * from './layout/ProtectedRoute';
+
+// Modales
+export * from './modals/modal';
+export * from './modals/CameraCaptureModal';
+export * from './modals/CameraGalleryModal';
+export * from './modals/QrScannerModal';
+export * from './modals/AgregarClienteEsperaModal';
+export * from './modals/ModalMesa';
+export * from './modals/SeleccionarMesaModal';

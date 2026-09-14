@@ -98,7 +98,7 @@ export const CustomButton = ({
  * ============================================================================
  *
  * 1. Importación:
- *    import { CustomButton } from '../../components/CustomButton';
+ *    import { CustomButton } from '@/components';
  *
  * 2. Variantes visuales (`variant`):
  *    - 'primary'   : Verde esmeralda (Guardar, Aceptar, Registrar) [DEFAULT]

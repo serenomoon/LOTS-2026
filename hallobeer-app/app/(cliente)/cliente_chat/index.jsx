@@ -1,5 +1,5 @@
 import { View, Text, ActivityIndicator, TextInput, TouchableOpacity, FlatList } from 'react-native';
-import { TextApp } from '@/components/text';
+import { TextApp } from '@/components';
 import { useAuth } from '@/hooks/useAuth';
 import { useState, useEffect } from 'react';
 import { obtenerPedidoActualCliente, obtenerMensajes, suscribirMensajesMesa, enviarMensaje } from '@/services';

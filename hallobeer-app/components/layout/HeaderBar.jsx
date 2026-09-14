@@ -2,12 +2,12 @@
 import { View, Text, Image, TouchableOpacity } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
-import { useRouter } from 'expo-router'; // ✅ Agregar
-import { useAuth } from '../hooks/useAuth';
+import { useRouter } from 'expo-router'; 
+import { useAuth } from '@/hooks/useAuth';
 import { useNotificaciones } from '@/context/NotificationContext';
-import { TextApp } from './text';
+import { TextApp } from '../ui/text';
 
-const tailwindConfig = require('../tailwind.config');
+const tailwindConfig = require('../../tailwind.config');
 const { colors } = tailwindConfig.theme.extend;
 
 const ROLE_EMOJIS = {
@@ -76,7 +76,7 @@ export function HeaderBar({ subtitle, onNotificationPress }) {
       <View className="flex-row items-center flex-1 mr-3">
         <View className="w-11 h-11 rounded-full bg-primary-800 border border-primary-400/60 justify-center items-center mr-2.5 shadow-sm p-1.5 overflow-hidden">
           <Image
-            source={require('../assets/images/logo.png')}
+            source={require('@/assets/images/logo.png')}
             className="w-full h-full"
             resizeMode="contain"
           />
