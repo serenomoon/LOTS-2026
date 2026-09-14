@@ -31,7 +31,7 @@ export default function MesasAdminScreen() {
     const cargarMesas = async () => {
         try {
             setLoading(true);
-            const result = await mesaService.getAll();
+            const result = await mesaService.getAllConEstado();
 
             if (!result.ok) {
                 showAlert('Error', result.error);
