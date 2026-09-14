@@ -1,6 +1,18 @@
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { FontAwesome6 } from '@expo/vector-icons';
-import { COLORS } from '@/theme/colors';
+
+const COLORS = {
+  primary: {
+    400: '#9A46CB',
+    700: '#551B73',
+  },
+  secondary: {
+    500: '#F59E0B',
+  },
+  bone: {
+    100: '#F5F5F7',
+  },
+};
 
 export function JuegoHeader({ title, stats = [], onBack }) {
   return (
