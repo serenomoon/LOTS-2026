@@ -1,12 +1,21 @@
-import { useState, useCallback } from 'react';
+import { useEffect, useState, useCallback, useRef } from 'react';
 import { useFocusEffect } from 'expo-router';
 import { mesaService } from '@/services';
-import { useListaEspera, useModal } from '@/hooks';
+import { useModal } from '@/components';
+import { useListaEspera } from '@/hooks';
 import * as Haptics from 'expo-haptics';
 
 export function useGestionMesas() {
     const { showAlert, showSuccess, showConfirm, ModalComponent } = useModal();
     const { refetch: refetchListaEspera } = useListaEspera();
+
+    const showAlertRef = useRef(showAlert);
+    const showSuccessRef = useRef(showSuccess);
+    const showConfirmRef = useRef(showConfirm);
+
+    useEffect(() => { showAlertRef.current = showAlert; }, [showAlert]);
+    useEffect(() => { showSuccessRef.current = showSuccess; }, [showSuccess]);
+    useEffect(() => { showConfirmRef.current = showConfirm; }, [showConfirm]);
 
     const [mesas, setMesas] = useState([]);
     const [loading, setLoading] = useState(true);
@@ -21,19 +30,19 @@ export function useGestionMesas() {
             const result = await mesaService.getAll();
 
             if (!result.ok) {
-                showAlert('Error', result.error || 'No se pudieron cargar las mesas');
+                showAlertRef.current('Error', result.error || 'No se pudieron cargar las mesas');
                 return;
             }
 
             setMesas(result.data || []);
         } catch (error) {
             console.error('Error cargando mesas:', error);
-            showAlert('Error', 'No se pudieron cargar las mesas');
+            showAlertRef.current('Error', 'No se pudieron cargar las mesas');
         } finally {
             setLoading(false);
             setRefreshing(false);
         }
-    }, [showAlert]);
+    }, []);
 
     useFocusEffect(
         useCallback(() => {

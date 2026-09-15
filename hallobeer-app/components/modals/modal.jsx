@@ -1,5 +1,5 @@
 import { Modal, View, TouchableOpacity, Text } from "react-native";
-import { useState, useRef, useCallback } from 'react';
+import { useState, useRef, useCallback, useMemo } from 'react';
 import { CustomButton } from "../ui/CustomButton";
 
 export const ModalApp = ({
@@ -18,10 +18,9 @@ export const ModalApp = ({
   onAccept,
   onCancel,
   onClose,
-  children, // ✅ NUEVO: contenido personalizado
-  size = 'default', // ✅ NUEVO: 'default' | 'large'
+  children,
+  size = 'default',
 }) => {
-
   const handleResult = (result) => {
     switch (result) {
       case 'accept':
@@ -38,9 +37,9 @@ export const ModalApp = ({
 
   const defaultIcon = icon || (
     type === 'alert' ? '🚨' :
-      type === 'success' ? '✅' :
-        type === 'warning' ? '⚠️' :
-          type === 'confirm' ? '❓' : 'ℹ️'
+    type === 'success' ? '✅' :
+    type === 'warning' ? '⚠️' :
+    type === 'confirm' ? '❓' : 'ℹ️'
   );
 
   const maxWidthClass = size === 'large' ? 'max-w-md' : 'max-w-sm';
@@ -83,7 +82,6 @@ export const ModalApp = ({
             </Text>
           )}
 
-          {/* ✅ Contenido personalizado (reemplaza icono + texto) */}
           {children && (
             <View className="w-full mb-4">
               {children}
@@ -117,7 +115,6 @@ export const ModalApp = ({
   );
 };
 
-// ✅ Extender useModal para soportar contenido custom
 export const useModal = () => {
   const modalIdRef = useRef(0);
   const [modalProps, setModalProps] = useState({
@@ -135,20 +132,23 @@ export const useModal = () => {
     cancelVariant: 'outline',
     onAccept: null,
     onCancel: null,
-    children: null, // ✅ NUEVO
-    size: 'default', // ✅ NUEVO
+    children: null,
+    size: 'default',
   });
 
   const modalPropsRef = useRef(modalProps);
   modalPropsRef.current = modalProps;
 
-  const openModal = (props) => {
+  const openModal = useCallback((props) => {
     modalIdRef.current += 1;
     setModalProps({ visible: true, ...props });
-  };
+  }, []);
 
-  // ✅ NUEVA función: modal con contenido personalizado
-  const showCustom = ({
+  const hideModal = useCallback(() => {
+    setModalProps(prev => ({ ...prev, visible: false, children: null }));
+  }, []);
+
+  const showCustom = useCallback(({
     title,
     children,
     icon,
@@ -163,24 +163,15 @@ export const useModal = () => {
     size = 'default',
   }) => {
     openModal({
-      title,
-      children,
-      icon,
-      type: 'custom',
-      dismissible,
-      showAcceptButton: true,
-      showCancelButton,
-      acceptText,
-      cancelText: cancelText || 'Cancelar',
-      acceptVariant,
-      cancelVariant,
-      onAccept: onAccept || null,
-      onCancel: onCancel || null,
-      size,
+      title, children, icon, type: 'custom', dismissible,
+      showAcceptButton: true, showCancelButton,
+      acceptText, cancelText: cancelText || 'Cancelar',
+      acceptVariant, cancelVariant,
+      onAccept: onAccept || null, onCancel: onCancel || null, size,
     });
-  };
+  }, [openModal]);
 
-  const showAlert = (title, texto, options = {}) => {
+  const showAlert = useCallback((title, texto, options = {}) => {
     const isFn = typeof options === 'function';
     const onAccept = isFn ? options : options.onAccept;
     const acceptText = (!isFn && options.acceptText) || 'Entendido';
@@ -188,21 +179,14 @@ export const useModal = () => {
     const dismissible = (!isFn && options.dismissible !== undefined) ? options.dismissible : true;
 
     openModal({
-      title,
-      texto,
-      icon,
-      type: 'alert',
-      dismissible,
-      showAcceptButton: true,
-      showCancelButton: false,
-      acceptText,
-      acceptVariant: 'danger',
-      onAccept: onAccept || null,
-      onCancel: null,
+      title, texto, icon, type: 'alert', dismissible,
+      showAcceptButton: true, showCancelButton: false,
+      acceptText, acceptVariant: 'danger',
+      onAccept: onAccept || null, onCancel: null,
     });
-  };
+  }, [openModal]);
 
-  const showSuccess = (title, texto, options = {}) => {
+  const showSuccess = useCallback((title, texto, options = {}) => {
     const isFn = typeof options === 'function';
     const onAccept = isFn ? options : options.onAccept;
     const acceptText = (!isFn && options.acceptText) || 'Genial';
@@ -210,21 +194,14 @@ export const useModal = () => {
     const dismissible = (!isFn && options.dismissible !== undefined) ? options.dismissible : true;
 
     openModal({
-      title,
-      texto,
-      icon,
-      type: 'success',
-      dismissible,
-      showAcceptButton: true,
-      showCancelButton: false,
-      acceptText,
-      acceptVariant: 'primary',
-      onAccept: onAccept || null,
-      onCancel: null,
+      title, texto, icon, type: 'success', dismissible,
+      showAcceptButton: true, showCancelButton: false,
+      acceptText, acceptVariant: 'primary',
+      onAccept: onAccept || null, onCancel: null,
     });
-  };
+  }, [openModal]);
 
-  const showWarning = (title, texto, options = {}) => {
+  const showWarning = useCallback((title, texto, options = {}) => {
     const isFn = typeof options === 'function';
     const onAccept = isFn ? options : options.onAccept;
     const acceptText = (!isFn && options.acceptText) || 'Entendido';
@@ -232,21 +209,14 @@ export const useModal = () => {
     const dismissible = (!isFn && options.dismissible !== undefined) ? options.dismissible : true;
 
     openModal({
-      title,
-      texto,
-      icon,
-      type: 'warning',
-      dismissible,
-      showAcceptButton: true,
-      showCancelButton: false,
-      acceptText,
-      acceptVariant: 'secondary',
-      onAccept: onAccept || null,
-      onCancel: null,
+      title, texto, icon, type: 'warning', dismissible,
+      showAcceptButton: true, showCancelButton: false,
+      acceptText, acceptVariant: 'secondary',
+      onAccept: onAccept || null, onCancel: null,
     });
-  };
+  }, [openModal]);
 
-  const showConfirm = (title, texto, onAcceptOrOptions, onCancelParam) => {
+  const showConfirm = useCallback((title, texto, onAcceptOrOptions, onCancelParam) => {
     const isFn = typeof onAcceptOrOptions === 'function';
     const options = isFn ? {} : (onAcceptOrOptions || {});
 
@@ -258,60 +228,49 @@ export const useModal = () => {
     const dismissible = options.dismissible !== undefined ? options.dismissible : false;
 
     openModal({
-      title,
-      texto,
-      icon,
-      type: 'confirm',
-      dismissible,
-      showAcceptButton: true,
-      showCancelButton: true,
-      acceptText,
-      cancelText,
-      acceptVariant: 'primary',
-      cancelVariant: 'outline',
-      onAccept: onAccept || null,
-      onCancel: onCancel || null,
+      title, texto, icon, type: 'confirm', dismissible,
+      showAcceptButton: true, showCancelButton: true,
+      acceptText, cancelText,
+      acceptVariant: 'primary', cancelVariant: 'outline',
+      onAccept: onAccept || null, onCancel: onCancel || null,
     });
-  };
+  }, [openModal]);
 
-  const hideModal = () => {
-    setModalProps(prev => ({ ...prev, visible: false, children: null }));
-  };
-
-  const handleResult = async (result) => {
+  const handleResult = useCallback(async (result) => {
     const currentId = modalIdRef.current;
     const acceptFn = modalPropsRef.current.onAccept;
     const cancelFn = modalPropsRef.current.onCancel;
-
     const targetFn = result === 'accept' ? acceptFn : cancelFn;
 
-    if (targetFn) {
-      await targetFn();
-    }
+    if (targetFn) await targetFn();
+    if (modalIdRef.current === currentId) hideModal();
+  }, [hideModal]);
 
-    if (modalIdRef.current === currentId) {
-      hideModal();
-    }
-  };
-
-  const modalElement = (
-    <ModalApp
-      {...modalProps}
-      onAccept={() => handleResult('accept')}
-      onCancel={() => handleResult('cancel')}
-      onClose={hideModal}
-    />
-  );
+  // ✅ Renderiza el ModalApp solo cuando hay algo que mostrar.
+  //    Como componente estable, no se remonta en cada render.
+  const ModalComponent = useMemo(() => {
+    const Component = () => {
+      if (!modalProps.visible) return null;
+      return (
+        <ModalApp
+          {...modalProps}
+          onAccept={() => handleResult('accept')}
+          onCancel={() => handleResult('cancel')}
+          onClose={hideModal}
+        />
+      );
+    };
+    return Component;
+  }, [modalProps, handleResult, hideModal]);
 
   return {
-    showAlert,
-    showSuccess,
-    showWarning,
-    showConfirm,
-    showCustom,
-    hideModal,
+    showAlert,       
+    showSuccess,     
+    showWarning,     
+    showConfirm,     
+    showCustom,      
+    hideModal,       
     modalProps,
-    modalElement,
-    ModalComponent: () => modalElement,
+    ModalComponent,  
   };
 };

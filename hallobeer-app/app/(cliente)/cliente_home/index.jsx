@@ -34,7 +34,7 @@ export default function ClienteHomeScreen() {
   const [respuestaPedidoEnviada, setRespuestaPedidoEnviada] = useState(null);
   const { mesaId, mesaNumero, updateMesaId, clearMesa } = useCart();
 
-  const { showSuccess, showAlert, modalElement } = useModal();
+  const { showSuccess, showAlert, ModalComponent } = useModal();
 
   const cargarPedidoActual = async (idPedidoOverride) => {
     if (!user?.id) return;
@@ -843,7 +843,7 @@ export default function ClienteHomeScreen() {
         onScan={handleScanQr}
       />
 
-      {modalElement}
+      <ModalComponent />
     </SafeAreaView>
   );
 }
