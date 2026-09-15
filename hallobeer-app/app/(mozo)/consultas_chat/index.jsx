@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { View, ActivityIndicator, TextInput, TouchableOpacity, FlatList, ScrollView } from 'react-native';
 import { TextApp } from '@/components';
-import { useAuth } from '@/hooks/useAuth';
+import { useAuth } from '@/hooks';
 import { mesaService, obtenerMensajes, suscribirMensajesMesa, enviarMensaje } from '@/services';
 import { supabase } from '@/lib/supabase';
 import { FontAwesome6 } from '@expo/vector-icons';

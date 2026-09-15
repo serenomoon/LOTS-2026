@@ -2,8 +2,8 @@ import { View, FlatList, ActivityIndicator, TouchableOpacity } from 'react-nativ
 import { useState, useEffect } from 'react';
 import { supabase } from '@/lib/supabase';
 import { TextApp } from '@/components';
-import { useAuth } from '@/hooks/useAuth';
-import { useCart } from '@/hooks/useCart';
+import { useAuth } from '@/hooks';
+import { useCart } from '@/hooks';
 import { useRouter } from 'expo-router';
 import { FontAwesome6 } from '@expo/vector-icons';
 import { CustomButton } from '@/components';
