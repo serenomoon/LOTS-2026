@@ -750,11 +750,33 @@ export default function ClienteHomeScreen() {
           </View>
         )}
 
-        {/* SECCIÓN DE ACCIONES RÁPIDAS */}
-        <TextApp className="text-lg font-bold text-bone-100 mb-3">Acciones Rápidas</TextApp>
+        <View className="bg-primary-700 border border-primary-500/40 rounded-2xl p-4 mb-5 shadow-lg">
+          <View className="flex-row items-center justify-between mb-2">
+            <TextApp className="text-lg font-bold text-bone-100">Cositas</TextApp>
+            <View className="bg-primary-800 border border-primary-400/40 px-2 py-1 rounded-full">
+              <TextApp className="text-[10px] font-bold text-accent-400">#12</TextApp>
+            </View>
+          </View>
 
-        <View className="flex-row gap-3 mb-3">
-          {/* BOTÓN VER MENÚ */}
+          <TextApp className="text-sm text-primary-200 mb-2">
+            Mesa Asignada
+          </TextApp>
+
+          <TextApp className="text-xs text-bone-200 mb-2">
+            Detalle del pedido
+          </TextApp>
+
+          <View className="flex-row items-center justify-between mb-3">
+            <TextApp className="text-xs text-primary-300">Estado:</TextApp>
+            <TextApp className="text-xs font-bold text-accent-400">
+              pendiente
+            </TextApp>
+          </View>
+
+        </View>
+
+
+        <View className="flex-1 gap-3">
           <TouchableOpacity
             onPress={() => {
               if (mesaQrValidada) {
@@ -769,74 +791,40 @@ export default function ClienteHomeScreen() {
               }
             }}
             activeOpacity={0.8}
-            className="flex-1 bg-primary-800 border border-primary-500/30 p-4 rounded-2xl shadow-md items-center"
+            className=" bg-primary-800 border border-primary-500/30 p-4 rounded-2xl shadow-md items-center justify-center"
           >
             <View className="w-12 h-12 rounded-full bg-primary-700 justify-center items-center mb-2.5 border border-primary-400/40">
               <Text className="text-2xl">📖</Text>
             </View>
-            <TextApp className="font-bold text-bone-100 text-sm mb-1 text-center">Menú Digital</TextApp>
-            <TextApp className="text-[10px] text-primary-300 text-center">Comidas y Bebidas</TextApp>
+
+            <TextApp className="font-bold text-bone-100 text-sm mb-1 text-center">
+              Menú Digital
+            </TextApp>
+
+            <TextApp className="text-[10px] text-primary-300 text-center">
+              Comidas y Bebidas
+            </TextApp>
           </TouchableOpacity>
 
-          {/* BOTÓN VER JUEGOS */}
-          <TouchableOpacity
-            onPress={() => showAlert('Juegos del Bar', 'Próximamente podrás participar por descuentos y consumiciones gratis.')}
-            activeOpacity={0.8}
-            className="flex-1 bg-primary-800 border border-primary-500/30 p-4 rounded-2xl shadow-md items-center"
-          >
-            <View className="w-12 h-12 rounded-full bg-primary-700 justify-center items-center mb-2.5 border border-primary-400/40">
-              <Text className="text-2xl">🎮</Text>
-            </View>
-            <TextApp className="font-bold text-bone-100 text-sm mb-1 text-center">Juegos del Bar</TextApp>
-            <TextApp className="text-[10px] text-primary-300 text-center">Ganá Descuentos</TextApp>
-          </TouchableOpacity>
-        </View>
-
-        <View className="flex-row gap-3 mb-5">
-          {/* BOTÓN ENCUESTAS */}
-          <TouchableOpacity
-            onPress={() => showAlert('Encuesta de Satisfacción', 'La encuesta se habilitará una vez consumida tu comanda.')}
-            activeOpacity={0.8}
-            className="flex-1 bg-primary-800 border border-primary-500/30 p-4 rounded-2xl shadow-md items-center"
-          >
-            <View className="w-12 h-12 rounded-full bg-primary-700 justify-center items-center mb-2.5 border border-primary-400/40">
-              <Text className="text-2xl">📝</Text>
-            </View>
-            <TextApp className="font-bold text-bone-100 text-sm mb-1 text-center">Encuesta</TextApp>
-            <TextApp className="text-[10px] text-primary-300 text-center">Opiná y Calificá</TextApp>
-          </TouchableOpacity>
-
-          {/* BOTÓN HISTORIAL DE PEDIDOS */}
-          <TouchableOpacity
+          {/* <TouchableOpacity
             onPress={() => router.push('/(cliente)/cliente_home/historial')}
             activeOpacity={0.8}
-            className="flex-1 bg-primary-800 border border-primary-500/30 p-4 rounded-2xl shadow-md items-center"
+            className=" bg-primary-800 border border-primary-500/30 p-4 rounded-2xl shadow-md items-center justify-center"
           >
             <View className="w-12 h-12 rounded-full bg-primary-700 justify-center items-center mb-2.5 border border-primary-400/40">
               <Text className="text-2xl">🧾</Text>
             </View>
-            <TextApp className="font-bold text-bone-100 text-sm mb-1 text-center">Mis Pedidos</TextApp>
-            <TextApp className="text-[10px] text-primary-300 text-center">Historial y estado</TextApp>
-          </TouchableOpacity>
+
+            <TextApp className="font-bold text-bone-100 text-sm mb-1 text-center">
+              Mis Pedidos
+            </TextApp>
+
+            <TextApp className="text-[10px] text-primary-300 text-center">
+              Historial y estado
+            </TextApp>
+          </TouchableOpacity> */}
         </View>
 
-        <View className="flex-row gap-3 mb-5">
-          {/* BOTÓN CHAT DE CONSULTAS */}
-          <TouchableOpacity
-            onPress={() => showAlert('Consultas de Mesa', 'Próximamente podrás chatear en vivo con el mozo asignado a tu mesa.')}
-            activeOpacity={0.8}
-            className="flex-1 bg-primary-800 border border-primary-500/30 p-4 rounded-2xl shadow-md items-center"
-          >
-            <View className="w-12 h-12 rounded-full bg-primary-700 justify-center items-center mb-2.5 border border-primary-400/40">
-              <Text className="text-2xl">💬</Text>
-            </View>
-            <TextApp className="font-bold text-bone-100 text-sm mb-1 text-center">Consultas</TextApp>
-            <TextApp className="text-[10px] text-primary-300 text-center">Chat en tiempo real</TextApp>
-          </TouchableOpacity>
-
-          {/* ESPACIO VACÍO PARA COMPLETAR LA GRILLA */}
-          <View className="flex-1" />
-        </View>
       </ScrollView>
 
       {/* MODAL SCANNER QR */}
