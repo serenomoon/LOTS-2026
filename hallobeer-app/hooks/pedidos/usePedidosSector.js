@@ -1,8 +1,10 @@
 import { useState, useEffect, useMemo } from 'react';
 import { supabase } from '@/lib/supabase';
-import { marcarPedidoListo, rechazarPedido, actualizarEstadoPedido } from '@/services';
-import { useModal } from '@/components';
+import { marcarPedidoListo, rechazarPedido, actualizarEstadoPedido, tomarPedidoSector, rechazarComandaSector } from '@/services';
+import { useModal, CustomButton } from '@/components';
 import * as Haptics from 'expo-haptics';
+import { View, Text } from 'react-native';
+
 
 /**
  * Hook genérico para la gestión de comandas por sector (Barra / Cocina).
@@ -14,7 +16,7 @@ export function usePedidosSector(tipoSector = 'bebida') {
   const [loading, setLoading] = useState(true);
   const [busqueda, setBusqueda] = useState('');
 
-  const { showSuccess, showConfirm, modalElement } = useModal();
+  const { showSuccess, showConfirm, showCustom, modalElement } = useModal();
 
   const cargarPedidos = async (showLoading = true) => {
     if (showLoading) setLoading(true);
@@ -110,13 +112,15 @@ export function usePedidosSector(tipoSector = 'bebida') {
       : `¿Empezar la preparación de la comanda de la Mesa #${pedido.mesa_numero}?`;
     const acceptText = isBar ? '🍺 Empezar a Preparar' : '✓ Notificar al Mozo';
 
+
+
     showConfirm(
       titulo,
       mensaje,
       {
         acceptText,
         onAccept: async () => {
-          await actualizarEstadoPedido({ pedidoId: pedido.id, estado: 'en_preparacion' });
+          await tomarPedidoSector({ pedidoId: pedido.id, tipoSector: isBar ? 'bar' : 'cocina' })
           await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
           showSuccess(
             isBar ? '¡Barra en marcha!' : '¡Comanda en marcha!',
@@ -163,22 +167,47 @@ export function usePedidosSector(tipoSector = 'bebida') {
       ? `¿Confirmar que deseas rechazar la comanda de bebidas de la Mesa #${pedido.mesa_numero}?`
       : `¿Confirmar que deseas rechazar la comanda de la Mesa #${pedido.mesa_numero}?`;
 
-    showConfirm(
-      titulo,
-      mensaje,
-      {
-        acceptText: 'Rechazar',
-        onAccept: async () => {
-          await rechazarPedido({ pedidoId: pedido.id, mesaNumero: pedido.mesa_numero });
-          await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-          showSuccess(
-            'Comanda Rechazada',
-            isBar ? 'Se canceló la preparación de las bebidas' : 'Se canceló la preparación de la comanda'
-          );
-          setPedidos((prev) => prev.filter((item) => item.id !== pedido.id));
-        },
-      }
-    );
+    const motivos = [
+      '📦 Falta de insumos / Sin stock',
+      '⏳ Demora excesiva en sector',
+      '🚫 Producto no disponible'
+    ];
+
+    showCustom({
+      title: isBar ? 'Rechazar Bebidas' : 'Rechazar Plato',
+      icon: '🚨',
+      showCancelButton: true,
+      cancelText: 'Volver',
+      children: (
+        <View className="gap-2 w-full mt-2">
+          <Text className="text-bone-200 text-xs text-center mb-1 font-body">
+            Selecciona el motivo del rechazo:
+          </Text>
+          {motivos.map((motivoItem) => (
+            <CustomButton
+              key={motivoItem}
+              textContent={motivoItem}
+              variant="outline"
+              size="sm"
+              onPress={async () => {
+                await rechazarComandaSector({
+                  pedidoId: pedido.id,
+                  clienteId: pedido.cliente_id,
+                  mozoId: pedido.mozo_id,
+                  mesaNumero: pedido.mesa_numero,
+                  motivo: motivoItem,
+                  tipoSector
+                });
+                await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+                showSuccess('Comanda Rechazada', `Motivo: ${motivoItem}`);
+                setPedidos((prev) => prev.filter((item) => item.id !== pedido.id));
+              }}
+            />
+          ))}
+        </View>
+      )
+    });
+
   };
 
   return {

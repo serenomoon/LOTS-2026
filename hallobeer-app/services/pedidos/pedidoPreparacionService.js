@@ -1,5 +1,6 @@
 import { supabase } from '../../lib/supabase';
 import { sendPushNotificationAsync } from '../notificaciones/pushService';
+import { enviarNotificacion } from '../notificaciones/notificacionService';
 
 export const actualizarEstadoPedido = async ({ pedidoId, estado }) => {
   if (!pedidoId || !estado) {
@@ -19,7 +20,7 @@ export const actualizarEstadoPedido = async ({ pedidoId, estado }) => {
   return { success: true };
 };
 
-export const marcarPedidoListo = async ({ pedidoId, mozoId, mesaNumero, tipoSector }) => {
+const actualizarEstadoItemsSector = async ({ pedidoId, tipoSector, nuevoEstado }) => {
   const { data: items } = await supabase
     .from('pedido_items')
     .select('id, estado, productos:producto_id(tipo)')
@@ -32,9 +33,16 @@ export const marcarPedidoListo = async ({ pedidoId, mozoId, mesaNumero, tipoSect
   if (idsSector.length > 0) {
     await supabase
       .from('pedido_items')
-      .update({ estado: 'listo' })
+      .update({ estado: nuevoEstado })
       .in('id', idsSector);
   }
+
+  return idsSector;
+};
+
+export const marcarPedidoListo = async ({ pedidoId, mozoId, mesaNumero, tipoSector }) => {
+
+  await actualizarEstadoItemsSector({ pedidoId, tipoSector, nuevoEstado: 'listo' });
 
   const { data: todosLosItems } = await supabase
     .from('pedido_items')
@@ -81,3 +89,55 @@ export const marcarPedidoListo = async ({ pedidoId, mozoId, mesaNumero, tipoSect
 
   return { success: true };
 };
+
+export const tomarPedidoSector = async ({ pedidoId, tipoSector }) => {
+  await actualizarEstadoItemsSector({ pedidoId, tipoSector, nuevoEstado: 'en_preparacion' });
+
+  const { data: todosLosItems } = await supabase
+    .from('pedido_items')
+    .select('estado')
+    .eq('pedido_id', pedidoId);
+
+  if ((todosLosItems || []).every(item => item.estado === 'en_preparacion')) {
+    await actualizarEstadoPedido({ pedidoId, estado: 'en_preparacion' });
+  }
+
+  return { success: true };
+};
+
+export const rechazarComandaSector = async ({ pedidoId, clienteId, mozoId, mesaNumero, motivo, tipoSector }) => {
+  await actualizarEstadoPedido({ pedidoId, estado: 'cancelado' });
+  await actualizarEstadoItemsSector({ pedidoId, tipoSector, nuevoEstado: 'rechazado' });
+
+
+  // Notificación al Cliente (BD In-App + Push)
+  if (clienteId) {
+    try {
+      await enviarNotificacion({
+        destinatarios: ['cliente'],
+        titulo: '⚠️ Pedido Rechazado',
+        mensaje: `Tu pedido de la Mesa #${mesaNumero || '?'} fue rechazado por ${tipoSector === 'bar' ? 'la Barra' : 'la Cocina'}. Motivo: ${motivo || 'Sin motivo especificado'}. Podés modificarlo en la app.`,
+        data: { clienteId, pedidoId, mesaNumero, estado: 'cancelado', motivo, type: 'pedido_rechazado' }
+      });
+    } catch (error) {
+      console.warn('Error enviando notificación al cliente:', error?.message || error);
+    }
+  }
+
+  // Notificación al Mozo (BD In-App + Push)
+  if (mozoId) {
+    try {
+      await enviarNotificacion({
+        destinatarios: ['mozo'],
+        titulo: `🚨 Comanda Rechazada en ${tipoSector === 'bar' ? 'Barra' : 'Cocina'}`,
+        mensaje: `El sector ${tipoSector === 'bar' ? 'Barra' : 'Cocina'} rechazó la comanda de la Mesa #${mesaNumero || '?'}. Motivo: ${motivo || 'Sin motivo especificado'}.`,
+        data: { pedidoId, mesaNumero, estado: 'cancelado', motivo, type: 'comanda_rechazada' }
+      });
+    } catch (error) {
+      console.warn('Error enviando notificación al mozo:', error?.message || error);
+    }
+  }
+
+  return { success: true };
+};
+

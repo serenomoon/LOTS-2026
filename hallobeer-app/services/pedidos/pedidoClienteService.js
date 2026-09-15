@@ -105,24 +105,13 @@ export const crearPedido = async ({
     // 4. Insertar los items del pedido
     await insertarPedidoItems(pedidoId, cartItems);
 
-    // 5. Notificar a cocina y/o bar según corresponda
-    if (itemsPorSector.plato.length > 0) {
-      await sendPushNotificationAsync({
-        targetRole: 'cocinero',
-        title: '🍳 ¡Nueva comanda de cocina!',
-        body: `La Mesa #${mesaNumero || mesa.numero} pidió: ${platosResumen || 'Platos'}.`,
-        data: { pedidoId, mesaNumero: mesaNumero || mesa.numero, sector: 'cocina' }
-      });
-    }
-
-    if (itemsPorSector.bebida.length > 0) {
-      await sendPushNotificationAsync({
-        targetRole: 'bartender',
-        title: '🍺 ¡Nueva comanda de barra!',
-        body: `La Mesa #${mesaNumero || mesa.numero} pidió bebidas: ${bebidasResumen || 'Bebidas'}.`,
-        data: { pedidoId, mesaNumero: mesaNumero || mesa.numero, sector: 'bar' }
-      });
-    }
+    // 5. Notificar al mozo para revisión y confirmación
+    await sendPushNotificationAsync({
+      targetRole: 'mozo',
+      title: '🛎️ Nuevo Pedido por Confirmar',
+      body: `La Mesa #${mesaNumero || mesa.numero} realizó un nuevo pedido.`,
+      data: { pedidoId, mesaNumero: mesaNumero || mesa.numero }
+    });
 
     return { success: true, pedidoId };
   } catch (error) {
