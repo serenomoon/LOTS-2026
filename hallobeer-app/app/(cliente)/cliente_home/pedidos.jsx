@@ -9,6 +9,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { CustomButton } from '@/components';
 import { QrScannerModal, useModal } from '@/components';
 import { mesaService } from '@/services';
+import { supabase } from '@/lib/supabase';
 
 export default function PedidosScreen() {
     const router = useRouter();
@@ -34,10 +35,33 @@ export default function PedidosScreen() {
 
     const handleConfirm = async () => {
         if (cartItems.length === 0) return;
+
+        const { data: todosLosPedidos, error } = await supabase
+            .from('pedidos')
+            .select('id, estado')
+            .eq('cliente_registrado_id', user?.id);
+
+        if (error) {
+        console.log(error);
+        showAlert('Error al verificar el estado de tus pedidos');
+        return;
+        }
+
+        // Considerar activo cualquier pedido que NO esté en tu estado de cierre
+        const pedidosActivos = todosLosPedidos?.filter(
+            (p) => p.estado !== 'finalizado' && p.estado !== 'entregado' // pon aquí los de cierre
+        );
+
+        if (pedidosActivos && pedidosActivos.length > 0) {
+            showAlert('¡Atención!', 'Debes esperar a que finalice.');
+            return;
+        }
+
         if (!mesaId) {
             setShowQrModal(true);
             return;
         }
+
         await placeOrder(mesaId, mesaNumero);
     };
 
@@ -68,8 +92,8 @@ export default function PedidosScreen() {
 
         if (result.success) {
             showSuccess(
-                "¡Pedido Enviado!",
-                `Tu pedido para la Mesa #${numMesa || '?'} ha sido enviado a la cocina.`,
+                "¡Pedido Exitoso!",
+                `Tu pedido está siendo evaluado por un mozo para que no haya inconvenientes.`,
                 {
                     onClose: () => {
                         clearCart();
