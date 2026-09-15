@@ -11,6 +11,8 @@ export * from './usePedidosMozo';
 export * from './usePedidosCocina';
 export * from './usePedidosBar';
 export * from './useListaEmpleados';
+export * from './usePedidosSector';
 export * from './useGestionMesas';
 export * from './useChatRealtime';
 export * from '../context/NotificationContext';
+
