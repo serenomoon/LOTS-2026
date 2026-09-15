@@ -461,7 +461,7 @@ export default function AltaClienteScreen() {
                     {values.fotoUri ? (
                         <Image
                             source={{ uri: values.fotoUri }}
-                            className="w-24 h-24 rounded-full self-center my-2 border-2 border-secondary-500"
+                            className="w-36 h-36 rounded-full self-center my-3 border-4 border-secondary-500 shadow-lg"
                         />
                     ) : null}
                     {errors.fotoUri && (
@@ -633,7 +633,7 @@ export default function AltaClienteScreen() {
                     {values.fotoUri ? (
                         <Image
                             source={{ uri: values.fotoUri }}
-                            className="w-24 h-24 rounded-full self-center my-2 border-2 border-secondary-500"
+                            className="w-36 h-36 rounded-full self-center my-3 border-4 border-secondary-500 shadow-lg"
                         />
                     ) : null}
                     {errors.fotoUri && (
