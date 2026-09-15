@@ -13,6 +13,7 @@ export const getAllMesas = async () => {
     const { data, error } = await supabase
       .from('mesas')
       .select('*')
+      .eq('activa', true)
       .order('numero', { ascending: true });
 
     if (error) throw error;
@@ -29,6 +30,7 @@ export const getMesasLibres = async () => {
       .from('mesas')
       .select('*')
       .eq('estado', 'libre')
+      .eq('activa', true)
       .order('numero', { ascending: true });
 
     if (error) throw error;
@@ -54,6 +56,7 @@ export const getMesaConDetalles = async (mesaId) => {
         )
       `)
       .eq('id', mesaId)
+      .eq('activa', true)
       .single();
 
     if (error) throw error;
@@ -120,6 +123,7 @@ export const estaMesaLibre = async (mesaId) => {
     const { data, error } = await supabase
       .from('mesas')
       .select('estado')
+      .eq('activa', true)
       .eq('id', mesaId)
       .single();
 
