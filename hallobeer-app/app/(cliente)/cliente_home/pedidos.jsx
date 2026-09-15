@@ -28,7 +28,7 @@ export default function PedidosScreen() {
         rejectedPedidoId
     } = useCart();
     const { user } = useAuth();
-    const { showAlert, showSuccess, showConfirm, modalElement } = useModal();
+    const { showAlert, showSuccess, showConfirm, ModalComponent } = useModal();
     const [loading, setLoading] = useState(false);
     const [showQrModal, setShowQrModal] = useState(false);
     const [liberandoMesa, setLiberandoMesa] = useState(false);
@@ -42,14 +42,13 @@ export default function PedidosScreen() {
             .eq('cliente_registrado_id', user?.id);
 
         if (error) {
-        console.log(error);
-        showAlert('Error al verificar el estado de tus pedidos');
-        return;
+            showAlert('Error al verificar el estado de tus pedidos');
+            return;
         }
 
         // Considerar activo cualquier pedido que NO esté en tu estado de cierre
         const pedidosActivos = todosLosPedidos?.filter(
-            (p) => p.estado !== 'finalizado' && p.estado !== 'entregado' // pon aquí los de cierre
+            (p) => p.estado !== 'finalizado' // pon aquí los de cierre
         );
 
         if (pedidosActivos && pedidosActivos.length > 0) {
@@ -91,6 +90,7 @@ export default function PedidosScreen() {
         setLoading(false);
 
         if (result.success) {
+            console.log("pase x aca")
             showSuccess(
                 "¡Pedido Exitoso!",
                 `Tu pedido está siendo evaluado por un mozo para que no haya inconvenientes.`,
@@ -277,7 +277,7 @@ export default function PedidosScreen() {
                 onClose={() => setShowQrModal(false)}
                 onScan={handleScanMesa}
             />
-            {modalElement}
+            <ModalComponent />
         </View>
     );
 }

@@ -9,7 +9,7 @@ export function useAprobacionesClientes() {
   const [busqueda, setBusqueda] = useState('');
   const [filtroActual, setFiltroActual] = useState('todos');
 
-  const { showAlert, showSuccess, showConfirm, modalElement } = useModal();
+  const { showAlert, showSuccess, showConfirm, modalComponent } = useModal();
 
   // 1. Carga de datos desde Supabase
   const cargarClientes = async (showLoading = true) => {
@@ -135,6 +135,6 @@ export function useAprobacionesClientes() {
     handleRechazar,
     handleAprobarTodos,
     recargar: cargarClientes,
-    modalElement,
+    modalComponent,
   };
 }
