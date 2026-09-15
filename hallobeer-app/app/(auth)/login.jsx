@@ -165,11 +165,12 @@ export default function LoginScreen() {
 
   const [clickCountCliente, setClickCountCliente] = useState(0);
 
-  const handleIngresoRapido = (perfil) => {
+  const handleIngresoRapido = (perfil, isTap = false) => {
+    if (!perfil) return;
     setEmail(perfil.email);
     setPassword(perfil.password);
 
-    if (perfil.nombre === 'Cliente') {
+    if (isTap && perfil.nombre === 'Cliente') {
       const nextCount = clickCountCliente + 1;
       if (nextCount >= 5) {
         setClickCountCliente(0);
@@ -177,7 +178,7 @@ export default function LoginScreen() {
       } else {
         setClickCountCliente(nextCount);
       }
-    } else {
+    } else if (isTap) {
       setClickCountCliente(0);
     }
   };
@@ -315,11 +316,21 @@ function InfiniteCenteredSlider({ perfiles, getIcono, onSelectPerfil }) {
   const dataLoop = [...perfiles, ...perfiles, ...perfiles];
   const [activeIndex, setActiveIndex] = useState(0);
 
+  useEffect(() => {
+    if (perfiles && perfiles.length > 0) {
+      onSelectPerfil(perfiles[0], false);
+    }
+  }, []);
+
   const handleScroll = (event) => {
     const contentOffset = event.nativeEvent.contentOffset.x;
     const index = Math.round(contentOffset / ITEM_SIZE);
     const realIdx = Math.abs(index % perfiles.length);
-    setActiveIndex(realIdx);
+
+    if (realIdx !== activeIndex && perfiles[realIdx]) {
+      setActiveIndex(realIdx);
+      onSelectPerfil(perfiles[realIdx], false);
+    }
 
     const totalItems = dataLoop.length;
     if (index <= 1) {
@@ -333,6 +344,14 @@ function InfiniteCenteredSlider({ perfiles, getIcono, onSelectPerfil }) {
         animated: false,
       });
     }
+  };
+
+  const handlePressCard = (item, index) => {
+    flatListRef.current?.scrollToOffset({
+      offset: index * ITEM_SIZE,
+      animated: true,
+    });
+    onSelectPerfil(item, true);
   };
 
   return (
@@ -359,7 +378,7 @@ function InfiniteCenteredSlider({ perfiles, getIcono, onSelectPerfil }) {
 
           return (
             <TouchableOpacity
-              onPress={() => onSelectPerfil(item)}
+              onPress={() => handlePressCard(item, index)}
               activeOpacity={0.8}
               style={{ width: CARD_WIDTH, marginRight: CARD_GAP }}
               className={`rounded-2xl py-3 px-2 items-center justify-center gap-1.5 ${
