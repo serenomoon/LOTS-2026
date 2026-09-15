@@ -353,11 +353,11 @@ function AccesoRapidoTestSection({ onSelectPerfil }) {
 // Componente de Slider Infinito Centrado con Snapping y Resaltado Activo
 function InfiniteCenteredSlider({ perfiles, getIcono, onSelectPerfil }) {
     const flatListRef = useRef(null);
-    const CARD_WIDTH = 130;
-    const CARD_GAP = 10;
+    const CARD_WIDTH = 120;
+    const CARD_GAP = 12;
     const ITEM_SIZE = CARD_WIDTH + CARD_GAP;
-    const screenWidth = Dimensions.get('window').width - 60;
-    const sidePadding = Math.max((screenWidth - CARD_WIDTH) / 2, 20);
+    const windowWidth = Dimensions.get('window').width - 40;
+    const sidePadding = (windowWidth - CARD_WIDTH) / 2;
 
     const dataLoop = [...perfiles, ...perfiles, ...perfiles];
     const [activeIndex, setActiveIndex] = useState(0);
@@ -383,7 +383,7 @@ function InfiniteCenteredSlider({ perfiles, getIcono, onSelectPerfil }) {
     };
 
     return (
-        <View className="py-2">
+        <View className="-mx-4 py-2 opacity-100">
             <FlatList
                 ref={flatListRef}
                 data={dataLoop}
@@ -395,7 +395,6 @@ function InfiniteCenteredSlider({ perfiles, getIcono, onSelectPerfil }) {
                 scrollEventThrottle={16}
                 contentContainerStyle={{
                     paddingHorizontal: sidePadding,
-                    gap: CARD_GAP,
                     alignItems: 'center',
                 }}
                 keyExtractor={(_, idx) => idx.toString()}
@@ -407,11 +406,11 @@ function InfiniteCenteredSlider({ perfiles, getIcono, onSelectPerfil }) {
                         <TouchableOpacity
                             onPress={() => onSelectPerfil(item)}
                             activeOpacity={0.8}
-                            style={{ width: CARD_WIDTH }}
+                            style={{ width: CARD_WIDTH, marginRight: CARD_GAP }}
                             className={`rounded-2xl py-3 px-2 items-center justify-center gap-1.5 ${
                                 isActive
-                                    ? 'bg-secondary-600 border-2 border-accent-400 shadow-xl scale-105'
-                                    : 'bg-primary-800/80 border border-primary-500/30 opacity-60 scale-95'
+                                    ? 'bg-secondary-600 border-2 border-accent-400 shadow-xl scale-105 opacity-100'
+                                    : 'bg-primary-800/90 border border-primary-500/30 opacity-40 scale-90'
                             }`}
                         >
                             <View className={`w-9 h-9 rounded-full items-center justify-center ${isActive ? 'bg-accent-500/30' : 'bg-primary-700/50'}`}>
