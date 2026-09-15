@@ -7,7 +7,7 @@ import { SectionHeader } from '../ui/SectionHeader';
 import { HeaderBar } from './HeaderBar';
 
 export function ComandaPendienteLayout({
-  tipo = 'cocina',
+  tipo = 'plato',
   bebidasFiltradas = [],
   comidasFiltradas = [],
   totalBebidas = 0,
@@ -20,7 +20,7 @@ export function ComandaPendienteLayout({
   handleRechazarPedido,
   modalElement
 }) {
-  const isBar = tipo === 'bar';
+  const isBar = tipo === 'bar' || tipo === 'bebida';
   const listaItems = isBar ? bebidasFiltradas : comidasFiltradas;
   const totalCount = isBar ? totalBebidas : totalComidas;
 

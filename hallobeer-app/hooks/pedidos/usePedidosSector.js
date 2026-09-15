@@ -121,7 +121,7 @@ export function usePedidosSector(tipoSector = 'bebida') {
       {
         acceptText,
         onAccept: async () => {
-          await tomarPedidoSector({ pedidoId: pedido.id, tipoSector: isBar ? 'bar' : 'cocina' })
+          await tomarPedidoSector({ pedidoId: pedido.id, tipoSector });
           await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
           showSuccess(
             isBar ? '¡Barra en marcha!' : '¡Comanda en marcha!',
