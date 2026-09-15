@@ -11,7 +11,7 @@ export const SingleImagePickerField = ({
     label,
     buttonText,
     error,
-    imageSize = "w-36 h-36",
+    imageSize = "w-56 h-56",
     shape = "rounded-full",
     containerClassName = "mb-3 mt-2",
 }) => {
