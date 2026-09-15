@@ -1,26 +1,12 @@
 import { useState, useEffect } from 'react';
 import { Tabs } from 'expo-router';
-
 import { FontAwesome6 } from '@expo/vector-icons';
-
-import {
-  ProtectedRoute,
-  TextApp,
-} from '@/components';
-
+import { ProtectedRoute } from '@/components';
 import { CartProvider } from '@/context/CartContext';
-
-import {
-  useTabScreenOptions,
-  DEFAULT_TAB_ICON_SIZE,
-} from '@/constants/tabConfig';
-
+import { useTabScreenOptions, DEFAULT_TAB_ICON_SIZE } from '@/constants/tabConfig';
 import { useAuth } from '@/hooks';
 import { supabase } from '@/lib/supabase';
-
-import {
-  obtenerPedidoActualCliente,
-} from '@/services';
+import { obtenerPedidoActualCliente } from '@/services';
 
 
 export default function ClienteLayout() {
@@ -120,9 +106,10 @@ export default function ClienteLayout() {
   }, [user?.id]);
 
 
-  const pedidoEnPreparacion =
-    pedidoActual?.estado === 'en_preparacion';
+  const pedidoEnPreparacion = pedidoActual?.estado === 'en_preparacion';
 
+  console.log(pedidoActual);
+  console.log(user.id);
 
   return (
     <ProtectedRoute

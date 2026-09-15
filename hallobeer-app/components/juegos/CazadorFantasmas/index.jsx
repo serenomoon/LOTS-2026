@@ -42,8 +42,8 @@ const COLORS = {
   halloween: '#FF6B35',
 };
 
-export default function CazadorFantasmas({ onResultado, onVolverAlMenu }) {
-  const { showSuccess, showAlert, modalElement } = useModal();
+export default function CazadorFantasmas({ onResultado, onVolverAlMenu, modoDiversion = false }) {
+  const { showSuccess, showAlert, ModalComponent } = useModal();
   const [tablero, setTablero] = useState(crearTablero());
   const [puntos, setPuntos] = useState(0);
   const [tiempo, setTiempo] = useState(CONFIG.TIEMPO_JUEGO);
@@ -238,7 +238,7 @@ export default function CazadorFantasmas({ onResultado, onVolverAlMenu }) {
     if (juegoTerminado) return;
 
     console.log('🏁 Finalizando juego...');
-    
+
     setJuegoActivo(false);
     setJuegoTerminado(true);
     juegoActivoRef.current = false;
@@ -246,55 +246,23 @@ export default function CazadorFantasmas({ onResultado, onVolverAlMenu }) {
 
     const resultado = calcularResultado(puntosRef.current);
 
-    if (resultado.descuento > 0) {
-      showSuccess(
-        `🎉 ${resultado.descuento}% DE DESCUENTO`,
-        `${resultado.mensaje}\n\n📊 Puntos: ${puntosRef.current} | Aciertos: ${aciertosRef.current}`,
-        {
-          acceptText: '¡Genial!',
-          onAccept: () => {
-            if (onResultado) {
-              onResultado({
-                ganador: 'cliente',
-                descuento: resultado.descuento,
-                mensaje: resultado.mensaje,
-                puntos: puntosRef.current,
-                aciertos: aciertosRef.current,
-                errores: erroresRef.current,
-                mejorCombo: mejorComboRef.current,
-                nivel: resultado.nivel,
-              });
-            }
-            // ✅ Volver al menú de juegos
-            if (onVolverAlMenu) {
-              onVolverAlMenu();
-            }
-          }
-        }
-      );
-    } else {
-      showAlert(
-        '😅 Sigue participando',
-        `${resultado.mensaje}\n\n📊 Puntos: ${puntosRef.current} | Aciertos: ${aciertosRef.current}`,
-        {
-          acceptText: 'Intentar de nuevo',
-          onAccept: () => {
-            if (onResultado) {
-              onResultado({
-                ganador: 'nadie',
-                descuento: 0,
-                mensaje: resultado.mensaje,
-                puntos: puntosRef.current,
-                aciertos: aciertosRef.current,
-                errores: erroresRef.current,
-                mejorCombo: mejorComboRef.current,
-                nivel: '',
-              });
-            }
-            iniciarJuego();
-          }
-        }
-      );
+    // ✅ Notificar SIEMPRE al padre, sin mostrar modales propios
+    if (onResultado) {
+      onResultado({
+        ganador: resultado.descuento > 0 ? 'cliente' : 'nadie',
+        descuento: resultado.descuento,
+        mensaje: resultado.mensaje,
+        puntos: puntosRef.current,
+        aciertos: aciertosRef.current,
+        errores: erroresRef.current,
+        mejorCombo: mejorComboRef.current,
+        nivel: resultado.nivel || '',
+      });
+    }
+
+    // Volver al menú (el JuegosScreen muestra el modal correspondiente)
+    if (onVolverAlMenu) {
+      onVolverAlMenu();
     }
   };
 
@@ -388,7 +356,7 @@ export default function CazadorFantasmas({ onResultado, onVolverAlMenu }) {
         </Text>
       </TouchableOpacity>
 
-      {modalElement}
+      <ModalComponent />
     </View>
   );
 }

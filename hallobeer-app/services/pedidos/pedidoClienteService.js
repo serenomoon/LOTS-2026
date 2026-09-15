@@ -231,3 +231,40 @@ export const rechazarRecepcionPedido = async ({ pedidoId }) => {
   if (error) return { success: false, error: error.message };
   return { success: true };
 };
+
+
+/**
+ * Registra el resultado de un juego y consume la oportunidad de descuento del pedido.
+ * Solo puede llamarse UNA vez por pedido (la RPC rechaza si ya se jugó).
+ *
+ * @param {object} params
+ * @param {string} params.pedidoId  - UUID del pedido
+ * @param {'cazador'|'tresenraya'|'memory'} params.juego
+ * @param {boolean} params.gano     - true si ganó (o empató con premio), false si perdió
+ * @param {number}  params.porcentaje - % de descuento ganado (ignorado si gano=false)
+ * @returns {{ ok: boolean, error?: string, descuento_porcentaje?: number, descuento_juego?: string, gano?: boolean }}
+ */
+export const registrarResultadoJuego = async ({ pedidoId, juego, gano, porcentaje = 0 }) => {
+  if (!pedidoId) {
+    return { ok: false, error: 'Falta pedidoId' };
+  }
+
+  if (!['cazador', 'tresenraya', 'memory'].includes(juego)) {
+    return { ok: false, error: 'Juego inválido' };
+  }
+
+  const { data, error } = await supabase.rpc('otorgar_descuento_juego', {
+    p_pedido_id: pedidoId,
+    p_juego: juego,
+    p_gano: gano,
+    p_porcentaje: porcentaje,
+  });
+
+  if (error) {
+    console.error('❌ Error RPC otorgar_descuento_juego:', error);
+    return { ok: false, error: error.message || 'Error al registrar el juego' };
+  }
+
+  // data es jsonb → objeto plano { ok, descuento_porcentaje, descuento_juego, gano }
+  return data;
+};

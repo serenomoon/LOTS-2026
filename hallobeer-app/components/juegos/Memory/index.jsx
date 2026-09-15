@@ -2,7 +2,7 @@
 import { useState, useEffect } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, Dimensions } from 'react-native';
 import { useModal, JuegoHeader } from '@/components';
-import { 
+import {
   crearTablero,
   verificarVictoria,
   calcularResultado,
@@ -42,7 +42,7 @@ const COLORS = {
 };
 
 export default function MemoryGame({ onResultado, onVolverAlMenu }) {
-  const { showSuccess, showAlert, modalElement } = useModal();
+  const { showSuccess, showAlert, ModalComponent } = useModal();
   const [cartas, setCartas] = useState([]);
   const [cartaSeleccionada, setCartaSeleccionada] = useState(null);
   const [paresEncontrados, setParesEncontrados] = useState(0);
@@ -52,7 +52,7 @@ export default function MemoryGame({ onResultado, onVolverAlMenu }) {
   const [mensaje, setMensaje] = useState('🎃 Toca una carta para comenzar');
   const [bloqueado, setBloqueado] = useState(false);
   const [movimientos, setMovimientos] = useState(0);
-  
+
   const paresTotales = CONFIG.PARES;
 
   // Iniciar juego
@@ -77,81 +77,17 @@ export default function MemoryGame({ onResultado, onVolverAlMenu }) {
     }
   };
 
-  // Efecto para el cronómetro
-  useEffect(() => {
-    let timer;
-    if (juegoIniciado && !juegoTerminado) {
-      timer = setInterval(() => {
-        setTiempo(prev => prev + 1);
-      }, 1000);
-    }
-    return () => clearInterval(timer);
-  }, [juegoIniciado, juegoTerminado]);
-
-  // Manejar selección de carta
-  const handleSeleccionarCarta = (index) => {
-    if (bloqueado) return;
-    if (juegoTerminado) return;
-    if (cartas[index].encontrada) return;
-    if (cartas[index].estaVolteada) return;
-    
-    iniciarCronometro();
-
-    const nuevasCartas = [...cartas];
-    nuevasCartas[index].estaVolteada = true;
-    setCartas(nuevasCartas);
-
-    if (cartaSeleccionada === null) {
-      setCartaSeleccionada(index);
-      return;
-    }
-
-    const primeraCarta = cartaSeleccionada;
-    const segundaCarta = index;
-    
-    if (primeraCarta === segundaCarta) return;
-
-    setMovimientos(prev => prev + 1);
-    setBloqueado(true);
-
-    if (cartas[primeraCarta].emoji === cartas[segundaCarta].emoji) {
-      const nuevasCartas2 = [...nuevasCartas];
-      nuevasCartas2[primeraCarta].encontrada = true;
-      nuevasCartas2[segundaCarta].encontrada = true;
-      nuevasCartas2[primeraCarta].estaVolteada = true;
-      nuevasCartas2[segundaCarta].estaVolteada = true;
-      setCartas(nuevasCartas2);
-      
-      setParesEncontrados(prev => prev + 1);
-      setCartaSeleccionada(null);
-      setBloqueado(false);
-
-      if (verificarVictoria(nuevasCartas2)) {
-        finalizarJuego();
-      }
-    } else {
-      setTimeout(() => {
-        const nuevasCartas3 = [...nuevasCartas];
-        nuevasCartas3[primeraCarta].estaVolteada = false;
-        nuevasCartas3[segundaCarta].estaVolteada = false;
-        setCartas(nuevasCartas3);
-        setCartaSeleccionada(null);
-        setBloqueado(false);
-      }, 800);
-    }
-  };
-
   const finalizarJuego = () => {
     setJuegoTerminado(true);
     setJuegoIniciado(false);
-    
+
     const resultado = calcularResultado(
       paresEncontrados,
       paresTotales,
       tiempo,
       CONFIG.TIEMPO_LIMITE
     );
-    
+
     setMensaje('🎮 Juego terminado');
 
     if (resultado.descuento > 0) {
@@ -183,26 +119,100 @@ export default function MemoryGame({ onResultado, onVolverAlMenu }) {
     } else {
       showAlert(
         '😅 Sigue practicando',
-        `${resultado.mensaje}\n\n📊 Pares: ${paresEncontrados}/${paresTotales} | ⏱️ ${tiempo}s | 🔄 ${movimientos} movimientos`,
+        `${resultado.mensaje}\n\n📊 Pares: ${paresEncontrados}/${paresTotales} | ⏱️ ${tiempo}s`,
         {
-          acceptText: 'Intentar de nuevo',
+          acceptText: 'Volver al menú',
           onAccept: () => {
             if (onResultado) {
               onResultado({
                 ganador: 'nadie',
                 descuento: 0,
                 mensaje: resultado.mensaje,
-                paresEncontrados: paresEncontrados,
-                paresTotales: paresTotales,
+                paresEncontrados,
+                paresTotales,
                 tiempoUsado: tiempo,
                 nivel: '',
-                movimientos: movimientos,
+                movimientos,
               });
             }
-            iniciarJuego();
+            if (onVolverAlMenu) {
+              onVolverAlMenu();
+            }
           }
         }
       );
+    }
+  };
+
+  // Efecto para el cronómetro
+  useEffect(() => {
+    let timer;
+    if (juegoIniciado && !juegoTerminado) {
+      timer = setInterval(() => {
+        setTiempo(prev => {
+          const nuevo = prev + 1;
+          // ⏰ Si se pasa del límite, terminar automáticamente
+          if (nuevo >= CONFIG.TIEMPO_LIMITE) {
+            // Llamamos con un pequeño delay para que se vea el último tick
+            setTimeout(() => finalizarJuego(), 0);
+          }
+          return nuevo;
+        });
+      }, 1000);
+    }
+    return () => clearInterval(timer);
+  }, [juegoIniciado, juegoTerminado]);
+
+  // Manejar selección de carta
+  const handleSeleccionarCarta = (index) => {
+    if (bloqueado) return;
+    if (juegoTerminado) return;
+    if (cartas[index].encontrada) return;
+    if (cartas[index].estaVolteada) return;
+
+    iniciarCronometro();
+
+    const nuevasCartas = [...cartas];
+    nuevasCartas[index].estaVolteada = true;
+    setCartas(nuevasCartas);
+
+    if (cartaSeleccionada === null) {
+      setCartaSeleccionada(index);
+      return;
+    }
+
+    const primeraCarta = cartaSeleccionada;
+    const segundaCarta = index;
+
+    if (primeraCarta === segundaCarta) return;
+
+    setMovimientos(prev => prev + 1);
+    setBloqueado(true);
+
+    if (cartas[primeraCarta].emoji === cartas[segundaCarta].emoji) {
+      const nuevasCartas2 = [...nuevasCartas];
+      nuevasCartas2[primeraCarta].encontrada = true;
+      nuevasCartas2[segundaCarta].encontrada = true;
+      nuevasCartas2[primeraCarta].estaVolteada = true;
+      nuevasCartas2[segundaCarta].estaVolteada = true;
+      setCartas(nuevasCartas2);
+
+      setParesEncontrados(prev => prev + 1);
+      setCartaSeleccionada(null);
+      setBloqueado(false);
+
+      if (verificarVictoria(nuevasCartas2)) {
+        finalizarJuego();
+      }
+    } else {
+      setTimeout(() => {
+        const nuevasCartas3 = [...nuevasCartas];
+        nuevasCartas3[primeraCarta].estaVolteada = false;
+        nuevasCartas3[segundaCarta].estaVolteada = false;
+        setCartas(nuevasCartas3);
+        setCartaSeleccionada(null);
+        setBloqueado(false);
+      }, 800);
     }
   };
 
@@ -218,7 +228,7 @@ export default function MemoryGame({ onResultado, onVolverAlMenu }) {
 
   const renderCarta = (carta, index) => {
     const estaVolteada = carta.estaVolteada || carta.encontrada;
-    
+
     return (
       <TouchableOpacity
         key={carta.id}
@@ -248,7 +258,7 @@ export default function MemoryGame({ onResultado, onVolverAlMenu }) {
           { label: 'Movimientos', value: movimientos, icon: '🔄' }
         ]}
       />
-        
+
       <Text style={styles.mensaje}>{mensaje}</Text>
 
       <View style={styles.tablero}>
@@ -263,15 +273,15 @@ export default function MemoryGame({ onResultado, onVolverAlMenu }) {
         </TouchableOpacity>
       </View>
 
-      {juegoIniciado && !juegoTerminado && tiempo >= CONFIG.TIEMPO_LIMITE && (
+      {/* {juegoIniciado && !juegoTerminado && tiempo >= CONFIG.TIEMPO_LIMITE && (
         <View style={styles.alertaTiempo}>
           <Text style={styles.alertaTiempoTexto}>
             ⏰ ¡Se acabó el tiempo!
           </Text>
         </View>
-      )}
+      )} */}
 
-      {modalElement}
+      <ModalComponent />
     </View>
   );
 }
