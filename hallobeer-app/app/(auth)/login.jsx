@@ -304,6 +304,61 @@ export default function LoginScreen() {
   );
 }
 
+const getRoleTheme = (nombre) => {
+  switch (nombre) {
+    case 'Dueño':
+      return {
+        active: 'bg-amber-700/95 border-2 border-amber-300 shadow-2xl scale-105 opacity-100',
+        inactive: 'bg-amber-950/40 border border-amber-500/20 opacity-40 scale-90',
+        badge: 'bg-amber-400/30',
+        text: 'text-amber-300',
+      };
+    case 'Supervisor':
+      return {
+        active: 'bg-purple-700/95 border-2 border-purple-300 shadow-2xl scale-105 opacity-100',
+        inactive: 'bg-purple-950/40 border border-purple-500/20 opacity-40 scale-90',
+        badge: 'bg-purple-400/30',
+        text: 'text-purple-300',
+      };
+    case 'Metre':
+      return {
+        active: 'bg-emerald-700/95 border-2 border-emerald-300 shadow-2xl scale-105 opacity-100',
+        inactive: 'bg-emerald-950/40 border border-emerald-500/20 opacity-40 scale-90',
+        badge: 'bg-emerald-400/30',
+        text: 'text-emerald-300',
+      };
+    case 'Mozo':
+      return {
+        active: 'bg-sky-700/95 border-2 border-sky-300 shadow-2xl scale-105 opacity-100',
+        inactive: 'bg-sky-950/40 border border-sky-500/20 opacity-40 scale-90',
+        badge: 'bg-sky-400/30',
+        text: 'text-sky-300',
+      };
+    case 'Cocinero':
+      return {
+        active: 'bg-orange-700/95 border-2 border-orange-300 shadow-2xl scale-105 opacity-100',
+        inactive: 'bg-orange-950/40 border border-orange-500/20 opacity-40 scale-90',
+        badge: 'bg-orange-400/30',
+        text: 'text-orange-300',
+      };
+    case 'Cantinero':
+      return {
+        active: 'bg-indigo-700/95 border-2 border-indigo-300 shadow-2xl scale-105 opacity-100',
+        inactive: 'bg-indigo-950/40 border border-indigo-500/20 opacity-40 scale-90',
+        badge: 'bg-indigo-400/30',
+        text: 'text-indigo-300',
+      };
+    case 'Cliente':
+    default:
+      return {
+        active: 'bg-secondary-600/95 border-2 border-accent-400 shadow-2xl scale-105 opacity-100',
+        inactive: 'bg-primary-800/90 border border-primary-500/30 opacity-40 scale-90',
+        badge: 'bg-accent-500/30',
+        text: 'text-accent-400',
+      };
+  }
+};
+
 // Componente de Slider Infinito Centrado para Acceso Rápido en Login
 function InfiniteCenteredSlider({ perfiles, getIcono, onSelectPerfil }) {
   const flatListRef = useRef(null);
@@ -387,6 +442,7 @@ function InfiniteCenteredSlider({ perfiles, getIcono, onSelectPerfil }) {
         renderItem={({ item, index }) => {
           const realIndex = index % perfiles.length;
           const isActive = realIndex === activeIndex;
+          const theme = getRoleTheme(item.nombre);
 
           return (
             <TouchableOpacity
@@ -394,15 +450,13 @@ function InfiniteCenteredSlider({ perfiles, getIcono, onSelectPerfil }) {
               activeOpacity={0.8}
               style={{ width: CARD_WIDTH, marginRight: CARD_GAP }}
               className={`rounded-2xl py-3 px-2 items-center justify-center gap-1.5 ${
-                isActive
-                  ? 'bg-secondary-600 border-2 border-accent-400 shadow-2xl scale-105 opacity-100'
-                  : 'bg-primary-800/90 border border-primary-500/30 opacity-40 scale-90'
+                isActive ? theme.active : theme.inactive
               }`}
             >
-              <View className={`w-9 h-9 rounded-full items-center justify-center ${isActive ? 'bg-accent-500/30' : 'bg-primary-700/40'}`}>
+              <View className={`w-9 h-9 rounded-full items-center justify-center ${isActive ? theme.badge : 'bg-primary-700/40'}`}>
                 {getIcono(item.nombre)}
               </View>
-              <TextApp className={`text-xs uppercase text-center ${isActive ? 'text-accent-400 font-black tracking-wider' : 'text-bone-200 font-bold'}`}>
+              <TextApp className={`text-xs uppercase text-center ${isActive ? `${theme.text} font-black tracking-wider` : 'text-bone-200 font-bold'}`}>
                 {item.nombre}
               </TextApp>
             </TouchableOpacity>
