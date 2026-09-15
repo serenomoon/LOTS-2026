@@ -1,4 +1,4 @@
-import { useState, useRef } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import * as Notifications from 'expo-notifications';
 import { PERFILES_RAPIDOS } from '@/constants/testUsers';
 import {
