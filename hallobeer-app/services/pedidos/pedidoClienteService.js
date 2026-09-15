@@ -192,7 +192,6 @@ export const reenviarPedidoModificado = async ({
         estado: 'pendiente',
         total: total,
         tiempo_estimado_total: tiempoEstimado,
-        updated_at: new Date().toISOString()
       })
       .eq('id', pedidoId);
 
