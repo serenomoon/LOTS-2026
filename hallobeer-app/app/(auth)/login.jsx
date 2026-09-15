@@ -319,6 +319,12 @@ function InfiniteCenteredSlider({ perfiles, getIcono, onSelectPerfil }) {
   useEffect(() => {
     if (perfiles && perfiles.length > 0) {
       onSelectPerfil(perfiles[0], false);
+      setTimeout(() => {
+        flatListRef.current?.scrollToOffset({
+          offset: perfiles.length * ITEM_SIZE,
+          animated: false,
+        });
+      }, 50);
     }
   }, []);
 
@@ -365,6 +371,12 @@ function InfiniteCenteredSlider({ perfiles, getIcono, onSelectPerfil }) {
         decelerationRate="fast"
         onScroll={handleScroll}
         scrollEventThrottle={16}
+        initialScrollIndex={perfiles.length}
+        getItemLayout={(_, index) => ({
+          length: ITEM_SIZE,
+          offset: ITEM_SIZE * index,
+          index,
+        })}
         style={{ overflow: 'visible' }}
         contentContainerStyle={{
           paddingHorizontal: sidePadding,
