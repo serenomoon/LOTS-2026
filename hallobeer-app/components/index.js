@@ -22,6 +22,8 @@ export * from './ui/TabDinamico';
 export * from './ui/card';
 export * from './ui/spinner';
 export * from './ui/text';
+export * from './ui/ChatConversationView';
+export * from './ui/CameraPermissionRequestView';
 
 // Layout
 export * from './layout/FormScreen';
@@ -31,6 +33,7 @@ export * from './layout/ProtectedRoute';
 export * from './layout/PerfilScreenLayout';
 export * from './layout/FormularioProducto';
 export * from './layout/ComandaPendienteLayout';
+export * from './layout/MesasScreenLayout';
 
 // Modales
 export * from './modals/modal';
@@ -43,3 +46,4 @@ export * from './modals/SeleccionarMesaModal';
 
 // Juegos
 export * from './juegos/JuegoHeader';
+export * from './juegos/JuegoResultadoModal';

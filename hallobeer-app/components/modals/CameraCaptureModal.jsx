@@ -2,15 +2,12 @@ import { useState, useRef, useEffect } from "react";
 import { Modal, View, Text, Image, TouchableOpacity, StyleSheet } from "react-native";
 import { CameraView, useCameraPermissions } from "expo-camera";
 import { CustomButton } from "../ui/CustomButton";
+import { CameraPermissionRequestView } from "../ui/CameraPermissionRequestView";
 
 export const CameraCaptureModal = ({ visible, onClose, onPictureTaken }) => {
-
     const [permission, requestPermission] = useCameraPermissions();
-
     const cameraRef = useRef(null);
-
     const [facing, setFacing] = useState('back');
-
     const [photoUri, setPhotoUri] = useState(null);
 
     useEffect(() => {
@@ -51,26 +48,10 @@ export const CameraCaptureModal = ({ visible, onClose, onPictureTaken }) => {
 
             <View className="flex-1 bg-black justify-center items-center">
                 {!permission?.granted ? (
-                    <View className="p-6 items-center">
-                        <Text className="text-white text-lg text-center mb-6">
-                            Necesitamos permiso para acceder a la cámara
-                        </Text>
-
-                        <CustomButton
-                            textContent="Permitir Cámara"
-                            variant="primary"
-                            size="md"
-                            containerClassName="mb-3 px-6 rounded-full"
-                            onPress={requestPermission}
-                        />
-                        <CustomButton
-                            textContent="Cancelar"
-                            variant="secondary"
-                            size="md"
-                            containerClassName="px-6 rounded-full"
-                            onPress={onClose}
-                        />
-                    </View>
+                    <CameraPermissionRequestView
+                        onRequestPermission={requestPermission}
+                        onClose={onClose}
+                    />
                 ) : (
                     photoUri ? (
                         <>
