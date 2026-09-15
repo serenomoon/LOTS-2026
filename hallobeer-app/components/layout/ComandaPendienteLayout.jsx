@@ -20,7 +20,7 @@ export function ComandaPendienteLayout({
   handleRechazarPedido,
   modalElement
 }) {
-  const isBar = tipo === 'bar' || tipo === 'bebida';
+  const isBar = tipo === 'bebida';
   const listaItems = isBar ? bebidasFiltradas : comidasFiltradas;
   const totalCount = isBar ? totalBebidas : totalComidas;
 

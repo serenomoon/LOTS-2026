@@ -31,7 +31,7 @@ export const confirmarPedido = async ({ pedidoId, mesaNumero }) => {
         targetRole: 'cocinero',
         title: '🍳 ¡Nuevo Pedido!',
         body: `La Mesa #${mesaNumero} envió una comanda para preparar.`,
-        data: { pedidoId, mesaNumero, sector: 'cocina' }
+        data: { pedidoId, mesaNumero, sector: 'plato' }
       });
     } catch (error) {
       console.warn('Push cocina no enviado:', error?.message || error);
@@ -44,7 +44,7 @@ export const confirmarPedido = async ({ pedidoId, mesaNumero }) => {
         targetRole: 'bartender',
         title: '🍺 ¡Nuevo Pedido de Bebidas!',
         body: `La Mesa #${mesaNumero} pidió bebidas.`,
-        data: { pedidoId, mesaNumero, sector: 'bar' }
+        data: { pedidoId, mesaNumero, sector: 'bebida' }
       });
     } catch (error) {
       console.warn('Push bar no enviado:', error?.message || error);
