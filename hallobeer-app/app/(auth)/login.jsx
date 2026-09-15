@@ -336,7 +336,7 @@ function InfiniteCenteredSlider({ perfiles, getIcono, onSelectPerfil }) {
   };
 
   return (
-    <View className="-mx-6 py-2 mb-2 overflow-visible">
+    <View className="-mx-6 py-3 mb-2 overflow-visible">
       <FlatList
         ref={flatListRef}
         data={dataLoop}
@@ -346,8 +346,10 @@ function InfiniteCenteredSlider({ perfiles, getIcono, onSelectPerfil }) {
         decelerationRate="fast"
         onScroll={handleScroll}
         scrollEventThrottle={16}
+        style={{ overflow: 'visible' }}
         contentContainerStyle={{
           paddingHorizontal: sidePadding,
+          paddingVertical: 12,
           alignItems: 'center',
         }}
         keyExtractor={(_, idx) => idx.toString()}
