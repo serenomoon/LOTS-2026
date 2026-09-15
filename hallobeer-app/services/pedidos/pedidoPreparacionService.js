@@ -26,14 +26,8 @@ const actualizarEstadoItemsSector = async ({ pedidoId, tipoSector, nuevoEstado }
     .select('id, estado, productos:producto_id(tipo)')
     .eq('pedido_id', pedidoId);
 
-  const sectorNormalizado = (tipoSector === 'bar' || tipoSector === 'bebida') ? 'bebida' : 'plato';
-
   const idsSector = (items || [])
-    .filter(item => {
-      const tipoProd = String(item.productos?.tipo || '').toLowerCase().trim();
-      const prodNormalizado = (tipoProd === 'bar' || tipoProd === 'bebida') ? 'bebida' : 'plato';
-      return prodNormalizado === sectorNormalizado;
-    })
+    .filter(item => String(item.productos?.tipo || '').toLowerCase().trim() === tipoSector)
     .map(item => item.id);
 
   if (idsSector.length > 0) {
@@ -115,7 +109,7 @@ export const rechazarComandaSector = async ({ pedidoId, clienteId, mozoId, mesaN
   await actualizarEstadoPedido({ pedidoId, estado: 'cancelado' });
   await actualizarEstadoItemsSector({ pedidoId, tipoSector, nuevoEstado: 'rechazado' });
 
-  const esBar = tipoSector === 'bar' || tipoSector === 'bebida';
+  const esBar = tipoSector === 'bebida';
 
   // Notificación al Cliente (BD In-App + Push)
   if (clienteId) {
