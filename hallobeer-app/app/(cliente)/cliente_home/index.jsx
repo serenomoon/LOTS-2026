@@ -5,8 +5,8 @@ import { useRouter } from 'expo-router';
 import { TextApp, CustomButton, HeaderBar, QrScannerModal, useModal } from '@/components';
 import { FontAwesome6 } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
-import { useCart } from '@/hooks/useCart';
-import { useAuth } from '@/hooks/useAuth';
+import { useCart } from '@/hooks';
+import { useAuth } from '@/hooks';
 import { supabase } from '@/lib/supabase';
 import { agregarClienteAListaEspera, enviarNotificacion } from '@/services';
 import { confirmarRecepcionPedido, obtenerPedidoActualCliente, rechazarRecepcionPedido } from '@/services';
@@ -34,7 +34,7 @@ export default function ClienteHomeScreen() {
   const [respuestaPedidoEnviada, setRespuestaPedidoEnviada] = useState(null);
   const { mesaId, mesaNumero, updateMesaId, clearMesa } = useCart();
 
-  const { showSuccess, showAlert, modalElement } = useModal();
+  const { showSuccess, showAlert, ModalComponent } = useModal();
 
   const cargarPedidoActual = async (idPedidoOverride) => {
     if (!user?.id) return;
@@ -843,7 +843,7 @@ export default function ClienteHomeScreen() {
         onScan={handleScanQr}
       />
 
-      {modalElement}
+      <ModalComponent />
     </SafeAreaView>
   );
 }

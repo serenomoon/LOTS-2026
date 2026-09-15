@@ -2,7 +2,7 @@ import { View, Text } from 'react-native';
 import { useRouter } from 'expo-router';
 import * as Haptics from 'expo-haptics';
 import { TextApp } from '@/components';
-import { CustomInput, CustomButton, useModal, FormScreen } from '@/components';
+import { CustomInput, CustomButton, useModal, FormScreen, ClienteDatosPersonalesFields } from '@/components';
 import { useForm } from '@/hooks';
 import { registerClientExpress } from '@/services';
 import { validarDNI, validarEmail } from '@/utils';
@@ -80,44 +80,13 @@ export default function AltaClienteExpressScreen() {
       onSubmit={handleSubmit}
       onBack={() => router.back()}
     >
-      <CustomInput
-        label="Nombre"
-        icon={<FontAwesome6 name="user" size={18} color="#9A46CB" />}
-        placeholder="Nombre del cliente"
-        value={values.nombre}
-        onChangeText={(text) => handleChange("nombre", text)}
-        error={errors.nombre}
-      />
-
-      <CustomInput
-        label="Apellido"
-        icon={<FontAwesome6 name="user" size={18} color="#9A46CB" />}
-        placeholder="Apellido del cliente"
-        value={values.apellido}
-        onChangeText={(text) => handleChange("apellido", text)}
-        error={errors.apellido}
-      />
-
-      <CustomInput
-        label="DNI"
-        icon={<FontAwesome6 name="id-card" size={18} color="#9A46CB" />}
-        placeholder="Número de DNI sin puntos"
-        value={values.dni}
-        onChangeText={(text) => handleChange("dni", text)}
-        keyboardType="numeric"
-        maxLength={8}
-        error={errors.dni}
-      />
-
-      <CustomInput
-        label="Email (Opcional)"
-        icon={<FontAwesome6 name="envelope" size={18} color="#9A46CB" />}
-        placeholder="email@ejemplo.com"
-        value={values.email}
-        onChangeText={(text) => handleChange("email", text)}
-        keyboardType="email-address"
-        autoCapitalize="none"
-        error={errors.email}
+      <ClienteDatosPersonalesFields
+        values={values}
+        errors={errors}
+        handleChange={handleChange}
+        hideCuil={true}
+        showEmail={true}
+        emailOptional={true}
       />
 
       <View className="mt-4 p-3 bg-secondary-50 rounded-lg">

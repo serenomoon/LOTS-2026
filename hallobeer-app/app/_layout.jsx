@@ -1,6 +1,6 @@
 import '../global.css';
 import { Stack } from 'expo-router';
-import { AuthProvider } from '../hooks/useAuth';
+import { AuthProvider } from '@/hooks';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { useEffect } from 'react';
 import { Platform, LogBox } from 'react-native';

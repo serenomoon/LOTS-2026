@@ -8,7 +8,7 @@ import {
   CONFIG,
   PERSONAJES,
 } from './logic';
-import { useModal } from '@/components';
+import { useModal, JuegoHeader } from '@/components';
 
 const { width } = Dimensions.get('window');
 const CELL_SIZE = (width - 60) / CONFIG.COLUMNAS;
@@ -346,38 +346,17 @@ export default function CazadorFantasmas({ onResultado, onVolverAlMenu }) {
 
   return (
     <View style={styles.container}>
-      <View style={styles.header}>
-        <Text style={styles.titulo}>👻 Cazador de Fantasmas</Text>
-
-        <View style={styles.statsRow}>
-          <View style={styles.statItem}>
-            <Text style={styles.statLabel}>⭐</Text>
-            <Text style={styles.statValue}>{puntos}</Text>
-          </View>
-          <View style={styles.statItem}>
-            <Text style={styles.statLabel}>⏱️</Text>
-            <Text style={[styles.statValue, tiempo <= 5 && styles.statValueWarning]}>
-              {formatearTiempo(tiempo)}
-            </Text>
-          </View>
-          <View style={styles.statItem}>
-            <Text style={styles.statLabel}>✅</Text>
-            <Text style={styles.statValue}>{aciertos}</Text>
-          </View>
-          <View style={styles.statItem}>
-            <Text style={styles.statLabel}>❌</Text>
-            <Text style={styles.statValue}>{errores}</Text>
-          </View>
-          {combo > 1 && (
-            <View style={[styles.statItem, styles.comboBadge]}>
-              <Text style={styles.statLabel}>🔥</Text>
-              <Text style={styles.statValue}>{combo}x</Text>
-            </View>
-          )}
-        </View>
-
-        <Text style={styles.mensaje}>{mensaje}</Text>
-      </View>
+      <JuegoHeader
+        title="👻 Cazador de Fantasmas"
+        stats={[
+          { label: 'Puntos', value: puntos, icon: '⭐' },
+          { label: 'Tiempo', value: `${tiempo}s`, icon: '⏱️' },
+          { label: 'Aciertos', value: aciertos, icon: '✅' },
+          { label: 'Errores', value: errores, icon: '❌' },
+          ...(combo > 1 ? [{ label: 'Combo', value: `${combo}x`, icon: '🔥' }] : [])
+        ]}
+      />
+      <Text style={styles.mensaje}>{mensaje}</Text>
 
       <View style={styles.tablero}>
         {tablero.map((celda, index) => renderCelda(celda, index))}
