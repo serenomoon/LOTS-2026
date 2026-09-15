@@ -65,8 +65,7 @@ const registerPushToken = async (userId) => {
 export default function IngresoAnonimoScreen() {
     const router = useRouter();
     const { refreshSession } = useAuth();
-    const { showSuccess, ModalComponent } = useModal();
-    const [showCameraModal, setShowCameraModal] = useState(false);
+    const { showAlert, showSuccess, ModalComponent } = useModal();
 
     const {
         values,
@@ -100,7 +99,9 @@ export default function IngresoAnonimoScreen() {
             });
 
             if (!res.ok) {
-                throw new Error(res.error || "Error al ingresar como anónimo");
+                showAlert("Error", res.error || "No se pudo registrar como anónimo");
+                Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
+                return;
             }
 
             console.log('✅ Cliente anónimo creado:', res.data);
@@ -129,11 +130,6 @@ export default function IngresoAnonimoScreen() {
         }
     });
 
-    const handlePictureTaken = (uri) => {
-        setFieldValue("fotoUri", uri);
-        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-    };
-
     return (
         <FormScreen
             title="Ingreso Anónimo"
@@ -150,29 +146,11 @@ export default function IngresoAnonimoScreen() {
                 error={errors.nombre}
             />
 
-            <CustomButton
-                onPress={() => setShowCameraModal(true)}
-                icon={<FontAwesome6 name="camera" size={18} color="#ffffff" />}
-                textContent={values.fotoUri ? "Cambiar Foto" : "Tomar Foto de Perfil"}
-                variant="secondary"
-                size="md"
-                containerClassName="mb-3 mt-2"
-            />
-
-            {values.fotoUri ? (
-                <Image
-                    source={{ uri: values.fotoUri }}
-                    className="w-24 h-24 rounded-full self-center my-2 border-2 border-secondary-500"
-                />
-            ) : null}
-            {errors.fotoUri && (
-                <Text className="text-error text-xs text-center mt-1 font-body">{errors.fotoUri}</Text>
-            )}
-
-            <CameraCaptureModal
-                visible={showCameraModal}
-                onClose={() => setShowCameraModal(false)}
-                onPictureTaken={handlePictureTaken}
+            <SingleImagePickerField
+                value={values.fotoUri}
+                onChange={(uri) => setFieldValue("fotoUri", uri)}
+                error={errors.fotoUri}
+                buttonText="Tomar Foto de Perfil"
             />
 
             <ModalComponent />

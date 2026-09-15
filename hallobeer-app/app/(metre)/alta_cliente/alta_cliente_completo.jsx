@@ -6,6 +6,7 @@ import { TextApp } from '@/components';
 import {
     CustomInput,
     CustomButton,
+    SingleImagePickerField,
     useModal,
     FormScreen,
     CuilInput,
@@ -144,27 +145,12 @@ export default function AltaClienteCompletoScreen() {
                         handleChange={handleChange}
                     />
 
-                    <CustomButton
-                        onPress={() => setShowCameraModal(true)}
-                        icon={<FontAwesome6 name="camera" size={18} color="#F9F6EE" />}
-                        textContent={values.fotoUri ? "Cambiar Foto" : "Tomar Foto de Perfil"}
-                        variant="secondary"
-                        size="md"
-                        containerClassName="mb-3 mt-2"
+                    <SingleImagePickerField
+                        value={values.fotoUri}
+                        onChange={(uri) => setFieldValue("fotoUri", uri)}
+                        error={errors.fotoUri}
+                        buttonText="Tomar Foto de Perfil"
                     />
-
-                    {values.fotoUri ? (
-                        <Image
-                            source={{ uri: values.fotoUri }}
-                            className="w-36 h-36 rounded-full self-center my-3 border-4 border-secondary-500 shadow-lg"
-                        />
-                    ) : null}
-                    
-                    {errors.fotoUri && (
-                        <Text className="text-error text-xs text-center mt-1 font-body">
-                            {errors.fotoUri}
-                        </Text>
-                    )}
 
                     <View className="mt-2 p-3 bg-secondary-50 rounded-lg">
                         <Text className="text-xs text-secondary-600 text-center font-body">
