@@ -35,7 +35,7 @@ export function ClienteDatosPersonalesFields({
         icon={<FontAwesome6 name="id-card" size={18} color="#9A46CB" />}
         placeholder="Número de DNI sin puntos"
         value={values.dni}
-        onChangeText={(text) => handleChange("dni", text)}
+        onChangeText={(text) => handleChange("dni", text.replace(/\D/g, ''))}
         keyboardType="numeric"
         maxLength={8}
         error={errors.dni}
