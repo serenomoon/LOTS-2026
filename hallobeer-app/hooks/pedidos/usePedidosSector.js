@@ -1,7 +1,8 @@
 import { useState, useEffect, useMemo } from 'react';
 import { supabase } from '@/lib/supabase';
 import { marcarPedidoListo, rechazarPedido, actualizarEstadoPedido, tomarPedidoSector, rechazarComandaSector } from '@/services';
-import { useModal, CustomButton } from '@/components';
+import { useModal } from '@/components/modals/modal';
+import { CustomButton } from '@/components/ui/CustomButton';
 import * as Haptics from 'expo-haptics';
 import { View, Text } from 'react-native';
 

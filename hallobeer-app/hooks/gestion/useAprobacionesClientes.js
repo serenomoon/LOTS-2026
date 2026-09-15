@@ -1,5 +1,5 @@
 import { useState, useCallback, useMemo, useEffect } from 'react';
-import { useModal } from '@/components';
+import { useModal } from '@/components/modals/modal';
 import { obtenerClientesPendientes, aprobarCliente, rechazarCliente } from '@/services';
 import * as Haptics from 'expo-haptics';
 

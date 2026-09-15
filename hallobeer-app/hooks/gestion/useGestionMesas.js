@@ -1,8 +1,8 @@
 import { useEffect, useState, useCallback, useRef } from 'react';
 import { useFocusEffect } from 'expo-router';
 import { mesaService } from '@/services';
-import { useModal } from '@/components';
-import { useListaEspera } from '@/hooks';
+import { useModal } from '@/components/modals/modal';
+import { useListaEspera } from './useListaEspera';
 import * as Haptics from 'expo-haptics';
 
 export function useGestionMesas() {

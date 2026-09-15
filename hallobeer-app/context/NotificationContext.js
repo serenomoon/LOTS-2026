@@ -1,7 +1,6 @@
-// context/NotificationContext.jsx
 import { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react';
 import { supabase } from '@/lib/supabase';
-import { useAuth } from '@/hooks';
+import { useAuth } from '@/hooks/auth/useAuth';
 import {
   obtenerNotificaciones,
   contarNoLeidas,
