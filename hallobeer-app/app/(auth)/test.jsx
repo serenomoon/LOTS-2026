@@ -1,7 +1,10 @@
+import { useState } from 'react';
 import { View, ScrollView, TouchableOpacity } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { TextApp, CustomButton, CustomInput, BackButton, useModal } from '@/components';
+import { FontAwesome6 } from '@expo/vector-icons';
+import { PERFILES_RAPIDOS } from '@/constants/testUsers';
 import * as Notifications from 'expo-notifications';
 
 const TestScreen = () => {
@@ -193,10 +196,165 @@ const TestScreen = () => {
                 </View>
             </View>
 
+            {/* SECCIÓN 5: COMPARATIVA DE BOTONES DE ACCESO RÁPIDO */}
+            <TextApp className="text-xs uppercase font-bold text-secondary-300 mb-3 mt-6 tracking-wider border-l-2 border-accent-500 pl-2">
+                5. Botones de Acceso Rápido (Prueba de Diseños)
+            </TextApp>
+
+            <AccesoRapidoTestSection
+                onSelectPerfil={(perfil) => {
+                    showSuccess('Perfil Seleccionado', `Probarás el ingreso como: ${perfil.nombre} (${perfil.email})`);
+                }}
+            />
+
             <ModalComponent />
         </ScrollView>
     </SafeAreaView>
     );
 };
+
+// Componente de prueba para los 4 diseños de acceso rápido
+function AccesoRapidoTestSection({ onSelectPerfil }) {
+    const [disenioSeleccionado, setDisenioSeleccionado] = useState('slider'); // 'slider' | 'netflix' | 'grid' | 'speeddial'
+    const [speedDialOpen, setSpeedDialOpen] = useState(false);
+
+    const getIcono = (nombre) => {
+        const props = { size: 20, color: "#FBF4E6" };
+        switch (nombre) {
+            case 'Dueño': return <FontAwesome6 name="dollar-sign" {...props} />;
+            case 'Supervisor': return <FontAwesome6 name="id-card" {...props} />;
+            case 'Metre': return <FontAwesome6 name="stopwatch" {...props} />;
+            case 'Mozo': return <FontAwesome6 name="qrcode" {...props} />;
+            case 'Cocinero': return <FontAwesome6 name="utensils" {...props} />;
+            case 'Cantinero': return <FontAwesome6 name="beer-mug-empty" {...props} />;
+            case 'Cliente': return <FontAwesome6 name="user" {...props} />;
+            default: return <FontAwesome6 name="user" {...props} />;
+        }
+    };
+
+    return (
+        <View className="bg-primary-700/80 border border-primary-500/40 rounded-2xl p-4 mb-6">
+            <TextApp className="text-xs text-primary-300 font-bold uppercase mb-2">Seleccioná un diseño para previsualizar:</TextApp>
+            
+            {/* TABS DE SELECCIÓN DE DISEÑO */}
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} className="flex-row gap-2 mb-4">
+                {[
+                    { id: 'slider', label: '1. Slider Horizontal' },
+                    { id: 'netflix', label: '2. Estilo Netflix' },
+                    { id: 'grid', label: '3. Grilla Mini-Cards' },
+                    { id: 'speeddial', label: '4. Speed Dial' },
+                ].map((tab) => (
+                    <TouchableOpacity
+                        key={tab.id}
+                        onPress={() => {
+                            setDisenioSeleccionado(tab.id);
+                            setSpeedDialOpen(false);
+                        }}
+                        className={`px-3 py-2 rounded-xl border ${disenioSeleccionado === tab.id ? 'bg-accent-500/20 border-accent-500' : 'bg-primary-800 border-primary-500/30'}`}
+                    >
+                        <TextApp className={`text-xs font-bold ${disenioSeleccionado === tab.id ? 'text-accent-400' : 'text-bone-300'}`}>
+                            {tab.label}
+                        </TextApp>
+                    </TouchableOpacity>
+                ))}
+            </ScrollView>
+
+            <View className="border-t border-primary-500/30 pt-4">
+                {/* 1. SLIDER HORIZONTAL (PROPUESTA DEL PROFESOR) */}
+                {disenioSeleccionado === 'slider' && (
+                    <View>
+                        <TextApp className="text-xs font-bold text-accent-400 uppercase mb-2">👉 Opción 1: Slider Horizontal (Deslizante)</TextApp>
+                        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10, paddingVertical: 4 }}>
+                            {PERFILES_RAPIDOS.map((perfil, index) => (
+                                <TouchableOpacity
+                                    key={index}
+                                    onPress={() => onSelectPerfil(perfil)}
+                                    className="bg-secondary-600 border border-secondary-400/60 rounded-2xl px-4 py-3 items-center flex-row gap-2 shadow-md"
+                                >
+                                    {getIcono(perfil.nombre)}
+                                    <TextApp className="text-bone-100 font-bold text-sm uppercase">{perfil.nombre}</TextApp>
+                                </TouchableOpacity>
+                            ))}
+                        </ScrollView>
+                    </View>
+                )}
+
+                {/* 2. ESTILO NETFLIX (AVATARES DE PERFIL) */}
+                {disenioSeleccionado === 'netflix' && (
+                    <View>
+                        <TextApp className="text-xs font-bold text-accent-400 uppercase mb-2">🍿 Opción 2: Selector Estilo Netflix</TextApp>
+                        <View className="flex-row flex-wrap justify-around gap-y-4 py-2">
+                            {PERFILES_RAPIDOS.map((perfil, index) => (
+                                <TouchableOpacity
+                                    key={index}
+                                    onPress={() => onSelectPerfil(perfil)}
+                                    className="items-center w-20"
+                                >
+                                    <View className="w-16 h-16 rounded-full bg-secondary-500 border-2 border-accent-400 items-center justify-center shadow-lg mb-1">
+                                        {getIcono(perfil.nombre)}
+                                    </View>
+                                    <TextApp className="text-bone-100 font-bold text-xs text-center uppercase" numberOfLines={1}>{perfil.nombre}</TextApp>
+                                </TouchableOpacity>
+                            ))}
+                        </View>
+                    </View>
+                )}
+
+                {/* 3. GRILLA DE MINI-CARDS (3x2) */}
+                {disenioSeleccionado === 'grid' && (
+                    <View>
+                        <TextApp className="text-xs font-bold text-accent-400 uppercase mb-2">📊 Opción 3: Grilla de Mini-Cards (3 columnas)</TextApp>
+                        <View className="flex-row flex-wrap justify-between gap-y-2 py-1">
+                            {PERFILES_RAPIDOS.map((perfil, index) => (
+                                <TouchableOpacity
+                                    key={index}
+                                    onPress={() => onSelectPerfil(perfil)}
+                                    className="w-[31%] bg-secondary-700/80 border border-secondary-400/40 rounded-xl py-3 px-1 items-center justify-center gap-1 shadow-sm"
+                                >
+                                    {getIcono(perfil.nombre)}
+                                    <TextApp className="text-bone-100 font-extrabold text-[11px] uppercase text-center">{perfil.nombre}</TextApp>
+                                </TouchableOpacity>
+                            ))}
+                        </View>
+                    </View>
+                )}
+
+                {/* 4. SPEED DIAL / MENÚ FLOTANTE */}
+                {disenioSeleccionado === 'speeddial' && (
+                    <View className="items-center py-2">
+                        <TextApp className="text-xs font-bold text-accent-400 uppercase mb-2">⚡ Opción 4: Speed Dial Flotante</TextApp>
+                        <TouchableOpacity
+                            onPress={() => setSpeedDialOpen(!speedDialOpen)}
+                            className="bg-accent-500 px-6 py-3 rounded-full flex-row items-center gap-2 shadow-lg"
+                        >
+                            <FontAwesome6 name="bolt" size={16} color="#153805" />
+                            <TextApp className="text-primary-900 font-black text-sm uppercase">
+                                {speedDialOpen ? 'Cerrar Menú de Roles' : 'Abrir Roles de Prueba'}
+                            </TextApp>
+                        </TouchableOpacity>
+
+                        {speedDialOpen && (
+                            <View className="mt-3 w-full bg-primary-800 border border-primary-500/40 rounded-2xl p-3 gap-2">
+                                {PERFILES_RAPIDOS.map((perfil, index) => (
+                                    <TouchableOpacity
+                                        key={index}
+                                        onPress={() => onSelectPerfil(perfil)}
+                                        className="flex-row items-center justify-between p-2 rounded-xl bg-primary-700/60 border border-primary-500/20"
+                                    >
+                                        <View className="flex-row items-center gap-2">
+                                            {getIcono(perfil.nombre)}
+                                            <TextApp className="text-bone-100 font-bold text-sm uppercase">{perfil.nombre}</TextApp>
+                                        </View>
+                                        <TextApp className="text-xs text-primary-300 font-mono">{perfil.email}</TextApp>
+                                    </TouchableOpacity>
+                                ))}
+                            </View>
+                        )}
+                    </View>
+                )}
+            </View>
+        </View>
+    );
+}
 
 export default TestScreen;
