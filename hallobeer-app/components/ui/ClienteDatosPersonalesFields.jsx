@@ -36,7 +36,8 @@ export function ClienteDatosPersonalesFields({
         placeholder="Número de DNI sin puntos"
         value={values.dni}
         onChangeText={(text) => handleChange("dni", text.replace(/\D/g, ''))}
-        keyboardType="numeric"
+        keyboardType="number-pad"
+        inputMode="numeric"
         maxLength={8}
         error={errors.dni}
       />
