@@ -556,14 +556,17 @@ export default function ClienteHomeScreen() {
         mesaNumeroQr
       );
 
-      const { data: mesa, error } = await supabase
+      let queryMesa = supabase
         .from('mesas')
-        .select(
-          'id, numero, estado, cliente_asignado_id'
-        )
-        .eq('numero', mesaNumeroQr)
-        .eq('activa', true)
-        .maybeSingle();
+        .select('id, numero, estado, cliente_asignado_id');
+
+      if (qrData.mesaId) {
+        queryMesa = queryMesa.eq('id', qrData.mesaId);
+      } else {
+        queryMesa = queryMesa.eq('numero', mesaNumeroQr).eq('activa', true);
+      }
+
+      const { data: mesa, error } = await queryMesa.maybeSingle();
 
       if (error) {
         console.error(

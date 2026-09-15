@@ -1,7 +1,6 @@
-// hooks/useListaEmpleados.js
 import { useState, useEffect, useCallback } from 'react';
 import { supabase } from '@/lib/supabase';
-import { useModal } from '@/components';
+import { useModal } from '@/components/modals/modal';
 
 export const useListaEmpleados = () => {
   const [empleados, setEmpleados] = useState([]);

@@ -1,6 +1,8 @@
 import { View, ScrollView, TouchableOpacity, RefreshControl, Image } from 'react-native';
 import { FontAwesome6 } from '@expo/vector-icons';
-import { TextApp, CustomButton, ModalMesa } from '@/components';
+import { TextApp } from '../ui/text';
+import { CustomButton } from '../ui/CustomButton';
+import { ModalMesa } from '../modals/ModalMesa';
 
 export function MesasScreenLayout({
     rol = 'metre',

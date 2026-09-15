@@ -271,6 +271,7 @@ export const useModal = () => {
     showCustom,      
     hideModal,       
     modalProps,
-    ModalComponent,  
+    ModalComponent,
+    modalElement: <ModalComponent />,
   };
 };

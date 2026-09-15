@@ -120,13 +120,27 @@ export default function LoginScreen() {
 
           case 'cliente':
             if (result.user.estado === "pendiente") {
-              showAlert('Error', 'Debe esperar a ser aprobado por el Dueño o Supervisor');
-              await logout();
-              break
+              showAlert(
+                'Solicitud Pendiente',
+                'Debe esperar a ser aprobado por el Dueño o Supervisor antes de ingresar.',
+                {
+                  onAccept: async () => {
+                    await logout();
+                  }
+                }
+              );
+              break;
             } else if (result.user.estado === "rechazado") {
-              showAlert('Error', 'Su registro como cliente ha sido rechazado');
-              await logout();
-              break
+              showAlert(
+                'Solicitud Rechazada',
+                'Su registro como cliente ha sido rechazado por la administración.',
+                {
+                  onAccept: async () => {
+                    await logout();
+                  }
+                }
+              );
+              break;
             }
           case 'cliente_anonimo':
             router.replace('/(cliente)/cliente_home/');

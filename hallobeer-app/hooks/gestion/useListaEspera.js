@@ -1,7 +1,6 @@
-// hooks/useListaEspera.js
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { supabase } from '@/lib/supabase';
-import { useModal } from '@/components';
+import { useModal } from '@/components/modals/modal';
 import { mesaService } from '@/services';
 
 export const useListaEspera = () => {

@@ -1,5 +1,5 @@
 import { View, ActivityIndicator, TextInput, TouchableOpacity, FlatList } from 'react-native';
-import { TextApp } from '@/components';
+import { TextApp } from './text';
 import { FontAwesome6 } from '@expo/vector-icons';
 
 export function ChatConversationView({
