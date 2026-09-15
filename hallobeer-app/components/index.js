@@ -14,18 +14,26 @@ export * from './ui/SearchBar';
 export * from './ui/FilterChips';
 export * from './ui/RoleSelector';
 export * from './ui/MultiImagePickerField';
+export * from './ui/ClienteDatosPersonalesFields';
+export * from './ui/ClienteCredencialesFields';
 export * from './ui/ActionCard';
 export * from './ui/SectionHeader';
 export * from './ui/TabDinamico';
 export * from './ui/card';
 export * from './ui/spinner';
 export * from './ui/text';
+export * from './ui/ChatConversationView';
+export * from './ui/CameraPermissionRequestView';
 
 // Layout
 export * from './layout/FormScreen';
 export * from './layout/HeaderBar';
 export * from './layout/NotificacionesScreen';
 export * from './layout/ProtectedRoute';
+export * from './layout/PerfilScreenLayout';
+export * from './layout/FormularioProducto';
+export * from './layout/ComandaPendienteLayout';
+export * from './layout/MesasScreenLayout';
 
 // Modales
 export * from './modals/modal';
@@ -35,3 +43,7 @@ export * from './modals/QrScannerModal';
 export * from './modals/AgregarClienteEsperaModal';
 export * from './modals/ModalMesa';
 export * from './modals/SeleccionarMesaModal';
+
+// Juegos
+export * from './juegos/JuegoHeader';
+export * from './juegos/JuegoResultadoModal';

@@ -1,5 +1,5 @@
 import { useRouter } from 'expo-router';
-import { useAuth } from '@/hooks/useAuth';
+import { useAuth } from '@/hooks';
 import { agregarClienteAListaEspera, enviarNotificacion } from '@/services';
 import { useModal, QrScannerModal } from '@/components';
 import { supabase } from '@/lib/supabase';

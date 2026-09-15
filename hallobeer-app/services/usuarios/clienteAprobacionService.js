@@ -22,11 +22,11 @@ export const obtenerClientesPendientes = async () => {
   }
 };
 
-export const aprobarCliente = async (clienteId) => {
+const actualizarEstadoYNotificarCliente = async ({ clienteId, nuevoEstado, tituloPush, mensajePushBuilder, tipoEmail }) => {
   try {
     const { data, error } = await supabase
       .from('perfiles')
-      .update({ estado: 'aprobado' })
+      .update({ estado: nuevoEstado })
       .eq('id', clienteId)
       .select();
 
@@ -34,11 +34,11 @@ export const aprobarCliente = async (clienteId) => {
 
     const cliente = data[0];
 
-    if (cliente?.push_token) {
+    if (cliente?.push_token && mensajePushBuilder) {
       await enviarNotificacionDirecta(
         cliente.push_token,
-        '¡Cuenta Aprobada!',
-        `Hola ${cliente.nombre}, tu cuenta en HalloBeer ha sido aprobada. ¡Ya podés ingresar!`
+        tituloPush,
+        mensajePushBuilder(cliente.nombre || 'Cliente')
       );
     }
 
@@ -47,7 +47,7 @@ export const aprobarCliente = async (clienteId) => {
         body: {
           email: cliente.email,
           nombre: cliente.nombre || 'Cliente',
-          tipo: 'aprobado'
+          tipo: tipoEmail
         }
       });
     }
@@ -59,42 +59,23 @@ export const aprobarCliente = async (clienteId) => {
   }
 };
 
-export const rechazarCliente = async (clienteId) => {
-  try {
-    const { data, error } = await supabase
-      .from('perfiles')
-      .update({ estado: 'rechazado' })
-      .eq('id', clienteId)
-      .select();
+export const aprobarCliente = (clienteId) =>
+  actualizarEstadoYNotificarCliente({
+    clienteId,
+    nuevoEstado: 'aprobado',
+    tituloPush: '¡Cuenta Aprobada!',
+    mensajePushBuilder: (nombre) => `Hola ${nombre}, tu cuenta en HalloBeer ha sido aprobada. ¡Ya podés ingresar!`,
+    tipoEmail: 'aprobado',
+  });
 
-    if (error) throw error;
-
-    const cliente = data[0];
-
-    if (cliente?.push_token) {
-      await enviarNotificacionDirecta(
-        cliente.push_token,
-        'Solicitud de Registro Rechazada',
-        `Hola ${cliente.nombre}, lamentamos informarte que tu solicitud de registro en HalloBeer ha sido rechazada.`
-      );
-    }
-
-    if (cliente?.email) {
-      await supabase.functions.invoke('send-email', {
-        body: {
-          email: cliente.email,
-          nombre: cliente.nombre || 'Cliente',
-          tipo: 'rechazado'
-        }
-      });
-    }
-
-    return { ok: true, data };
-
-  } catch (error) {
-    return { ok: false, error: error.message };
-  }
-};
+export const rechazarCliente = (clienteId) =>
+  actualizarEstadoYNotificarCliente({
+    clienteId,
+    nuevoEstado: 'rechazado',
+    tituloPush: 'Solicitud de Registro Rechazada',
+    mensajePushBuilder: (nombre) => `Hola ${nombre}, lamentamos informarte que tu solicitud de registro en HalloBeer ha sido rechazada.`,
+    tipoEmail: 'rechazado',
+  });
 
 export const agregarClienteAListaEspera = async (clienteId, comensales = 1) => {
   try {

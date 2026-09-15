@@ -8,7 +8,9 @@ import {
     CustomButton,
     useModal,
     FormScreen,
-    CuilInput
+    CuilInput,
+    ClienteDatosPersonalesFields,
+    ClienteCredencialesFields
 } from '@/components';
 import { useForm } from '@/hooks';
 import { registerClient } from '@/services';
@@ -130,81 +132,16 @@ export default function AltaClienteCompletoScreen() {
                     loading={loading}
                     onSubmit={handleSubmit}
                 >
-                    <CustomInput
-                        label="Nombre"
-                        icon={<FontAwesome6 name="user" size={18} color="#9A46CB" />}
-                        placeholder="Nombre del cliente"
-                        value={values.nombre}
-                        onChangeText={(text) => handleChange("nombre", text)}
-                        error={errors.nombre}
+                    <ClienteDatosPersonalesFields
+                        values={values}
+                        errors={errors}
+                        handleChange={handleChange}
                     />
 
-                    <CustomInput
-                        label="Apellido"
-                        icon={<FontAwesome6 name="user" size={18} color="#9A46CB" />}
-                        placeholder="Apellido del cliente"
-                        value={values.apellido}
-                        onChangeText={(text) => handleChange("apellido", text)}
-                        error={errors.apellido}
-                    />
-
-                    <CustomInput
-                        label="DNI"
-                        icon={<FontAwesome6 name="id-card" size={18} color="#9A46CB" />}
-                        placeholder="Número de DNI sin puntos"
-                        value={values.dni}
-                        onChangeText={(text) => handleChange("dni", text)}
-                        keyboardType="numeric"
-                        maxLength={8}
-                        error={errors.dni}
-                    />
-
-                    <CuilInput
-                        label="CUIL"
-                        dniValue={values.dni}
-                        value={values.cuil}
-                        onChangeCuil={(fullCuil) => handleChange("cuil", fullCuil)}
-                        error={errors.cuil}
-                    />
-
-                    <CustomInput
-                        label="Correo Electrónico"
-                        icon={<FontAwesome6 name="envelope" size={18} color="#9A46CB" />}
-                        placeholder="email@ejemplo.com"
-                        value={values.email}
-                        onChangeText={(text) => handleChange("email", text)}
-                        keyboardType="email-address"
-                        autoCapitalize="none"
-                        autoComplete="off"
-                        textContentType="none"
-                        importantForAutofill="no"
-                        error={errors.email}
-                    />
-
-                    <CustomInput
-                        label="Contraseña"
-                        icon={<FontAwesome6 name="lock" size={18} color="#9A46CB" />}
-                        placeholder="Mínimo 8 caracteres (mayús., minús., núm.)"
-                        value={values.password}
-                        onChangeText={(text) => handleChange("password", text)}
-                        secureTextEntry={true}
-                        autoComplete="off"
-                        textContentType="none"
-                        importantForAutofill="no"
-                        error={errors.password}
-                    />
-
-                    <CustomInput
-                        label="Repetir Contraseña"
-                        icon={<FontAwesome6 name="lock" size={18} color="#9A46CB" />}
-                        placeholder="Confirme su contraseña"
-                        value={values.confirmPassword}
-                        onChangeText={(text) => handleChange("confirmPassword", text)}
-                        secureTextEntry={true}
-                        autoComplete="off"
-                        textContentType="none"
-                        importantForAutofill="no"
-                        error={errors.confirmPassword}
+                    <ClienteCredencialesFields
+                        values={values}
+                        errors={errors}
+                        handleChange={handleChange}
                     />
 
                     <CustomButton

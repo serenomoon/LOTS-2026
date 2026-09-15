@@ -3,7 +3,7 @@ import { View, Text, Image, TouchableOpacity } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router'; 
-import { useAuth } from '@/hooks/useAuth';
+import { useAuth } from '@/hooks';
 import { useNotificaciones } from '@/context/NotificationContext';
 import { TextApp } from '../ui/text';
 

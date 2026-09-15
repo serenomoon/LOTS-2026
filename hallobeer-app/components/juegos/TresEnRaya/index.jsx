@@ -1,7 +1,7 @@
 // components/juegos/TresEnRaya/index.jsx
 import { useState, useEffect, useRef } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
-import { useModal } from '@/components';
+import { useModal, JuegoHeader } from '@/components';
 import { 
   crearTableroInicial,
   verificarGanador,
@@ -204,17 +204,13 @@ export default function TresEnRaya({ onResultado, onVolverAlMenu }) {
 
   return (
     <View style={styles.container}>
-      <View style={styles.header}>
-        <Text style={styles.titulo}>❌ Tres en Raya</Text>
-        <Text style={styles.turno}>{mensaje}</Text>
-        {!juegoTerminado && (
-          <View style={styles.turnoIndicator}>
-            <Text style={styles.turnoIndicatorText}>
-              {turno === 'X' ? '🎯 Tu turno' : '🤖 Máquina'}
-            </Text>
-          </View>
-        )}
-      </View>
+      <JuegoHeader
+        title="❌ Tres en Raya"
+        stats={[
+          { label: 'Turno', value: turno === 'X' ? 'Tu turno (❌)' : 'Máquina (⭕)' }
+        ]}
+      />
+      <Text style={styles.turno}>{mensaje}</Text>
 
       <View style={styles.tableroWrapper}>
         <View style={styles.tablero}>

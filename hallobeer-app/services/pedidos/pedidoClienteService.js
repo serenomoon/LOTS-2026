@@ -1,6 +1,21 @@
 import { supabase } from '../../lib/supabase';
 import { sendPushNotificationAsync } from '../notificaciones/pushService';
 
+export const insertarPedidoItems = async (pedidoId, cartItems) => {
+  const itemsToInsert = cartItems.map(item => ({
+    pedido_id: pedidoId,
+    producto_id: item.id,
+    cantidad: item.cantidad,
+    estado: 'pendiente'
+  }));
+
+  const { error } = await supabase
+    .from('pedido_items')
+    .insert(itemsToInsert);
+
+  if (error) throw error;
+};
+
 export const crearPedido = async ({
   userId,
   mesaId,
@@ -88,18 +103,7 @@ export const crearPedido = async ({
     const pedidoId = pedidoData.id;
 
     // 4. Insertar los items del pedido
-    const itemsToInsert = cartItems.map(item => ({
-      pedido_id: pedidoId,
-      producto_id: item.id,
-      cantidad: item.cantidad,
-      estado: 'pendiente'
-    }));
-
-    const { error: itemsError } = await supabase
-      .from('pedido_items')
-      .insert(itemsToInsert);
-
-    if (itemsError) throw itemsError;
+    await insertarPedidoItems(pedidoId, cartItems);
 
     // 5. Notificar a cocina y/o bar según corresponda
     if (itemsPorSector.plato.length > 0) {
@@ -190,18 +194,7 @@ export const reenviarPedidoModificado = async ({
     if (deleteError) throw deleteError;
 
     // 2. Insertar los nuevos items
-    const itemsToInsert = cartItems.map(item => ({
-      pedido_id: pedidoId,
-      producto_id: item.id,
-      cantidad: item.cantidad,
-      estado: 'pendiente'
-    }));
-
-    const { error: itemsError } = await supabase
-      .from('pedido_items')
-      .insert(itemsToInsert);
-
-    if (itemsError) throw itemsError;
+    await insertarPedidoItems(pedidoId, cartItems);
 
     // 3. Actualizar estado del pedido a pendiente y el nuevo total
     const { error: pedidoError } = await supabase

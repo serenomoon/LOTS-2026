@@ -1,6 +1,6 @@
 import { View, Text } from 'react-native';
 import { TextApp } from '@/components';
-import { useAuth } from '@/hooks/useAuth';
+import { useAuth } from '@/hooks';
 
 export default function ListaBebidasScreen() {
   const { user } = useAuth();

@@ -1,14 +1,16 @@
 import { supabase } from '../../lib/supabase';
 
-export const uploadEmployeePhoto = async (uri, dni) => {
-  try {
-    const fileName = `${dni}_${Date.now()}.jpg`;
+/**
+ * 📦 storageService.js — Servicio de Almacenamiento de Archivos e Imágenes en Supabase Storage
+ */
 
-    const response = await fetch(uri);
+const uploadImageToBucket = async (bucketName, fileName, photoUri) => {
+  try {
+    const response = await fetch(photoUri);
     const fileBuffer = await response.arrayBuffer();
 
     const { data, error } = await supabase.storage
-      .from('empleados')
+      .from(bucketName)
       .upload(fileName, fileBuffer, {
         contentType: 'image/jpeg',
       });
@@ -18,70 +20,28 @@ export const uploadEmployeePhoto = async (uri, dni) => {
     }
 
     const { data: urlData } = supabase.storage
-      .from('empleados')
+      .from(bucketName)
       .getPublicUrl(fileName);
 
     return { ok: true, url: urlData.publicUrl };
   } catch (error) {
+    console.error(`Error subiendo foto al bucket '${bucketName}':`, error);
     return { ok: false, error: error.message };
   }
 };
 
+export const uploadEmployeePhoto = async (uri, dni) => {
+  const fileName = `${dni}_${Date.now()}.jpg`;
+  return uploadImageToBucket('empleados', fileName, uri);
+};
+
 export const uploadPlatoPhoto = async (photoUri, nombre, index) => {
-    try {
-        const safeName = nombre.toLowerCase().replace(/[^a-z0-9]/g, '_');
-        const fileName = `plato_${safeName}_${index}_${Date.now()}.jpg`;
-
-        const response = await fetch(photoUri);
-        const fileBuffer = await response.arrayBuffer();
-
-        const { data, error } = await supabase.storage
-            .from('productos')
-            .upload(fileName, fileBuffer, {
-                contentType: 'image/jpeg',
-            });
-
-        if (error) {
-            throw error;
-        }
-
-        const { data: urlData } = supabase.storage
-            .from('productos')
-            .getPublicUrl(fileName);
-
-        return { ok: true, url: urlData.publicUrl };
-        
-    } catch (error) {
-        console.error("Error subiendo foto del plato:", error);
-        return { ok: false, error: error.message };
-    }
+  const safeName = nombre.toLowerCase().replace(/[^a-z0-9]/g, '_');
+  const fileName = `plato_${safeName}_${index}_${Date.now()}.jpg`;
+  return uploadImageToBucket('productos', fileName, photoUri);
 };
 
 export const uploadMesaPhoto = async (photoUri, numero) => {
-    try {
-        const fileName = `mesa_${numero}_${Date.now()}.jpg`;
-
-        const response = await fetch(photoUri);
-        const fileBuffer = await response.arrayBuffer();
-
-        const { data, error } = await supabase.storage
-            .from('mesas')
-            .upload(fileName, fileBuffer, {
-                contentType: 'image/jpeg',
-            });
-
-        if (error) {
-            throw error;
-        }
-
-        const { data: urlData } = supabase.storage
-            .from('mesas')
-            .getPublicUrl(fileName);
-
-        return { ok: true, url: urlData.publicUrl };
-        
-    } catch (error) {
-        console.error("Error subiendo foto de la mesa:", error);
-        return { ok: false, error: error.message };
-    }
+  const fileName = `mesa_${numero}_${Date.now()}.jpg`;
+  return uploadImageToBucket('mesas', fileName, photoUri);
 };

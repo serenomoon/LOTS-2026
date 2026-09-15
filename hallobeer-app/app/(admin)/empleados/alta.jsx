@@ -10,7 +10,9 @@ import {
     CuilInput,
     CustomButton,
     useModal,
-    FormScreen
+    FormScreen,
+    ClienteDatosPersonalesFields,
+    ClienteCredencialesFields
 } from "@/components";
 import { useForm } from "@/hooks";
 import {
@@ -265,40 +267,10 @@ export default function AltaEmpleadoScreen() {
             {/* --- PASO 1: DATOS PERSONALES --- */}
             {step === 1 && (
                 <View>
-                    <CustomInput
-                        label="Nombre"
-                        icon={<FontAwesome6 name="user" size={18} color="#A9E85E" />}
-                        placeholder="Nombre del empleado"
-                        value={values.nombre}
-                        onChangeText={(text) => handleChange("nombre", text)}
-                        error={errors.nombre}
-                    />
-
-                    <CustomInput
-                        label="Apellido"
-                        icon={<FontAwesome6 name="user" size={18} color="#A9E85E" />}
-                        placeholder="Apellido del empleado"
-                        value={values.apellido}
-                        onChangeText={(text) => handleChange("apellido", text)}
-                        error={errors.apellido}
-                    />
-
-                    <CustomInput
-                        label="DNI"
-                        icon={<FontAwesome6 name="id-card" size={18} color="#A9E85E" />}
-                        placeholder="Número de DNI sin puntos"
-                        value={values.dni}
-                        onChangeText={(text) => handleChange("dni", text)}
-                        keyboardType="numeric"
-                        maxLength={8}
-                        error={errors.dni}
-                    />
-
-                    <CuilInput
-                        dni={values.dni}
-                        value={values.cuil}
-                        onChangeText={(text) => handleChange("cuil", text)}
-                        error={errors.cuil}
+                    <ClienteDatosPersonalesFields
+                        values={values}
+                        errors={errors}
+                        handleChange={handleChange}
                     />
 
                     <CustomButton
@@ -329,43 +301,10 @@ export default function AltaEmpleadoScreen() {
             {/* --- PASO 2: CREDENCIALES DE ACCESO --- */}
             {step === 2 && (
                 <View>
-                    <CustomInput
-                        label="Correo Electrónico"
-                        icon={<FontAwesome6 name="envelope" size={18} color="#A9E85E" />}
-                        placeholder="email@ejemplo.com"
-                        value={values.email}
-                        onChangeText={(text) => handleChange("email", text)}
-                        keyboardType="email-address"
-                        autoCapitalize="none"
-                        autoComplete="off"
-                        importantForAutofill="no"
-                        error={errors.email}
-                    />
-
-                    <CustomInput
-                        label="Contraseña"
-                        icon={<FontAwesome6 name="lock" size={18} color="#A9E85E" />}
-                        placeholder="Mínimo 8 caracteres (mayús., minús., núm.)"
-                        value={values.password}
-                        onChangeText={(text) => handleChange("password", text)}
-                        secureTextEntry={true}
-                        autoComplete="off"
-                        textContentType="none"
-                        importantForAutofill="no"
-                        error={errors.password}
-                    />
-
-                    <CustomInput
-                        label="Repetir Contraseña"
-                        icon={<FontAwesome6 name="lock" size={18} color="#A9E85E" />}
-                        placeholder="Confirme su contraseña"
-                        value={values.confirmPassword}
-                        onChangeText={(text) => handleChange("confirmPassword", text)}
-                        secureTextEntry={true}
-                        autoComplete="off"
-                        textContentType="none"
-                        importantForAutofill="no"
-                        error={errors.confirmPassword}
+                    <ClienteCredencialesFields
+                        values={values}
+                        errors={errors}
+                        handleChange={handleChange}
                     />
 
                     <View className="flex-row gap-3 mt-6">

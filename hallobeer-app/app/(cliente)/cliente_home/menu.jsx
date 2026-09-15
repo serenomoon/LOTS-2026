@@ -3,8 +3,8 @@ import { useState, useEffect } from 'react';
 import { useLocalSearchParams, router } from 'expo-router';
 import { getProducts } from '@/services';
 import { TextApp } from '@/components';
-import { useCart } from '@/hooks/useCart';
-import { useAuth } from '@/hooks/useAuth';
+import { useCart } from '@/hooks';
+import { useAuth } from '@/hooks';
 import { supabase } from '@/lib/supabase';
 import { Ionicons } from '@expo/vector-icons';
 
