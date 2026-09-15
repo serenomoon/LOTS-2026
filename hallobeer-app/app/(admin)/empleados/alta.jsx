@@ -9,6 +9,7 @@ import {
     CustomInput,
     CuilInput,
     CustomButton,
+    SingleImagePickerField,
     useModal,
     FormScreen,
     ClienteDatosPersonalesFields,
@@ -349,24 +350,12 @@ export default function AltaEmpleadoScreen() {
                         📸 Foto de Perfil
                     </Text>
 
-                    <CustomButton
-                        onPress={() => setShowCameraModal(true)}
-                        icon={<FontAwesome6 name="camera" size={18} color="#F9F6EE" />}
-                        textContent={values.fotoUri ? "Cambiar Foto" : "Tomar Foto del Empleado"}
-                        variant="secondary"
-                        size="md"
-                        containerClassName="mb-3 mt-1"
+                    <SingleImagePickerField
+                        value={values.fotoUri}
+                        onChange={(uri) => setFieldValue("fotoUri", uri)}
+                        error={errors.fotoUri}
+                        buttonText="Tomar Foto del Empleado"
                     />
-
-                    {values.fotoUri ? (
-                        <Image
-                            source={{ uri: values.fotoUri }}
-                            className="w-24 h-24 rounded-full self-center my-2 border-2 border-secondary-500"
-                        />
-                    ) : null}
-                    {errors.fotoUri && (
-                        <Text className="text-error text-xs text-center mt-1 font-body">{errors.fotoUri}</Text>
-                    )}
 
                     <View className="flex-row gap-3 mt-6">
                         <View className="flex-1">

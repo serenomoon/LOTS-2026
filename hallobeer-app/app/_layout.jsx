@@ -25,9 +25,22 @@ import {
 } from '@expo-google-fonts/fredoka';
 import { NotificationProvider } from '@/context/NotificationContext';
 
+import { configureReanimatedLogger, ReanimatedLogLevel } from 'react-native-reanimated';
+
+try {
+  configureReanimatedLogger({
+    level: ReanimatedLogLevel.warn,
+    strict: false,
+  });
+} catch (e) {
+  // Ignorar si el logger de Reanimated no está presente
+}
+
 LogBox.ignoreLogs([
   'expo-notifications: Android Push notifications',
   '`expo-notifications` functionality is not fully supported in Expo Go',
+  '[Reanimated] Writing to',
+  "Writing to 'value' during component render",
 ]);
 
 Notifications.setNotificationHandler({

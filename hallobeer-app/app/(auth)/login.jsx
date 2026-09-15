@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 import * as Notifications from 'expo-notifications';
 import { PERFILES_RAPIDOS } from '@/constants/testUsers';
 import {
@@ -8,6 +8,8 @@ import {
   ScrollView,
   Image,
   TouchableOpacity,
+  FlatList,
+  Dimensions,
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import { CustomButton, CustomInput, TextApp, useModal } from '@/components';
@@ -278,30 +280,17 @@ export default function LoginScreen() {
         {/* SECCIÓN DE INGRESO RÁPIDO */}
         <View className="flex-row items-center my-3 px-2">
           <View className="flex-1 h-[1px] bg-primary-400/30" />
-          <TextApp className="mx-3 text-base font-bold text-accent-500 uppercase tracking-wider text-center">
+          <TextApp className="mx-3 text-sm font-bold text-accent-500 uppercase tracking-wider text-center">
             INGRESO RÁPIDO POR PERFIL
           </TextApp>
           <View className="flex-1 h-[1px] bg-primary-400/30" />
         </View>
 
-        <View className="flex-row flex-wrap justify-between gap-y-2 mb-2">
-          {PERFILES_RAPIDOS.map((perfil, index) => {
-            const isCliente = perfil.nombre === 'Cliente';
-            return (
-              <TouchableOpacity
-                key={index}
-                onPress={() => handleIngresoRapido(perfil)}
-                activeOpacity={0.8}
-                className={`${isCliente ? 'w-full' : 'w-[48%]'} bg-secondary-600 border border-secondary-400/60 rounded-full py-3.5 px-4 flex-row items-center justify-center gap-2 shadow-sm`}
-              >
-                {getPerfilIcon(perfil.nombre)}
-                <TextApp className="text-bone-100 font-bold text-base uppercase">
-                  {perfil.nombre}
-                </TextApp>
-              </TouchableOpacity>
-            );
-          })}
-        </View>
+        <InfiniteCenteredSlider
+          perfiles={PERFILES_RAPIDOS}
+          getIcono={getPerfilIcon}
+          onSelectPerfil={handleIngresoRapido}
+        />
 
         {/* FOOTER */}
         <TextApp className="text-sm text-bone-300/70 text-center font-body font-medium mt-2">
@@ -311,5 +300,82 @@ export default function LoginScreen() {
 
       <ModalComponent />
     </KeyboardAvoidingView>
+  );
+}
+
+// Componente de Slider Infinito Centrado para Acceso Rápido en Login
+function InfiniteCenteredSlider({ perfiles, getIcono, onSelectPerfil }) {
+  const flatListRef = useRef(null);
+  const CARD_WIDTH = 120;
+  const CARD_GAP = 12;
+  const ITEM_SIZE = CARD_WIDTH + CARD_GAP;
+  const windowWidth = Dimensions.get('window').width;
+  const sidePadding = (windowWidth - CARD_WIDTH) / 2;
+
+  const dataLoop = [...perfiles, ...perfiles, ...perfiles];
+  const [activeIndex, setActiveIndex] = useState(0);
+
+  const handleScroll = (event) => {
+    const contentOffset = event.nativeEvent.contentOffset.x;
+    const index = Math.round(contentOffset / ITEM_SIZE);
+    const realIdx = Math.abs(index % perfiles.length);
+    setActiveIndex(realIdx);
+
+    const totalItems = dataLoop.length;
+    if (index <= 1) {
+      flatListRef.current?.scrollToOffset({
+        offset: (index + perfiles.length) * ITEM_SIZE,
+        animated: false,
+      });
+    } else if (index >= totalItems - 2) {
+      flatListRef.current?.scrollToOffset({
+        offset: (index - perfiles.length) * ITEM_SIZE,
+        animated: false,
+      });
+    }
+  };
+
+  return (
+    <View className="-mx-6 py-2 mb-2 overflow-visible">
+      <FlatList
+        ref={flatListRef}
+        data={dataLoop}
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        snapToInterval={ITEM_SIZE}
+        decelerationRate="fast"
+        onScroll={handleScroll}
+        scrollEventThrottle={16}
+        contentContainerStyle={{
+          paddingHorizontal: sidePadding,
+          alignItems: 'center',
+        }}
+        keyExtractor={(_, idx) => idx.toString()}
+        renderItem={({ item, index }) => {
+          const realIndex = index % perfiles.length;
+          const isActive = realIndex === activeIndex;
+
+          return (
+            <TouchableOpacity
+              onPress={() => onSelectPerfil(item)}
+              activeOpacity={0.8}
+              style={{ width: CARD_WIDTH, marginRight: CARD_GAP }}
+              className={`rounded-2xl py-3 px-2 items-center justify-center gap-1.5 ${
+                isActive
+                  ? 'bg-secondary-600 border-2 border-accent-400 shadow-2xl scale-105 opacity-100'
+                  : 'bg-primary-800/90 border border-primary-500/30 opacity-40 scale-90'
+              }`}
+            >
+              <View className={`w-9 h-9 rounded-full items-center justify-center ${isActive ? 'bg-accent-500/30' : 'bg-primary-700/40'}`}>
+                {getIcono(item.nombre)}
+              </View>
+              <TextApp className={`text-xs uppercase text-center ${isActive ? 'text-accent-400 font-black tracking-wider' : 'text-bone-200 font-bold'}`}>
+                {item.nombre}
+              </TextApp>
+            </TouchableOpacity>
+          );
+        }}
+      />
+    </View>
   );
 }
