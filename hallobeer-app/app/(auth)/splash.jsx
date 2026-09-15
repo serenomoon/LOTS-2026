@@ -69,7 +69,7 @@ export default function SplashScreen() {
         className="absolute bottom-12 w-full items-center" 
         style={{ opacity: fadeAnim }}
       >
-        <Text className="text-lg text-[#ffffff] text-center leading-6 opacity-80">
+        <Text className="text-2xl font-fredoka-light text-[#ffffff] text-center leading-8 opacity-80">
           Fernández I., Saulo {'\n'}
           Castellano G., Axel {'\n'}
           Rumie V., Nicolas {'\n'}
