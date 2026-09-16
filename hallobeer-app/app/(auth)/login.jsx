@@ -15,7 +15,7 @@ import { useRouter } from 'expo-router';
 import { CustomButton, CustomInput, TextApp, useModal } from '@/components';
 import { useAuth } from '@/hooks';
 import { FontAwesome6 } from '@expo/vector-icons';
-import { supabase } from '@/lib/supabase';
+import { actualizarPushTokenPerfil } from '@/services';
 import Constants from 'expo-constants';
 
 // Configurar el projectId de Firebase
@@ -44,16 +44,8 @@ const registerForPushNotifications = async (userId) => {
     const token = tokenData.data;
     console.log('Token de notificaciones:', token);
 
-    const { error } = await supabase
-      .from('perfiles')
-      .update({ push_token: token })
-      .eq('id', userId);
-
-    if (error) {
-      console.error('Error guardando token:', error);
-    } else {
-      console.log('Token guardado correctamente');
-    }
+    await actualizarPushTokenPerfil(userId, token);
+    console.log('Token guardado correctamente');
   } catch (error) {
     console.error('Error en registro de notificaciones:', error);
   }

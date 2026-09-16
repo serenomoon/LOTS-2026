@@ -7,8 +7,19 @@ import { FontAwesome6 } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
 import { useCart } from '@/hooks';
 import { useAuth } from '@/hooks';
-import { supabase } from '@/lib/supabase';
-import { agregarClienteAListaEspera, enviarNotificacion, confirmarRecepcionPedido, obtenerPedidoActualCliente, rechazarRecepcionPedido } from '@/services';
+import {
+  agregarClienteAListaEspera,
+  enviarNotificacion,
+  confirmarRecepcionPedido,
+  obtenerPedidoActualCliente,
+  obtenerPedidoPorIdDB,
+  rechazarRecepcionPedido,
+  obtenerMesaOcupadaClienteDB,
+  obtenerMesaPorQrDataDB,
+  suscribirCambiosPedidosClienteDB,
+  suscribirCambiosMesasClienteDB,
+  removerSubscripcionDB,
+} from '@/services';
 import { ESTADOS_PEDIDO_LABELS } from '@/constants';
 
 const obtenerEstadoPedido = (estado) => {
@@ -32,11 +43,7 @@ export default function ClienteHomeScreen() {
     if (respuestaPedidoEnviada && !idPedidoOverride) return;
 
     if (idPedidoOverride) {
-      const { data, error } = await supabase
-        .from('pedidos')
-        .select('*, pedido_items:pedido_items(cantidad, productos:producto_id(id, nombre, tipo))')
-        .eq('id', idPedidoOverride)
-        .maybeSingle();
+      const { data, error } = await obtenerPedidoPorIdDB(idPedidoOverride);
 
       if (!error && data) {
         setPedidoActual(data);
@@ -51,28 +58,11 @@ export default function ClienteHomeScreen() {
   useEffect(() => {
     if (!user?.id) return;
 
-    const channel = supabase
-      .channel(`pedido-cliente-${user.id}`)
-      .on(
-        'postgres_changes',
-        {
-          event: '*',
-          schema: 'public',
-          table: 'pedidos',
-        },
-        (payload) => {
-          const nuevoPedido = payload.new || payload.old;
-          if (!nuevoPedido) return;
-
-          const esPedidoDelCliente = nuevoPedido.cliente_registrado_id === user.id;
-          if (!esPedidoDelCliente) return;
-
-          if (!respuestaPedidoEnviada) {
-            cargarPedidoActual(nuevoPedido.id);
-          }
-        }
-      )
-      .subscribe();
+    const channel = suscribirCambiosPedidosClienteDB(user.id, (nuevoPedido) => {
+      if (!respuestaPedidoEnviada) {
+        cargarPedidoActual(nuevoPedido.id);
+      }
+    });
 
     if (!respuestaPedidoEnviada) {
       cargarPedidoActual();
@@ -86,116 +76,9 @@ export default function ClienteHomeScreen() {
 
     return () => {
       clearInterval(intervalo);
-      supabase.removeChannel(channel);
+      removerSubscripcionDB(channel);
     };
   }, [user?.id, mesaId, respuestaPedidoEnviada]);
-
-
-  // useEffect(() => {
-  //   if (!user?.id) return;
-
-  //   let activo = true;
-
-  //   const obtenerMesaAsignada = async () => {
-  //     try {
-  //       const { data, error } = await supabase
-  //         .from('mesas')
-  //         .select('id, numero, estado, cliente_asignado_id')
-  //         .eq('cliente_asignado_id', user.id)
-  //         .eq('estado', 'ocupada')
-  //         .maybeSingle();
-
-  //       if (error) {
-  //         console.error('Error buscando mesa asignada:', error);
-  //         return;
-  //       }
-
-  //       if (!activo) return;
-
-  //       if (data) {
-  //         console.log('🪑 Mesa asignada encontrada:', data);
-
-  //         await updateMesaId(data.id, data.numero);
-
-  //         setMesaActual(data.numero);
-  //         setMesaQrValidada(false);
-  //       } else {
-  //         setMesaActual(null);
-  //         setMesaQrValidada(false);
-  //       }
-  //     } catch (error) {
-  //       console.error('Error obteniendo mesa asignada:', error);
-  //     }
-  //   };
-
-  //   obtenerMesaAsignada();
-
-  //   const channel = supabase
-  //     .channel(`mesas-cliente-${user.id}`)
-  //     .on(
-  //       'postgres_changes',
-  //       {
-  //         event: '*',
-  //         schema: 'public',
-  //         table: 'mesas',
-  //       },
-  //       async (payload) => {
-  //         const nuevaMesa = payload.new;
-  //         const viejaMesa = payload.old;
-
-  //         console.log('📡 Cambio en mesas:', payload);
-
-  //         // Mesa asignada a este cliente
-  //         if (
-  //           nuevaMesa &&
-  //           nuevaMesa.cliente_asignado_id === user.id &&
-  //           nuevaMesa.estado === 'ocupada'
-  //         ) {
-  //           console.log('✅ Mesa asignada al cliente:', nuevaMesa);
-
-  //           setMesaActual(nuevaMesa.numero);
-  //           setMesaQrValidada(false);
-
-  //           showSuccess(
-  //             '🪑 ¡Mesa asignada!',
-  //             `Te asignaron la Mesa #${nuevaMesa.numero}. Ahora acercate a tu mesa y escaneá su código QR para acceder al menú.`
-  //           );
-
-  //           return;
-  //         }
-
-  //         // Mesa liberada que pertenecía al cliente
-  //         if (
-  //           viejaMesa &&
-  //           viejaMesa.cliente_asignado_id === user.id &&
-  //           (!nuevaMesa ||
-  //             nuevaMesa.cliente_asignado_id !== user.id ||
-  //             nuevaMesa.estado !== 'ocupada')
-  //         ) {
-  //           console.log('🚪 Mesa liberada:', viejaMesa);
-
-  //           await clearMesa();
-
-  //           setMesaActual(null);
-  //           setPedidoActual(null);
-  //           setRespuestaPedidoEnviada(null);
-
-  //           showAlert(
-  //             'Mesa liberada',
-  //             'La mesa fue liberada por el metre y ya no tenés acceso al menú.'
-  //           );
-  //         }
-  //       }
-  //     )
-  //     .subscribe((status) => {
-  //       console.log('📡 Realtime mesas:', status);
-  //     });
-
-  //   return () => {
-  //     activo = false;
-  //     supabase.removeChannel(channel);
-  //   };
-  // }, [user?.id]);
 
   useEffect(() => {
     if (!user?.id) return;
@@ -204,15 +87,9 @@ export default function ClienteHomeScreen() {
 
     const obtenerMesaAsignada = async () => {
       try {
-        const { data, error } = await supabase
-          .from('mesas')
-          .select('id, numero, estado, cliente_asignado_id')
-          .eq('cliente_asignado_id', user.id)
-          .eq('estado', 'ocupada')
-          .eq('activa', true)
-          .maybeSingle();
+        const { ok, data, error } = await obtenerMesaOcupadaClienteDB(user.id);
 
-        if (error) {
+        if (!ok) {
           console.error('Error buscando mesa asignada:', error);
           return;
         }
@@ -237,88 +114,75 @@ export default function ClienteHomeScreen() {
 
     obtenerMesaAsignada();
 
-    const channel = supabase
-      .channel(`mesas-cliente-${user.id}`)
-      .on(
-        'postgres_changes',
-        {
-          event: 'UPDATE',
-          schema: 'public',
-          table: 'mesas',
-        },
-        async (payload) => {
-          const nuevaMesa = payload.new;
-          const viejaMesa = payload.old;
+    const channel = suscribirCambiosMesasClienteDB(user.id, async (payload) => {
+      const nuevaMesa = payload.new;
+      const viejaMesa = payload.old;
 
-          console.log('📡 CAMBIO REALTIME EN MESA');
-          console.log('ANTES:', viejaMesa);
-          console.log('DESPUÉS:', nuevaMesa);
+      console.log('📡 CAMBIO REALTIME EN MESA');
+      console.log('ANTES:', viejaMesa);
+      console.log('DESPUÉS:', nuevaMesa);
 
-          // ==========================================
-          // MESA ASIGNADA AL CLIENTE
-          // ==========================================
+      // ==========================================
+      // MESA ASIGNADA AL CLIENTE
+      // ==========================================
 
-          if (
-            nuevaMesa &&
-            nuevaMesa.cliente_asignado_id === user.id &&
-            nuevaMesa.estado === 'ocupada'
-          ) {
-            console.log('✅ Mesa asignada al cliente:', nuevaMesa);
+      if (
+        nuevaMesa &&
+        nuevaMesa.cliente_asignado_id === user.id &&
+        nuevaMesa.estado === 'ocupada'
+      ) {
+        console.log('✅ Mesa asignada al cliente:', nuevaMesa);
 
-            await updateMesaId(
-              nuevaMesa.id,
-              nuevaMesa.numero
-            );
+        await updateMesaId(
+          nuevaMesa.id,
+          nuevaMesa.numero
+        );
 
-            setMesaActual(nuevaMesa.numero);
-            setMesaQrValidada(false);
+        setMesaActual(nuevaMesa.numero);
+        setMesaQrValidada(false);
 
-            showSuccess(
-              '🪑 ¡Mesa asignada!',
-              `Te asignaron la Mesa #${nuevaMesa.numero}. Ahora acercate a tu mesa y escaneá su código QR para acceder al menú.`
-            );
+        showSuccess(
+          '🪑 ¡Mesa asignada!',
+          `Te asignaron la Mesa #${nuevaMesa.numero}. Ahora acercate a tu mesa y escaneá su código QR para acceder al menú.`
+        );
 
-            return;
-          }
+        return;
+      }
 
-          // ==========================================
-          // MESA LIBERADA
-          // ==========================================
+      // ==========================================
+      // MESA LIBERADA
+      // ==========================================
 
-          if (
-            viejaMesa &&
-            viejaMesa.cliente_asignado_id === user.id &&
-            (
-              nuevaMesa.cliente_asignado_id !== user.id ||
-              nuevaMesa.estado !== 'ocupada'
-            )
-          ) {
-            console.log('🚪 Mesa liberada:', viejaMesa);
-            console.log('🆕 Nuevo estado:', nuevaMesa);
+      if (
+        viejaMesa &&
+        viejaMesa.cliente_asignado_id === user.id &&
+        (
+          nuevaMesa.cliente_asignado_id !== user.id ||
+          nuevaMesa.estado !== 'ocupada'
+        )
+      ) {
+        console.log('🚪 Mesa liberada:', viejaMesa);
+        console.log('🆕 Nuevo estado:', nuevaMesa);
 
-            await clearMesa();
+        await clearMesa();
 
-            setMesaActual(null);
-            setMesaQrValidada(false);
-            setPedidoActual(null);
-            setRespuestaPedidoEnviada(null);
+        setMesaActual(null);
+        setMesaQrValidada(false);
+        setPedidoActual(null);
+        setRespuestaPedidoEnviada(null);
 
-            showAlert(
-              'Mesa liberada',
-              'La mesa fue liberada por el metre y ya no tenés acceso al menú.'
-            );
+        showAlert(
+          'Mesa liberada',
+          'La mesa fue liberada por el metre y ya no tenés acceso al menú.'
+        );
 
-            return;
-          }
-        }
-      )
-      .subscribe((status) => {
-        console.log('📡 Realtime mesas:', status);
-      });
+        return;
+      }
+    });
 
     return () => {
       activo = false;
-      supabase.removeChannel(channel);
+      removerSubscripcionDB(channel);
     };
   }, [user?.id]);
 
@@ -357,67 +221,6 @@ export default function ClienteHomeScreen() {
   const pedidoFinalizado = respuestaClienteRegistrada;
   const tituloPedido = pedidoFinalizado ? 'Pedido finalizado' : 'Pedido en curso';
 
-  // const handleScanQr = async (data) => {
-  //   Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-
-  //   const dataString = typeof data === 'string' ? data.toLowerCase() : JSON.stringify(data).toLowerCase();
-
-  //   // Verificamos si es un QR de entrada antes de intentar parsear como JSON
-  //   if (dataString.includes('entrada') || dataString.includes('ingreso') || dataString.includes('bar')) {
-  //     setShowQrModal(false);
-  //     const res = await agregarClienteAListaEspera(user.id, 1);
-  //     if (res.ok) {
-  //       await enviarNotificacion({
-  //         destinatarios: ["metre"],
-  //         titulo: "📋 Nuevo cliente en espera",
-  //         mensaje: `${user.nombre || 'Un cliente'} se ha anotado en la lista de espera.`
-  //       });
-  //       showSuccess(
-  //         '¡Lista de Espera!',
-  //         'Te has anotado en la lista de espera. El metre te asignará una mesa pronto.'
-  //       );
-  //     } else {
-  //       showAlert('Aviso', res.error || 'No se pudo anotar en la lista de espera.');
-  //     }
-  //     return;
-  //   }
-
-  //   try {
-  //     const qrData = typeof data === 'string' ? JSON.parse(data) : data;
-  //     // return console.log(qrData?.mesaNumero, mesaActual);
-  //     if (qrData?.mesaNumero == mesaActual) {
-  //       if (qrData?.mesaId || qrData?.mesaNumero || qrData?.id) {
-  //         const mesaIdFromQr = qrData.mesaId || qrData.id || null;
-  //         const mesaNumeroFromQr = qrData.mesaNumero || qrData.numero || qrData.mesa || null;
-  //         updateMesaId(mesaIdFromQr, mesaNumeroFromQr);
-  //         setMesaActual(mesaNumeroFromQr || mesaNumero || null);
-  //         showSuccess(
-  //           '¡Mesa Escaneada!',
-  //           `Ingresaste correctamente a la Mesa #${mesaNumeroFromQr || mesaActual || 'asignada'}. Ahora podés hacer tus pedidos.`
-  //         );
-  //         return;
-  //       }
-  //     } else {
-  //       showAlert('Aviso', 'Esta mesa no se le ha asignado.');
-  //       return;
-  //     }
-  //   } catch (error) {
-  //     // fallback para QR simple de número o texto
-  //   }
-
-  //   if (data.includes('mesa') || data.includes('Mesa') || !isNaN(data)) {
-  //     const numero = data.replace(/\D/g, '') || '4';
-  //     const idFallback = mesaId || data;
-  //     updateMesaId(idFallback, numero);
-  //     setMesaActual(numero);
-  //     showSuccess(
-  //       '¡Mesa Escaneada!',
-  //       `Ingresaste correctamente a la Mesa #${numero}. Ahora podés hacer tus pedidos.`
-  //     );
-  //   } else {
-  //     showAlert('Código QR Registrado', `Escaneaste: ${data}`);
-  //   }
-  // };
   const handleScanQr = async (data) => {
     Haptics.notificationAsync(
       Haptics.NotificationFeedbackType.Success
@@ -442,15 +245,9 @@ export default function ClienteHomeScreen() {
         setShowQrModal(false);
 
         // Primero verificar si el cliente YA tiene una mesa asignada
-        const { data: mesaAsignada, error: mesaError } = await supabase
-          .from('mesas')
-          .select('id, numero, estado, cliente_asignado_id')
-          .eq('cliente_asignado_id', user.id)
-          .eq('estado', 'ocupada')
-          .eq('activa', true)
-          .maybeSingle();
+        const { ok, data: mesaAsignada, error: mesaError } = await obtenerMesaOcupadaClienteDB(user.id);
 
-        if (mesaError) {
+        if (!ok) {
           console.error(
             '❌ Error verificando mesa asignada:',
             mesaError
@@ -547,26 +344,20 @@ export default function ClienteHomeScreen() {
         mesaNumeroQr
       );
 
-      let queryMesa = supabase
-        .from('mesas')
-        .select('id, numero, estado, cliente_asignado_id');
+      const { ok, data: mesa, error } = await obtenerMesaPorQrDataDB({
+        mesaId: qrData.mesaId,
+        mesaNumero: mesaNumeroQr,
+      });
 
-      if (qrData.mesaId) {
-        queryMesa = queryMesa.eq('id', qrData.mesaId);
-      } else {
-        queryMesa = queryMesa.eq('numero', mesaNumeroQr).eq('activa', true);
-      }
-
-      const { data: mesa, error } = await queryMesa.maybeSingle();
-
-      if (error) {
+      if (!ok) {
         console.error(
           '❌ Error buscando mesa:',
           error
         );
 
-        throw error;
+        throw new Error(error);
       }
+
 
       if (!mesa) {
         console.log(

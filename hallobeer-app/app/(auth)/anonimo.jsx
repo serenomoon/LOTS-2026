@@ -13,9 +13,8 @@ import {
     FormScreen
 } from "@/components";
 import { useForm } from "@/hooks";
-import { registerAnonymousClient } from "@/services";
+import { registerAnonymousClient, actualizarPushTokenPerfil } from "@/services";
 import { useAuth } from "@/hooks";
-import { supabase } from "@/lib/supabase";
 import { FontAwesome6 } from '@expo/vector-icons';
 
 // ✅ Función para registrar el token de notificaciones
@@ -44,15 +43,7 @@ const registerPushToken = async (userId) => {
         const token = tokenData.data;
         console.log('📱 Token obtenido:', token);
 
-        const { error } = await supabase
-            .from('perfiles')
-            .update({ push_token: token })
-            .eq('id', userId);
-
-        if (error) {
-            console.error('❌ Error guardando token en BD:', error);
-            throw error;
-        }
+        await actualizarPushTokenPerfil(userId, token);
 
         console.log('✅ Push token guardado correctamente para:', userId);
         return { ok: true, token };

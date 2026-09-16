@@ -308,6 +308,88 @@ export const updateMesaPhoto = async (id, fotoUri, numero) => {
   }
 };
 
+export const obtenerMesaAsignadaClienteDB = async (clienteId) => {
+  try {
+    const { data, error } = await supabase
+      .from('mesa_clientes')
+      .select('*, mesas(*)')
+      .eq('cliente_id', clienteId)
+      .maybeSingle();
+
+    if (error) throw error;
+    return { ok: true, data };
+  } catch (error) {
+    console.error('Error obteniendo mesa asignada:', error);
+    return { ok: false, error: error.message };
+  }
+};
+
+export const obtenerMesaOcupadaClienteDB = async (clienteId) => {
+  try {
+    const { data, error } = await supabase
+      .from('mesas')
+      .select('id, numero, estado, cliente_asignado_id')
+      .eq('cliente_asignado_id', clienteId)
+      .eq('estado', 'ocupada')
+      .eq('activa', true)
+      .maybeSingle();
+
+    if (error) throw error;
+    return { ok: true, data };
+  } catch (error) {
+    console.error('Error buscando mesa ocupada por cliente:', error);
+    return { ok: false, error: error.message };
+  }
+};
+
+export const obtenerMesaPorQrDataDB = async ({ mesaId, mesaNumero }) => {
+  try {
+    let query = supabase
+      .from('mesas')
+      .select('id, numero, estado, cliente_asignado_id');
+
+    if (mesaId) {
+      query = query.eq('id', mesaId);
+    } else {
+      query = query.eq('numero', mesaNumero).eq('activa', true);
+    }
+
+    const { data, error } = await query.maybeSingle();
+    if (error) throw error;
+    return { ok: true, data };
+  } catch (error) {
+    console.error('Error obteniendo mesa por QR:', error);
+    return { ok: false, error: error.message };
+  }
+};
+
+export const suscribirCambiosMesasClienteDB = (userId, callback) => {
+  const channel = supabase
+    .channel(`mesas-cliente-${userId}`)
+    .on(
+      'postgres_changes',
+      {
+        event: 'UPDATE',
+        schema: 'public',
+        table: 'mesas',
+      },
+      (payload) => {
+        if (callback) callback(payload);
+      }
+    )
+    .subscribe((status) => {
+      console.log('📡 Realtime mesas:', status);
+    });
+
+  return channel;
+};
+
+export const removerSubscripcionDB = (channel) => {
+  if (channel) {
+    supabase.removeChannel(channel);
+  }
+};
+
 // Objeto de compatibilidad retrocompatible
 export const mesaService = {
   getAll: getAllMesas,
@@ -325,4 +407,9 @@ export const mesaService = {
   getById: getMesaById,
   delete: deleteMesa,
   updatePhoto: updateMesaPhoto,
+  obtenerMesaAsignada: obtenerMesaAsignadaClienteDB,
+  obtenerMesaOcupada: obtenerMesaOcupadaClienteDB,
+  obtenerMesaPorQrData: obtenerMesaPorQrDataDB,
+  suscribirCambiosMesasCliente: suscribirCambiosMesasClienteDB,
 };
+

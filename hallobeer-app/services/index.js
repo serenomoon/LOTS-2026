@@ -19,6 +19,7 @@ export * from './usuarios/clienteService';
 export * from './usuarios/clienteRegistroService';
 export * from './usuarios/clienteAprobacionService';
 export * from './usuarios/empleadoService';
+export * from './usuarios/perfilService';
 
 // Notificaciones
 export * from './notificaciones/pushService';

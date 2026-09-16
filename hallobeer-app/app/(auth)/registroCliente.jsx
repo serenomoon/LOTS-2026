@@ -23,8 +23,7 @@ import {
     validarEmail,
     validarPassword
 } from "@/utils";
-import { registerClient, registerAnonymousClient } from "@/services";
-import { supabase } from "@/lib/supabase";
+import { registerClient, registerAnonymousClient, actualizarPushTokenPerfil } from "@/services";
 import { FontAwesome6 } from '@expo/vector-icons';
 
 const registerPushToken = async (userId) => {
@@ -38,7 +37,7 @@ const registerPushToken = async (userId) => {
         const tokenData = await Notifications.getExpoPushTokenAsync({ projectId });
         const token = tokenData.data;
 
-        await supabase.from('perfiles').update({ push_token: token }).eq('id', userId);
+        await actualizarPushTokenPerfil(userId, token);
         return { ok: true, token };
     } catch (error) {
         return { ok: false, error: error.message };

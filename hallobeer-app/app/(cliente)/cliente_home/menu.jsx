@@ -1,11 +1,10 @@
 import { View, Text, FlatList, Image, TouchableOpacity, ActivityIndicator, Alert } from 'react-native';
 import { useState, useEffect } from 'react';
 import { useLocalSearchParams, router } from 'expo-router';
-import { getProducts } from '@/services';
+import { getProducts, mesaService } from '@/services';
 import { TextApp } from '@/components';
 import { useCart } from '@/hooks';
 import { useAuth } from '@/hooks';
-import { supabase } from '@/lib/supabase';
 import { Ionicons } from '@expo/vector-icons';
 
 export default function MenuScreen() {
@@ -26,13 +25,10 @@ export default function MenuScreen() {
             }
 
             try {
-                const { data, error } = await supabase
-                    .from('mesas')
-                    .select('id, numero, estado, cliente_asignado_id')
-                    .eq('id', mesaId)
-                    .maybeSingle();
+                const resMesa = await mesaService.getById(mesaId);
+                const data = resMesa.ok ? resMesa.data : null;
 
-                if (error || !data) {
+                if (!data) {
                     await clearMesa();
                     Alert.alert('Mesa no disponible', 'La mesa ya no está asignada a tu usuario.');
                     router.replace('/(cliente)/cliente_home');
