@@ -4,7 +4,8 @@ import { View, Text, TouchableOpacity, StyleSheet, Dimensions } from 'react-nati
 import { useModal } from '../../modals/modal';
 import { JuegoHeader } from '../JuegoHeader';
 
-import { 
+import {
+
   crearTablero,
   verificarVictoria,
   calcularResultado,
@@ -43,8 +44,8 @@ const COLORS = {
   halloween: '#FF6B35',
 };
 
-export default function MemoryGame({ onResultado, onVolverAlMenu }) {
-  const { showSuccess, showAlert, modalElement } = useModal();
+export default function MemoryGame({ onResultado, onVolverAlMenu, modoDiversion = false }) {
+  const { showSuccess, showAlert, ModalComponent } = useModal();
   const [cartas, setCartas] = useState([]);
   const [cartaSeleccionada, setCartaSeleccionada] = useState(null);
   const [paresEncontrados, setParesEncontrados] = useState(0);
@@ -54,7 +55,7 @@ export default function MemoryGame({ onResultado, onVolverAlMenu }) {
   const [mensaje, setMensaje] = useState('🎃 Toca una carta para comenzar');
   const [bloqueado, setBloqueado] = useState(false);
   const [movimientos, setMovimientos] = useState(0);
-  
+
   const paresTotales = CONFIG.PARES;
 
   // Iniciar juego
@@ -79,16 +80,55 @@ export default function MemoryGame({ onResultado, onVolverAlMenu }) {
     }
   };
 
+  const finalizarJuego = () => {
+  if (juegoTerminado) return;
+  setJuegoTerminado(true);
+  setJuegoIniciado(false);
+
+  const resultado = calcularResultado(
+    paresEncontrados,
+    paresTotales,
+    tiempo,
+    CONFIG.TIEMPO_LIMITE
+  );
+
+  setMensaje('🎮 Juego terminado');
+
+  // ✅ Notificar SIEMPRE al padre
+  if (onResultado) {
+    onResultado({
+      ganador: resultado.descuento > 0 ? 'cliente' : 'nadie',
+      descuento: resultado.descuento,
+      mensaje: resultado.mensaje,
+      paresEncontrados,
+      paresTotales,
+      tiempoUsado: tiempo,
+      nivel: resultado.nivel || '',
+      movimientos,
+    });
+  }
+
+  if (onVolverAlMenu) {
+    onVolverAlMenu();
+  }
+};
+
   // Efecto para el cronómetro
   useEffect(() => {
-    let timer;
-    if (juegoIniciado && !juegoTerminado) {
-      timer = setInterval(() => {
-        setTiempo(prev => prev + 1);
-      }, 1000);
-    }
-    return () => clearInterval(timer);
-  }, [juegoIniciado, juegoTerminado]);
+  let timer;
+  if (juegoIniciado && !juegoTerminado) {
+    timer = setInterval(() => {
+      setTiempo(prev => {
+        const nuevo = prev + 1;
+        if (nuevo >= CONFIG.TIEMPO_LIMITE) {
+          setTimeout(() => finalizarJuego(), 0);
+        }
+        return nuevo;
+      });
+    }, 1000);
+  }
+  return () => clearInterval(timer);
+}, [juegoIniciado, juegoTerminado]);
 
   // Manejar selección de carta
   const handleSeleccionarCarta = (index) => {
@@ -96,7 +136,7 @@ export default function MemoryGame({ onResultado, onVolverAlMenu }) {
     if (juegoTerminado) return;
     if (cartas[index].encontrada) return;
     if (cartas[index].estaVolteada) return;
-    
+
     iniciarCronometro();
 
     const nuevasCartas = [...cartas];
@@ -110,7 +150,7 @@ export default function MemoryGame({ onResultado, onVolverAlMenu }) {
 
     const primeraCarta = cartaSeleccionada;
     const segundaCarta = index;
-    
+
     if (primeraCarta === segundaCarta) return;
 
     setMovimientos(prev => prev + 1);
@@ -123,7 +163,7 @@ export default function MemoryGame({ onResultado, onVolverAlMenu }) {
       nuevasCartas2[primeraCarta].estaVolteada = true;
       nuevasCartas2[segundaCarta].estaVolteada = true;
       setCartas(nuevasCartas2);
-      
+
       setParesEncontrados(prev => prev + 1);
       setCartaSeleccionada(null);
       setBloqueado(false);
@@ -143,71 +183,6 @@ export default function MemoryGame({ onResultado, onVolverAlMenu }) {
     }
   };
 
-  const finalizarJuego = () => {
-    setJuegoTerminado(true);
-    setJuegoIniciado(false);
-    
-    const resultado = calcularResultado(
-      paresEncontrados,
-      paresTotales,
-      tiempo,
-      CONFIG.TIEMPO_LIMITE
-    );
-    
-    setMensaje('🎮 Juego terminado');
-
-    if (resultado.descuento > 0) {
-      showSuccess(
-        `🎉 ${resultado.descuento}% DE DESCUENTO`,
-        `${resultado.mensaje}\n\n📊 Pares: ${paresEncontrados}/${paresTotales} | ⏱️ ${tiempo}s | 🔄 ${movimientos} movimientos`,
-        {
-          acceptText: '¡Genial!',
-          onAccept: () => {
-            if (onResultado) {
-              onResultado({
-                ganador: resultado.completo ? 'cliente' : 'nadie',
-                descuento: resultado.descuento,
-                mensaje: resultado.mensaje,
-                paresEncontrados: paresEncontrados,
-                paresTotales: paresTotales,
-                tiempoUsado: tiempo,
-                nivel: resultado.nivel,
-                movimientos: movimientos,
-              });
-            }
-            // ✅ Volver al menú de juegos
-            if (onVolverAlMenu) {
-              onVolverAlMenu();
-            }
-          }
-        }
-      );
-    } else {
-      showAlert(
-        '😅 Sigue practicando',
-        `${resultado.mensaje}\n\n📊 Pares: ${paresEncontrados}/${paresTotales} | ⏱️ ${tiempo}s | 🔄 ${movimientos} movimientos`,
-        {
-          acceptText: 'Intentar de nuevo',
-          onAccept: () => {
-            if (onResultado) {
-              onResultado({
-                ganador: 'nadie',
-                descuento: 0,
-                mensaje: resultado.mensaje,
-                paresEncontrados: paresEncontrados,
-                paresTotales: paresTotales,
-                tiempoUsado: tiempo,
-                nivel: '',
-                movimientos: movimientos,
-              });
-            }
-            iniciarJuego();
-          }
-        }
-      );
-    }
-  };
-
   const reiniciarJuego = () => {
     iniciarJuego();
   };
@@ -220,7 +195,7 @@ export default function MemoryGame({ onResultado, onVolverAlMenu }) {
 
   const renderCarta = (carta, index) => {
     const estaVolteada = carta.estaVolteada || carta.encontrada;
-    
+
     return (
       <TouchableOpacity
         key={carta.id}
@@ -250,7 +225,7 @@ export default function MemoryGame({ onResultado, onVolverAlMenu }) {
           { label: 'Movimientos', value: movimientos, icon: '🔄' }
         ]}
       />
-        
+
       <Text style={styles.mensaje}>{mensaje}</Text>
 
       <View style={styles.tablero}>
@@ -265,15 +240,7 @@ export default function MemoryGame({ onResultado, onVolverAlMenu }) {
         </TouchableOpacity>
       </View>
 
-      {juegoIniciado && !juegoTerminado && tiempo >= CONFIG.TIEMPO_LIMITE && (
-        <View style={styles.alertaTiempo}>
-          <Text style={styles.alertaTiempoTexto}>
-            ⏰ ¡Se acabó el tiempo!
-          </Text>
-        </View>
-      )}
-
-      {modalElement}
+      <ModalComponent />
     </View>
   );
 }
