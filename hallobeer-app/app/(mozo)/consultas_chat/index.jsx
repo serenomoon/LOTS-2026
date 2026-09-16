@@ -17,7 +17,8 @@ export default function ConsultasChatScreen() {
     let isMounted = true;
 
     const cargarMesasOcupadas = async () => {
-      const res = await mesaService.getOcupadas();
+      const res = await mesaService.obtenerOcupadas();
+
       if (res.ok && isMounted) {
         const mesas = res.data || [];
         setMesasOcupadas(mesas);

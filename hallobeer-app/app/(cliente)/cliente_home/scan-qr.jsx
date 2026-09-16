@@ -35,7 +35,8 @@ export default function ScanQRScreen() {
 
             // 📌 QR de MESA (validar que el cliente tenga esa mesa asignada)
             if (qrData.tipo === 'mesa' && qrData.mesaId) {
-                const resMesa = await mesaService.getById(qrData.mesaId);
+                const resMesa = await mesaService.obtenerPorId(qrData.mesaId);
+
                 const mesa = resMesa.ok ? resMesa.data : null;
 
                 if (!mesa) {

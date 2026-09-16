@@ -27,7 +27,7 @@ export function useGestionMesas() {
     const cargarMesas = useCallback(async () => {
         try {
             setLoading(true);
-            const result = await mesaService.getAll();
+            const result = await mesaService.obtenerTodas();
 
             if (!result.ok) {
                 showAlertRef.current('Error', result.error || 'No se pudieron cargar las mesas');
@@ -60,7 +60,7 @@ export function useGestionMesas() {
         setMesaSeleccionada(mesa);
 
         if (mesa.estado === 'ocupada' && mesa.cliente_asignado_id) {
-            const result = await mesaService.getMesaConDetalles(mesa.id);
+            const result = await mesaService.obtenerConDetalles(mesa.id);
             if (result.ok && result.data) {
                 setClienteAsignado(result.data.perfiles || null);
             }
@@ -136,7 +136,8 @@ export function useGestionMesas() {
         if (!confirmado) return false;
 
         try {
-            const result = await mesaService.delete(mesa.id);
+            const result = await mesaService.desactivar(mesa.id);
+
 
             if (!result.ok) {
                 showAlert('Error', result.error || 'No se pudo eliminar la mesa');

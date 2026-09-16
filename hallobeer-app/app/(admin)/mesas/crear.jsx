@@ -56,12 +56,13 @@ export default function CrearMesaAdminScreen() {
       };
     },
     onSubmit: async (values) => {
-      const result = await mesaService.create({
+      const result = await mesaService.crear({
         numero: parseInt(values.numero),
         capacidad: parseInt(values.capacidad),
         tipo: values.tipo,
         fotoUri: values.fotoUri,
       });
+
 
       if (!result.ok) {
         let mensajeError = result.error || "Error al crear mesa";

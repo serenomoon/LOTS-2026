@@ -4,7 +4,7 @@ import { CustomInput } from '../ui/CustomInput';
 import { MultiImagePickerField } from '../ui/MultiImagePickerField';
 import { useModal } from '../modals/modal';
 import { FormScreen } from './FormScreen';
-import { registerPlato, checkPlatoExists } from '@/services';
+import { registrarProducto, existeProducto } from '@/services';
 import { useForm } from '@/hooks';
 
 export function FormularioProducto({ tipo = 'plato' }) {
@@ -62,7 +62,7 @@ export function FormularioProducto({ tipo = 'plato' }) {
             };
         },
         onSubmit: async (values) => {
-            const exists = await checkPlatoExists(values.nombre);
+            const exists = await existeProducto(values.nombre);
             if (exists) {
                 showAlert(
                     isBebida ? 'Bebida Ya Registrada' : 'Plato Ya Registrado',
@@ -74,7 +74,7 @@ export function FormularioProducto({ tipo = 'plato' }) {
                 return;
             }
 
-            const res = await registerPlato({
+            const res = await registrarProducto({
                 nombre: values.nombre,
                 descripcion: values.descripcion,
                 tiempoElaboracion: values.tiempo,

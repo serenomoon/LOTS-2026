@@ -1,14 +1,160 @@
 import { supabase } from '../../lib/supabase';
-import { uploadMesaPhoto } from '../storage/storageService';
-import { asignarMesaACliente, asignarClienteAMesa, liberarMesa } from './asignacionMesaService';
+import { subirFotoMesaDB } from '../infra/storageService';
+import { enviarNotificacion } from '../notificaciones/notificacionService';
+import { enviarNotificacionPushAsync } from '../infra/pushService';
 
 /**
- * 🪑 mesaService.js — Servicio CRUD de Mesas para HalloBeer
+ * 🪑 mesaService.js — Servicio CRUD de Mesas y Asignación de Salón para HalloBeer
  */
 
-export { asignarMesaACliente, asignarClienteAMesa, liberarMesa };
+export const asignarMesaACliente = async ({ registroId, clienteId, mesaNumero }) => {
+  const { error } = await supabase
+    .from('lista_espera')
+    .update({
+      estado: 'asignado',
+      mesa_numero: mesaNumero
+    })
+    .eq('id', registroId);
 
-export const getAllMesas = async () => {
+  if (error) {
+    console.error('Error al asignar mesa en Supabase:', error.message);
+    return { success: false, error: error.message };
+  }
+
+  if (clienteId) {
+    await enviarNotificacionPushAsync({
+      targetUserIds: [clienteId],
+      title: '🍺 ¡Tu mesa está lista!',
+      body: `El Metre te asignó la Mesa #${mesaNumero}. Podés tomar asiento en el salón.`,
+      data: { mesaNumero }
+    });
+  }
+
+  return { success: true };
+};
+
+export const asignarClienteAMesa = async (mesaId, clienteId, listaEsperaId, comensales = 1) => {
+  try {
+    const [clienteResult, mesaResult] = await Promise.all([
+      supabase
+        .from('perfiles')
+        .select('id, nombre, apellido, push_token')
+        .eq('id', clienteId)
+        .maybeSingle(),
+      supabase
+        .from('mesas')
+        .select('numero')
+        .eq('id', mesaId)
+        .single()
+    ]);
+
+    const cliente = clienteResult?.data || null;
+    const mesa = mesaResult?.data || null;
+
+    if (!cliente) {
+      console.error('❌ Cliente no encontrado con ID:', clienteId);
+    }
+
+    const { error: mesaError } = await supabase
+      .from('mesas')
+      .update({
+        estado: 'ocupada',
+        cliente_asignado_id: clienteId,
+        lista_espera_id: listaEsperaId,
+        comensales_asignados: comensales,
+        hora_asignacion: new Date().toISOString()
+      })
+      .eq('id', mesaId);
+
+    if (mesaError) throw mesaError;
+
+    const { error: listaError } = await supabase
+      .from('lista_espera')
+      .update({
+        estado: 'asignado',
+        mesa_asignada_id: mesaId,
+        hora_asignacion: new Date().toISOString()
+      })
+      .eq('id', listaEsperaId);
+
+    if (listaError) throw listaError;
+
+    if (cliente) {
+      await enviarNotificacion({
+        destinatarios: ["cliente"],
+        titulo: "🪑 ¡Mesa Asignada!",
+        mensaje: `Hola ${cliente.nombre || 'cliente'}, se te ha asignado la Mesa #${mesa?.numero || '?'}. ¡Buen provecho!`,
+        data: {
+          type: "mesa_asignada",
+          mesaId: mesaId,
+          mesaNumero: mesa?.numero || '?',
+          clienteId: clienteId,
+          screen: "menu",
+        }
+      });
+
+      await enviarNotificacion({
+        destinatarios: ["admin", "metre"],
+        titulo: "🪑 Mesa Asignada",
+        mensaje: `Cliente ${cliente.nombre} ${cliente.apellido || ''} asignado a la Mesa #${mesa?.numero || '?'}`,
+        data: {
+          type: "mesa_asignada",
+          mesaId: mesaId,
+          mesaNumero: mesa?.numero || '?',
+          clienteId: clienteId,
+        }
+      });
+    }
+
+    return { ok: true };
+  } catch (error) {
+    console.error('❌ Error asignando cliente a mesa:', error);
+    return { ok: false, error: error.message };
+  }
+};
+
+export const liberarMesa = async (mesaId) => {
+  try {
+    const { data: mesa, error: getError } = await supabase
+      .from('mesas')
+      .select('cliente_asignado_id, lista_espera_id')
+      .eq('id', mesaId)
+      .single();
+    
+    if (getError) throw getError;
+    
+    if (mesa?.lista_espera_id) {
+      const { error: listaError } = await supabase
+        .from('lista_espera')
+        .update({
+          estado: 'cancelado',
+        })
+        .eq('id', mesa.lista_espera_id);
+
+      if (listaError) throw listaError;
+    }
+    
+    const { error: mesaError } = await supabase
+      .from('mesas')
+      .update({
+        estado: 'libre',
+        cliente_asignado_id: null,
+        lista_espera_id: null,
+        comensales_asignados: null,
+        hora_asignacion: null
+      })
+      .eq('id', mesaId);
+
+    if (mesaError) throw mesaError;
+
+    return { ok: true };
+  } catch (error) {
+    console.error('❌ Error liberando mesa:', error);
+    return { ok: false, error: error.message };
+  }
+};
+
+export const obtenerTodasLasMesas = async () => {
   try {
     const { data, error } = await supabase
       .from('mesas')
@@ -24,7 +170,7 @@ export const getAllMesas = async () => {
   }
 };
 
-export const getMesasLibres = async () => {
+export const obtenerMesasLibres = async () => {
   try {
     const { data, error } = await supabase
       .from('mesas')
@@ -41,7 +187,7 @@ export const getMesasLibres = async () => {
   }
 };
 
-export const getMesaConDetalles = async (mesaId) => {
+export const obtenerMesaConDetalles = async (mesaId) => {
   try {
     const { data, error } = await supabase
       .from('mesas')
@@ -67,7 +213,7 @@ export const getMesaConDetalles = async (mesaId) => {
   }
 };
 
-export const getAllMesasConEstado = async () => {
+export const obtenerTodasLasMesasConEstado = async () => {
   try {
     const { data, error } = await supabase
       .from('mesas')
@@ -92,7 +238,7 @@ export const getAllMesasConEstado = async () => {
   }
 };
 
-export const getMesasOcupadas = async () => {
+export const obtenerMesasOcupadas = async () => {
   try {
     const { data, error } = await supabase
       .from('mesas')
@@ -135,7 +281,7 @@ export const estaMesaLibre = async (mesaId) => {
   }
 };
 
-export const checkMesaExists = async (numero) => {
+export const existeMesa = async (numero) => {
   try {
     const { data, error } = await supabase
       .from('mesas')
@@ -152,7 +298,7 @@ export const checkMesaExists = async (numero) => {
   }
 };
 
-export const generateMesaQRCode = (numero) => {
+export const generarCodigoQRMesa = (numero) => {
   return JSON.stringify({
     tipo: 'mesa',
     mesaNumero: numero,
@@ -160,7 +306,7 @@ export const generateMesaQRCode = (numero) => {
   });
 };
 
-export const createMesa = async (mesaData) => {
+export const crearMesa = async (mesaData) => {
   try {
     const { numero, capacidad, tipo, fotoUri } = mesaData;
 
@@ -169,7 +315,7 @@ export const createMesa = async (mesaData) => {
       throw new Error('La capacidad debe ser mayor a 0');
     }
 
-    const existCheck = await checkMesaExists(parseInt(numero));
+    const existCheck = await existeMesa(parseInt(numero));
     if (!existCheck.ok) throw new Error(existCheck.error);
     if (existCheck.exists) {
       throw new Error(`Ya existe una mesa con el número ${numero}`);
@@ -178,21 +324,19 @@ export const createMesa = async (mesaData) => {
     let fotoUrl = null;
 
     if (fotoUri) {
-      const uploadResult = await uploadMesaPhoto(fotoUri, numero);
+      const uploadResult = await subirFotoMesaDB(fotoUri, numero);
       if (!uploadResult.ok) {
         throw new Error(uploadResult.error || 'Error al subir la foto');
       }
       fotoUrl = uploadResult.url;
     }
 
-    // 1. Crear QR inicial
     const codigoQRInicial = JSON.stringify({
       tipo: 'mesa',
       mesaNumero: parseInt(numero),
       timestamp: Date.now(),
     });
 
-    // 2. Insertar mesa
     const { data, error } = await supabase
       .from('mesas')
       .insert({
@@ -208,14 +352,12 @@ export const createMesa = async (mesaData) => {
 
     if (error) throw error;
 
-    // 3. Generar QR definitivo con el ID real de la mesa
     const codigoQR = JSON.stringify({
       tipo: 'mesa',
       mesaId: data.id,
       mesaNumero: data.numero,
     });
 
-    // 4. Actualizar mesa con QR definitivo
     const { data: mesaActualizada, error: updateError } = await supabase
       .from('mesas')
       .update({
@@ -253,7 +395,7 @@ export const cambiarEstadoMesa = async (id, nuevoEstado) => {
   }
 };
 
-export const getMesaById = async (id) => {
+export const obtenerMesaPorId = async (id) => {
   try {
     const { data, error } = await supabase
       .from('mesas')
@@ -269,7 +411,7 @@ export const getMesaById = async (id) => {
   }
 };
 
-export const deleteMesa = async (id) => {
+export const desactivarMesa = async (id) => {
   try {
     const { error } = await supabase
       .from('mesas')
@@ -286,9 +428,9 @@ export const deleteMesa = async (id) => {
   }
 };
 
-export const updateMesaPhoto = async (id, fotoUri, numero) => {
+export const actualizarFotoMesa = async (id, fotoUri, numero) => {
   try {
-    const uploadResult = await uploadMesaPhoto(fotoUri, numero);
+    const uploadResult = await subirFotoMesaDB(fotoUri, numero);
     if (!uploadResult.ok) {
       throw new Error(uploadResult.error || 'Error al subir la foto');
     }
@@ -390,23 +532,22 @@ export const removerSubscripcionDB = (channel) => {
   }
 };
 
-// Objeto de compatibilidad retrocompatible
 export const mesaService = {
-  getAll: getAllMesas,
-  getLibres: getMesasLibres,
+  obtenerTodas: obtenerTodasLasMesas,
+  obtenerLibres: obtenerMesasLibres,
   asignarClienteAMesa,
   liberarMesa,
-  getMesaConDetalles,
-  getAllConEstado: getAllMesasConEstado,
-  getOcupadas: getMesasOcupadas,
+  obtenerConDetalles: obtenerMesaConDetalles,
+  obtenerTodasConEstado: obtenerTodasLasMesasConEstado,
+  obtenerOcupadas: obtenerMesasOcupadas,
   estaLibre: estaMesaLibre,
-  checkExists: checkMesaExists,
-  generateQRCode: generateMesaQRCode,
-  create: createMesa,
+  existeMesa,
+  generarCodigoQR: generarCodigoQRMesa,
+  crear: crearMesa,
   cambiarEstado: cambiarEstadoMesa,
-  getById: getMesaById,
-  delete: deleteMesa,
-  updatePhoto: updateMesaPhoto,
+  obtenerPorId: obtenerMesaPorId,
+  desactivar: desactivarMesa,
+  actualizarFoto: actualizarFotoMesa,
   obtenerMesaAsignada: obtenerMesaAsignadaClienteDB,
   obtenerMesaOcupada: obtenerMesaOcupadaClienteDB,
   obtenerMesaPorQrData: obtenerMesaPorQrDataDB,

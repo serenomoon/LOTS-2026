@@ -138,7 +138,7 @@ export default function AltaClienteScreen() {
         },
         onSubmit: async (values) => {
             if (tipoCliente === 'anonimo') {
-                const res = await registerAnonymousClient({
+                const res = await registrarClienteAnonimo({
                     nombre: values.nombre,
                     photoUri: values.fotoUri,
                     keepSession: true
@@ -161,7 +161,7 @@ export default function AltaClienteScreen() {
                 });
                 Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
             } else {
-                const res = await registerClient({
+                const res = await registrarCliente({
                     email: values.email,
                     password: values.password,
                     firstName: values.nombre,

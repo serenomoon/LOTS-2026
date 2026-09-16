@@ -1,15 +1,15 @@
 import { supabase } from "../../lib/supabase";
-import { uploadEmployeePhoto } from "../storage/storageService";
+import { subirFotoEmpleadoDB } from "../infra/storageService";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { enviarNotificacion } from "../notificaciones/notificacionService";
 
 export const CLIENT_REGISTRATION_IN_PROGRESS = "client_registration_in_progress";
 
 /**
- * 👤 clienteRegistroService.js — Servicio de Registro de Clientes (Normal, Express, Anónimo)
+ * 🔐 authService.js — Servicio de Autenticación, Registros (Normal, Express, Anónimo) y Perfil
  */
 
-export const registerClient = async (clientData) => {
+export const registrarCliente = async (clientData) => {
   try {
     const {
       email,
@@ -50,7 +50,7 @@ export const registerClient = async (clientData) => {
       );
     }
 
-    const photoResult = await uploadEmployeePhoto(photoUri, dni);
+    const photoResult = await subirFotoEmpleadoDB(photoUri, dni);
 
     if (!photoResult.ok) {
       throw new Error(photoResult.error || "Error al subir la foto del cliente");
@@ -99,7 +99,7 @@ export const registerClient = async (clientData) => {
   }
 };
 
-export const registerClientExpress = async (clientData) => {
+export const registrarClienteExpress = async (clientData) => {
   try {
     const {
       firstName,
@@ -218,7 +218,7 @@ export const registerClientExpress = async (clientData) => {
   }
 };
 
-export const registerAnonymousClient = async (clientData) => {
+export const registrarClienteAnonimo = async (clientData) => {
   try {
     const {
       nombre,
@@ -252,7 +252,7 @@ export const registerAnonymousClient = async (clientData) => {
       );
     }
 
-    const photoResult = await uploadEmployeePhoto(photoUri, `anon_${tempId}`);
+    const photoResult = await subirFotoEmpleadoDB(photoUri, `anon_${tempId}`);
 
     if (!photoResult.ok) {
       throw new Error(photoResult.error || "Error al subir la foto del cliente anónimo");
@@ -300,3 +300,30 @@ export const registerAnonymousClient = async (clientData) => {
     await AsyncStorage.removeItem("client_registration_in_progress");
   }
 };
+
+export const actualizarPushTokenPerfil = async (userId, pushToken) => {
+  const { error } = await supabase
+    .from('perfiles')
+    .update({ push_token: pushToken })
+    .eq('id', userId);
+    
+  if (error) {
+    console.error('Error al actualizar push token del perfil:', error.message);
+    throw error;
+  }
+};
+
+export const crearPerfilAnonimoDB = async (datosAnonimo) => {
+  const { data, error } = await supabase
+    .from('perfiles')
+    .insert(datosAnonimo)
+    .select()
+    .single();
+    
+  if (error) {
+    console.error('Error al crear perfil anónimo en BD:', error.message);
+    throw error;
+  }
+  return data;
+};
+

@@ -4,7 +4,7 @@ import { supabase } from '../../lib/supabase';
  * 📦 storageService.js — Servicio de Almacenamiento de Archivos e Imágenes en Supabase Storage
  */
 
-const uploadImageToBucket = async (bucketName, fileName, photoUri) => {
+const subirImagenABucketDB = async (bucketName, fileName, photoUri) => {
   try {
     const response = await fetch(photoUri);
     const fileBuffer = await response.arrayBuffer();
@@ -30,18 +30,19 @@ const uploadImageToBucket = async (bucketName, fileName, photoUri) => {
   }
 };
 
-export const uploadEmployeePhoto = async (uri, dni) => {
+export const subirFotoEmpleadoDB = async (uri, dni) => {
   const fileName = `${dni}_${Date.now()}.jpg`;
-  return uploadImageToBucket('empleados', fileName, uri);
+  return subirImagenABucketDB('empleados', fileName, uri);
 };
 
-export const uploadPlatoPhoto = async (photoUri, nombre, index) => {
+export const subirFotoPlatoDB = async (photoUri, nombre, index) => {
   const safeName = nombre.toLowerCase().replace(/[^a-z0-9]/g, '_');
   const fileName = `plato_${safeName}_${index}_${Date.now()}.jpg`;
-  return uploadImageToBucket('productos', fileName, photoUri);
+  return subirImagenABucketDB('productos', fileName, photoUri);
 };
 
-export const uploadMesaPhoto = async (photoUri, numero) => {
+export const subirFotoMesaDB = async (photoUri, numero) => {
   const fileName = `mesa_${numero}_${Date.now()}.jpg`;
-  return uploadImageToBucket('mesas', fileName, photoUri);
+  return subirImagenABucketDB('mesas', fileName, photoUri);
 };
+

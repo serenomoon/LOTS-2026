@@ -23,8 +23,9 @@ import {
     validarEmail,
     validarPassword
 } from "@/utils";
-import { registerEmployee } from "@/services";
+import { registrarEmpleado } from "@/services";
 import { FontAwesome6 } from '@expo/vector-icons';
+
 
 export default function AltaEmpleadoScreen() {
     const { showAlert, showSuccess, ModalComponent } = useModal();
@@ -98,7 +99,8 @@ export default function AltaEmpleadoScreen() {
         },
         onSubmit: async (values) => {
             try {
-                const res = await registerEmployee({
+                const res = await registrarEmpleado({
+
                     email: values.email,
                     password: values.password,
                     nombre: values.nombre,

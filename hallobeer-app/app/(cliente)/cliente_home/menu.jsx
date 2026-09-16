@@ -1,7 +1,7 @@
 import { View, Text, FlatList, Image, TouchableOpacity, ActivityIndicator, Alert } from 'react-native';
 import { useState, useEffect } from 'react';
-import { useLocalSearchParams, router } from 'expo-router';
-import { getProducts, mesaService } from '@/services';
+import { router } from 'expo-router';
+import { obtenerProductos, mesaService } from '@/services';
 import { TextApp } from '@/components';
 import { useCart } from '@/hooks';
 import { useAuth } from '@/hooks';
@@ -12,36 +12,23 @@ export default function MenuScreen() {
     const [loading, setLoading] = useState(true);
     const { user } = useAuth();
     const { addToCart, cartItems, total, clearCart, mesaId: savedMesaId, mesaNumero: savedMesaNumero, updateMesaId, clearMesa } = useCart();
-    
-    const params = useLocalSearchParams();
-    const mesaId = params.mesaId || params.mesa || savedMesaId;
-    const mesaNumero = params.mesaNumero || params.mesa || savedMesaNumero;
-    const clienteId = params.clienteId;
 
     useEffect(() => {
         const validarMesa = async () => {
-            if (!mesaId || !user?.id) {
-                return;
-            }
+            if (!user?.id) return;
 
             try {
-                const resMesa = await mesaService.getById(mesaId);
-                const data = resMesa.ok ? resMesa.data : null;
+                const { ok, data: mesaAsignada } = await mesaService.obtenerMesaOcupada(user.id);
 
-                if (!data) {
-                    await clearMesa();
-                    Alert.alert('Mesa no disponible', 'La mesa ya no está asignada a tu usuario.');
-                    router.replace('/(cliente)/cliente_home');
-                    return;
-                }
-
-                const sigueAsignada = data.estado === 'ocupada' && data.cliente_asignado_id === user.id;
-
-                if (!sigueAsignada) {
+                if (!ok || !mesaAsignada) {
                     await clearMesa();
                     Alert.alert('Mesa liberada', 'La mesa fue liberada por el metre y se bloqueó tu acceso al menú.');
                     router.replace('/(cliente)/cliente_home');
                     return;
+                }
+
+                if (savedMesaId !== mesaAsignada.id || savedMesaNumero !== mesaAsignada.numero) {
+                    await updateMesaId(mesaAsignada.id, mesaAsignada.numero);
                 }
             } catch (error) {
                 console.error('Error validando mesa en menú:', error);
@@ -50,23 +37,15 @@ export default function MenuScreen() {
 
         validarMesa();
         fetchProducts();
-
-        if (params.mesaId || params.mesaNumero || params.mesa) {
-            const paramsMesaId = params.mesaId || params.mesa || null;
-            const paramsMesaNumero = params.mesaNumero || params.mesa || null;
-
-            if (paramsMesaId && (savedMesaId !== paramsMesaId || savedMesaNumero !== paramsMesaNumero)) {
-                updateMesaId(paramsMesaId, paramsMesaNumero);
-            }
-        }
-    }, [params.mesaId, params.mesaNumero, params.mesa, savedMesaId, savedMesaNumero, user?.id]);
+    }, [user?.id]);
 
     const fetchProducts = async () => {
         setLoading(true);
-        const data = await getProducts();
+        const data = await obtenerProductos();
         setProducts(data);
         setLoading(false);
     };
+
 
     const renderItem = ({ item }) => (
         <View className="bg-primary-700 p-4 rounded-xl mb-4 border border-secondary-500">
