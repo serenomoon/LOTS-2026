@@ -1,10 +1,10 @@
 import { useState, useEffect } from 'react';
-import { View, ActivityIndicator, TextInput, TouchableOpacity, FlatList, ScrollView } from 'react-native';
-import { TextApp } from '@/components';
-import { useAuth } from '@/hooks';
-import { mesaService, obtenerMensajes, suscribirMensajesMesa, enviarMensaje } from '@/services';
-import { supabase } from '@/lib/supabase';
+import { View, ActivityIndicator, TouchableOpacity, ScrollView } from 'react-native';
+import { TextApp, ChatConversationView } from '@/components';
+import { useAuth, useChatRealtime } from '@/hooks';
+import { mesaService } from '@/services';
 import { FontAwesome6 } from '@expo/vector-icons';
+
 
 export default function ConsultasChatScreen() {
   const { user } = useAuth();
@@ -17,7 +17,8 @@ export default function ConsultasChatScreen() {
     let isMounted = true;
 
     const cargarMesasOcupadas = async () => {
-      const res = await mesaService.getOcupadas();
+      const res = await mesaService.obtenerOcupadas();
+
       if (res.ok && isMounted) {
         const mesas = res.data || [];
         setMesasOcupadas(mesas);

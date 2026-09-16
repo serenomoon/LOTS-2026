@@ -10,39 +10,11 @@ import { TextApp } from '../ui/text';
 const tailwindConfig = require('../../tailwind.config');
 const { colors } = tailwindConfig.theme.extend;
 
-const ROLE_EMOJIS = {
-  admin: '👑',
-  dueño: '👑',
-  supervisor: '🛡️',
-  cocinero: '👨‍🍳',
-  mozo: '🤵',
-  bartender: '🍹',
-  metre: '📋',
-  cliente: '👤',
-};
-
-const DEFAULT_SUBTITLES = {
-  admin: 'PANEL DE ADMINISTRACIÓN',
-  dueño: 'PANEL DE ADMINISTRACIÓN',
-  supervisor: 'GESTIÓN DE SUPERVISIÓN',
-  cocinero: 'PANEL DE COCINA',
-  mozo: 'GESTIÓN DE PEDIDOS',
-  bartender: 'BARRA DE BEBIDAS',
-  metre: 'GESTIÓN DE RECEPCIÓN',
-  cliente: 'EXPERIENCIA RESTOBAR',
-};
-
-// ✅ Mapeo de rol → ruta de notificaciones
-const RUTAS_NOTIFICACIONES = {
-  admin: '/(admin)/notificaciones',
-  dueño: '/(admin)/notificaciones',
-  supervisor: '/(admin)/notificaciones',
-  cocinero: '/(cocina)/notificaciones',
-  mozo: '/(mozo)/notificaciones',
-  bartender: '/(bartender)/notificaciones',
-  metre: '/(metre)/notificaciones',
-  cliente: '/(cliente)/cliente_home/notificaciones',
-};
+import {
+  ROLE_EMOJIS,
+  DEFAULT_ROLE_SUBTITLES,
+  ROLE_NOTIFICATION_ROUTES,
+} from '@/constants';
 
 export function HeaderBar({ subtitle, onNotificationPress }) {
   const insets = useSafeAreaInsets();
@@ -53,7 +25,7 @@ export function HeaderBar({ subtitle, onNotificationPress }) {
   const userRole = user?.rol || 'cliente';
   const roleLabel = getUserRoleLabel() || 'Usuario';
   const emoji = ROLE_EMOJIS[userRole] || '🍺';
-  const displaySubtitle = subtitle || DEFAULT_SUBTITLES[userRole] || 'RESTOBAR';
+  const displaySubtitle = subtitle || DEFAULT_ROLE_SUBTITLES[userRole] || 'RESTOBAR';
 
   const dynamicPaddingTop = Math.max(insets.top, 12);
 
@@ -66,7 +38,7 @@ export function HeaderBar({ subtitle, onNotificationPress }) {
     }
 
     // Si no, navega a la ruta correspondiente al rol
-    const ruta = RUTAS_NOTIFICACIONES[userRole] || '/(cliente)/cliente_home/notificaciones';
+    const ruta = ROLE_NOTIFICATION_ROUTES[userRole] || '/(cliente)/cliente_home/notificaciones';
     router.push(ruta);
   };
 

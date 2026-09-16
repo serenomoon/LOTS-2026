@@ -1,0 +1,96 @@
+// constants/roles.js
+// Metadatos, emojis, subtítulos y rutas por rol en el sistema.
+import React from 'react';
+import { FontAwesome6 } from '@expo/vector-icons';
+
+const tailwindConfig = require('../tailwind.config');
+const { colors } = tailwindConfig.theme.extend;
+
+export const ROLE_EMOJIS = {
+  admin: '👑',
+  dueno: '👑',
+  supervisor: '🛡️',
+  cocinero: '👨‍🍳',
+  mozo: '🤵',
+  bartender: '🍹',
+  metre: '📋',
+  cliente: '👤',
+};
+
+export const DEFAULT_ROLE_SUBTITLES = {
+  admin: 'PANEL DE ADMINISTRACIÓN',
+  dueno: 'PANEL DE ADMINISTRACIÓN',
+  supervisor: 'GESTIÓN DE SUPERVISIÓN',
+  cocinero: 'PANEL DE COCINA',
+  mozo: 'GESTIÓN DE PEDIDOS',
+  bartender: 'BARRA DE BEBIDAS',
+  metre: 'GESTIÓN DE RECEPCIÓN',
+  cliente: 'EXPERIENCIA RESTOBAR',
+};
+
+export const ROLE_NOTIFICATION_ROUTES = {
+  admin: '/(admin)/notificaciones',
+  dueno: '/(admin)/notificaciones',
+  supervisor: '/(admin)/notificaciones',
+  cocinero: '/(cocina)/notificaciones',
+  mozo: '/(mozo)/notificaciones',
+  bartender: '/(bartender)/notificaciones',
+  metre: '/(metre)/notificaciones',
+  cliente: '/(cliente)/cliente_home/notificaciones',
+};
+
+export const ROLE_INITIAL_ROUTES = {
+  admin: '/(admin)/aprobaciones/',
+  dueno: '/(admin)/aprobaciones/',
+  supervisor: '/(admin)/aprobaciones/',
+  metre: '/(metre)/lista_espera/',
+  mozo: '/(mozo)/pedidos/',
+  cocinero: '/(cocina)/comidas_pendientes/',
+  bartender: '/(bartender)/bebidas_pendientes/',
+  cliente: '/(cliente)/cliente_home/',
+};
+
+export const ROLE_HOME_ROUTES = {
+  admin: '/(admin)',
+  dueno: '/(admin)',
+  supervisor: '/(admin)',
+  cocinero: '/(cocina)',
+  mozo: '/(mozo)',
+  bartender: '/(bartender)',
+  metre: '/(metre)',
+  cliente: '/(cliente)',
+  cliente_anonimo: '/(cliente)',
+};
+
+export const ROLES_ASIGNABLES = [
+  { id: 'cocinero', label: 'Cocinero', icon: '👨‍🍳' },
+  { id: 'bartender', label: 'Bartender', icon: '🍸' },
+  { id: 'mozo', label: 'Mozo', icon: '🤵' },
+  { id: 'metre', label: 'Metre', icon: '📋' },
+];
+
+export const ROL_CONFIG = {
+  admin: { label: 'Administrador', icon: 'shield', color: colors.primary[400] },
+  dueno: { label: 'Dueño', icon: 'crown', color: colors.warning.DEFAULT },
+  supervisor: { label: 'Supervisor', icon: 'user-shield', color: colors.info.DEFAULT },
+  metre: { label: 'Metre', icon: 'clipboard-list', color: colors.accent[500] },
+  mozo: { label: 'Mozo', icon: 'bell-concierge', color: colors.secondary[500] },
+  cocinero: { label: 'Cocinero', icon: 'utensils', color: colors.error.DEFAULT },
+  bartender: { label: 'Cantinero', icon: 'beer-mug-empty', color: colors.warning.DEFAULT },
+};
+
+export const ROLE_ICON_NAMES = {
+  dueno: 'dollar-sign',
+  supervisor: 'id-card',
+  metre: 'stopwatch',
+  mozo: 'qrcode',
+  cocinero: 'utensils',
+  cantinero: 'beer-mug-empty',
+  cliente: 'user',
+};
+
+export const getPerfilIcon = (nombre, size = 18, color = colors.bone[100]) => {
+  const key = (nombre || '').toLowerCase().replace(/ñ/g, 'n').trim();
+  const iconName = ROLE_ICON_NAMES[key] || 'user';
+  return <FontAwesome6 name={iconName} size={size} color={color} />;
+};

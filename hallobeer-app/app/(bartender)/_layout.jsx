@@ -1,7 +1,7 @@
 import { Tabs } from 'expo-router';
 import { FontAwesome6 } from '@expo/vector-icons';
 import { ProtectedRoute } from '@/components';
-import { useTabScreenOptions, DEFAULT_TAB_ICON_SIZE } from '@/constants/tabConfig';
+import { useTabScreenOptions, DEFAULT_TAB_ICON_SIZE } from '@/constants';
 
 export default function BartenderLayout() {
   const tabOptions = useTabScreenOptions();

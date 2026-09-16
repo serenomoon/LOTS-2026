@@ -48,3 +48,7 @@ export * from './modals/SeleccionarMesaModal';
 // Juegos
 export * from './juegos/JuegoHeader';
 export * from './juegos/JuegoResultadoModal';
+
+// Cliente
+export * from './cliente';
+

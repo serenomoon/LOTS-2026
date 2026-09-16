@@ -3,6 +3,7 @@ import { FontAwesome6 } from '@expo/vector-icons';
 import { TextApp } from '../ui/text';
 import { CustomButton } from '../ui/CustomButton';
 import { ModalMesa } from '../modals/ModalMesa';
+import { getTipoMesaInfo } from '@/constants';
 
 export function MesasScreenLayout({
     rol = 'metre',
@@ -32,12 +33,11 @@ export function MesasScreenLayout({
     const mostrarBotonCrear = (rol === 'admin' || rol === 'supervisor') && esAdminOSupervisor && onCrearMesa;
 
     const getTipoInfo = (tipo) => {
-        const tipos = {
-            'vip': { icon: <FontAwesome6 name="star" size={20} color="#F59E0B" />, color: '#F59E0B', label: 'VIP' },
-            'estandar': { icon: <FontAwesome6 name="chair" size={20} color="#3B82F6" />, color: '#3B82F6', label: 'Estándar' },
-            'movilidad_reducida': { icon: <FontAwesome6 name="wheelchair" size={20} color="#10B981" />, color: '#10B981', label: 'Movilidad Reducida' },
+        const info = getTipoMesaInfo(tipo);
+        return {
+            ...info,
+            icon: <FontAwesome6 name={info.icon} size={20} color={info.color} />
         };
-        return tipos[tipo] || { icon: <FontAwesome6 name="chair" size={20} color="#6B7280" />, color: '#6B7280', label: tipo || 'Estándar' };
     };
 
     return (

@@ -5,7 +5,9 @@ export const subscribeToRealtimeNotifications = (user, onNotification) => {
         return () => { };
     }
 
-    const channel = supabase.channel(`realtime-user-${user.id}`);
+    const channelId = `realtime-user-${user.id}-${Math.random().toString(36).substring(2, 7)}`;
+    const channel = supabase.channel(channelId);
+
 
     channel.on(
         'postgres_changes',

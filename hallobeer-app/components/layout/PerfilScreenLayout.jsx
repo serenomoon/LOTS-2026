@@ -1,7 +1,8 @@
 import { View, Text } from 'react-native';
 import { TextApp } from '../ui/text';
 import { CustomButton } from '../ui/CustomButton';
-import { useAuth } from '@/hooks';
+import { useAuth } from '@/hooks/auth';
+
 
 export function PerfilScreenLayout() {
   const { user, logout } = useAuth();

@@ -1,8 +1,11 @@
 // components/juegos/Memory/index.jsx
 import { useState, useEffect } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, Dimensions } from 'react-native';
-import { useModal, JuegoHeader } from '@/components';
+import { useModal } from '../../modals/modal';
+import { JuegoHeader } from '../JuegoHeader';
+
 import {
+
   crearTablero,
   verificarVictoria,
   calcularResultado,

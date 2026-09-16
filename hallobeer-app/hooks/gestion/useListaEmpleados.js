@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { supabase } from '@/lib/supabase';
 import { useModal } from '@/components/modals/modal';
+import { ROL_CONFIG } from '@/constants';
 
 export const useListaEmpleados = () => {
   const [empleados, setEmpleados] = useState([]);
@@ -74,34 +75,8 @@ export const useListaEmpleados = () => {
     return acc;
   }, {});
 
-  // ✅ Configuración visual de cada rol
-  const rolesConfig = {
-    admin: {
-      label: 'Dueño / Admin',
-      icon: 'crown',
-      color: '#F59E0B'
-    },
-    metre: {
-      label: 'Metre',
-      icon: 'clipboard-list',
-      color: '#3B82F6'
-    },
-    mozo: {
-      label: 'Mozo',
-      icon: 'bell-concierge',
-      color: '#10B981'
-    },
-    cocinero: {
-      label: 'Cocinero',
-      icon: 'utensils',
-      color: '#EF4444'
-    },
-    bartender: {
-      label: 'Cantinero',
-      icon: 'beer-mug-empty',
-      color: '#F59E0B'
-    },
-  };
+  // ✅ Configuración visual de cada rol desde constantes centralizadas
+  const rolesConfig = ROL_CONFIG;
 
   // ✅ Toggle para expandir/colapsar un rol
   const toggleRol = (rol) => {

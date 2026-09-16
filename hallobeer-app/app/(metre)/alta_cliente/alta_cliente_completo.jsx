@@ -14,8 +14,9 @@ import {
     ClienteCredencialesFields
 } from '@/components';
 import { useForm } from '@/hooks';
-import { registerClient } from '@/services';
+import { registrarCliente } from '@/services';
 import { FontAwesome6 } from '@expo/vector-icons';
+
 import {
     parsearDNI,
     validarCuil,
@@ -92,7 +93,8 @@ export default function AltaClienteCompletoScreen() {
             };
         },
         onSubmit: async (values) => {
-            const res = await registerClient({
+            const res = await registrarCliente({
+
                 email: values.email,
                 password: values.password,
                 firstName: values.nombre,

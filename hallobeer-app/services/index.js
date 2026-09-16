@@ -1,27 +1,22 @@
 /**
- * 📦 services/index.js — Barrel Export de Servicios para HalloBeer
+ * 📦 services/index.js — Barrel Export Unificado de Servicios para HalloBeer
  * 
- * Permite importar cualquier servicio desde una sola línea limpia:
- * import { registerForPushNotificationsAsync, subscribeToRealtimeNotifications, confirmarPedido } from '../services';
+ * Expone toda la API pública de servicios del sistema.
  */
 
-// Pedidos
-export * from './pedidos/pedidoClienteService';
-export * from './pedidos/pedidoPreparacionService';
-export * from './pedidos/pedidoMozoService';
+// Pedidos (CQRS: Queries + Commands)
+export * from './pedidos/pedidoQueryService';
+export * from './pedidos/pedidoCommandService';
 
 // Mesas
 export * from './mesas/mesaService';
-export * from './mesas/asignacionMesaService';
 
-// Usuarios
-export * from './usuarios/clienteService';
-export * from './usuarios/clienteRegistroService';
-export * from './usuarios/clienteAprobacionService';
-export * from './usuarios/empleadoService';
+// Usuarios & Autenticación
+export * from './usuarios/authService';
+export * from './usuarios/usuarioGestionService';
 
 // Notificaciones
-export * from './notificaciones/pushService';
+export * from './infra/pushService';
 export * from './notificaciones/notificacionService';
 export * from './notificaciones/historialNotificacionesService';
 
@@ -35,5 +30,5 @@ export * from './chat/realtimeService';
 // Encuestas
 export * from './encuestas/encuestaService';
 
-// Storage
-export * from './storage/storageService';
+// Infraestructura
+export * from './infra/storageService';

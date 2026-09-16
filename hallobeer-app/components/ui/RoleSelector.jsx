@@ -2,16 +2,11 @@ import { useState } from "react";
 import { View, Text, TouchableOpacity, Modal, FlatList, TouchableWithoutFeedback } from "react-native";
 import { FontAwesome6 } from "@expo/vector-icons";
 
-const ROLES = [
-    { id: 'cocinero', label: 'Cocinero', icon: '👨‍🍳' },
-    { id: 'bartender', label: 'Bartender', icon: '🍸' },
-    { id: 'mozo', label: 'Mozo', icon: '🤵' },
-    { id: 'metre', label: 'Metre', icon: '📋' },
-];
+import { ROLES_ASIGNABLES } from "@/constants";
 
 export const RoleSelector = ({ selectedRole, onSelectedRole }) => {
     const [modalVisible, setModalVisible] = useState(false);
-    const activeRole = ROLES.find(r => r.id === selectedRole) || ROLES[2]; // Default: Mozo
+    const activeRole = ROLES_ASIGNABLES.find(r => r.id === selectedRole) || ROLES_ASIGNABLES[2]; // Default: Mozo
 
     return (
         <View className="mb-4 w-full">
@@ -47,7 +42,7 @@ export const RoleSelector = ({ selectedRole, onSelectedRole }) => {
                                     Seleccionar Puesto / Rol
                                 </Text>
 
-                                {ROLES.map((rol) => {
+                                {ROLES_ASIGNABLES.map((rol) => {
                                     const isSelected = rol.id === selectedRole;
                                     return (
                                         <TouchableOpacity

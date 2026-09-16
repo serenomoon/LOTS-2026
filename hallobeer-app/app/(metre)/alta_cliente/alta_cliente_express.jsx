@@ -4,7 +4,7 @@ import * as Haptics from 'expo-haptics';
 import { TextApp } from '@/components';
 import { CustomInput, CustomButton, useModal, FormScreen, ClienteDatosPersonalesFields } from '@/components';
 import { useForm } from '@/hooks';
-import { registerClientExpress } from '@/services';
+import { registrarClienteExpress } from '@/services';
 import { validarDNI, validarEmail } from '@/utils';
 import { FontAwesome6 } from '@expo/vector-icons';
 
@@ -29,14 +29,9 @@ export default function AltaClienteExpressScreen() {
       const errors = {};
       if (!values.nombre) errors.nombre = "El nombre es requerido";
       if (!values.apellido) errors.apellido = "El apellido es requerido";
-      if (!values.dni) {
-        errors.dni = "El DNI es requerido";
-      } else if (!validarDNI(values.dni)) {
-        errors.dni = "DNI inválido (debe contener 7 u 8 dígitos numéricos)";
-      }
-      if (values.email && !validarEmail(values.email)) {
-        errors.email = "Correo electrónico inválido (ej: usuario@ejemplo.com)";
-      }
+      if (!values.dni) errors.dni = "El DNI es requerido";
+      else if (!validarDNI(values.dni)) errors.dni = "DNI inválido (7-8 dígitos)";
+      if (values.email && !validarEmail(values.email)) errors.email = "Correo inválido";
 
       return {
         valid: Object.keys(errors).length === 0,
@@ -44,13 +39,14 @@ export default function AltaClienteExpressScreen() {
       };
     },
     onSubmit: async (values) => {
-      const res = await registerClientExpress({
+      const res = await registrarClienteExpress({
         firstName: values.nombre,
         lastName: values.apellido,
         dni: values.dni,
-        email: values.email || null,
-        keepSession: true
+        email: values.email || undefined,
+        keepSession: false,
       });
+
 
       if (!res.ok) {
         throw new Error(res.error || "Error al registrar cliente");

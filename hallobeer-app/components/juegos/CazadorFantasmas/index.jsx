@@ -8,7 +8,9 @@ import {
   CONFIG,
   PERSONAJES,
 } from './logic';
-import { useModal, JuegoHeader } from '@/components';
+import { useModal } from '../../modals/modal';
+import { JuegoHeader } from '../JuegoHeader';
+
 
 const { width } = Dimensions.get('window');
 const CELL_SIZE = (width - 60) / CONFIG.COLUMNAS;

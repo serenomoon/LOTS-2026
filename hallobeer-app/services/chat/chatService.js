@@ -53,8 +53,10 @@ export const enviarMensaje = async ({ mesaId, remitenteId, clienteId, mensaje, e
 };
 
 export const suscribirMensajesMesa = (mesaId, callback) => {
+    const channelId = `chat-mesa-${mesaId}-${Math.random().toString(36).substring(2, 7)}`;
     const channel = supabase
-        .channel(`chat-mesa-${mesaId}`)
+        .channel(channelId)
+
         .on(
             'postgres_changes',
             {

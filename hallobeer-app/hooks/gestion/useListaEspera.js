@@ -160,7 +160,8 @@ export const useListaEspera = () => {
 
   const abrirSelectorMesas = async (cliente) => {
     try {
-      const result = await mesaService.getLibres();
+      const result = await mesaService.obtenerLibres();
+
       if (!result.ok) {
         showAlert('Error', result.error);
         return;

@@ -1,6 +1,7 @@
 import { View, Text, FlatList, TouchableOpacity } from 'react-native';
 import { FontAwesome6 } from '@expo/vector-icons';
 import { CustomButton } from '../ui/CustomButton';
+import { getTipoMesaInfo } from '@/constants';
 
 export function SeleccionarMesaModal({ 
   visible, 
@@ -11,14 +12,7 @@ export function SeleccionarMesaModal({
 }) {
   if (!visible) return null;
 
-  const getTipoInfo = (tipo) => {
-    const tipos = {
-      'vip': { icon: 'star', color: '#F59E0B', label: 'VIP' },
-      'estandar': { icon: 'chair', color: '#3B82F6', label: 'Estándar' },
-      'movilidad_reducida': { icon: 'wheelchair', color: '#10B981', label: 'Movilidad Reducida' },
-    };
-    return tipos[tipo] || { icon: 'chair', color: '#6B7280', label: tipo || 'Estándar' };
-  };
+  const getTipoInfo = getTipoMesaInfo;
 
   return (
     <View className="flex-1 bg-black/70 justify-center items-center p-4 absolute w-screen h-screen">

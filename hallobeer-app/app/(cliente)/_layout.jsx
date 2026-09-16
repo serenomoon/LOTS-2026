@@ -3,10 +3,17 @@ import { Tabs } from 'expo-router';
 import { FontAwesome6 } from '@expo/vector-icons';
 import { ProtectedRoute } from '@/components';
 import { CartProvider } from '@/context/CartContext';
-import { useTabScreenOptions, DEFAULT_TAB_ICON_SIZE } from '@/constants/tabConfig';
+import {
+  useTabScreenOptions,
+  DEFAULT_TAB_ICON_SIZE,
+} from '@/constants';
 import { useAuth } from '@/hooks';
-import { supabase } from '@/lib/supabase';
-import { obtenerPedidoActualCliente } from '@/services';
+import {
+  obtenerPedidoActualCliente,
+  suscribirCambiosPedidosClienteDB,
+  removerSubscripcionDB,
+} from '@/services';
+
 
 
 export default function ClienteLayout() {
@@ -56,42 +63,14 @@ export default function ClienteLayout() {
 
     cargarPedidoActual();
 
-    const channel = supabase
-      .channel(`pedido-tabs-${user.id}`)
-      .on(
-        'postgres_changes',
-        {
-          event: '*',
-          schema: 'public',
-          table: 'pedidos',
-        },
-        (payload) => {
-          const pedidoModificado =
-            payload.new || payload.old;
+    const channel = suscribirCambiosPedidosClienteDB(user.id, (pedidoModificado) => {
+      console.log(
+        '📡 Cambio de estado del pedido:',
+        pedidoModificado.estado
+      );
 
-          if (!pedidoModificado) return;
-
-          if (
-            pedidoModificado.cliente_registrado_id !==
-            user.id
-          ) {
-            return;
-          }
-
-          console.log(
-            '📡 Cambio de estado del pedido:',
-            pedidoModificado.estado
-          );
-
-          cargarPedidoActual();
-        }
-      )
-      .subscribe((status) => {
-        console.log(
-          '📡 Realtime pedido tabs:',
-          status
-        );
-      });
+      cargarPedidoActual();
+    });
 
     const intervalo = setInterval(() => {
       cargarPedidoActual();
@@ -100,13 +79,14 @@ export default function ClienteLayout() {
 
     return () => {
       clearInterval(intervalo);
-      supabase.removeChannel(channel);
+      removerSubscripcionDB(channel);
     };
 
   }, [user?.id]);
 
 
   const pedidoEnPreparacion = pedidoActual?.estado === 'en_preparacion';
+
 
   console.log(pedidoActual);
   console.log(user.id);

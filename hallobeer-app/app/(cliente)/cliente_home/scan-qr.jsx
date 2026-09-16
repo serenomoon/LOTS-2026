@@ -1,8 +1,7 @@
 import { useRouter } from 'expo-router';
 import { useAuth } from '@/hooks';
-import { agregarClienteAListaEspera, enviarNotificacion } from '@/services';
+import { agregarClienteAListaEspera, enviarNotificacion, mesaService } from '@/services';
 import { useModal, QrScannerModal } from '@/components';
-import { supabase } from '@/lib/supabase';
 
 export default function ScanQRScreen() {
     const router = useRouter();
@@ -36,13 +35,9 @@ export default function ScanQRScreen() {
 
             // 📌 QR de MESA (validar que el cliente tenga esa mesa asignada)
             if (qrData.tipo === 'mesa' && qrData.mesaId) {
-                const { data: mesa, error } = await supabase
-                    .from('mesas')
-                    .select('id, numero, estado, cliente_asignado_id')
-                    .eq('id', qrData.mesaId)
-                    .maybeSingle();
+                const resMesa = await mesaService.obtenerPorId(qrData.mesaId);
 
-                if (error) throw error;
+                const mesa = resMesa.ok ? resMesa.data : null;
 
                 if (!mesa) {
                     showAlert(
@@ -78,14 +73,10 @@ export default function ScanQRScreen() {
                 const partes = data.split('-');
                 const mesaNumero = parseInt(partes[1]);
 
-                const { data: mesaAsignada, error } = await supabase
-                    .from('mesas')
-                    .select('id, numero, estado, cliente_asignado_id')
-                    .eq('numero', mesaNumero)
-                    .eq('cliente_asignado_id', user.id)
-                    .maybeSingle();
-
-                if (error) throw error;
+                const resMesas = await mesaService.getAllConEstado();
+                const mesaAsignada = resMesas.ok 
+                    ? resMesas.data.find(m => m.numero === mesaNumero && m.cliente_asignado_id === user?.id)
+                    : null;
 
                 if (!mesaAsignada) {
                     showAlert(

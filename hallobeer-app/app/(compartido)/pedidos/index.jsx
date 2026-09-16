@@ -1,6 +1,6 @@
 import { View, FlatList, ActivityIndicator, TouchableOpacity } from 'react-native';
 import { useState, useEffect } from 'react';
-import { supabase } from '@/lib/supabase';
+import { obtenerHistorialPedidosDB, obtenerItemsPedidoDB } from '@/services';
 import { TextApp } from '@/components';
 import { useAuth } from '@/hooks';
 import { useCart } from '@/hooks';
@@ -24,19 +24,10 @@ export default function CompartidoPedidosScreen() {
   const fetchPedidos = async () => {
     setLoading(true);
     try {
-      let query = supabase
-        .from('pedidos')
-        .select('*')
-        .order('created_at', { ascending: false });
-
-      // Si es cliente, solo ve los suyos
-      if (user?.rol === 'cliente') {
-        query = query.eq('cliente_registrado_id', user.id);
-      }
-
-      const { data, error } = await query;
-      if (error) throw error;
-      setPedidos(data || []);
+      const clienteId = user?.rol === 'cliente' ? user.id : null;
+      const res = await obtenerHistorialPedidosDB({ clienteId });
+      if (!res.ok) throw new Error(res.error);
+      setPedidos(res.data || []);
     } catch (error) {
       console.error('Error obteniendo pedidos:', error.message);
     } finally {
@@ -47,14 +38,10 @@ export default function CompartidoPedidosScreen() {
   const handleEditRejectedPedido = async (pedido) => {
     try {
       setLoading(true);
-      const { data: items, error } = await supabase
-        .from('pedido_items')
-        .select('cantidad, productos:producto_id(id, nombre, precio)')
-        .eq('pedido_id', pedido.id);
+      const res = await obtenerItemsPedidoDB(pedido.id);
+      if (!res.ok) throw new Error(res.error);
       
-      if (error) throw error;
-      
-      const formattedItems = items.map(item => ({
+      const formattedItems = res.data.map(item => ({
         id: item.productos.id,
         nombre: item.productos.nombre,
         precio: item.productos.precio,
@@ -69,6 +56,7 @@ export default function CompartidoPedidosScreen() {
       setLoading(false);
     }
   };
+
 
   const renderItem = ({ item }) => {
     const isCompleted = item.estado === 'completado' || item.estado === 'entregado';
