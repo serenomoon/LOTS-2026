@@ -64,11 +64,16 @@ export const registrarNotificacionesPushAsync = async (userId, isAnon = false) =
     ? { cliente_anonimo_id: userId, push_token: pushToken, dispositivo: Platform.OS }
     : { perfil_id: userId, push_token: pushToken, dispositivo: Platform.OS };
 
+  // 1. Desvincular este token físico de cualquier otro usuario previo en este celular
+  await supabase
+    .from('user_push_tokens')
+    .delete()
+    .eq('push_token', pushToken);
+
+  // 2. Asociar el token de forma limpia al usuario actual
   const { error } = await supabase
     .from('user_push_tokens')
-    .upsert(payload, {
-      onConflict: isAnon ? 'cliente_anonimo_id, push_token' : 'perfil_id, push_token',
-    });
+    .insert(payload);
 
   if (error) {
     console.error('Error al guardar el token en Supabase:', error.message);
