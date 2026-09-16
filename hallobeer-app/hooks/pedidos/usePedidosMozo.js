@@ -19,46 +19,11 @@ export function usePedidosMozo() {
         .select('*, perfiles:cliente_registrado_id(nombre, apellido, foto_url, email), mesas:mesa_id(numero)')
         .order('created_at', { ascending: false });
 
-      if (error || !data || data.length === 0) {
-        // Datos de muestra realistas para el Mozo
-        setPedidos([
-          {
-            id: 'ord-101',
-            mesa_numero: '4',
-            cliente_nombre: 'Juan Pérez',
-            cliente_foto: 'https://i.pravatar.cc/150?img=12',
-            total: 18500,
-            estado: 'pendiente',
-            estado_badge: '🟡 Pendiente de confirmación',
-            items_resumen: '2x Hamburguesa HalloBeer, 2x IPA 500ml',
-            created_at: new Date(Date.now() - 5 * 60000).toISOString(),
-            time_ago: 'Hace 5 min',
-          },
-          {
-            id: 'ord-102',
-            mesa_numero: '2',
-            cliente_nombre: 'María Soria',
-            cliente_foto: 'https://i.pravatar.cc/150?img=9',
-            total: 12400,
-            estado: 'listo',
-            estado_badge: '🟢 Listo para servir en mesa',
-            items_resumen: '1x Pizza Napolitana, 2x Honey Ale',
-            created_at: new Date(Date.now() - 12 * 60000).toISOString(),
-            time_ago: 'Hace 12 min',
-          },
-          {
-            id: 'ord-103',
-            mesa_numero: '7',
-            cliente_nombre: 'Gonzalo López',
-            cliente_foto: 'https://i.pravatar.cc/150?img=60',
-            total: 24900,
-            estado: 'confirmado',
-            estado_badge: '👨‍🍳 En preparación en Cocina/Bar',
-            items_resumen: '1x Bastones de Muzzarella, 3x Stout',
-            created_at: new Date(Date.now() - 20 * 60000).toISOString(),
-            time_ago: 'Hace 20 min',
-          },
-        ]);
+      if (error) {
+        console.error('Error al cargar pedidos en mozo:', error);
+        setPedidos([]);
+      } else if (!data || data.length === 0) {
+        setPedidos([]);
       } else {
         const formateados = data.map((item) => ({
           id: item.id,

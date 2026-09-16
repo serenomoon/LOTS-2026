@@ -65,14 +65,17 @@ export const registrarNotificacionesPushAsync = async (userId, isAnon = false) =
     ? { cliente_anonimo_id: userId, push_token: pushToken, dispositivo: Platform.OS }
     : { perfil_id: userId, push_token: pushToken, dispositivo: Platform.OS };
 
+  // 1. Desvincular este token físico si estaba asignado a otro usuario previo
   await supabase
-    .from('user_push_tokens')
-    .delete()
+    .from('perfiles')
+    .update({ push_token: null })
     .eq('push_token', pushToken);
-
+    
+  // 2. Vincular el token al usuario actual en la tabla perfiles
   const { error } = await supabase
-    .from('user_push_tokens')
-    .insert(payload);
+    .from('perfiles')
+    .update({ push_token: pushToken })
+    .eq('id', userId);
 
   if (error) {
     console.error('Error al guardar el token en Supabase:', error.message);
@@ -86,8 +89,8 @@ export const desregistrarTokenPushAsync = async (pushToken) => {
   if (!pushToken) return;
 
   const { error } = await supabase
-    .from('user_push_tokens')
-    .delete()
+    .from('perfiles')
+    .update({ push_token: null })
     .eq('push_token', pushToken);
 
   if (error) {
