@@ -6,4 +6,6 @@ export * from './auth';
 export * from './pedidos';
 export * from './gestion';
 export * from './chat';
+export * from './cliente';
 export * from '../context/NotificationContext';
+
