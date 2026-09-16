@@ -1,4 +1,4 @@
-import { useState, useRef } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import * as Notifications from 'expo-notifications';
 import { PERFILES_RAPIDOS } from '@/constants/testUsers';
 import {
@@ -165,11 +165,12 @@ export default function LoginScreen() {
 
   const [clickCountCliente, setClickCountCliente] = useState(0);
 
-  const handleIngresoRapido = (perfil) => {
+  const handleIngresoRapido = (perfil, isTap = false) => {
+    if (!perfil) return;
     setEmail(perfil.email);
     setPassword(perfil.password);
 
-    if (perfil.nombre === 'Cliente') {
+    if (isTap && perfil.nombre === 'Cliente') {
       const nextCount = clickCountCliente + 1;
       if (nextCount >= 5) {
         setClickCountCliente(0);
@@ -177,7 +178,7 @@ export default function LoginScreen() {
       } else {
         setClickCountCliente(nextCount);
       }
-    } else {
+    } else if (isTap) {
       setClickCountCliente(0);
     }
   };
@@ -303,6 +304,61 @@ export default function LoginScreen() {
   );
 }
 
+const getRoleTheme = (nombre) => {
+  switch (nombre) {
+    case 'Dueño':
+      return {
+        active: 'bg-amber-700/95 border-2 border-amber-300 shadow-2xl scale-105 opacity-100',
+        inactive: 'bg-amber-900/60 border border-amber-400/40 opacity-70 scale-90',
+        badge: 'bg-amber-400/30',
+        text: 'text-amber-300',
+      };
+    case 'Supervisor':
+      return {
+        active: 'bg-purple-700/95 border-2 border-purple-300 shadow-2xl scale-105 opacity-100',
+        inactive: 'bg-purple-900/60 border border-purple-400/40 opacity-70 scale-90',
+        badge: 'bg-purple-400/30',
+        text: 'text-purple-300',
+      };
+    case 'Metre':
+      return {
+        active: 'bg-emerald-700/95 border-2 border-emerald-300 shadow-2xl scale-105 opacity-100',
+        inactive: 'bg-emerald-900/60 border border-emerald-400/40 opacity-70 scale-90',
+        badge: 'bg-emerald-400/30',
+        text: 'text-emerald-300',
+      };
+    case 'Mozo':
+      return {
+        active: 'bg-sky-700/95 border-2 border-sky-300 shadow-2xl scale-105 opacity-100',
+        inactive: 'bg-sky-900/60 border border-sky-400/40 opacity-70 scale-90',
+        badge: 'bg-sky-400/30',
+        text: 'text-sky-300',
+      };
+    case 'Cocinero':
+      return {
+        active: 'bg-orange-700/95 border-2 border-orange-300 shadow-2xl scale-105 opacity-100',
+        inactive: 'bg-orange-900/60 border border-orange-400/40 opacity-70 scale-90',
+        badge: 'bg-orange-400/30',
+        text: 'text-orange-300',
+      };
+    case 'Cantinero':
+      return {
+        active: 'bg-indigo-700/95 border-2 border-indigo-300 shadow-2xl scale-105 opacity-100',
+        inactive: 'bg-indigo-900/60 border border-indigo-400/40 opacity-70 scale-90',
+        badge: 'bg-indigo-400/30',
+        text: 'text-indigo-300',
+      };
+    case 'Cliente':
+    default:
+      return {
+        active: 'bg-secondary-600/95 border-2 border-accent-400 shadow-2xl scale-105 opacity-100',
+        inactive: 'bg-secondary-900/60 border border-accent-400/40 opacity-70 scale-90',
+        badge: 'bg-accent-500/30',
+        text: 'text-accent-400',
+      };
+  }
+};
+
 // Componente de Slider Infinito Centrado para Acceso Rápido en Login
 function InfiniteCenteredSlider({ perfiles, getIcono, onSelectPerfil }) {
   const flatListRef = useRef(null);
@@ -315,11 +371,27 @@ function InfiniteCenteredSlider({ perfiles, getIcono, onSelectPerfil }) {
   const dataLoop = [...perfiles, ...perfiles, ...perfiles];
   const [activeIndex, setActiveIndex] = useState(0);
 
+  useEffect(() => {
+    if (perfiles && perfiles.length > 0) {
+      onSelectPerfil(perfiles[0], false);
+      setTimeout(() => {
+        flatListRef.current?.scrollToOffset({
+          offset: perfiles.length * ITEM_SIZE,
+          animated: false,
+        });
+      }, 50);
+    }
+  }, []);
+
   const handleScroll = (event) => {
     const contentOffset = event.nativeEvent.contentOffset.x;
     const index = Math.round(contentOffset / ITEM_SIZE);
     const realIdx = Math.abs(index % perfiles.length);
-    setActiveIndex(realIdx);
+
+    if (realIdx !== activeIndex && perfiles[realIdx]) {
+      setActiveIndex(realIdx);
+      onSelectPerfil(perfiles[realIdx], false);
+    }
 
     const totalItems = dataLoop.length;
     if (index <= 1) {
@@ -335,8 +407,16 @@ function InfiniteCenteredSlider({ perfiles, getIcono, onSelectPerfil }) {
     }
   };
 
+  const handlePressCard = (item, index) => {
+    flatListRef.current?.scrollToOffset({
+      offset: index * ITEM_SIZE,
+      animated: true,
+    });
+    onSelectPerfil(item, true);
+  };
+
   return (
-    <View className="-mx-6 py-2 mb-2 overflow-visible">
+    <View className="-mx-6 py-3 mb-2 overflow-visible">
       <FlatList
         ref={flatListRef}
         data={dataLoop}
@@ -346,30 +426,37 @@ function InfiniteCenteredSlider({ perfiles, getIcono, onSelectPerfil }) {
         decelerationRate="fast"
         onScroll={handleScroll}
         scrollEventThrottle={16}
+        initialScrollIndex={perfiles.length}
+        getItemLayout={(_, index) => ({
+          length: ITEM_SIZE,
+          offset: ITEM_SIZE * index,
+          index,
+        })}
+        style={{ overflow: 'visible' }}
         contentContainerStyle={{
           paddingHorizontal: sidePadding,
+          paddingVertical: 12,
           alignItems: 'center',
         }}
         keyExtractor={(_, idx) => idx.toString()}
         renderItem={({ item, index }) => {
           const realIndex = index % perfiles.length;
           const isActive = realIndex === activeIndex;
+          const theme = getRoleTheme(item.nombre);
 
           return (
             <TouchableOpacity
-              onPress={() => onSelectPerfil(item)}
+              onPress={() => handlePressCard(item, index)}
               activeOpacity={0.8}
               style={{ width: CARD_WIDTH, marginRight: CARD_GAP }}
               className={`rounded-2xl py-3 px-2 items-center justify-center gap-1.5 ${
-                isActive
-                  ? 'bg-secondary-600 border-2 border-accent-400 shadow-2xl scale-105 opacity-100'
-                  : 'bg-primary-800/90 border border-primary-500/30 opacity-40 scale-90'
+                isActive ? theme.active : theme.inactive
               }`}
             >
-              <View className={`w-9 h-9 rounded-full items-center justify-center ${isActive ? 'bg-accent-500/30' : 'bg-primary-700/40'}`}>
+              <View className={`w-9 h-9 rounded-full items-center justify-center ${isActive ? theme.badge : 'bg-primary-700/40'}`}>
                 {getIcono(item.nombre)}
               </View>
-              <TextApp className={`text-xs uppercase text-center ${isActive ? 'text-accent-400 font-black tracking-wider' : 'text-bone-200 font-bold'}`}>
+              <TextApp className={`text-xs uppercase text-center ${isActive ? `${theme.text} font-black tracking-wider` : 'text-bone-200 font-bold'}`}>
                 {item.nombre}
               </TextApp>
             </TouchableOpacity>

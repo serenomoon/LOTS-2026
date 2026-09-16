@@ -109,6 +109,7 @@ export const rechazarComandaSector = async ({ pedidoId, clienteId, mozoId, mesaN
   await actualizarEstadoPedido({ pedidoId, estado: 'cancelado' });
   await actualizarEstadoItemsSector({ pedidoId, tipoSector, nuevoEstado: 'rechazado' });
 
+  const esBar = tipoSector === 'bebida';
 
   // Notificación al Cliente (BD In-App + Push)
   if (clienteId) {
@@ -116,7 +117,7 @@ export const rechazarComandaSector = async ({ pedidoId, clienteId, mozoId, mesaN
       await enviarNotificacion({
         destinatarios: ['cliente'],
         titulo: '⚠️ Pedido Rechazado',
-        mensaje: `Tu pedido de la Mesa #${mesaNumero || '?'} fue rechazado por ${tipoSector === 'bar' ? 'la Barra' : 'la Cocina'}. Motivo: ${motivo || 'Sin motivo especificado'}. Podés modificarlo en la app.`,
+        mensaje: `Tu pedido de la Mesa #${mesaNumero || '?'} fue rechazado por ${esBar ? 'la Barra' : 'la Cocina'}. Motivo: ${motivo || 'Sin motivo especificado'}. Podés modificarlo en la app.`,
         data: { clienteId, pedidoId, mesaNumero, estado: 'cancelado', motivo, type: 'pedido_rechazado' }
       });
     } catch (error) {
@@ -129,8 +130,8 @@ export const rechazarComandaSector = async ({ pedidoId, clienteId, mozoId, mesaN
     try {
       await enviarNotificacion({
         destinatarios: ['mozo'],
-        titulo: `🚨 Comanda Rechazada en ${tipoSector === 'bar' ? 'Barra' : 'Cocina'}`,
-        mensaje: `El sector ${tipoSector === 'bar' ? 'Barra' : 'Cocina'} rechazó la comanda de la Mesa #${mesaNumero || '?'}. Motivo: ${motivo || 'Sin motivo especificado'}.`,
+        titulo: `🚨 Comanda Rechazada en ${esBar ? 'Barra' : 'Cocina'}`,
+        mensaje: `El sector ${esBar ? 'Barra' : 'Cocina'} rechazó la comanda de la Mesa #${mesaNumero || '?'}. Motivo: ${motivo || 'Sin motivo especificado'}.`,
         data: { pedidoId, mesaNumero, estado: 'cancelado', motivo, type: 'comanda_rechazada' }
       });
     } catch (error) {

@@ -3,5 +3,5 @@ import { usePedidosCocina } from '@/hooks';
 
 export default function PedidosCocinaScreen() {
   const comandaData = usePedidosCocina();
-  return <ComandaPendienteLayout tipo="cocina" {...comandaData} />;
+  return <ComandaPendienteLayout tipo="plato" {...comandaData} />;
 }
