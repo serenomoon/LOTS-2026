@@ -1,5 +1,5 @@
 import { supabase } from '../../lib/supabase';
-import { sendPushNotificationAsync } from '../infra/pushService';
+import { enviarNotificacionPushAsync } from '../infra/pushService';
 import { enviarNotificacion } from '../notificaciones/notificacionService';
 
 /**
@@ -80,7 +80,7 @@ export const crearPedido = async ({
     const pedidoId = pedidoData.id;
     await insertarPedidoItems(pedidoId, cartItems);
 
-    await sendPushNotificationAsync({
+    await enviarNotificacionPushAsync({
       targetRole: 'mozo',
       title: '🛎️ Nuevo Pedido por Confirmar',
       body: `La Mesa #${mesaNumero || mesa.numero} realizó un nuevo pedido.`,
@@ -126,7 +126,7 @@ export const reenviarPedidoModificado = async ({
 
     if (pedidoError) throw pedidoError;
 
-    await sendPushNotificationAsync({
+    await enviarNotificacionPushAsync({
       targetRole: 'mozo',
       title: '📝 Pedido Corregido',
       body: `La Mesa #${mesaNumero || '?'} reenvió su pedido modificado.`,
@@ -186,7 +186,7 @@ export const confirmarPedido = async ({ pedidoId, mesaNumero }) => {
 
   if (tienePlatos) {
     try {
-      await sendPushNotificationAsync({
+      await enviarNotificacionPushAsync({
         targetRole: 'cocinero',
         title: '🍳 ¡Nuevo Pedido!',
         body: `La Mesa #${mesaNumero} envió una comanda para preparar.`,
@@ -199,7 +199,7 @@ export const confirmarPedido = async ({ pedidoId, mesaNumero }) => {
 
   if (tieneBebidas) {
     try {
-      await sendPushNotificationAsync({
+      await enviarNotificacionPushAsync({
         targetRole: 'bartender',
         title: '🍺 ¡Nuevo Pedido de Bebidas!',
         body: `La Mesa #${mesaNumero} pidió bebidas.`,
@@ -225,7 +225,7 @@ export const rechazarPedido = async ({ pedidoId, clienteId, mesaNumero }) => {
   }
 
   if (clienteId) {
-    await sendPushNotificationAsync({
+    await enviarNotificacionPushAsync({
       targetUserIds: [clienteId],
       title: '⚠️ Pedido Rechazado',
       body: `Tu pedido de la Mesa #${mesaNumero || '?'} fue rechazado por el mozo. Por favor, modifícalo y volvé a enviarlo.`,
@@ -249,7 +249,7 @@ export const marcarPedidoEntregado = async ({ pedidoId, mesaNumero, mozoId }) =>
 
   if (mozoId) {
     try {
-      await sendPushNotificationAsync({
+      await enviarNotificacionPushAsync({
         targetUserIds: [mozoId],
         title: '✅ Pedido entregado',
         body: `La Mesa #${mesaNumero} confirmó la entrega del pedido.`,
@@ -324,7 +324,7 @@ export const marcarPedidoListo = async ({ pedidoId, mozoId, mesaNumero, tipoSect
 
     if (mozoId) {
       try {
-        await sendPushNotificationAsync({
+        await enviarNotificacionPushAsync({
           targetUserIds: [mozoId],
           title: '🛎️ ¡Pedido Listo!',
           body: `El pedido de la Mesa #${mesaNumero} está listo para servir.`,
@@ -335,7 +335,7 @@ export const marcarPedidoListo = async ({ pedidoId, mozoId, mesaNumero, tipoSect
       }
     } else {
       try {
-        await sendPushNotificationAsync({
+        await enviarNotificacionPushAsync({
           targetRole: 'mozo',
           title: '🛎️ ¡Pedido Listo!',
           body: `Un pedido de la Mesa #${mesaNumero} está listo para entregar.`,
@@ -398,4 +398,43 @@ export const rechazarComandaSector = async ({ pedidoId, clienteId, mozoId, mesaN
   }
 
   return { success: true };
+};
+
+export const registrarResultadoJuego = async ({ pedidoId, juego, gano, porcentaje }) => {
+  try {
+    if (!pedidoId) {
+      return { ok: false, error: 'Falta ID de pedido.' };
+    }
+
+    const ahora = new Date().toISOString();
+    const descuentoOtorgado = gano ? (porcentaje || 0) : 0;
+
+    const { data, error } = await supabase
+      .from('pedidos')
+      .update({
+        descuento_jugado_at: ahora,
+        descuento_ganado: !!gano,
+        descuento_porcentaje: descuentoOtorgado,
+        descuento_juego: juego || null,
+      })
+      .eq('id', pedidoId)
+      .select()
+      .single();
+
+    if (error) {
+      console.error('Error al registrar resultado del juego en Supabase:', error.message);
+      return { ok: false, error: error.message };
+    }
+
+    return {
+      ok: true,
+      descuento_porcentaje: data?.descuento_porcentaje ?? descuentoOtorgado,
+      descuento_juego: data?.descuento_juego ?? juego,
+      gano: data?.descuento_ganado ?? gano,
+      descuento_jugado_at: data?.descuento_jugado_at ?? ahora,
+    };
+  } catch (err) {
+    console.error('Error en registrarResultadoJuego:', err.message);
+    return { ok: false, error: err.message };
+  }
 };

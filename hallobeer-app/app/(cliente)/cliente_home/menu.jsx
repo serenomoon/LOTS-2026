@@ -77,16 +77,16 @@ export default function MenuScreen() {
             {/* Header con información de la mesa */}
             <View className="flex-row justify-between items-center mb-2 mt-4">
                 <TextApp className="text-3xl font-bold text-secondary-500">Menú</TextApp>
-                {mesaNumero && (
+                {savedMesaNumero && (
                     <View className="bg-secondary-500/20 px-4 py-2 rounded-full">
                         <TextApp className="text-secondary-500 font-bold">
-                            Mesa {mesaNumero}
+                            Mesa {savedMesaNumero}
                         </TextApp>
                     </View>
                 )}
             </View>
             
-            {mesaNumero && (
+            {savedMesaNumero && (
                 <TextApp className="text-primary-300 text-xs mb-4">
                     📱 Escanea el QR de tu mesa para hacer pedidos
                 </TextApp>
@@ -114,7 +114,7 @@ export default function MenuScreen() {
                         className="bg-secondary-500 p-4 rounded-full flex-row justify-between items-center shadow-lg"
                         onPress={() => router.push({
                             pathname: '/(cliente)/cliente_home/pedidos',
-                            params: { mesaId, mesaNumero, clienteId }
+                            params: { savedMesaId, savedMesaNumero, clienteId: user?.id }
                         })}
                     >
                         <View className="flex-row items-center">
