@@ -30,6 +30,7 @@ export const registrarNotificacionesPushAsync = async (userId, isAnon = false) =
         name: 'default',
         importance: Notifications.AndroidImportance.MAX,
         vibrationPattern: [0, 250, 250, 250],
+        sound: 'notification.wav'
       });
     }
 
@@ -64,11 +65,14 @@ export const registrarNotificacionesPushAsync = async (userId, isAnon = false) =
     ? { cliente_anonimo_id: userId, push_token: pushToken, dispositivo: Platform.OS }
     : { perfil_id: userId, push_token: pushToken, dispositivo: Platform.OS };
 
+  await supabase
+    .from('user_push_tokens')
+    .delete()
+    .eq('push_token', pushToken);
+
   const { error } = await supabase
     .from('user_push_tokens')
-    .upsert(payload, {
-      onConflict: isAnon ? 'cliente_anonimo_id, push_token' : 'perfil_id, push_token',
-    });
+    .insert(payload);
 
   if (error) {
     console.error('Error al guardar el token en Supabase:', error.message);
