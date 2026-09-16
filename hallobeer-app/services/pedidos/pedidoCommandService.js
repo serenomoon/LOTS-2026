@@ -1,5 +1,5 @@
 import { supabase } from '../../lib/supabase';
-import { sendPushNotificationAsync } from '../infra/pushService';
+import { enviarNotificacionPushAsync } from '../infra/pushService';
 
 /**
  * ⚡ pedidoCommandService.js — Creación, modificación y actualización del ciclo de vida de Pedidos
@@ -79,7 +79,7 @@ export const crearPedido = async ({
     const pedidoId = pedidoData.id;
     await insertarPedidoItems(pedidoId, cartItems);
 
-    await sendPushNotificationAsync({
+    await enviarNotificacionPushAsync({
       targetRole: 'mozo',
       title: '🛎️ Nuevo Pedido por Confirmar',
       body: `La Mesa #${mesaNumero || mesa.numero} realizó un nuevo pedido.`,
@@ -125,7 +125,7 @@ export const reenviarPedidoModificado = async ({
 
     if (pedidoError) throw pedidoError;
 
-    await sendPushNotificationAsync({
+    await enviarNotificacionPushAsync({
       targetRole: 'mozo',
       title: '📝 Pedido Corregido',
       body: `La Mesa #${mesaNumero || '?'} reenvió su pedido modificado.`,

@@ -1,6 +1,7 @@
-import { useState, useCallback, useMemo, useEffect } from 'react';
+import { useState, useCallback, useMemo, useEffect, useRef } from 'react';
 import { useModal } from '@/components/modals/modal';
 import { obtenerClientesPendientes, aprobarCliente, rechazarCliente } from '@/services';
+import { supabase } from '@/lib/supabase';
 import * as Haptics from 'expo-haptics';
 
 export function useAprobacionesClientes() {
@@ -11,8 +12,8 @@ export function useAprobacionesClientes() {
 
   const { showAlert, showSuccess, showConfirm, modalElement } = useModal();
 
-  // 1. Carga de datos desde Supabase
-  const cargarClientes = async (showLoading = true) => {
+  // Carga inicial y reutilizable
+  const cargarClientes = useCallback(async (showLoading = true) => {
     if (showLoading) setLoading(true);
     const res = await obtenerClientesPendientes();
     if (res.ok) {
@@ -21,10 +22,45 @@ export function useAprobacionesClientes() {
       showAlert('Error', 'No se pudieron cargar los clientes pendientes.');
     }
     if (showLoading) setLoading(false);
-  };
+  }, []); // Sin dependencias para evitar recrear la función
 
   useEffect(() => {
+    // 1. Cargar datos iniciales
     cargarClientes();
+
+    console.log('⚡ Iniciando suscripción en tiempo real...');
+
+    // 2. Crear suscripción
+    const channel = supabase
+      .channel('perfiles_pendientes_realtime')
+      .on(
+        'postgres_changes',
+        {
+          event: '*',
+          schema: 'public',
+          table: 'perfiles'
+        },
+        (payload) => {
+          console.log('🔔 Cambio detectado en perfiles:', payload.eventType);
+          // Actualiza la lista sin activar el spinner global
+          cargarClientes(false);
+        }
+      )
+      .subscribe((status, err) => {
+        console.log('📡 Estado suscripción:', status);
+        if (status === 'SUBSCRIBED') {
+          console.log('✅ Conectado a tiempo real');
+        }
+        if (status === 'CHANNEL_ERROR') {
+          console.error('❌ Error en canal:', err);
+        }
+      });
+
+    // 3. Limpieza estricta al desmontar el componente
+    return () => {
+      console.log('🧹 Limpiando suscripción');
+      supabase.removeChannel(channel);
+    };
   }, []);
 
   // 2. Lógica de Filtrado Puro (Búsqueda + Chips)
