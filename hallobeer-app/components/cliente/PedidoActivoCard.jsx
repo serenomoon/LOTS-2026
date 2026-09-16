@@ -1,5 +1,7 @@
 import { View } from 'react-native';
-import { TextApp, CustomButton } from '@/components';
+import { TextApp } from '../ui/text';
+import { CustomButton } from '../ui/CustomButton';
+
 import { ESTADOS_PEDIDO_LABELS } from '@/constants';
 
 const obtenerEstadoPedido = (estado) => {

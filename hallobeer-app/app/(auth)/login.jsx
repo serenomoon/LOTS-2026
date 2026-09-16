@@ -259,6 +259,7 @@ export default function LoginScreen() {
 function InfiniteCenteredSlider({ perfiles, getIcono, onSelectPerfil }) {
   const flatListRef = useRef(null);
   const CARD_WIDTH = 120;
+  const CARD_HEIGHT = 95;
   const CARD_GAP = 12;
   const ITEM_SIZE = CARD_WIDTH + CARD_GAP;
   const windowWidth = Dimensions.get('window').width;
@@ -343,15 +344,16 @@ function InfiniteCenteredSlider({ perfiles, getIcono, onSelectPerfil }) {
           return (
             <TouchableOpacity
               onPress={() => handlePressCard(item, index)}
-              activeOpacity={0.8}
-              style={{ width: CARD_WIDTH, marginRight: CARD_GAP }}
+              activeOpacity={1}
+              style={[{ height: CARD_HEIGHT, width: CARD_WIDTH, marginRight: CARD_GAP }, isActive ? theme.activeStyle : theme.inactiveStyle]}
               className={`rounded-2xl py-3 px-2 items-center justify-center gap-1.5 ${isActive ? theme.active : theme.inactive
                 }`}
             >
+
               <View className={`w-9 h-9 rounded-full items-center justify-center ${isActive ? theme.badge : 'bg-primary-700/40'}`}>
                 {getIcono(item.nombre)}
               </View>
-              <TextApp className={`text-xs uppercase text-center ${isActive ? `${theme.text} font-black tracking-wider` : 'text-bone-200 font-bold'}`}>
+              <TextApp className={`text-base uppercase text-center ${isActive ? `${theme.text} font-black tracking-wider` : 'text-bone-200 font-bold'}`}>
                 {item.nombre}
               </TextApp>
             </TouchableOpacity>

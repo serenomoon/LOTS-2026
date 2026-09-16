@@ -4,10 +4,11 @@ import { useRouter } from "expo-router";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { supabase } from "@/lib/supabase";
 import { 
-  registerForPushNotificationsAsync, 
-  unregisterPushTokenAsync, 
+  registrarNotificacionesPushAsync, 
+  desregistrarTokenPushAsync, 
   subscribeToRealtimeNotifications 
 } from "@/services";
+
 import * as Haptics from 'expo-haptics';
 
 const ROLES_CONFIG = {
@@ -219,7 +220,8 @@ export function AuthProvider({ children }) {
 
 
       //Registrar Notificación Push en Supabase
-      const pushToken = await registerForPushNotificationsAsync(supabaseUser.id);
+      const pushToken = await registrarNotificacionesPushAsync(supabaseUser.id);
+
       if (pushToken) {
         await AsyncStorage.setItem('push_token', pushToken);
       }
@@ -263,9 +265,10 @@ export function AuthProvider({ children }) {
       // Limpiar Notificación Push en Supabase al cerrar sesión
       const storedToken = await AsyncStorage.getItem('push_token');
       if (storedToken) {
-        await unregisterPushTokenAsync(storedToken);
+        await desregistrarTokenPushAsync(storedToken);
         await AsyncStorage.removeItem('push_token');
       }
+
       await supabase.auth.signOut();
       setUser(null);
       await AsyncStorage.removeItem('user');

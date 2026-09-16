@@ -506,8 +506,9 @@ export const obtenerMesaPorQrDataDB = async ({ mesaId, mesaNumero }) => {
 };
 
 export const suscribirCambiosMesasClienteDB = (userId, callback) => {
+  const channelId = `mesas-cliente-${userId}-${Math.random().toString(36).substring(2, 7)}`;
   const channel = supabase
-    .channel(`mesas-cliente-${userId}`)
+    .channel(channelId)
     .on(
       'postgres_changes',
       {
@@ -525,6 +526,7 @@ export const suscribirCambiosMesasClienteDB = (userId, callback) => {
 
   return channel;
 };
+
 
 export const removerSubscripcionDB = (channel) => {
   if (channel) {

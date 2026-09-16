@@ -1,5 +1,7 @@
 import { View, Text } from 'react-native';
-import { TextApp, CustomButton } from '@/components';
+import { TextApp } from '../ui/text';
+import { CustomButton } from '../ui/CustomButton';
+
 
 export function BannerBienvenidaCliente({ mesaActual, onPressScanQr }) {
   return (

@@ -1,7 +1,9 @@
 // components/juegos/TresEnRaya/index.jsx
 import { useState, useEffect, useRef } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
-import { useModal, JuegoHeader } from '@/components';
+import { useModal } from '../../modals/modal';
+import { JuegoHeader } from '../JuegoHeader';
+
 import { 
   crearTableroInicial,
   verificarGanador,

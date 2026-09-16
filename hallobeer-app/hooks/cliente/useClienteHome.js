@@ -1,7 +1,9 @@
 import { useState, useEffect, useCallback } from 'react';
 import * as Haptics from 'expo-haptics';
-import { useAuth, useCart } from '@/hooks';
-import { useModal } from '@/components';
+import { useAuth } from '../auth';
+import { useCart } from '../pedidos';
+import { useModal } from '@/components/modals/modal';
+
 import {
   agregarClienteAListaEspera,
   enviarNotificacion,

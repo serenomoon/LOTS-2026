@@ -5,7 +5,8 @@ import { MultiImagePickerField } from '../ui/MultiImagePickerField';
 import { useModal } from '../modals/modal';
 import { FormScreen } from './FormScreen';
 import { registrarProducto, existeProducto } from '@/services';
-import { useForm } from '@/hooks';
+import { useForm } from '@/hooks/auth';
+
 
 export function FormularioProducto({ tipo = 'plato' }) {
     const isBebida = tipo === 'bebida';

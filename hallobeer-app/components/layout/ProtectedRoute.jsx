@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { View, ActivityIndicator, Text } from 'react-native';
-import { useAuth } from '@/hooks';
+import { useAuth } from '@/hooks/auth';
+
 import { useRouter } from 'expo-router';
 
 export function ProtectedRoute({ 

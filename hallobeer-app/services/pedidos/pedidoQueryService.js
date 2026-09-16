@@ -102,8 +102,9 @@ export const obtenerItemsPedidoDB = async (pedidoId) => {
 };
 
 export const suscribirCambiosPedidosClienteDB = (userId, callback) => {
+  const channelId = `pedido-tabs-${userId}-${Math.random().toString(36).substring(2, 7)}`;
   const channel = supabase
-    .channel(`pedido-tabs-${userId}`)
+    .channel(channelId)
     .on(
       'postgres_changes',
       {
@@ -126,8 +127,9 @@ export const suscribirCambiosPedidosClienteDB = (userId, callback) => {
 };
 
 export const suscribirEstadoPedidoDB = (pedidoId, onUpdate) => {
+  const channelId = `pedido-estado-${pedidoId}-${Math.random().toString(36).substring(2, 7)}`;
   const channel = supabase
-    .channel(`pedido-estado-${pedidoId}`)
+    .channel(channelId)
     .on(
       'postgres_changes',
       {
@@ -144,3 +146,4 @@ export const suscribirEstadoPedidoDB = (pedidoId, onUpdate) => {
 
   return channel;
 };
+
