@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect } from 'react';
 import * as Notifications from 'expo-notifications';
-import { PERFILES_RAPIDOS } from '@/constants/testUsers';
+import { PERFILES_RAPIDOS, getRoleTheme, ROLE_INITIAL_ROUTES, getPerfilIcon } from '@/constants';
 import {
   View,
   KeyboardAvoidingView,
@@ -98,58 +98,31 @@ export default function LoginScreen() {
         await registerForPushNotifications(result.user.id);
 
         const role = result.user.rol;
-        switch (role) {
-          case 'admin':
-          case 'supervisor':
-            router.replace('/(admin)/aprobaciones/');
-            break;
 
-          case 'metre':
-            router.replace('/(metre)/lista_espera/');
-            break;
+        // Validación especial de estado para clientes
+        if (role === 'cliente') {
+          if (result.user.estado === "pendiente") {
+            showAlert(
+              'Solicitud Pendiente',
+              'Debe esperar a ser aprobado por el Dueño o Supervisor antes de ingresar.',
+              { onAccept: async () => { await logout(); } }
+            );
+            return;
+          } else if (result.user.estado === "rechazado") {
+            showAlert(
+              'Solicitud Rechazada',
+              'Su registro como cliente ha sido rechazado por la administración.',
+              { onAccept: async () => { await logout(); } }
+            );
+            return;
+          }
+        }
 
-          case 'mozo':
-            router.replace('/(mozo)/pedidos/');
-            break;
-
-          case 'cocinero':
-            router.replace('/(cocina)/comidas_pendientes/');
-            break;
-
-          case 'bartender':
-            router.replace('/(bartender)/bebidas_pendientes/');
-            break;
-
-          case 'cliente':
-            if (result.user.estado === "pendiente") {
-              showAlert(
-                'Solicitud Pendiente',
-                'Debe esperar a ser aprobado por el Dueño o Supervisor antes de ingresar.',
-                {
-                  onAccept: async () => {
-                    await logout();
-                  }
-                }
-              );
-              break;
-            } else if (result.user.estado === "rechazado") {
-              showAlert(
-                'Solicitud Rechazada',
-                'Su registro como cliente ha sido rechazado por la administración.',
-                {
-                  onAccept: async () => {
-                    await logout();
-                  }
-                }
-              );
-              break;
-            }
-          case 'cliente_anonimo':
-            router.replace('/(cliente)/cliente_home/');
-            break;
-
-          default:
-            showAlert('Error', 'El usuario no tiene un perfil válido');
+        const targetRoute = ROLE_INITIAL_ROUTES[role];
+        if (targetRoute) {
+          router.replace(targetRoute);
+        } else {
+          showAlert('Error', 'El usuario no tiene un perfil válido');
         }
       } else {
         showAlert('Error de Autenticación', result.error);
@@ -182,21 +155,6 @@ export default function LoginScreen() {
       setClickCountCliente(0);
     }
   };
-
-  const getPerfilIcon = (nombre) => {
-    const iconProps = { size: 18, color: "#FBF4E6" };
-    switch (nombre) {
-      case 'Dueño': return <FontAwesome6 name="dollar-sign" {...iconProps} />;
-      case 'Supervisor': return <FontAwesome6 name="id-card" {...iconProps} />;
-      case 'Metre': return <FontAwesome6 name="stopwatch" {...iconProps} />;
-      case 'Mozo': return <FontAwesome6 name="qrcode" {...iconProps} />;
-      case 'Cocinero': return <FontAwesome6 name="utensils" {...iconProps} />;
-      case 'Cantinero': return <FontAwesome6 name="beer-mug-empty" {...iconProps} />;
-      case 'Cliente': return <FontAwesome6 name="user" {...iconProps} />;
-      default: return <FontAwesome6 name="user" {...iconProps} />;
-    }
-  };
-
 
   return (
     <KeyboardAvoidingView
@@ -304,60 +262,6 @@ export default function LoginScreen() {
   );
 }
 
-const getRoleTheme = (nombre) => {
-  switch (nombre) {
-    case 'Dueño':
-      return {
-        active: 'bg-amber-700/95 border-2 border-amber-300 shadow-2xl scale-105 opacity-100',
-        inactive: 'bg-amber-900/60 border border-amber-400/40 opacity-70 scale-90',
-        badge: 'bg-amber-400/30',
-        text: 'text-amber-300',
-      };
-    case 'Supervisor':
-      return {
-        active: 'bg-purple-700/95 border-2 border-purple-300 shadow-2xl scale-105 opacity-100',
-        inactive: 'bg-purple-900/60 border border-purple-400/40 opacity-70 scale-90',
-        badge: 'bg-purple-400/30',
-        text: 'text-purple-300',
-      };
-    case 'Metre':
-      return {
-        active: 'bg-emerald-700/95 border-2 border-emerald-300 shadow-2xl scale-105 opacity-100',
-        inactive: 'bg-emerald-900/60 border border-emerald-400/40 opacity-70 scale-90',
-        badge: 'bg-emerald-400/30',
-        text: 'text-emerald-300',
-      };
-    case 'Mozo':
-      return {
-        active: 'bg-sky-700/95 border-2 border-sky-300 shadow-2xl scale-105 opacity-100',
-        inactive: 'bg-sky-900/60 border border-sky-400/40 opacity-70 scale-90',
-        badge: 'bg-sky-400/30',
-        text: 'text-sky-300',
-      };
-    case 'Cocinero':
-      return {
-        active: 'bg-orange-700/95 border-2 border-orange-300 shadow-2xl scale-105 opacity-100',
-        inactive: 'bg-orange-900/60 border border-orange-400/40 opacity-70 scale-90',
-        badge: 'bg-orange-400/30',
-        text: 'text-orange-300',
-      };
-    case 'Cantinero':
-      return {
-        active: 'bg-indigo-700/95 border-2 border-indigo-300 shadow-2xl scale-105 opacity-100',
-        inactive: 'bg-indigo-900/60 border border-indigo-400/40 opacity-70 scale-90',
-        badge: 'bg-indigo-400/30',
-        text: 'text-indigo-300',
-      };
-    case 'Cliente':
-    default:
-      return {
-        active: 'bg-secondary-600/95 border-2 border-accent-400 shadow-2xl scale-105 opacity-100',
-        inactive: 'bg-secondary-900/60 border border-accent-400/40 opacity-70 scale-90',
-        badge: 'bg-accent-500/30',
-        text: 'text-accent-400',
-      };
-  }
-};
 
 // Componente de Slider Infinito Centrado para Acceso Rápido en Login
 function InfiniteCenteredSlider({ perfiles, getIcono, onSelectPerfil }) {
@@ -449,9 +353,8 @@ function InfiniteCenteredSlider({ perfiles, getIcono, onSelectPerfil }) {
               onPress={() => handlePressCard(item, index)}
               activeOpacity={0.8}
               style={{ width: CARD_WIDTH, marginRight: CARD_GAP }}
-              className={`rounded-2xl py-3 px-2 items-center justify-center gap-1.5 ${
-                isActive ? theme.active : theme.inactive
-              }`}
+              className={`rounded-2xl py-3 px-2 items-center justify-center gap-1.5 ${isActive ? theme.active : theme.inactive
+                }`}
             >
               <View className={`w-9 h-9 rounded-full items-center justify-center ${isActive ? theme.badge : 'bg-primary-700/40'}`}>
                 {getIcono(item.nombre)}

@@ -11,7 +11,7 @@ import {
 import * as Haptics from 'expo-haptics';
 
 const ROLES_CONFIG = {
-  dueño: {
+  dueno: {
     label: "Admin",
     permisos: ['todos']
   },

@@ -4,7 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { TextApp, CustomButton, CustomInput, BackButton, useModal } from '@/components';
 import { FontAwesome6 } from '@expo/vector-icons';
-import { PERFILES_RAPIDOS } from '@/constants/testUsers';
+import { PERFILES_RAPIDOS } from '@/constants';
 import * as Notifications from 'expo-notifications';
 
 const TestScreen = () => {

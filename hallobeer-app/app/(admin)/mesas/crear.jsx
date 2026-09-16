@@ -11,14 +11,13 @@ import {
 } from '@/components';
 import { useForm } from '@/hooks';
 import { mesaService } from '@/services';
-import * as Haptics from 'expo-haptics';
 import { FontAwesome6 } from '@expo/vector-icons';
+import { TIPOS_MESA_LISTA } from '@/constants';
 
-const TIPOS_MESA = [
-  { id: 'vip', label: 'VIP', icon: <FontAwesome6 name="star" size={16} /> },
-  { id: 'estandar', label: 'Estándar', icon: <FontAwesome6 name="chair" size={16} /> },
-  { id: 'movilidad_reducida', label: 'Movilidad Reducida', icon: <FontAwesome6 name="wheelchair" size={16} /> },
-];
+const TIPOS_MESA = TIPOS_MESA_LISTA.map(item => ({
+  ...item,
+  icon: <FontAwesome6 name={item.icon} size={16} />
+}));
 
 export default function CrearMesaAdminScreen() {
   const router = useRouter();

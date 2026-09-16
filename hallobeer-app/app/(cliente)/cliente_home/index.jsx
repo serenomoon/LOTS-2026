@@ -8,20 +8,11 @@ import * as Haptics from 'expo-haptics';
 import { useCart } from '@/hooks';
 import { useAuth } from '@/hooks';
 import { supabase } from '@/lib/supabase';
-import { agregarClienteAListaEspera, enviarNotificacion } from '@/services';
-import { confirmarRecepcionPedido, obtenerPedidoActualCliente, rechazarRecepcionPedido } from '@/services';
+import { agregarClienteAListaEspera, enviarNotificacion, confirmarRecepcionPedido, obtenerPedidoActualCliente, rechazarRecepcionPedido } from '@/services';
+import { ESTADOS_PEDIDO_LABELS } from '@/constants';
 
 const obtenerEstadoPedido = (estado) => {
-  const mapa = {
-    pendiente: 'Pendiente',
-    confirmado: 'Pedido confirmado',
-    listo: 'Listo para entregar',
-    entregado: 'Pedido entregado',
-    cancelado: 'Pedido rechazado',
-    en_preparacion: 'En preparación',
-  };
-
-  return mapa[estado] || 'En revisión';
+  return ESTADOS_PEDIDO_LABELS[estado] || 'En revisión';
 };
 export default function ClienteHomeScreen() {
   const router = useRouter();

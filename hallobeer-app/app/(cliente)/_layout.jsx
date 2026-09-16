@@ -13,7 +13,7 @@ import { CartProvider } from '@/context/CartContext';
 import {
   useTabScreenOptions,
   DEFAULT_TAB_ICON_SIZE,
-} from '@/constants/tabConfig';
+} from '@/constants';
 
 import { useAuth } from '@/hooks';
 import { supabase } from '@/lib/supabase';
