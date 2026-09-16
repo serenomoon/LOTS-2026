@@ -23,7 +23,7 @@ import {
     validarEmail,
     validarPassword
 } from "@/utils";
-import { registerClient, registerAnonymousClient, actualizarPushTokenPerfil } from "@/services";
+import { registrarCliente, registrarClienteAnonimo, actualizarPushTokenPerfil } from "@/services";
 import { FontAwesome6 } from '@expo/vector-icons';
 
 const registerPushToken = async (userId) => {
