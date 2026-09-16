@@ -7,6 +7,10 @@
 // Pedidos (CQRS: Queries + Commands)
 export * from './pedidos/pedidoQueryService';
 export * from './pedidos/pedidoCommandService';
+export * from './pedidos/comandaSectorService';
+
+// Juegos & Gamificación
+export * from './juegos/juegoService';
 
 // Mesas
 export * from './mesas/mesaService';
