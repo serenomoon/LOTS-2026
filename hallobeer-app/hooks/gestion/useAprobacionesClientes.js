@@ -1,7 +1,6 @@
-import { useState, useCallback, useMemo, useEffect, useRef } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { useModal } from '@/components/modals/modal';
 import { obtenerClientesPendientes, aprobarCliente, rechazarCliente } from '@/services';
-import { supabase } from '@/lib/supabase';
 import * as Haptics from 'expo-haptics';
 
 export function useAprobacionesClientes() {
