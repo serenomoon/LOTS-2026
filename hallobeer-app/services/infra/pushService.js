@@ -70,7 +70,7 @@ export const registrarNotificacionesPushAsync = async (userId, isAnon = false) =
     .from('perfiles')
     .update({ push_token: null })
     .eq('push_token', pushToken);
-    
+
   // 2. Vincular el token al usuario actual en la tabla perfiles
   const { error } = await supabase
     .from('perfiles')
@@ -113,7 +113,7 @@ export const enviarNotificacionPushAsync = async ({ targetUserIds = [], targetRo
 
       if (perfiles) pushTokens = perfiles.map(p => p.push_token);
 
-    // 2. Si mandamos a todos los de un rol específico (ej: 'mozo', 'cocinero')
+      // 2. Si mandamos a todos los de un rol específico (ej: 'mozo', 'cocinero')
     } else if (targetRole) {
       const { data: perfiles } = await supabase
         .from('perfiles')

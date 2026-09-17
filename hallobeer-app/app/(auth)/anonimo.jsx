@@ -144,6 +144,7 @@ export default function IngresoAnonimoScreen() {
                 onChange={(uri) => setFieldValue("fotoUri", uri)}
                 error={errors.fotoUri}
                 buttonText="Tomar Foto de Perfil"
+                initialFacing="front"
             />
 
             <ModalComponent />

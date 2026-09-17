@@ -4,12 +4,15 @@ import { supabase } from '@/lib/supabase';
 import { agregarClienteAListaEspera } from '@/services';
 import { CustomButton } from '../ui/CustomButton';
 import { FontAwesome6 } from '@expo/vector-icons';
+import { useModal } from '@/components/modals/modal';
+
 
 export function AgregarClienteEsperaModal({ visible, onClose, onAgregado }) {
     const [busqueda, setBusqueda] = useState('');
     const [resultados, setResultados] = useState([]);
     const [loading, setLoading] = useState(false);
     const [comensales, setComensales] = useState('1');
+    const { showAlert, ModalComponent } = useModal();
 
     // ✅ Función de búsqueda
     const buscarClientes = useCallback(async (texto) => {
@@ -17,7 +20,7 @@ export function AgregarClienteEsperaModal({ visible, onClose, onAgregado }) {
             setResultados([]);
             return;
         }
-        
+
         setLoading(true);
         try {
             const { data, error } = await supabase
@@ -64,7 +67,7 @@ export function AgregarClienteEsperaModal({ visible, onClose, onAgregado }) {
             setResultados([]);
             setComensales('1');
         } else {
-            alert(res.error || "Error al agregar a la lista de espera");
+            showAlert("Atención", res.error || "Error al agregar a la lista de espera");
         }
     };
 
@@ -103,9 +106,9 @@ export function AgregarClienteEsperaModal({ visible, onClose, onAgregado }) {
                             </TouchableOpacity>
                         )}
                     </View>
-                    
+
                     {/* Botón manual por si el usuario quiere forzar la búsqueda */}
-                    <TouchableOpacity 
+                    <TouchableOpacity
                         onPress={() => buscarClientes(busqueda)}
                         className="bg-accent-500 px-4 rounded-xl justify-center"
                     >
@@ -155,8 +158,8 @@ export function AgregarClienteEsperaModal({ visible, onClose, onAgregado }) {
                         )}
                         ListEmptyComponent={() => (
                             <Text className="text-primary-300 text-center py-4">
-                                {busqueda.length >= 3 
-                                    ? 'No se encontraron clientes' 
+                                {busqueda.length >= 3
+                                    ? 'No se encontraron clientes'
                                     : 'Escribe al menos 3 caracteres para buscar'}
                             </Text>
                         )}
@@ -176,6 +179,7 @@ export function AgregarClienteEsperaModal({ visible, onClose, onAgregado }) {
                     containerClassName="mt-4"
                 />
             </View>
+            <ModalComponent />
         </View>
     );
 }

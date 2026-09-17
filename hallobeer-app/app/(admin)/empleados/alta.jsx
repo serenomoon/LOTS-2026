@@ -361,6 +361,7 @@ export default function AltaEmpleadoScreen() {
                         onChange={(uri) => setFieldValue("fotoUri", uri)}
                         error={errors.fotoUri}
                         buttonText="Tomar Foto del Empleado"
+                        initialFacing="front"
                     />
 
                     <View className="flex-row gap-3 mt-6">

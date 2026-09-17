@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback } from 'react';
 import * as Haptics from 'expo-haptics';
 import { useAuth } from '../auth';
 import { useCart } from '../pedidos';
-import { useModal } from '@/components/modals/modal';
+import { ModalApp, useModal } from '@/components/modals/modal';
 
 import {
   agregarClienteAListaEspera,
@@ -20,12 +20,10 @@ import {
 
 export function useClienteHome() {
   const { user } = useAuth();
-  const { mesaId, updateMesaId, clearMesa } = useCart();
-  const { showSuccess, showAlert, ModalComponent } = useModal();
-
+  const { mesaId, updateMesaId, clearMesa, mesaQrValidada, setMesaQrValidada } = useCart(); // ✅ Nueva verificación global de la mesa
+  const { showSuccess, showAlert, showWarning, ModalComponent } = useModal();
   const [showQrModal, setShowQrModal] = useState(false);
   const [mesaActual, setMesaActual] = useState(null);
-  const [mesaQrValidada, setMesaQrValidada] = useState(false);
   const [pedidoActual, setPedidoActual] = useState(null);
   const [actualizandoPedido, setActualizandoPedido] = useState(false);
   const [respuestaPedidoEnviada, setRespuestaPedidoEnviada] = useState(null);
@@ -51,6 +49,15 @@ export function useClienteHome() {
     if (!user?.id) return;
 
     const channel = suscribirCambiosPedidosClienteDB(user.id, (nuevoPedido) => {
+      if (nuevoPedido?.estado === "cancelado") {
+        setMesaQrValidada(false)
+
+        showWarning(
+          "Pedido Rechazado",
+          "Tu pedido fue rechazado. Para volver al menú y realizar cambios, por favor escaneá nuevamente el QR de tu mesa."
+        )
+
+      }
       if (!respuestaPedidoEnviada) {
         cargarPedidoActual(nuevoPedido.id);
       }
@@ -163,6 +170,10 @@ export function useClienteHome() {
       const nuevoEstado = tipo === 'confirmado' ? 'confirmado' : 'cancelado';
       setRespuestaPedidoEnviada(nuevoEstado);
       setPedidoActual((prev) => (prev ? { ...prev, estado: nuevoEstado } : prev));
+
+      if (tipo === 'rechazado') {
+        setMesaQrValidada(false)
+      }
 
       const mensaje = tipo === 'confirmado'
         ? 'Pedido confirmado correctamente.'

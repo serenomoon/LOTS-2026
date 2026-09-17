@@ -1,7 +1,6 @@
 import { useEffect } from 'react';
 import { View, ActivityIndicator, Text } from 'react-native';
 import { useAuth } from '@/hooks/auth';
-
 import { useRouter } from 'expo-router';
 
 export function ProtectedRoute({ 
@@ -10,7 +9,7 @@ export function ProtectedRoute({
   redirectTo = '/',
   loadingComponent = null 
 }) {
-  const { user, loading, hasRole } = useAuth();
+  const { user, loading, authAction, hasRole } = useAuth(); // ✅ Traer authAction
   const router = useRouter();
 
   useEffect(() => {
@@ -28,10 +27,17 @@ export function ProtectedRoute({
   }, [user, loading, allowedRoles]);
 
   if (loading) {
-    return loadingComponent || (
+    if (loadingComponent) return loadingComponent;
+
+    // ✅ Mensaje dinámico según la acción
+    let mensaje = 'Verificando acceso...';
+    if (authAction === 'logging_in') mensaje = 'Iniciando sesión...';
+    if (authAction === 'logging_out') mensaje = 'Cerrando sesión...';
+
+    return (
       <View className="flex-1 bg-[#38055b] justify-center items-center">
         <ActivityIndicator size="large" color="#2b9e82" />
-        <Text className="text-white mt-4">Verificando acceso...</Text>
+        <Text className="text-white mt-4">{mensaje}</Text>
       </View>
     );
   }
