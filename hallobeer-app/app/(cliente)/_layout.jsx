@@ -86,6 +86,7 @@ export default function ClienteLayout() {
 
   const pedidoEnPreparacion = pedidoActual?.estado === 'en_preparacion';
 
+
   return (
     <ProtectedRoute
       allowedRoles={[

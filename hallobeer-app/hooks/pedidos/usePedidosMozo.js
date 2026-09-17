@@ -37,12 +37,14 @@ export function usePedidosMozo() {
             item.estado === 'pendiente'
               ? '🟡 Pendiente de confirmación'
               : item.estado === 'confirmado'
-              ? '✅ Confirmado por cliente'
-              : item.estado === 'listo'
-              ? '🟢 Listo para servir en mesa'
-              : item.estado === 'entregado'
-              ? '✅ Pedido entregado'
-              : '👨‍🍳 En preparación',
+                ? '✅ Confirmado por cliente'
+                : item.estado === 'listo'
+                  ? '🟢 Listo para servir en mesa'
+                  : item.estado === 'entregado'
+                    ? '✅ Pedido entregado'
+                    : item.estado === 'cancelado'
+                      ? '❌ Pedido rechazado'
+                      : '👨‍🍳 En preparación',
           items_resumen: 'Ver detalle de comanda',
           created_at: item.created_at,
           time_ago: 'Reciente',
@@ -105,10 +107,10 @@ export function usePedidosMozo() {
             prev.map((item) =>
               item.id === pedido.id
                 ? {
-                    ...item,
-                    estado: 'confirmado',
-                    estado_badge: '✅ Confirmado',
-                  }
+                  ...item,
+                  estado: 'confirmado',
+                  estado_badge: '✅ Confirmado',
+                }
                 : item
             )
           );
@@ -129,17 +131,17 @@ export function usePedidosMozo() {
           // pero el id del cliente original es `cliente_registrado_id`.
           // Tendríamos que buscar ese ID en la base de datos o si viene en el `item` pasarlo.
           // En `cargarPedidos` no estamos trayendo el `cliente_registrado_id` directo, lo agregamos.
-          const result = await rechazarPedido({ 
-            pedidoId: pedido.id, 
-            clienteId: pedido.cliente_id, 
-            mesaNumero: pedido.mesa_numero 
+          const result = await rechazarPedido({
+            pedidoId: pedido.id,
+            clienteId: pedido.cliente_id,
+            mesaNumero: pedido.mesa_numero
           });
-          
+
           if (!result.success) {
             showAlert('Error', `No se pudo rechazar el pedido: ${result.error}`);
             return;
           }
-          
+
           await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
           showSuccess(
             'Pedido Rechazado',
@@ -149,10 +151,10 @@ export function usePedidosMozo() {
             prev.map((item) =>
               item.id === pedido.id
                 ? {
-                    ...item,
-                    estado: 'cancelado',
-                    estado_badge: '❌ Rechazado',
-                  }
+                  ...item,
+                  estado: 'cancelado',
+                  estado_badge: '❌ Rechazado',
+                }
                 : item
             )
           );
@@ -185,10 +187,10 @@ export function usePedidosMozo() {
             prev.map((item) =>
               item.id === pedido.id
                 ? {
-                    ...item,
-                    estado: 'entregado',
-                    estado_badge: '✅ Pedido entregado',
-                  }
+                  ...item,
+                  estado: 'entregado',
+                  estado_badge: '✅ Pedido entregado',
+                }
                 : item
             )
           );

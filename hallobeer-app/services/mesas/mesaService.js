@@ -116,9 +116,9 @@ export const liberarMesa = async (mesaId) => {
       .select('cliente_asignado_id, lista_espera_id')
       .eq('id', mesaId)
       .single();
-    
+
     if (getError) throw getError;
-    
+
     if (mesa?.lista_espera_id) {
       const { error: listaError } = await supabase
         .from('lista_espera')
@@ -129,7 +129,19 @@ export const liberarMesa = async (mesaId) => {
 
       if (listaError) throw listaError;
     }
-    
+
+    //👇 
+    const { error: pedidosError } = await supabase
+      .from('pedidos')
+      .update({ estado: 'cancelado' })
+      .eq('mesa_id', mesaId)
+      .not('estado', 'in', '("pagado","cancelado")');
+
+    if (pedidosError) {
+      console.warn('Advertencia: No se pudieron cancelar los pedidos de la mesa:', pedidosError);
+    }
+
+
     const { error: mesaError } = await supabase
       .from('mesas')
       .update({
@@ -377,7 +389,7 @@ export const cambiarEstadoMesa = async (id, nuevoEstado) => {
   try {
     const { data, error } = await supabase
       .from('mesas')
-      .update({ 
+      .update({
         estado: nuevoEstado
       })
       .eq('id', id)
