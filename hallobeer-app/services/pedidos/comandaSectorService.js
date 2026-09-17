@@ -57,6 +57,20 @@ export const confirmarPedido = async ({ pedidoId, mesaNumero }) => {
     }
   }
 
+  // 👇
+  const { data: pedidoData } = await supabase.from('pedidos').select('cliente_registrado_id').eq('id', pedidoId).single();
+  if (pedidoData?.cliente_registrado_id) {
+    try {
+      await enviarNotificacionPushAsync({
+        targetUserIds: [pedidoData.cliente_registrado_id],
+        title: '✅ Pedido Confirmado',
+        body: 'El mozo confirmó tu pedido y ya fue enviado al sector correspondiente.',
+        data: { pedidoId, mesaNumero }
+      });
+    } catch (error) {
+      console.warn('Push cliente no enviado:', error);
+    }
+  }
   return { success: true };
 };
 
@@ -94,16 +108,17 @@ export const marcarPedidoEntregado = async ({ pedidoId, mesaNumero, mozoId }) =>
     return { success: false, error: error.message };
   }
 
-  if (mozoId) {
+  const { data: pedidoData } = await supabase.from('pedidos').select('cliente_registrado_id').eq('id', pedidoId).single();
+  if (pedidoData?.cliente_registrado_id) {
     try {
       await enviarNotificacionPushAsync({
-        targetUserIds: [mozoId],
-        title: '✅ Pedido entregado',
-        body: `La Mesa #${mesaNumero} confirmó la entrega del pedido.`,
-        data: { pedidoId, mesaNumero, estado: 'entregado' }
+        targetUserIds: [pedidoData.cliente_registrado_id],
+        title: '🍽️ ¡Pedido Entregado!',
+        body: `Tu pedido ya está en la mesa. Por favor, confirmá la recepción en la app.`,
+        data: { pedidoId, estado: 'entregado' }
       });
     } catch (error) {
-      console.warn('Push entrega no enviada:', error?.message || error);
+      console.warn('Push entrega no enviada:', error);
     }
   }
 
@@ -181,6 +196,21 @@ export const marcarPedidoListo = async ({ pedidoId, mozoId, mesaNumero, tipoSect
 
 export const tomarPedidoSector = async ({ pedidoId, tipoSector }) => {
   await actualizarEstadoItemsSector({ pedidoId, tipoSector, nuevoEstado: 'en_preparacion' });
+
+  // 👇
+  const { data: pedidoData } = await supabase.from('pedidos').select('cliente_registrado_id').eq('id', pedidoId).single();
+  if (pedidoData?.cliente_registrado_id) {
+    try {
+      await enviarNotificacionPushAsync({
+        targetUserIds: [pedidoData.cliente_registrado_id],
+        title: '👨‍🍳 En Preparación',
+        body: '¡Tu pedido ya se está preparando!',
+        data: { pedidoId }
+      });
+    } catch (error) {
+      console.warn('Push cliente no enviado:', error);
+    }
+  }
 
   const { data: todosLosItems } = await supabase
     .from('pedido_items')

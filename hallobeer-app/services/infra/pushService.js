@@ -103,28 +103,25 @@ export const enviarNotificacionPushAsync = async ({ targetUserIds = [], targetRo
   try {
     let pushTokens = [];
 
+    // 1. Si mandamos a usuarios específicos
     if (targetUserIds.length > 0) {
-      const { data } = await supabase
-        .from('user_push_tokens')
+      const { data: perfiles } = await supabase
+        .from('perfiles')
         .select('push_token')
-        .or(`perfil_id.in.(${targetUserIds.join(',')}),cliente_anonimo_id.in.(${targetUserIds.join(',')})`);
+        .in('id', targetUserIds)
+        .not('push_token', 'is', null);
 
-      if (data) pushTokens = data.map(item => item.push_token);
+      if (perfiles) pushTokens = perfiles.map(p => p.push_token);
+
+    // 2. Si mandamos a todos los de un rol específico (ej: 'mozo', 'cocinero')
     } else if (targetRole) {
       const { data: perfiles } = await supabase
         .from('perfiles')
-        .select('id')
-        .eq('rol', targetRole);
+        .select('push_token')
+        .eq('rol', targetRole)
+        .not('push_token', 'is', null);
 
-      if (perfiles && perfiles.length > 0) {
-        const ids = perfiles.map(p => p.id);
-        const { data } = await supabase
-          .from('user_push_tokens')
-          .select('push_token')
-          .in('perfil_id', ids);
-
-        if (data) pushTokens = data.map(item => item.push_token);
-      }
+      if (perfiles) pushTokens = perfiles.map(p => p.push_token);
     }
 
     if (pushTokens.length === 0) {

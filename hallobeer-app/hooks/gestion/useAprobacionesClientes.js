@@ -1,5 +1,6 @@
 import { useState, useMemo, useEffect } from 'react';
 import { useModal } from '@/components/modals/modal';
+import { supabase } from '@/lib/supabase';
 import { obtenerClientesPendientes, aprobarCliente, rechazarCliente } from '@/services';
 import * as Haptics from 'expo-haptics';
 
@@ -25,6 +26,27 @@ export function useAprobacionesClientes() {
 
   useEffect(() => {
     cargarClientes();
+    // 👇 NUEVO: Suscripción a Realtime para nuevas altas de clientes
+    const channel = supabase
+      .channel('realtime-clientes-pendientes')
+      .on(
+        'postgres_changes',
+        {
+          event: '*', // Escucha inserts, updates y deletes
+          schema: 'public',
+          table: 'perfiles',
+          filter: 'rol=eq.cliente'
+        },
+        (payload) => {
+          console.log('🔄 Nuevo cliente o cambio de estado detectado:', payload);
+          // Recarga la lista de forma silenciosa
+          cargarClientes(false);
+        }
+      )
+      .subscribe();
+    return () => {
+      supabase.removeChannel(channel);
+    };
   }, []);
 
   // 2. Lógica de Filtrado Puro (Búsqueda + Chips)
