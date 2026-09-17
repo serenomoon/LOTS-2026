@@ -3,10 +3,10 @@ import { useState, useEffect, createContext, useContext } from "react";
 import { useRouter } from "expo-router";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { supabase } from "@/lib/supabase";
-import { 
-  registrarNotificacionesPushAsync, 
-  desregistrarTokenPushAsync, 
-  subscribeToRealtimeNotifications 
+import {
+  registrarNotificacionesPushAsync,
+  desregistrarTokenPushAsync,
+  subscribeToRealtimeNotifications
 } from "@/services";
 
 import * as Haptics from 'expo-haptics';
@@ -218,17 +218,19 @@ export function AuthProvider({ children }) {
         estado: perfil.estado || 'activo'
       };
 
-
       //Registrar Notificación Push en Supabase
-      const pushToken = await registrarNotificacionesPushAsync(supabaseUser.id);
+      if (userData.estado === 'activo') {
+        const pushToken = await registrarNotificacionesPushAsync(supabaseUser.id);
 
-      if (pushToken) {
-        await AsyncStorage.setItem('push_token', pushToken);
+        if (pushToken) {
+          await AsyncStorage.setItem('push_token', pushToken);
+        }
       }
 
       setUser(userData);
       await AsyncStorage.setItem('user', JSON.stringify(userData));
       return userData;
+
     } catch (error) {
       console.error('Error loading user data:', error);
       return null;

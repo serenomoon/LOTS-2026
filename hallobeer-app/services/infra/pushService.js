@@ -70,7 +70,7 @@ export const registrarNotificacionesPushAsync = async (userId, isAnon = false) =
     .from('perfiles')
     .update({ push_token: null })
     .eq('push_token', pushToken);
-    
+
   // 2. Vincular el token al usuario actual en la tabla perfiles
   const { error } = await supabase
     .from('perfiles')
@@ -157,3 +157,4 @@ export const enviarNotificacionPushAsync = async ({ targetUserIds = [], targetRo
   }
 };
 
+export { enviarNotificacionPushAsync as sendPushNotificationAsync };

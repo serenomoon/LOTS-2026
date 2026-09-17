@@ -88,8 +88,6 @@ export default function ClienteLayout() {
   const pedidoEnPreparacion = pedidoActual?.estado === 'en_preparacion';
 
 
-  console.log(pedidoActual);
-  console.log(user.id);
 
   return (
     <ProtectedRoute

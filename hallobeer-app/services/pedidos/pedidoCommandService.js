@@ -140,24 +140,89 @@ export const reenviarPedidoModificado = async ({
 };
 
 export const confirmarRecepcionPedido = async ({ pedidoId }) => {
+  // 1. Buscamos el número de mesa para avisarle al mozo
+  const { data: pedido } = await supabase
+    .from('pedidos')
+    .select('mesas(numero)')
+    .eq('id', pedidoId)
+    .single();
+
+  const mesaNumero = pedido?.mesas?.numero || '?';
+
+  // 2. Actualizamos el estado
   const { error } = await supabase
     .from('pedidos')
     .update({ estado: 'confirmado' })
     .eq('id', pedidoId);
 
   if (error) return { success: false, error: error.message };
+
+  // 3. Notificamos a los mozos
+  try {
+    await sendPushNotificationAsync({
+      targetRole: 'mozo',
+      title: '✅ Recepción Confirmada',
+      body: `El cliente de la Mesa #${mesaNumero} confirmó que recibió su pedido correctamente.`,
+      data: { pedidoId, mesaNumero }
+    });
+  } catch (err) {
+    console.warn("No se pudo notificar al mozo:", err);
+  }
+
   return { success: true };
 };
 
 export const rechazarRecepcionPedido = async ({ pedidoId }) => {
+  const { data: pedido } = await supabase
+    .from('pedidos')
+    .select('mesas(numero)')
+    .eq('id', pedidoId)
+    .single();
+
+  const mesaNumero = pedido?.mesas?.numero || '?';
+
   const { error } = await supabase
     .from('pedidos')
     .update({ estado: 'cancelado' })
     .eq('id', pedidoId);
 
   if (error) return { success: false, error: error.message };
+
+  try {
+    await sendPushNotificationAsync({
+      targetRole: 'mozo',
+      title: '❌ Recepción Rechazada',
+      body: `El cliente de la Mesa #${mesaNumero} indicó que NO recibió su pedido. Por favor, acercate a la mesa.`,
+      data: { pedidoId, mesaNumero }
+    });
+  } catch (err) {
+    console.warn("No se pudo notificar al mozo:", err);
+  }
+
   return { success: true };
 };
+
+// FUNCIONES VIEJAS (Las dejo por las dudas)
+
+// export const confirmarRecepcionPedido = async ({ pedidoId }) => {
+//   const { error } = await supabase
+//     .from('pedidos')
+//     .update({ estado: 'confirmado' })
+//     .eq('id', pedidoId);
+
+//   if (error) return { success: false, error: error.message };
+//   return { success: true };
+// };
+
+// export const rechazarRecepcionPedido = async ({ pedidoId }) => {
+//   const { error } = await supabase
+//     .from('pedidos')
+//     .update({ estado: 'cancelado' })
+//     .eq('id', pedidoId);
+
+//   if (error) return { success: false, error: error.message };
+//   return { success: true };
+// };
 
 export const actualizarEstadoPedido = async ({ pedidoId, estado }) => {
   if (!pedidoId || !estado) {

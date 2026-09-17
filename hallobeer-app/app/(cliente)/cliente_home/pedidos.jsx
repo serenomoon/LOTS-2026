@@ -12,16 +12,16 @@ import { mesaService } from '@/services';
 
 export default function PedidosScreen() {
     const router = useRouter();
-    const { 
-        cartItems, 
+    const {
+        cartItems,
         addToCart,
-        removeFromCart, 
+        removeFromCart,
         deleteFromCart,
-        total, 
-        tiempoEstimadoTotal, 
+        total,
+        tiempoEstimadoTotal,
         clearCart,
         clearMesa,
-        mesaId, 
+        mesaId,
         mesaNumero,
         updateMesaId,
         rejectedPedidoId
@@ -44,7 +44,7 @@ export default function PedidosScreen() {
     const placeOrder = async (idMesa, numMesa) => {
         setLoading(true);
         let result;
-        
+
         if (rejectedPedidoId) {
             result = await reenviarPedidoModificado({
                 pedidoId: rejectedPedidoId,
@@ -63,7 +63,7 @@ export default function PedidosScreen() {
                 tiempoEstimado: tiempoEstimadoTotal
             });
         }
-        
+
         setLoading(false);
 
         if (result.success) {
@@ -71,9 +71,9 @@ export default function PedidosScreen() {
                 "¡Pedido Enviado!",
                 `Tu pedido para la Mesa #${numMesa || '?'} ha sido enviado a la cocina.`,
                 {
-                    onClose: () => {
+                    onAccept: () => {
                         clearCart();
-                        router.back();
+                        router.replace('/(cliente)/cliente_home');
                     }
                 }
             );
@@ -84,15 +84,15 @@ export default function PedidosScreen() {
 
     const handleScanMesa = (data) => {
         if (!data) return;
-        
+
         try {
             const qrData = typeof data === 'string' ? JSON.parse(data) : data;
             console.log('📱 QR escaneado en pedidos:', qrData);
-            
+
             if (qrData.mesaId) {
                 updateMesaId(qrData.mesaId, qrData.mesaNumero);
                 showSuccess(
-                    "✅ Mesa asignada", 
+                    "✅ Mesa asignada",
                     `Mesa ${qrData.mesaNumero || ''} asignada correctamente. Confirma tu pedido.`
                 );
             } else if (typeof data === 'string' && data.length > 10) {
@@ -148,28 +148,28 @@ export default function PedidosScreen() {
                     <Ionicons name="trash-outline" size={22} color="#ef4444" />
                 </TouchableOpacity>
             </View>
-            
+
             <View className="flex-row justify-between items-center mt-1">
                 <View className="flex-row items-center bg-primary-800 rounded-full border border-primary-500/50">
-                    <TouchableOpacity 
-                        onPress={() => removeFromCart(item.id)} 
+                    <TouchableOpacity
+                        onPress={() => removeFromCart(item.id)}
                         className="w-10 h-10 justify-center items-center rounded-l-full"
                     >
                         <Ionicons name="remove" size={20} color="#8FD943" />
                     </TouchableOpacity>
-                    
+
                     <View className="w-8 justify-center items-center">
                         <TextApp className="text-white font-bold text-lg">{item.cantidad}</TextApp>
                     </View>
-                    
-                    <TouchableOpacity 
-                        onPress={() => addToCart(item)} 
+
+                    <TouchableOpacity
+                        onPress={() => addToCart(item)}
                         className="w-10 h-10 justify-center items-center rounded-r-full"
                     >
                         <Ionicons name="add" size={20} color="#8FD943" />
                     </TouchableOpacity>
                 </View>
-                
+
                 <TextApp className="text-xl font-bold text-secondary-500">
                     ${(item.precio * item.cantidad).toFixed(2)}
                 </TextApp>
@@ -202,7 +202,7 @@ export default function PedidosScreen() {
                         renderItem={renderItem}
                         contentContainerStyle={{ paddingBottom: 20 }}
                     />
-                    
+
                     <View className="border-t border-secondary-500 pt-4 mb-6">
                         <View className="flex-row justify-between items-center mb-2">
                             <TextApp className="text-white text-lg">Tiempo estimado:</TextApp>
@@ -219,7 +219,7 @@ export default function PedidosScreen() {
                                     🪑 Mesa {mesaNumero || 'Asignada'}
                                 </TextApp>
                                 <TextApp className="text-center text-gray-500 text-xs">
-                                    ID: {mesaId.slice(0,8)}...
+                                    ID: {mesaId.slice(0, 8)}...
                                 </TextApp>
                                 <CustomButton
                                     textContent="Cambiar Mesa"
