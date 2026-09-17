@@ -1,4 +1,4 @@
-import { useState, useCallback, useMemo, useEffect } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { useModal } from '@/components/modals/modal';
 import { supabase } from '@/lib/supabase';
 import { obtenerClientesPendientes, aprobarCliente, rechazarCliente } from '@/services';
