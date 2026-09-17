@@ -3,6 +3,7 @@ import { supabaseAdmin } from "../../lib/supabaseAdmin";
 import { subirFotoEmpleadoDB } from "../infra/storageService";
 import { enviarNotificacionDirecta } from "../notificaciones/notificacionService";
 
+
 /**
  * 👥 usuarioGestionService.js — Servicio de Gestión de Empleados, Aprobaciones y Lista de Espera
  */
@@ -67,8 +68,8 @@ export const registrarEmpleado = async (employeeData) => {
       throw profileError;
     }
 
-    return { 
-      ok: true, 
+    return {
+      ok: true,
       data: {
         id: userId,
         email,
@@ -165,7 +166,7 @@ export const agregarClienteAListaEspera = async (clienteId, comensales = 1) => {
     if (clienteError) {
       throw clienteError;
     }
-    
+
     if (!cliente) throw new Error("Cliente no encontrado");
 
     const { data: enEspera } = await supabase
@@ -176,9 +177,22 @@ export const agregarClienteAListaEspera = async (clienteId, comensales = 1) => {
       .maybeSingle();
 
     if (enEspera) {
-      return { 
-        ok: false, 
-        error: "El cliente ya está en la lista de espera" 
+      return {
+        ok: false,
+        error: "El cliente ya está en la lista de espera"
+      };
+    }
+
+    // 👇 
+    const { data: enMesa } = await supabase
+      .from('mesas')
+      .select('numero')
+      .eq('cliente_asignado_id', clienteId)
+      .maybeSingle();
+    if (enMesa) {
+      return {
+        ok: false,
+        error: `Este cliente ya se encuentra ocupando la mesa #${enMesa.numero}.`
       };
     }
 

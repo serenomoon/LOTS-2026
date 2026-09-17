@@ -202,6 +202,28 @@ export const rechazarRecepcionPedido = async ({ pedidoId }) => {
   return { success: true };
 };
 
+// FUNCIONES VIEJAS (Las dejo por las dudas)
+
+// export const confirmarRecepcionPedido = async ({ pedidoId }) => {
+//   const { error } = await supabase
+//     .from('pedidos')
+//     .update({ estado: 'confirmado' })
+//     .eq('id', pedidoId);
+
+//   if (error) return { success: false, error: error.message };
+//   return { success: true };
+// };
+
+// export const rechazarRecepcionPedido = async ({ pedidoId }) => {
+//   const { error } = await supabase
+//     .from('pedidos')
+//     .update({ estado: 'cancelado' })
+//     .eq('id', pedidoId);
+
+//   if (error) return { success: false, error: error.message };
+//   return { success: true };
+// };
+
 export const actualizarEstadoPedido = async ({ pedidoId, estado }) => {
   if (!pedidoId || !estado) {
     return { success: false, error: 'Falta pedidoId o estado.' };
