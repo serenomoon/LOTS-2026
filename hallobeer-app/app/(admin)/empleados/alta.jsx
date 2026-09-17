@@ -1,6 +1,7 @@
 // screens/AltaEmpleadoScreen.jsx
 import { useState } from "react";
 import { Image, Text, View, TouchableOpacity } from "react-native";
+import { useRouter } from "expo-router";
 import * as Haptics from "expo-haptics";
 import {
     RoleSelector,
@@ -28,6 +29,7 @@ import { FontAwesome6 } from '@expo/vector-icons';
 
 
 export default function AltaEmpleadoScreen() {
+    const router = useRouter();
     const { showAlert, showSuccess, ModalComponent } = useModal();
     const [step, setStep] = useState(1);
     const [stepLoading, setStepLoading] = useState(false);
@@ -124,7 +126,9 @@ export default function AltaEmpleadoScreen() {
                     throw new Error(mensajeError);
                 }
 
-                showSuccess("¡Éxito!", "Empleado registrado correctamente.");
+                showSuccess("¡Éxito!", "Empleado registrado correctamente.", {
+                    onAccept: () => router.replace('/(admin)/aprobaciones')
+                });
                 Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
             } catch (error) {
                 if (!error.message.includes("registrado") && !error.message.includes("Error al registrar")) {

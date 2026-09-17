@@ -13,7 +13,7 @@ export const existeProducto = async (nombre) => {
     return data && data.length > 0;
   } catch (error) {
     console.error("Error verificando existencia del producto:", error.message);
-    return true; 
+    return true;
   }
 };
 
@@ -25,6 +25,7 @@ export const registrarProducto = async (productData) => {
     const precio = productData.precio;
     const fotos = productData.fotos || productData.fotoUris;
     const tipo = productData.tipo || "plato";
+    const estado = productData.estado !== undefined ? productData.estado : true;
 
     if (!nombre || !descripcion || !tiempo || !precio || !fotos) {
       throw new Error("Todos los campos son obligatorios");
@@ -34,10 +35,10 @@ export const registrarProducto = async (productData) => {
       throw new Error("Se requiere al menos 1 foto del producto");
     }
 
-    const uploadPromises = fotos.map((fotoUri, index) => 
+    const uploadPromises = fotos.map((fotoUri, index) =>
       subirFotoPlatoDB(fotoUri, nombre, index)
     );
-    
+
     const photoResults = await Promise.all(uploadPromises);
 
     const failedUpload = photoResults.find(res => !res.ok);
@@ -53,7 +54,8 @@ export const registrarProducto = async (productData) => {
       tiempo_estimado: parseInt(tiempo),
       precio: parseFloat(precio),
       imagenes: fotosUrls,
-      tipo: tipo
+      tipo: tipo,
+      estado: estado
     });
 
     if (insertError) {
@@ -71,7 +73,8 @@ export const obtenerProductos = async () => {
   try {
     const { data, error } = await supabase
       .from("productos")
-      .select("*");
+      .select("*")
+      .eq("estado", true);
 
     if (error) throw error;
     return data;
@@ -80,4 +83,45 @@ export const obtenerProductos = async () => {
     return [];
   }
 };
+
+export const obtenerProductosPorTipo = async (tipo, soloActivos = false) => {
+  try {
+    let query = supabase
+      .from("productos")
+      .select("*")
+      .eq("tipo", tipo);
+
+    if (soloActivos) {
+      query = query.eq("estado", true);
+    }
+
+    const { data, error } = await query.order("id", { ascending: false });
+
+    if (error) throw error;
+    return { ok: true, data: data || [] };
+  } catch (error) {
+    console.error(`Error obteniendo productos (${tipo}):`, error.message);
+    return { ok: false, error: error.message, data: [] };
+  }
+};
+
+export const cambiarEstadoProducto = async (id, nuevoEstado) => {
+  try {
+    const { error } = await supabase
+      .from("productos")
+      .update({ estado: nuevoEstado })
+      .eq("id", id);
+
+    if (error) throw error;
+    return { ok: true };
+  } catch (error) {
+    console.error("Error al cambiar estado del producto:", error.message);
+    return { ok: false, error: error.message };
+  }
+};
+
+export const eliminarProducto = async (id) => {
+  return cambiarEstadoProducto(id, false);
+};
+
 

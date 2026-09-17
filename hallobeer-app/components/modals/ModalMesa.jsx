@@ -156,11 +156,20 @@ export function ModalMesa({
                                     size="md"
                                     containerClassName="mb-2"
                                 />
+                                
                                 <CustomButton
                                     onPress={onVerListaEspera}
                                     icon={<FontAwesome6 name="clock" size={18} color="#fff" />}
                                     textContent="Ver Lista de Espera"
                                     variant="secondary"
+                                    size="md"
+                                    containerClassName="mb-2"
+                                />
+                                <CustomButton
+                                    onPress={onVerListaEspera}
+                                    icon={<FontAwesome6 name="clock" size={18} color="#fff" />}
+                                    textContent="Marcar como ocupada"
+                                    variant="danger"
                                     size="md"
                                 />
                             </>

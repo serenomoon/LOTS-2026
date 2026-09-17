@@ -89,7 +89,7 @@ export default function ClienteLayout() {
 
 
   console.log(pedidoActual);
-  console.log(user.id);
+  //console.log(user.id);
 
   return (
     <ProtectedRoute
