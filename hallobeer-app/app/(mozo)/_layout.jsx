@@ -25,7 +25,7 @@ export default function MozoLayout() {
         <Tabs.Screen
           name="cobros_cuentas"
           options={{
-            title: 'Cobros/Cuentas',
+            title: 'Pagos',
             tabBarIcon: ({ color }) => (
               <FontAwesome6
                 name="file-invoice-dollar"
@@ -70,7 +70,7 @@ export default function MozoLayout() {
             href: null,
           }}
         />
-        
+
       </Tabs>
     </ProtectedRoute>
   );

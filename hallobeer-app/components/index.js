@@ -36,6 +36,7 @@ export * from './layout/PerfilScreenLayout';
 export * from './layout/FormularioProducto';
 export * from './layout/ComandaPendienteLayout';
 export * from './layout/MesasScreenLayout';
+export * from './layout/ListaProductosLayout';
 
 // Modales
 export * from './modals/modal';
