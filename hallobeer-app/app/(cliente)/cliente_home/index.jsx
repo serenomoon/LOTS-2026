@@ -7,6 +7,7 @@ import {
   QrScannerModal,
   BannerBienvenidaCliente,
   PedidoActivoCard,
+  ModalDetallePedido
 } from '@/components';
 import { useClienteHome } from '@/hooks';
 
@@ -20,12 +21,14 @@ export default function ClienteHomeScreen() {
     showQrModal,
     setShowQrModal,
     mostrarCardPedido,
-    mostrarBotonesConfirmacion,
     respuestaClienteRegistrada,
     manejarRespuestaPedido,
     handleScanQr,
     ModalComponent,
     showAlert,
+    showDetalleModal,
+    setShowDetalleModal,
+    handleModificarPedido
   } = useClienteHome();
 
   const handleNavegarAMenu = () => {
@@ -55,12 +58,11 @@ export default function ClienteHomeScreen() {
           <PedidoActivoCard
             pedidoActual={pedidoActual}
             mesaActual={mesaActual}
-            mostrarBotonesConfirmacion={mostrarBotonesConfirmacion}
             respuestaClienteRegistrada={respuestaClienteRegistrada}
-            actualizandoPedido={actualizandoPedido}
-            onRespuestaPedido={manejarRespuestaPedido}
+            onPress={() => setShowDetalleModal(true)}
           />
         )}
+
 
         <View className="flex-1 gap-3">
           <TouchableOpacity
@@ -87,6 +89,17 @@ export default function ClienteHomeScreen() {
         visible={showQrModal}
         onClose={() => setShowQrModal(false)}
         onScan={handleScanQr}
+      />
+
+      {/* NUEVO MODAL DE DETALLES */}
+      <ModalDetallePedido
+        visible={showDetalleModal}
+        onClose={() => setShowDetalleModal(false)}
+        pedidoActual={pedidoActual}
+        mesaActual={mesaActual}
+        onRespuestaPedido={manejarRespuestaPedido}
+        onModificarPedido={handleModificarPedido}
+        actualizandoPedido={actualizandoPedido}
       />
 
       <ModalComponent />

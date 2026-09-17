@@ -8,18 +8,24 @@ export const CartProvider = ({ children }) => {
     const [mesaId, setMesaId] = useState(null);
     const [mesaNumero, setMesaNumero] = useState(null); // ✅ Nuevo
     const [rejectedPedidoId, setRejectedPedidoId] = useState(null); // ✅ Para modificar pedido rechazado
-    const [mesaQrValidada, setMesaQrValidada] = useState(false); // ✅ Para saber si la mesa está escaneada
+    const [mesaQrValidada, setMesaQrValidadaState] = useState(false); // ✅ Para saber si la mesa está escaneada
+    const [isCartLoading, setIsCartLoading] = useState(true); // ✅ Evita race conditions al cargar AsyncStorage
 
     useEffect(() => {
         const loadMesa = async () => {
             const savedMesaId = await AsyncStorage.getItem('mesaId');
             const savedMesaNumero = await AsyncStorage.getItem('mesaNumero'); // ✅ Nuevo
+            const savedQrVal = await AsyncStorage.getItem('mesaQrValidada');
             if (savedMesaId) {
                 setMesaId(savedMesaId);
             }
             if (savedMesaNumero) {
                 setMesaNumero(savedMesaNumero);
             }
+            if (savedQrVal === 'true') {
+                setMesaQrValidadaState(true);
+            }
+            setIsCartLoading(false);
         };
         loadMesa();
     }, []);
@@ -38,6 +44,15 @@ export const CartProvider = ({ children }) => {
         } else {
             await AsyncStorage.removeItem('mesaId');
             await AsyncStorage.removeItem('mesaNumero');
+        }
+    };
+
+    const setMesaQrValidada = async (val) => {
+        setMesaQrValidadaState(val);
+        if (val) {
+            await AsyncStorage.setItem('mesaQrValidada', 'true');
+        } else {
+            await AsyncStorage.removeItem('mesaQrValidada');
         }
     };
 
@@ -86,9 +101,10 @@ export const CartProvider = ({ children }) => {
     const clearMesa = async () => {
         setMesaId(null);
         setMesaNumero(null);
-        setMesaQrValidada(false);
+        setMesaQrValidadaState(false);
         await AsyncStorage.removeItem('mesaId');
         await AsyncStorage.removeItem('mesaNumero');
+        await AsyncStorage.removeItem('mesaQrValidada');
     };
 
     const total = cartItems.reduce((acc, item) => acc + (item.precio * item.cantidad), 0);
@@ -112,6 +128,7 @@ export const CartProvider = ({ children }) => {
             loadRejectedPedido,
             mesaQrValidada,
             setMesaQrValidada,
+            isCartLoading,
         }}>
             {children}
         </CartContext.Provider>
