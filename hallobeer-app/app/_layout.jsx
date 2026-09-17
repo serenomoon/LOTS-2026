@@ -1,3 +1,19 @@
+// Lista de errores que a ignorar
+const IGNORED_ERRORS = [
+  'Unable to activate keep awake',
+  'The current activity is no longer available',
+];
+if (__DEV__) {
+  const originalError = console.error;
+  console.error = (...args) => {
+    const fullMessage = args.join(' ');
+    if (IGNORED_ERRORS.some(pattern => fullMessage.includes(pattern))) {
+      return; 
+    }
+    originalError(...args);
+  };
+}
+
 import '../global.css';
 import { Stack } from 'expo-router';
 import { AuthProvider } from '@/hooks';
@@ -6,6 +22,7 @@ import { useEffect } from 'react';
 import { Platform, LogBox } from 'react-native';
 import * as NavigationBar from 'expo-navigation-bar';
 import * as Notifications from 'expo-notifications';
+import { createAudioPlayer } from 'expo-audio';
 
 import {
   useFonts,
@@ -27,6 +44,9 @@ import { NotificationProvider } from '@/context/NotificationContext';
 
 import { configureReanimatedLogger, ReanimatedLogLevel } from 'react-native-reanimated';
 
+
+export const splashSound = createAudioPlayer(require('../assets/sounds/groovy.mp3'));
+
 try {
   configureReanimatedLogger({
     level: ReanimatedLogLevel.warn,
@@ -41,6 +61,8 @@ LogBox.ignoreLogs([
   '`expo-notifications` functionality is not fully supported in Expo Go',
   '[Reanimated] Writing to',
   "Writing to 'value' during component render",
+  'Unable to activate keep awake', 
+  'The current activity is no longer available',
 ]);
 
 Notifications.setNotificationHandler({
@@ -87,12 +109,10 @@ export default function RootLayout() {
   }, []);
 
   useEffect(() => {
-    // Listener para notificaciones recibidas en primer plano
     const subscription = Notifications.addNotificationReceivedListener(notification => {
       // console.log('Notificación recibida:', notification);
     });
 
-    // Listener para cuando el usuario toca una notificación
     const responseSubscription = Notifications.addNotificationResponseReceivedListener(response => {
       console.log('Notificación tocada:', response);
     });
