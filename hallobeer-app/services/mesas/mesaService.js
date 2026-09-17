@@ -3,10 +3,6 @@ import { subirFotoMesaDB } from '../infra/storageService';
 import { enviarNotificacion } from '../notificaciones/notificacionService';
 import { enviarNotificacionPushAsync } from '../infra/pushService';
 
-/**
- * 🪑 mesaService.js — Servicio CRUD de Mesas y Asignación de Salón para HalloBeer
- */
-
 export const asignarMesaACliente = async ({ registroId, clienteId, mesaNumero }) => {
   const { error } = await supabase
     .from('lista_espera')
