@@ -1,5 +1,5 @@
 import { supabase } from '../../lib/supabase';
-import { sendPushNotificationAsync } from '../infra/pushService';
+import { enviarNotificacionPushAsync } from '../infra/pushService';
 
 /**
  * ⚡ pedidoCommandService.js — Creación, modificación y actualización del ciclo de vida de Pedidos
@@ -79,7 +79,7 @@ export const crearPedido = async ({
     const pedidoId = pedidoData.id;
     await insertarPedidoItems(pedidoId, cartItems);
 
-    await sendPushNotificationAsync({
+    await enviarNotificacionPushAsync({
       targetRole: 'mozo',
       title: '🛎️ Nuevo Pedido por Confirmar',
       body: `La Mesa #${mesaNumero || mesa.numero} realizó un nuevo pedido.`,
@@ -125,7 +125,7 @@ export const reenviarPedidoModificado = async ({
 
     if (pedidoError) throw pedidoError;
 
-    await sendPushNotificationAsync({
+    await enviarNotificacionPushAsync({
       targetRole: 'mozo',
       title: '📝 Pedido Corregido',
       body: `La Mesa #${mesaNumero || '?'} reenvió su pedido modificado.`,
@@ -140,22 +140,65 @@ export const reenviarPedidoModificado = async ({
 };
 
 export const confirmarRecepcionPedido = async ({ pedidoId }) => {
+  // 1. Buscamos el número de mesa para avisarle al mozo
+  const { data: pedido } = await supabase
+    .from('pedidos')
+    .select('mesas(numero)')
+    .eq('id', pedidoId)
+    .single();
+
+  const mesaNumero = pedido?.mesas?.numero || '?';
+
+  // 2. Actualizamos el estado
   const { error } = await supabase
     .from('pedidos')
     .update({ estado: 'confirmado' })
     .eq('id', pedidoId);
 
   if (error) return { success: false, error: error.message };
+
+  // 3. Notificamos a los mozos
+  try {
+    await enviarNotificacionPushAsync({
+      targetRole: 'mozo',
+      title: '✅ Recepción Confirmada',
+      body: `El cliente de la Mesa #${mesaNumero} confirmó que recibió su pedido correctamente.`,
+      data: { pedidoId, mesaNumero }
+    });
+  } catch (err) {
+    console.warn("No se pudo notificar al mozo:", err);
+  }
+
   return { success: true };
 };
 
 export const rechazarRecepcionPedido = async ({ pedidoId }) => {
+  const { data: pedido } = await supabase
+    .from('pedidos')
+    .select('mesas(numero)')
+    .eq('id', pedidoId)
+    .single();
+
+  const mesaNumero = pedido?.mesas?.numero || '?';
+
   const { error } = await supabase
     .from('pedidos')
     .update({ estado: 'cancelado' })
     .eq('id', pedidoId);
 
   if (error) return { success: false, error: error.message };
+
+  try {
+    await enviarNotificacionPushAsync({
+      targetRole: 'mozo',
+      title: '❌ Recepción Rechazada',
+      body: `El cliente de la Mesa #${mesaNumero} indicó que NO recibió su pedido. Por favor, acercate a la mesa.`,
+      data: { pedidoId, mesaNumero }
+    });
+  } catch (err) {
+    console.warn("No se pudo notificar al mozo:", err);
+  }
+
   return { success: true };
 };
 
