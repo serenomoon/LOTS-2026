@@ -4,7 +4,7 @@ import { useRouter } from 'expo-router';
 import { 
   CustomButton, 
   useModal, 
-  CameraGalleryModal, 
+  SingleImagePickerField, 
   FormScreen, 
   CustomInput,
   TextApp
@@ -71,18 +71,12 @@ export default function CrearMesaAdminScreen() {
         return;
       }
       
-      showSuccess('¡Éxito!', `Mesa ${values.numero} creada correctamente.`);
+      showSuccess('¡Éxito!', `Mesa ${values.numero} creada correctamente.`, {
+        onAccept: () => router.replace('/(admin)/mesas')
+      });
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-      
-      router.push('/(admin)/mesas');
     }
   });
-
-  const handlePictureTaken = (uri) => {
-    setFieldValue('fotoUri', uri);
-    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-    setShowCameraModal(false);
-  };
 
   return (
     <FormScreen
@@ -128,29 +122,15 @@ export default function CrearMesaAdminScreen() {
         ))}
       </View>
 
-      <CustomButton
-        onPress={() => setShowCameraModal(true)}
-        icon={values.fotoUri ? <FontAwesome6 name="check" size={16} color="white" /> : <FontAwesome6 name="camera" size={16} color="white" />}
-        textContent={values.fotoUri ? "Foto agregada" : "Agregar Foto de la Mesa"}
-        variant={values.fotoUri ? "primary" : "secondary"}
-        containerClassName="mb-3 mt-2"
-      />
-
-      {values.fotoUri && (
-        <Image
-          source={{ uri: values.fotoUri }}
-          className="w-32 h-32 rounded-xl my-3 self-center border-2 border-primary-400"
-          resizeMode="cover"
-        />
-      )}
-      {errors.fotoUri && (
-        <TextApp className="text-error text-sm text-center mt-1">{errors.fotoUri}</TextApp>
-      )}
-
-      <CameraGalleryModal
-        visible={showCameraModal}
-        onClose={() => setShowCameraModal(false)}
-        onPictureTaken={handlePictureTaken}
+      <SingleImagePickerField
+        label="Fotografía de la Mesa"
+        buttonText="Tomar Foto de la Mesa"
+        value={values.fotoUri}
+        onChange={(uri) => setFieldValue('fotoUri', uri)}
+        error={errors.fotoUri}
+        initialFacing="back"
+        shape="rounded-xl"
+        imageSize="w-48 h-48"
       />
 
       <ModalComponent />
