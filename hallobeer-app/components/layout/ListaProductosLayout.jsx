@@ -15,14 +15,26 @@ import { obtenerProductosPorTipo, cambiarEstadoProducto } from '@/services';
 
 function ProductoCardItem({ item, isUpdating, onToggleEstado, singularNombre, isBebida }) {
   const imagenes = Array.isArray(item.imagenes) && item.imagenes.length > 0 ? item.imagenes : [];
-  const [selectedImageIndex, setSelectedImageIndex] = useState(0);
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [containerWidth, setContainerWidth] = useState(0);
 
-  const activeImageUri = imagenes[selectedImageIndex] || imagenes[0];
-  const esActivo = item.estado !== false; // por defecto true si no es estrictamente false
+  const getUri = (img) => {
+    if (!img) return null;
+    if (typeof img === 'string') return img;
+    if (typeof img === 'object' && img.uri) return img.uri;
+    return null;
+  };
 
-  const handleSelectImage = (index) => {
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    setSelectedImageIndex(index);
+  const esActivo = item.estado !== false; // por defecto true si no es strictly false
+
+  const handleScroll = (event) => {
+    const offsetX = event.nativeEvent.contentOffset.x;
+    if (containerWidth > 0) {
+      const index = Math.round(offsetX / containerWidth);
+      if (index !== activeIndex && index >= 0 && index < imagenes.length) {
+        setActiveIndex(index);
+      }
+    }
   };
 
   return (
@@ -32,14 +44,35 @@ function ProductoCardItem({ item, isUpdating, onToggleEstado, singularNombre, is
         : 'bg-primary-900/90 border-red-500/40 opacity-90'
         }`}
     >
-      {/* Contenedor de la Imagen Principal y Badges */}
-      <View className="relative w-full h-56 rounded-xl overflow-hidden mb-3 bg-primary-800 justify-center items-center">
-        {activeImageUri ? (
-          <Image
-            source={{ uri: activeImageUri }}
-            className={`w-full h-full ${!esActivo ? 'grayscale opacity-75' : ''}`}
-            resizeMode="cover"
-          />
+      {/* Contenedor del Carrusel de Imágenes y Badges */}
+      <View
+        className="relative w-full h-56 rounded-xl overflow-hidden mb-3 bg-primary-800 justify-center items-center"
+        onLayout={(e) => setContainerWidth(e.nativeEvent.layout.width)}
+      >
+        {imagenes.length > 0 ? (
+          <ScrollView
+            horizontal
+            pagingEnabled
+            nestedScrollEnabled={true}
+            showsHorizontalScrollIndicator={false}
+            onScroll={handleScroll}
+            scrollEventThrottle={16}
+            style={{ width: '100%', height: '100%' }}
+          >
+            {imagenes.map((img, idx) => {
+              const imgUri = getUri(img);
+              if (!imgUri) return null;
+              return (
+                <Image
+                  key={`carousel-img-${idx}`}
+                  source={{ uri: imgUri }}
+                  style={{ width: containerWidth || 320, height: '100%' }}
+                  className={`h-full ${!esActivo ? 'grayscale opacity-75' : ''}`}
+                  resizeMode="cover"
+                />
+              );
+            })}
+          </ScrollView>
         ) : (
           <View className="items-center justify-center p-4">
             <FontAwesome6
@@ -53,6 +86,7 @@ function ProductoCardItem({ item, isUpdating, onToggleEstado, singularNombre, is
 
         {/* Badge de Estado: Activo vs Inactivo */}
         <View
+          pointerEvents="none"
           className={`absolute top-3 left-3 px-3 py-1 rounded-full flex-row items-center border ${esActivo
             ? 'bg-accent-500/90 border-accent-400'
             : 'bg-error/90 border-red-400'
@@ -73,7 +107,10 @@ function ProductoCardItem({ item, isUpdating, onToggleEstado, singularNombre, is
         </View>
 
         {/* Badge de tiempo de preparación */}
-        <View className="absolute top-3 right-3 bg-primary-900/85 px-3 py-1.5 rounded-full flex-row items-center border border-accent-500/50 shadow-md">
+        <View
+          pointerEvents="none"
+          className="absolute top-3 right-3 bg-primary-900/85 px-3 py-1.5 rounded-full flex-row items-center border border-accent-500/50 shadow-md"
+        >
           <FontAwesome6 name="clock" size={13} color="#2b9e82" style={{ marginRight: 6 }} />
           <TextApp className="text-accent-500 text-xs font-bold">
             {item.tiempo_estimado} min
@@ -82,44 +119,32 @@ function ProductoCardItem({ item, isUpdating, onToggleEstado, singularNombre, is
 
         {/* Contador de fotos */}
         {imagenes.length > 1 && (
-          <View className="absolute bottom-3 left-3 bg-primary-900/80 px-2.5 py-1 rounded-full border border-primary-400/40">
+          <View
+            pointerEvents="none"
+            className="absolute bottom-3 left-3 bg-primary-900/80 px-2.5 py-1 rounded-full border border-primary-400/40 z-10"
+          >
             <TextApp className="text-white text-[11px] font-semibold">
-              📷 {selectedImageIndex + 1} / {imagenes.length}
+              📷 {activeIndex + 1} / {imagenes.length}
             </TextApp>
           </View>
         )}
-      </View>
 
-      {/* Carrusel / Fila de Miniaturas Seleccionables */}
-      {imagenes.length > 1 && (
-        <View className="mb-3">
-          <TextApp className="text-bone-300 text-[11px] font-medium mb-1.5">
-            Toca una foto para ampliarla:
-          </TextApp>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} className="flex-row">
-            {imagenes.map((imgUri, idx) => {
-              const isSelected = selectedImageIndex === idx;
-              return (
-                <TouchableOpacity
-                  key={idx}
-                  activeOpacity={0.8}
-                  onPress={() => handleSelectImage(idx)}
-                  className={`mr-2.5 rounded-lg overflow-hidden border-2 ${isSelected
-                    ? 'border-accent-500 scale-105 shadow-md'
-                    : 'border-primary-500/40 opacity-60'
-                    }`}
-                >
-                  <Image
-                    source={{ uri: imgUri }}
-                    className="w-14 h-14"
-                    resizeMode="cover"
-                  />
-                </TouchableOpacity>
-              );
-            })}
-          </ScrollView>
-        </View>
-      )}
+        {/* Indicadores de Carrusel (Puntos) */}
+        {imagenes.length > 1 && (
+          <View
+            pointerEvents="none"
+            className="absolute bottom-3 right-3 flex-row items-center bg-primary-900/60 px-2 py-1 rounded-full z-10"
+          >
+            {imagenes.map((_, idx) => (
+              <View
+                key={`dot-${idx}`}
+                className={`h-2 rounded-full mx-0.5 ${idx === activeIndex ? 'w-4 bg-accent-500' : 'w-2 bg-white/50'
+                  }`}
+              />
+            ))}
+          </View>
+        )}
+      </View>
 
       {/* Información del Producto: Nombre y Precio */}
       <View className="flex-row justify-between items-start mb-2">

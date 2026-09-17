@@ -62,7 +62,7 @@ export default function AltaClienteExpressScreen() {
         acceptText: "Volver",
         onAccept: () => router.back()
       });
-      
+
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
     }
   });
@@ -84,13 +84,6 @@ export default function AltaClienteExpressScreen() {
         showEmail={true}
         emailOptional={true}
       />
-
-      <View className="mt-4 p-3 bg-secondary-50 rounded-lg">
-        <Text className="text-sm text-secondary-600 text-center font-body">
-          ℹ️ Cliente registrado sin cuenta. Estado: Activo automáticamente.
-          {values.dni && ` CUIL generado: 20${values.dni}9`}
-        </Text>
-      </View>
 
       <ModalComponent />
     </FormScreen>
