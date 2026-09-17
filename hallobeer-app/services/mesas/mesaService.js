@@ -249,7 +249,8 @@ export const obtenerMesasOcupadas = async () => {
           nombre,
           apellido,
           dni,
-          foto_url
+          foto_url,
+          push_token
         )
       `)
       .eq('activa', true)

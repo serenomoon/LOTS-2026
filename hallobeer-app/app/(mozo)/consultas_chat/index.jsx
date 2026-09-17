@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { View, ActivityIndicator, TouchableOpacity, ScrollView } from 'react-native';
-import { TextApp, ChatConversationView } from '@/components';
+import { TextApp, ChatConversationView, HeaderBar } from '@/components';
 import { useAuth, useChatRealtime } from '@/hooks';
 import { mesaService } from '@/services';
 import { FontAwesome6 } from '@expo/vector-icons';
@@ -37,7 +37,7 @@ export default function ConsultasChatScreen() {
     };
   }, []);
 
-  const clienteIdNotif = mesaSeleccionada?.cliente?.id || mesaSeleccionada?.cliente_asignado_id;
+  const clienteIdNotif = mesaSeleccionada?.cliente_asignado_id;
 
   const {
     mensajes,
@@ -47,9 +47,18 @@ export default function ConsultasChatScreen() {
     enviarMensaje,
   } = useChatRealtime({
     mesaId: mesaSeleccionada?.id,
+    mesaNumero: mesaSeleccionada?.numero,
     userId: user?.id,
     esMozo: true,
     clienteId: clienteIdNotif,
+  });
+
+  console.log('🔍 mesaSeleccionada:', {
+    id: mesaSeleccionada?.id,
+    numero: mesaSeleccionada?.numero,
+    cliente_asignado_id: mesaSeleccionada?.cliente_asignado_id,
+    cliente: mesaSeleccionada?.cliente,
+    clienteIdNotif,
   });
 
   if (cargandoMesas) {
@@ -77,6 +86,9 @@ export default function ConsultasChatScreen() {
   return (
     <View className="flex-1 bg-primary-600">
       {/* Selector Horizontal de Mesas Ocupadas */}
+      <View className="px-4">
+        <HeaderBar subtitle="EXPERIENCIA RESTOBAR" />
+      </View>
       <View className="bg-primary-800 p-3 border-b border-primary-500/20">
         <TextApp className="text-xs font-bold text-gray-300 mb-2">
           MESAS OCUPADAS:
@@ -88,9 +100,8 @@ export default function ConsultasChatScreen() {
               <TouchableOpacity
                 key={mesa.id}
                 onPress={() => setMesaSeleccionada(mesa)}
-                className={`px-4 py-2 rounded-xl mr-2 flex-row items-center ${
-                  esSeleccionada ? 'bg-[#2b9e82]' : 'bg-primary-700'
-                }`}
+                className={`px-4 py-2 rounded-xl mr-2 flex-row items-center ${esSeleccionada ? 'bg-[#2b9e82]' : 'bg-primary-700'
+                  }`}
               >
                 <FontAwesome6
                   name="utensils"

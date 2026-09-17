@@ -1,20 +1,24 @@
 import { View, ActivityIndicator } from 'react-native';
-import { TextApp, ChatConversationView } from '@/components';
+import { TextApp, ChatConversationView, HeaderBar } from '@/components';
 import { useAuth, useChatRealtime } from '@/hooks';
 import { useState, useEffect } from 'react';
-import { obtenerPedidoActualCliente } from '@/services';
+import { mesaService } from '@/services';
 import { FontAwesome6 } from '@expo/vector-icons';
 
 export default function ClienteChatScreen() {
   const { user } = useAuth();
   const [mesaID, setMesaID] = useState(null);
+  const [pedidoID, setPedidoID] = useState(null);
+  const [mesaNumero, setMesaNumero] = useState(null);
   const [cargandoMesa, setCargandoMesa] = useState(true);
 
   useEffect(() => {
     const cargarMesaCliente = async () => {
-      const res = await obtenerPedidoActualCliente({ userId: user?.id });
-      if (res.success && res.pedido) {
-        setMesaID(res.pedido.id);
+      const res = await mesaService.obtenerMesaOcupada(user?.id);
+
+      if (res.ok && res.data) {
+        setMesaID(res.data.id);
+        setMesaNumero(res.data.numero);
       }
       setCargandoMesa(false);
     };
@@ -29,6 +33,7 @@ export default function ClienteChatScreen() {
     enviarMensaje,
   } = useChatRealtime({
     mesaId: mesaID,
+    mesaNumero: mesaNumero,
     userId: user?.id,
     esMozo: false,
   });
@@ -57,6 +62,9 @@ export default function ClienteChatScreen() {
 
   return (
     <View className="flex-1 bg-primary-600">
+      <View className="px-4">
+        <HeaderBar subtitle="EXPERIENCIA RESTOBAR" />
+      </View>
       <ChatConversationView
         mensajes={mensajes}
         cargando={cargandoChat}
