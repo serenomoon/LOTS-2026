@@ -156,5 +156,4 @@ export const enviarNotificacionPushAsync = async ({ targetUserIds = [], targetRo
     return false;
   }
 };
-
-export { enviarNotificacionPushAsync as sendPushNotificationAsync };
+

@@ -1,5 +1,5 @@
 import { supabase } from '../../lib/supabase';
-import { sendPushNotificationAsync } from '../infra/pushService';
+import { enviarNotificacionPushAsync } from '../infra/pushService';
 import { enviarNotificacion } from '../notificaciones/notificacionService';
 import { actualizarEstadoPedido } from './pedidoCommandService';
 
@@ -33,7 +33,7 @@ export const confirmarPedido = async ({ pedidoId, mesaNumero }) => {
 
   if (tienePlatos) {
     try {
-      await sendPushNotificationAsync({
+      await enviarNotificacionPushAsync({
         targetRole: 'cocinero',
         title: '🍳 ¡Nuevo Pedido!',
         body: `La Mesa #${mesaNumero} envió una comanda para preparar.`,
@@ -46,7 +46,7 @@ export const confirmarPedido = async ({ pedidoId, mesaNumero }) => {
 
   if (tieneBebidas) {
     try {
-      await sendPushNotificationAsync({
+      await enviarNotificacionPushAsync({
         targetRole: 'bartender',
         title: '🍺 ¡Nuevo Pedido de Bebidas!',
         body: `La Mesa #${mesaNumero} pidió bebidas.`,
@@ -61,7 +61,7 @@ export const confirmarPedido = async ({ pedidoId, mesaNumero }) => {
   const { data: pedidoData } = await supabase.from('pedidos').select('cliente_registrado_id').eq('id', pedidoId).single();
   if (pedidoData?.cliente_registrado_id) {
     try {
-      await sendPushNotificationAsync({
+      await enviarNotificacionPushAsync({
         targetUserIds: [pedidoData.cliente_registrado_id],
         title: '✅ Pedido Confirmado',
         body: 'El mozo confirmó tu pedido y ya fue enviado al sector correspondiente.',
@@ -86,7 +86,7 @@ export const rechazarPedido = async ({ pedidoId, clienteId, mesaNumero }) => {
   }
 
   if (clienteId) {
-    await sendPushNotificationAsync({
+    await enviarNotificacionPushAsync({
       targetUserIds: [clienteId],
       title: '⚠️ Pedido Rechazado',
       body: `Tu pedido de la Mesa #${mesaNumero || '?'} fue rechazado por el mozo. Por favor, modifícalo y volvé a enviarlo.`,
@@ -111,7 +111,7 @@ export const marcarPedidoEntregado = async ({ pedidoId, mesaNumero, mozoId }) =>
   const { data: pedidoData } = await supabase.from('pedidos').select('cliente_registrado_id').eq('id', pedidoId).single();
   if (pedidoData?.cliente_registrado_id) {
     try {
-      await sendPushNotificationAsync({
+      await enviarNotificacionPushAsync({
         targetUserIds: [pedidoData.cliente_registrado_id],
         title: '🍽️ ¡Pedido Entregado!',
         body: `Tu pedido ya está en la mesa. Por favor, confirmá la recepción en la app.`,
@@ -168,7 +168,7 @@ export const marcarPedidoListo = async ({ pedidoId, mozoId, mesaNumero, tipoSect
 
     if (mozoId) {
       try {
-        await sendPushNotificationAsync({
+        await enviarNotificacionPushAsync({
           targetUserIds: [mozoId],
           title: '🛎️ ¡Pedido Listo!',
           body: `El pedido de la Mesa #${mesaNumero} está listo para servir.`,
@@ -179,7 +179,7 @@ export const marcarPedidoListo = async ({ pedidoId, mozoId, mesaNumero, tipoSect
       }
     } else {
       try {
-        await sendPushNotificationAsync({
+        await enviarNotificacionPushAsync({
           targetRole: 'mozo',
           title: '🛎️ ¡Pedido Listo!',
           body: `Un pedido de la Mesa #${mesaNumero} está listo para entregar.`,
@@ -201,7 +201,7 @@ export const tomarPedidoSector = async ({ pedidoId, tipoSector }) => {
   const { data: pedidoData } = await supabase.from('pedidos').select('cliente_registrado_id').eq('id', pedidoId).single();
   if (pedidoData?.cliente_registrado_id) {
     try {
-      await sendPushNotificationAsync({
+      await enviarNotificacionPushAsync({
         targetUserIds: [pedidoData.cliente_registrado_id],
         title: '👨‍🍳 En Preparación',
         body: '¡Tu pedido ya se está preparando!',

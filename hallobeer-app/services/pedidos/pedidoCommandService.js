@@ -1,5 +1,5 @@
 import { supabase } from '../../lib/supabase';
-import { sendPushNotificationAsync } from '../infra/pushService';
+import { enviarNotificacionPushAsync } from '../infra/pushService';
 
 /**
  * ⚡ pedidoCommandService.js — Creación, modificación y actualización del ciclo de vida de Pedidos
@@ -79,7 +79,7 @@ export const crearPedido = async ({
     const pedidoId = pedidoData.id;
     await insertarPedidoItems(pedidoId, cartItems);
 
-    await sendPushNotificationAsync({
+    await enviarNotificacionPushAsync({
       targetRole: 'mozo',
       title: '🛎️ Nuevo Pedido por Confirmar',
       body: `La Mesa #${mesaNumero || mesa.numero} realizó un nuevo pedido.`,
@@ -125,7 +125,7 @@ export const reenviarPedidoModificado = async ({
 
     if (pedidoError) throw pedidoError;
 
-    await sendPushNotificationAsync({
+    await enviarNotificacionPushAsync({
       targetRole: 'mozo',
       title: '📝 Pedido Corregido',
       body: `La Mesa #${mesaNumero || '?'} reenvió su pedido modificado.`,
@@ -159,7 +159,7 @@ export const confirmarRecepcionPedido = async ({ pedidoId }) => {
 
   // 3. Notificamos a los mozos
   try {
-    await sendPushNotificationAsync({
+    await enviarNotificacionPushAsync({
       targetRole: 'mozo',
       title: '✅ Recepción Confirmada',
       body: `El cliente de la Mesa #${mesaNumero} confirmó que recibió su pedido correctamente.`,
@@ -189,7 +189,7 @@ export const rechazarRecepcionPedido = async ({ pedidoId }) => {
   if (error) return { success: false, error: error.message };
 
   try {
-    await sendPushNotificationAsync({
+    await enviarNotificacionPushAsync({
       targetRole: 'mozo',
       title: '❌ Recepción Rechazada',
       body: `El cliente de la Mesa #${mesaNumero} indicó que NO recibió su pedido. Por favor, acercate a la mesa.`,
