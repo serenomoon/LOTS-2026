@@ -4,17 +4,18 @@ import { CameraView, useCameraPermissions } from "expo-camera";
 import { CustomButton } from "../ui/CustomButton";
 import { CameraPermissionRequestView } from "../ui/CameraPermissionRequestView";
 
-export const CameraCaptureModal = ({ visible, onClose, onPictureTaken }) => {
+export const CameraCaptureModal = ({ visible, onClose, onPictureTaken, initialFacing = 'back' }) => {
     const [permission, requestPermission] = useCameraPermissions();
     const cameraRef = useRef(null);
-    const [facing, setFacing] = useState('back');
+    const [facing, setFacing] = useState(initialFacing);
     const [photoUri, setPhotoUri] = useState(null);
 
     useEffect(() => {
         if (visible) {
             setPhotoUri(null);
+            setFacing(initialFacing);
         }
-    }, [visible]);
+    }, [visible, initialFacing]);
 
     const toggleCameraFacing = () => {
         setFacing(facing === 'back' ? 'front' : 'back');
@@ -35,7 +36,9 @@ export const CameraCaptureModal = ({ visible, onClose, onPictureTaken }) => {
 
     const handleConfirmPicture = () => {
         if (photoUri) {
-            onPictureTaken(photoUri);
+            const currentUri = photoUri;
+            setPhotoUri(null);
+            onPictureTaken(currentUri);
             onClose();
         }
     };

@@ -11,13 +11,18 @@ export default function MenuScreen() {
     const [products, setProducts] = useState([]);
     const [loading, setLoading] = useState(true);
     const { user } = useAuth();
-    const { addToCart, cartItems, total, clearCart, mesaId: savedMesaId, mesaNumero: savedMesaNumero, updateMesaId, clearMesa } = useCart();
+    const { addToCart, cartItems, total, clearCart, mesaId: savedMesaId, mesaNumero: savedMesaNumero, updateMesaId, clearMesa, mesaQrValidada } = useCart();
 
     useEffect(() => {
         const validarMesa = async () => {
             if (!user?.id) return;
 
             try {
+                if (!mesaQrValidada) {
+                    router.replace('/(cliente)/cliente_home');
+                    return;
+                }
+
                 const { ok, data: mesaAsignada } = await mesaService.obtenerMesaOcupada(user.id);
 
                 if (!ok || !mesaAsignada) {
@@ -50,18 +55,18 @@ export default function MenuScreen() {
     const renderItem = ({ item }) => (
         <View className="bg-primary-700 p-4 rounded-xl mb-4 border border-secondary-500">
             {item.imagenes && item.imagenes.length > 0 && (
-                <Image 
-                    source={{ uri: item.imagenes[0] }} 
+                <Image
+                    source={{ uri: item.imagenes[0] }}
                     className="w-full h-40 rounded-lg mb-3"
                     resizeMode="cover"
                 />
             )}
             <TextApp className="text-xl font-bold text-secondary-500 mb-1">{item.nombre}</TextApp>
             <TextApp className="text-gray-300 text-sm mb-3">{item.descripcion}</TextApp>
-            
+
             <View className="flex-row justify-between items-center mt-2">
                 <TextApp className="text-lg font-bold text-white">${item.precio}</TextApp>
-                <TouchableOpacity 
+                <TouchableOpacity
                     className="bg-secondary-500 px-4 py-2 rounded-full flex-row items-center"
                     onPress={() => addToCart(item)}
                 >
@@ -85,7 +90,7 @@ export default function MenuScreen() {
                     </View>
                 )}
             </View>
-            
+
             {savedMesaNumero && (
                 <TextApp className="text-primary-300 text-xs mb-4">
                     📱 Escanea el QR de tu mesa para hacer pedidos
@@ -110,7 +115,7 @@ export default function MenuScreen() {
 
             {cartItems.length > 0 && (
                 <View className="absolute bottom-5 left-4 right-4">
-                    <TouchableOpacity 
+                    <TouchableOpacity
                         className="bg-secondary-500 p-4 rounded-full flex-row justify-between items-center shadow-lg"
                         onPress={() => router.push({
                             pathname: '/(cliente)/cliente_home/pedidos',

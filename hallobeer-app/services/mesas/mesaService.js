@@ -3,10 +3,6 @@ import { subirFotoMesaDB } from '../infra/storageService';
 import { enviarNotificacion } from '../notificaciones/notificacionService';
 import { enviarNotificacionPushAsync } from '../infra/pushService';
 
-/**
- * 🪑 mesaService.js — Servicio CRUD de Mesas y Asignación de Salón para HalloBeer
- */
-
 export const asignarMesaACliente = async ({ registroId, clienteId, mesaNumero }) => {
   const { error } = await supabase
     .from('lista_espera')
@@ -120,9 +116,9 @@ export const liberarMesa = async (mesaId) => {
       .select('cliente_asignado_id, lista_espera_id')
       .eq('id', mesaId)
       .single();
-    
+
     if (getError) throw getError;
-    
+
     if (mesa?.lista_espera_id) {
       const { error: listaError } = await supabase
         .from('lista_espera')
@@ -133,7 +129,19 @@ export const liberarMesa = async (mesaId) => {
 
       if (listaError) throw listaError;
     }
-    
+
+    //👇 
+    const { error: pedidosError } = await supabase
+      .from('pedidos')
+      .update({ estado: 'cancelado' })
+      .eq('mesa_id', mesaId)
+      .not('estado', 'in', '("pagado","cancelado")');
+
+    if (pedidosError) {
+      console.warn('Advertencia: No se pudieron cancelar los pedidos de la mesa:', pedidosError);
+    }
+
+
     const { error: mesaError } = await supabase
       .from('mesas')
       .update({
@@ -249,7 +257,8 @@ export const obtenerMesasOcupadas = async () => {
           nombre,
           apellido,
           dni,
-          foto_url
+          foto_url,
+          push_token
         )
       `)
       .eq('activa', true)
@@ -380,7 +389,7 @@ export const cambiarEstadoMesa = async (id, nuevoEstado) => {
   try {
     const { data, error } = await supabase
       .from('mesas')
-      .update({ 
+      .update({
         estado: nuevoEstado
       })
       .eq('id', id)

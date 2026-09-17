@@ -41,9 +41,9 @@ export default function ListaEsperaScreen() {
         title="Lista de Espera"
         count={totalEnEspera}
         subtitle="Asigná mesas y gestioná el ingreso al salón"
-        actionIcon={<FontAwesome6 name="user-plus" size={18} color="#1a1a2e" />}
-        actionButtonClassName="bg-accent-500 p-2.5 rounded-full"
-        onActionPress={() => setShowAgregarModal(true)}
+        // actionIcon={<FontAwesome6 name="user-plus" size={18} color="#1a1a2e" />}
+        // actionButtonClassName="bg-accent-500 p-2.5 rounded-full"
+        // onActionPress={() => setShowAgregarModal(true)}
       />
 
       {/* BUSCADOR */}

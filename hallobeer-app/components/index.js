@@ -15,6 +15,7 @@ export * from './ui/FilterChips';
 export * from './ui/RoleSelector';
 export * from './ui/MultiImagePickerField';
 export * from './ui/SingleImagePickerField';
+export * from './ui/AppImagePickerField';
 export * from './ui/ClienteDatosPersonalesFields';
 export * from './ui/ClienteCredencialesFields';
 export * from './ui/ActionCard';

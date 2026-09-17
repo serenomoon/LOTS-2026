@@ -3,13 +3,14 @@ import { useState, useEffect, createContext, useContext } from "react";
 import { useRouter } from "expo-router";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { supabase } from "@/lib/supabase";
-import { 
-  registrarNotificacionesPushAsync, 
-  desregistrarTokenPushAsync, 
-  subscribeToRealtimeNotifications 
+import {
+  registrarNotificacionesPushAsync,
+  desregistrarTokenPushAsync,
+  subscribeToRealtimeNotifications
 } from "@/services";
 
 import * as Haptics from 'expo-haptics';
+import { createAudioPlayer } from 'expo-audio';
 
 const ROLES_CONFIG = {
   dueno: {
@@ -43,6 +44,7 @@ const AuthContext = createContext();
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [authAction, setAuthAction] = useState('checking');
   const router = useRouter();
 
   useEffect(() => {
@@ -218,17 +220,19 @@ export function AuthProvider({ children }) {
         estado: perfil.estado || 'activo'
       };
 
-
       //Registrar Notificación Push en Supabase
-      const pushToken = await registrarNotificacionesPushAsync(supabaseUser.id);
+      if (userData.estado === 'activo') {
+        const pushToken = await registrarNotificacionesPushAsync(supabaseUser.id);
 
-      if (pushToken) {
-        await AsyncStorage.setItem('push_token', pushToken);
+        if (pushToken) {
+          await AsyncStorage.setItem('push_token', pushToken);
+        }
       }
 
       setUser(userData);
       await AsyncStorage.setItem('user', JSON.stringify(userData));
       return userData;
+
     } catch (error) {
       console.error('Error loading user data:', error);
       return null;
@@ -237,6 +241,7 @@ export function AuthProvider({ children }) {
 
   const login = async (email, password) => {
     setLoading(true);
+    setAuthAction('logging_in');
     try {
       const { data, error } = await supabase.auth.signInWithPassword({
         email: email.trim(),
@@ -256,19 +261,46 @@ export function AuthProvider({ children }) {
       return { success: false, error: error.message };
     } finally {
       setLoading(false);
+      setAuthAction('checking');
     }
   };
 
   const logout = async () => {
     setLoading(true);
+    setAuthAction('logging_out');
     try {
-      // Limpiar Notificación Push en Supabase al cerrar sesión
+      // ✅ 1. Reproducir el sonido de logout
+      const logoutPlayer = createAudioPlayer(require('../../assets/sounds/logout.mp3'));
+
+      // ✅ 2. Esperar a que el sonido termine usando una promesa
+      await new Promise((resolve) => {
+        logoutPlayer.play();
+
+        // Timeout de seguridad por si el evento nunca se dispara
+        const timeout = setTimeout(() => {
+          resolve();
+        }, 3000);
+
+        // Escuchar cuando termina la reproducción
+        logoutPlayer.addListener('playbackStatusUpdate', (status) => {
+          if (status.didJustFinish) {
+            clearTimeout(timeout);
+            resolve();
+          }
+        });
+      });
+
+      // ✅ 3. Liberar el player (ya terminó el sonido)
+      logoutPlayer.release();
+
+      // ✅ 4. Limpiar Notificación Push en Supabase
       const storedToken = await AsyncStorage.getItem('push_token');
       if (storedToken) {
         await desregistrarTokenPushAsync(storedToken);
         await AsyncStorage.removeItem('push_token');
       }
 
+      // ✅ 5. Cerrar sesión
       await supabase.auth.signOut();
       setUser(null);
       await AsyncStorage.removeItem('user');
@@ -277,6 +309,7 @@ export function AuthProvider({ children }) {
       console.error('Error logging out:', error);
     } finally {
       setLoading(false);
+      setAuthAction('checking');
     }
   };
 
@@ -306,6 +339,7 @@ export function AuthProvider({ children }) {
     <AuthContext.Provider value={{
       user,
       loading,
+      authAction,
       login,
       logout,
       hasRole,

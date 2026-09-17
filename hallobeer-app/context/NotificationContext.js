@@ -78,7 +78,7 @@ export function NotificationProvider({ children }) {
       .subscribe((status, err) => {
         if (status === 'SUBSCRIBED') console.log('✅ Realtime notificaciones activo');
         if (status === 'CHANNEL_ERROR') {
-          console.error('❌ Error realtime:', err);
+          console.warn('⚠️ Transport realtime no disponible temporalmente:', err?.message || err);
           isSubscribedRef.current = false;
         }
         if (status === 'CLOSED') isSubscribedRef.current = false;

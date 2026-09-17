@@ -8,6 +8,7 @@ export const CartProvider = ({ children }) => {
     const [mesaId, setMesaId] = useState(null);
     const [mesaNumero, setMesaNumero] = useState(null); // ✅ Nuevo
     const [rejectedPedidoId, setRejectedPedidoId] = useState(null); // ✅ Para modificar pedido rechazado
+    const [mesaQrValidada, setMesaQrValidada] = useState(false); // ✅ Para saber si la mesa está escaneada
 
     useEffect(() => {
         const loadMesa = async () => {
@@ -26,7 +27,7 @@ export const CartProvider = ({ children }) => {
     const updateMesaId = async (id, numero) => {
         setMesaId(id);
         setMesaNumero(numero || null);
-        
+
         if (id) {
             await AsyncStorage.setItem('mesaId', id);
             if (numero) {
@@ -85,6 +86,7 @@ export const CartProvider = ({ children }) => {
     const clearMesa = async () => {
         setMesaId(null);
         setMesaNumero(null);
+        setMesaQrValidada(false);
         await AsyncStorage.removeItem('mesaId');
         await AsyncStorage.removeItem('mesaNumero');
     };
@@ -93,21 +95,23 @@ export const CartProvider = ({ children }) => {
     const tiempoEstimadoTotal = cartItems.reduce((acc, item) => Math.max(acc, item.tiempo_estimado || 0), 0);
 
     return (
-        <CartContext.Provider value={{ 
-            cartItems, 
-            addToCart, 
-            removeFromCart, 
+        <CartContext.Provider value={{
+            cartItems,
+            addToCart,
+            removeFromCart,
             deleteFromCart,
             clearCart,
             clearMesa,
-            total, 
+            total,
             tiempoEstimadoTotal,
-            mesaId, 
+            mesaId,
             mesaNumero,
             updateMesaId,
             rejectedPedidoId,
             setRejectedPedidoId,
             loadRejectedPedido,
+            mesaQrValidada,
+            setMesaQrValidada,
         }}>
             {children}
         </CartContext.Provider>

@@ -152,6 +152,7 @@ export default function AltaClienteCompletoScreen() {
                         onChange={(uri) => setFieldValue("fotoUri", uri)}
                         error={errors.fotoUri}
                         buttonText="Tomar Foto de Perfil"
+                        initialFacing="front"
                     />
 
                     <View className="mt-2 p-3 bg-secondary-50 rounded-lg">
