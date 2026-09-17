@@ -32,7 +32,7 @@ export const obtenerPedidoActualCliente = async ({ userId, mesaId }) => {
 
   const { data, error } = await supabase
     .from('pedidos')
-    .select('*, pedido_items:pedido_items(cantidad, productos:producto_id(id, nombre, tipo))')
+    .select('*, pedido_items:pedido_items(cantidad, productos:producto_id(id, nombre, tipo, precio, tiempo_estimado))')
     .eq('cliente_registrado_id', userId)
     .eq('mesa_id', mesaActivaId)
     .order('created_at', { ascending: false })
@@ -74,7 +74,7 @@ export const obtenerPedidoPorIdDB = async (pedidoId) => {
   try {
     const { data, error } = await supabase
       .from('pedidos')
-      .select('*, pedido_items:pedido_items(cantidad, productos:producto_id(id, nombre, tipo))')
+      .select('*, pedido_items:pedido_items(cantidad, productos:producto_id(id, nombre, tipo, precio, tiempo_estimado))')
       .eq('id', pedidoId)
       .maybeSingle();
 

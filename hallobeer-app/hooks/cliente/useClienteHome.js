@@ -1,8 +1,9 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import * as Haptics from 'expo-haptics';
 import { useAuth } from '../auth';
 import { useCart } from '../pedidos';
 import { ModalApp, useModal } from '@/components/modals/modal';
+import { useRouter } from 'expo-router';
 
 import {
   agregarClienteAListaEspera,
@@ -19,14 +20,18 @@ import {
 } from '@/services';
 
 export function useClienteHome() {
+  const router = useRouter();
   const { user } = useAuth();
-  const { mesaId, updateMesaId, clearMesa, mesaQrValidada, setMesaQrValidada } = useCart(); // ✅ Nueva verificación global de la mesa
+  const { mesaId, updateMesaId, clearMesa, mesaQrValidada, setMesaQrValidada, loadRejectedPedido, isCartLoading } = useCart();
   const { showSuccess, showAlert, showWarning, ModalComponent } = useModal();
   const [showQrModal, setShowQrModal] = useState(false);
   const [mesaActual, setMesaActual] = useState(null);
   const [pedidoActual, setPedidoActual] = useState(null);
-  const [actualizandoPedido, setActualizandoPedido] = useState(false);
+  const [actualizandoPedido, setActualizandoPedido] = useState(null);
   const [respuestaPedidoEnviada, setRespuestaPedidoEnviada] = useState(null);
+  const respuestaEnviadaRef = useRef(null);
+  const pedidoNotificadoRef = useRef(null);
+  const [showDetalleModal, setShowDetalleModal] = useState(false);
 
   const cargarPedidoActual = useCallback(async (idPedidoOverride) => {
     if (!user?.id) return;
@@ -49,26 +54,28 @@ export function useClienteHome() {
     if (!user?.id) return;
 
     const channel = suscribirCambiosPedidosClienteDB(user.id, (nuevoPedido) => {
-      if (nuevoPedido?.estado === "cancelado") {
-        setMesaQrValidada(false)
-
+      if (
+        nuevoPedido?.estado === "cancelado" && 
+        respuestaEnviadaRef.current !== 'cancelado' &&
+        pedidoNotificadoRef.current !== nuevoPedido.id
+      ) {
+        pedidoNotificadoRef.current = nuevoPedido.id;
         showWarning(
           "Pedido Rechazado",
-          "Tu pedido fue rechazado. Para volver al menú y realizar cambios, por favor escaneá nuevamente el QR de tu mesa."
+          "Tu pedido fue rechazado. Podés ir al detalle del pedido para modificarlo y volver a enviarlo."
         )
-
       }
-      if (!respuestaPedidoEnviada) {
+      if (!respuestaEnviadaRef.current) {
         cargarPedidoActual(nuevoPedido.id);
       }
     });
 
-    if (!respuestaPedidoEnviada) {
+    if (!respuestaEnviadaRef.current) {
       cargarPedidoActual();
     }
 
     const intervalo = setInterval(() => {
-      if (!respuestaPedidoEnviada) {
+      if (!respuestaEnviadaRef.current) {
         cargarPedidoActual();
       }
     }, 10000);
@@ -77,11 +84,11 @@ export function useClienteHome() {
       clearInterval(intervalo);
       removerSubscripcionDB(channel);
     };
-  }, [user?.id, mesaId, respuestaPedidoEnviada, cargarPedidoActual]);
+  }, [user?.id, mesaId, cargarPedidoActual]);
 
   // Suscripción Realtime a Mesas
   useEffect(() => {
-    if (!user?.id) return;
+    if (!user?.id || isCartLoading) return;
 
     let activo = true;
 
@@ -96,9 +103,12 @@ export function useClienteHome() {
         if (!activo) return;
 
         if (data) {
+          const isSameMesa = mesaId === data.id;
           await updateMesaId(data.id, data.numero);
           setMesaActual(data.numero);
-          setMesaQrValidada(false);
+          if (!isSameMesa) {
+            setMesaQrValidada(false);
+          }
         } else {
           setMesaActual(null);
           setMesaQrValidada(false);
@@ -119,14 +129,17 @@ export function useClienteHome() {
         nuevaMesa.cliente_asignado_id === user.id &&
         nuevaMesa.estado === 'ocupada'
       ) {
+        const isSameMesa = mesaId === nuevaMesa.id;
         await updateMesaId(nuevaMesa.id, nuevaMesa.numero);
         setMesaActual(nuevaMesa.numero);
-        setMesaQrValidada(false);
-
-        showSuccess(
-          '🪑 ¡Mesa asignada!',
-          `Te asignaron la Mesa #${nuevaMesa.numero}. Ahora acercate a tu mesa y escaneá su código QR para acceder al menú.`
-        );
+        
+        if (!isSameMesa) {
+          setMesaQrValidada(false);
+          showSuccess(
+            '🪑 ¡Mesa asignada!',
+            `Te asignaron la Mesa #${nuevaMesa.numero}. Ahora acercate a tu mesa y escaneá su código QR para acceder al menú.`
+          );
+        }
         return;
       }
 
@@ -140,6 +153,8 @@ export function useClienteHome() {
         setMesaQrValidada(false);
         setPedidoActual(null);
         setRespuestaPedidoEnviada(null);
+        respuestaEnviadaRef.current = null;
+        pedidoNotificadoRef.current = null;
 
         showAlert(
           'Mesa liberada',
@@ -152,28 +167,30 @@ export function useClienteHome() {
       activo = false;
       removerSubscripcionDB(channel);
     };
-  }, [user?.id]);
+  }, [user?.id, isCartLoading, mesaId]);
 
   const manejarRespuestaPedido = async (tipo) => {
     if (!pedidoActual?.id) return;
 
-    setActualizandoPedido(true);
+    setActualizandoPedido(tipo);
+    
+    // Anotamos instantáneamente qué hicimos para bloquear el evento realtime
+    const nuevoEstado = tipo === 'confirmado' ? 'confirmado' : 'cancelado';
+    respuestaEnviadaRef.current = nuevoEstado;
 
     const accion = tipo === 'confirmado'
       ? confirmarRecepcionPedido({ pedidoId: pedidoActual.id })
       : rechazarRecepcionPedido({ pedidoId: pedidoActual.id });
 
     const resultado = await accion;
-    setActualizandoPedido(false);
+    setActualizandoPedido(null);
+    
+    // Cerramos el modal de detalles
+    setShowDetalleModal(false);
 
     if (resultado?.success) {
-      const nuevoEstado = tipo === 'confirmado' ? 'confirmado' : 'cancelado';
       setRespuestaPedidoEnviada(nuevoEstado);
       setPedidoActual((prev) => (prev ? { ...prev, estado: nuevoEstado } : prev));
-
-      if (tipo === 'rechazado') {
-        setMesaQrValidada(false)
-      }
 
       const mensaje = tipo === 'confirmado'
         ? 'Pedido confirmado correctamente.'
@@ -183,8 +200,35 @@ export function useClienteHome() {
       return;
     }
 
+    // Si hubo error, revertimos la memoria
+    respuestaEnviadaRef.current = null;
     showAlert('Error', resultado?.error || 'No se pudo actualizar el estado del pedido.');
   };
+
+  const handleModificarPedido = () => {
+    if (!pedidoActual) return;
+
+    // 1. Cerramos el modal
+    setShowDetalleModal(false);
+
+    // 2. Cargamos los productos rechazados directamente al Carrito
+    const productosParaCarrito = pedidoActual.pedido_items?.map(item => ({
+      ...item.productos,
+      cantidad: item.cantidad
+    })) || [];
+
+    loadRejectedPedido(pedidoActual.id, productosParaCarrito);
+
+    // 3. Avisamos y lo mandamos al menú DESPUÉS de que toque el botón
+    showSuccess(
+      'Modificando pedido',
+      'Cargamos los productos en tu carrito. Cambiá lo que necesites y volvé a enviarlo.',
+      () => {
+        router.push('/(cliente)/cliente_home/menu');
+      }
+    );
+  };
+
 
   const handleScanQr = async (data) => {
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
@@ -305,5 +349,8 @@ export function useClienteHome() {
     handleScanQr,
     ModalComponent,
     showAlert,
+    showDetalleModal,
+    setShowDetalleModal,
+    handleModificarPedido
   };
 }

@@ -37,9 +37,9 @@ export const ModalApp = ({
 
   const defaultIcon = icon || (
     type === 'alert' ? '🚨' :
-    type === 'success' ? '✅' :
-    type === 'warning' ? '⚠️' :
-    type === 'confirm' ? '❓' : 'ℹ️'
+      type === 'success' ? '✅' :
+        type === 'warning' ? '⚠️' :
+          type === 'confirm' ? '❓' : 'ℹ️'
   );
 
   const maxWidthClass = size === 'large' ? 'max-w-md' : 'max-w-sm';
@@ -99,7 +99,7 @@ export const ModalApp = ({
               />
             )}
 
-            {(showAcceptButton || !showCancelButton) && (
+            {showAcceptButton && (
               <CustomButton
                 textContent={acceptText}
                 variant={acceptVariant}
@@ -264,14 +264,16 @@ export const useModal = () => {
   }, [modalProps, handleResult, hideModal]);
 
   return {
-    showAlert,       
-    showSuccess,     
-    showWarning,     
-    showConfirm,     
-    showCustom,      
-    hideModal,       
+    showAlert,
+    showSuccess,
+    showWarning,
+    showConfirm,
+    showCustom,
+    hideModal,
     modalProps,
     ModalComponent,
     modalElement: <ModalComponent />,
   };
 };
+
+export * from './ModalDetallePedido';
