@@ -10,7 +10,10 @@ import {
 } from 'react-native';
 import { FontAwesome6 } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
-import { CustomButton, TextApp, useModal, BackButton } from '@/components';
+import { CustomButton } from '../ui/CustomButton';
+import { TextApp } from '../ui/text';
+import { BackButton } from '../ui/BackButton';
+import { useModal } from '../modals/modal';
 import { obtenerProductosPorTipo, cambiarEstadoProducto } from '@/services';
 
 function ProductoCardItem({ item, isUpdating, onToggleEstado, singularNombre, isBebida }) {

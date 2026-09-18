@@ -275,5 +275,3 @@ export const useModal = () => {
     modalElement: <ModalComponent />,
   };
 };
-
-export * from './ModalDetallePedido';
