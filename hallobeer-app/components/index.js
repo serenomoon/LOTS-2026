@@ -26,6 +26,7 @@ export * from './ui/spinner';
 export * from './ui/text';
 export * from './ui/ChatConversationView';
 export * from './ui/CameraPermissionRequestView';
+export * from './ui/RatingEstrellas';
 
 // Layout
 export * from './layout/FormScreen';
