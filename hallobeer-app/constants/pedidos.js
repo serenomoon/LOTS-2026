@@ -1,5 +1,5 @@
 // constants/pedidos.js
-// Centralización de tipos de sector y estados de pedido.
+// Centralización de tipos de sector, estados de pedido, etiquetas e insignias visuales.
 
 export const SECTORES = {
   PLATO: 'plato',
@@ -17,11 +17,21 @@ export const ESTADOS_PEDIDO = {
 };
 
 export const ESTADOS_PEDIDO_LABELS = {
-  pendiente: 'Pendiente',
-  confirmado: 'Pedido confirmado',
-  en_preparacion: 'En preparación',
-  listo: 'Listo para entregar',
-  entregado: 'Pedido entregado',
-  cobrado: 'Cuenta cobrada',
-  cancelado: 'Pedido rechazado',
+  [ESTADOS_PEDIDO.PENDIENTE]: 'Pendiente',
+  [ESTADOS_PEDIDO.CONFIRMADO]: 'Pedido confirmado',
+  [ESTADOS_PEDIDO.EN_PREPARACION]: 'En preparación',
+  [ESTADOS_PEDIDO.LISTO]: 'Listo para entregar',
+  [ESTADOS_PEDIDO.ENTREGADO]: 'Pedido entregado',
+  [ESTADOS_PEDIDO.COBRADO]: 'Cuenta cobrada',
+  [ESTADOS_PEDIDO.CANCELADO]: 'Pedido rechazado',
+};
+
+export const ESTADOS_PEDIDO_BADGES = {
+  [ESTADOS_PEDIDO.PENDIENTE]: '🟡 Pendiente de confirmación',
+  [ESTADOS_PEDIDO.CONFIRMADO]: '✅ Confirmado por cliente',
+  [ESTADOS_PEDIDO.EN_PREPARACION]: '👨‍🍳 En preparación',
+  [ESTADOS_PEDIDO.LISTO]: '🟢 Listo para servir en mesa',
+  [ESTADOS_PEDIDO.ENTREGADO]: '✅ Pedido entregado',
+  [ESTADOS_PEDIDO.COBRADO]: '💳 Cuenta cobrada',
+  [ESTADOS_PEDIDO.CANCELADO]: '❌ Pedido rechazado',
 };
