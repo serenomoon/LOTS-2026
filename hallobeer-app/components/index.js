@@ -47,6 +47,7 @@ export * from './modals/QrScannerModal';
 export * from './modals/AgregarClienteEsperaModal';
 export * from './modals/ModalMesa';
 export * from './modals/SeleccionarMesaModal';
+export * from './modals/ModalDetallePedido';
 
 // Juegos
 export * from './juegos/JuegoHeader';
