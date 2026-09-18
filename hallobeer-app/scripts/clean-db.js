@@ -14,20 +14,10 @@ const supabase = createClient(SUPABASE_URL, SERVICE_ROLE_KEY, {
   auth: { persistSession: false }
 });
 
-const DEFAULT_EMAILS = [
-  'dueno@hallobeer.com',
-  'supervisor@hallobeer.com',
-  'metre@hallobeer.com',
-  'mozo@hallobeer.com',
-  'cocinero@hallobeer.com',
-  'cantinero@hallobeer.com',
-  'cliente@hallobeer.com'
-];
-
 async function main() {
   console.log('🧹 Iniciando limpieza completa de base de datos...');
 
-  // 1. Liberar todas las mesas
+  // 1. Resetear/Liberar todas las mesas
   const { data: mesasActualizadas, error: mesasErr } = await supabase
     .from('mesas')
     .update({
@@ -39,47 +29,90 @@ async function main() {
     .neq('id', '00000000-0000-0000-0000-000000000000')
     .select('id, numero, estado');
 
-  console.log('✅ 1. Mesas liberadas:', mesasErr ? mesasErr.message : `${mesasActualizadas?.length} mesas libres`);
+  console.log('✅ 1. Mesas liberadas:', mesasErr ? mesasErr.message : `${mesasActualizadas?.length || 0} mesas libres`);
 
   // 2. Eliminar pedido_items
-  const { count: itemsCount } = await supabase
+  const { count: itemsCount, error: itemsErr } = await supabase
     .from('pedido_items')
     .delete({ count: 'exact' })
     .neq('id', '00000000-0000-0000-0000-000000000000');
-  console.log('✅ 2. pedido_items eliminados:', itemsCount);
+  console.log('✅ 2. pedido_items eliminados:', itemsErr ? itemsErr.message : itemsCount);
 
-  // 3. Eliminar pedidos
-  const { count: pedidosCount } = await supabase
-    .from('pedidos')
+  // 3. Eliminar encuestas
+  const { count: encuestasCount, error: encuestasErr } = await supabase
+    .from('encuestas')
     .delete({ count: 'exact' })
     .neq('id', '00000000-0000-0000-0000-000000000000');
-  console.log('✅ 3. pedidos eliminados:', pedidosCount);
+  console.log('✅ 3. encuestas eliminadas:', encuestasErr ? encuestasErr.message : encuestasCount);
 
-  // 4. Eliminar lista_espera
-  const { count: esperaCount } = await supabase
-    .from('lista_espera')
+  // 4. Eliminar mensajes_chat
+  const { count: chatCount, error: chatErr } = await supabase
+    .from('mensajes_chat')
     .delete({ count: 'exact' })
     .neq('id', '00000000-0000-0000-0000-000000000000');
-  console.log('✅ 4. lista_espera eliminados:', esperaCount);
+  console.log('✅ 4. mensajes_chat eliminados:', chatErr ? chatErr.message : chatCount);
 
   // 5. Eliminar notificaciones
-  const { count: notifCount } = await supabase
+  const { count: notifCount, error: notifErr } = await supabase
     .from('notificaciones')
     .delete({ count: 'exact' })
     .neq('id', '00000000-0000-0000-0000-000000000000');
-  console.log('✅ 5. notificaciones eliminadas:', notifCount);
+  console.log('✅ 5. notificaciones eliminadas:', notifErr ? notifErr.message : notifCount);
 
-  // 6. Eliminar clientes de prueba extra y conservar solo los 7 oficiales
-  const { data: perfiles } = await supabase.from('perfiles').select('id, email');
-  const toDelete = (perfiles || []).filter(p => !p.email || !DEFAULT_EMAILS.includes(p.email.toLowerCase().trim()));
+  // 6. Eliminar lista_espera
+  const { count: esperaCount, error: esperaErr } = await supabase
+    .from('lista_espera')
+    .delete({ count: 'exact' })
+    .neq('id', '00000000-0000-0000-0000-000000000000');
+  console.log('✅ 6. lista_espera eliminados:', esperaErr ? esperaErr.message : esperaCount);
 
-  if (toDelete.length > 0) {
-    const ids = toDelete.map(p => p.id);
-    await supabase.from('perfiles').delete().in('id', ids);
-    for (const u of toDelete) {
-      try { await supabase.auth.admin.deleteUser(u.id); } catch (e) {}
+  // 7. Eliminar user_push_tokens
+  const { count: tokensCount, error: tokensErr } = await supabase
+    .from('user_push_tokens')
+    .delete({ count: 'exact' })
+    .neq('id', '00000000-0000-0000-0000-000000000000');
+  console.log('✅ 7. user_push_tokens eliminados:', tokensErr ? tokensErr.message : tokensCount);
+
+  // 8. Eliminar pedidos
+  const { count: pedidosCount, error: pedidosErr } = await supabase
+    .from('pedidos')
+    .delete({ count: 'exact' })
+    .neq('id', '00000000-0000-0000-0000-000000000000');
+  console.log('✅ 8. pedidos eliminados:', pedidosErr ? pedidosErr.message : pedidosCount);
+
+  // 9. Eliminar clientes_anonimos
+  const { count: anonimosCount, error: anonimosErr } = await supabase
+    .from('clientes_anonimos')
+    .delete({ count: 'exact' })
+    .neq('id', '00000000-0000-0000-0000-000000000000');
+  console.log('✅ 9. clientes_anonimos eliminados:', anonimosErr ? anonimosErr.message : anonimosCount);
+
+  // 10. Eliminar usuarios/perfiles de prueba en auth.users y perfiles
+  console.log('⏳ 10. Limpiando auth.users y perfiles no oficiales...');
+  const { data: authData } = await supabase.auth.admin.listUsers();
+  
+  if (authData && authData.users) {
+    const nonDefaultAuthUsers = authData.users.filter(u => {
+      const email = (u.email || '').toLowerCase().trim();
+      return !email.includes('@hallobeer');
+    });
+
+    for (const user of nonDefaultAuthUsers) {
+      try {
+        await supabase.from('perfiles').delete().eq('id', user.id);
+        await supabase.auth.admin.deleteUser(user.id);
+      } catch (e) {}
     }
-    console.log(`✅ 6. ${toDelete.length} perfiles no oficiales eliminados.`);
+    console.log(`✅ 10. ${nonDefaultAuthUsers.length} usuarios eliminados de Supabase auth.users y perfiles.`);
+  }
+
+  // Eliminar perfiles huérfanos sin email o sin @hallobeer
+  const { data: perfilesRestantes } = await supabase.from('perfiles').select('id, email');
+  const perfilesToDelete = (perfilesRestantes || []).filter(p => !p.email || !p.email.toLowerCase().includes('@hallobeer'));
+  if (perfilesToDelete.length > 0) {
+    const ids = perfilesToDelete.map(p => p.id);
+    await supabase.from('perfiles').delete().in('id', ids);
+    console.log(`✅ 10b. ${perfilesToDelete.length} perfiles huérfanos eliminados.`);
   }
 
   // Resumen final
@@ -88,9 +121,9 @@ async function main() {
   const { count: productosCount } = await supabase.from('productos').select('*', { count: 'exact', head: true });
 
   console.log('\n--- 📊 ESTADO DE LA BASE DE DATOS TRAS LIMPIEZA ---');
-  console.log('🟢 Mesas libres:', mesasCount);
-  console.log('🟢 Perfiles oficiales (Acceso Rápido):', perfilesCount);
-  console.log('🟢 Productos (Platos y Bebidas):', productosCount);
+  console.log('🟢 Mesas disponibles:', mesasCount);
+  console.log('🟢 Usuarios oficiales (@hallobeer):', perfilesCount);
+  console.log('🟢 Productos intactos (Platos y Bebidas):', productosCount);
 }
 
 main();
