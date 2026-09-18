@@ -56,6 +56,8 @@ export default function JuegosScreen() {
   const [cargandoPedido, setCargandoPedido] = useState(true);
   const [registrandoResultado, setRegistrandoResultado] = useState(false);
 
+  const esAnonimo = user?.rol === 'cliente_anonimo';
+
   const cargarPedido = useCallback(async () => {
     if (!user?.id) {
       setPedidoActual(null);
@@ -85,13 +87,29 @@ export default function JuegosScreen() {
   // Handler central: cuando un juego reporta resultado
   // =========================================================
   const handleResultadoJuego = async (juegoId, data) => {
+    const gano = data?.ganador === 'cliente' || data?.ganador === 'empate';
+    const porcentaje = gano ? (data?.descuento ?? 0) : 0;
+
+    // Modo Anónimo: juega por diversión sin opción a descuento
+    if (esAnonimo) {
+      if (gano) {
+        showSuccess(
+          '🎉 ¡Excelente partida!',
+          '¡Ganaste! Recordá que estás en modo anónimo, por lo que jugás por diversión. Registrate para acceder a descuentos en tus pedidos.'
+        );
+      } else {
+        showAlert(
+          '😅 ¡Casi!',
+          'Seguí intentando. Recordá que en modo anónimo jugás por diversión sin opción a descuentos.'
+        );
+      }
+      return;
+    }
+
     if (!pedidoActual?.id) {
       showAlert('Sin pedido activo', 'No encontramos un pedido en curso.');
       return;
     }
-
-    const gano = data?.ganador === 'cliente' || data?.ganador === 'empate';
-    const porcentaje = gano ? (data?.descuento ?? 0) : 0;
 
     // Si no hay chance disponible
     if (!pedidoEnPreparacion) {
@@ -125,6 +143,7 @@ export default function JuegosScreen() {
       juego: JUEGO_A_RPC[juegoId],
       gano,
       porcentaje,
+      isAnon: esAnonimo,
     });
     setRegistrandoResultado(false);
 
@@ -163,6 +182,19 @@ export default function JuegosScreen() {
   // Banner de estado
   // =========================================================
   const renderBannerChance = () => {
+    if (esAnonimo) {
+      return (
+        <View className="bg-primary-800 border border-primary-500/40 rounded-2xl p-4 mb-4">
+          <Text className="text-halloween font-bold text-center text-sm mb-1">
+            👻 Modo Anónimo
+          </Text>
+          <Text className="text-bone-100 text-center text-xs">
+            Podés jugar a todos los juegos por diversión, pero los descuentos en los pedidos son exclusivos para clientes registrados.
+          </Text>
+        </View>
+      );
+    }
+
     if (cargandoPedido) return null;
 
     if (!pedidoActual) {
@@ -229,8 +261,8 @@ export default function JuegosScreen() {
     cargarPedido();
   };
 
-  // Modo diversión si ya jugó (pasado a los juegos)
-  const modoDiversion = yaJugo;
+  // Modo diversión si ya jugó o si es cliente anónimo (pasado a los juegos)
+  const modoDiversion = yaJugo || esAnonimo;
 
   // =========================================================
   // Render juego activo
@@ -341,7 +373,9 @@ export default function JuegosScreen() {
             }}
             className="text-center"
           >
-            Tenés 1 oportunidad por pedido 🎃
+            {esAnonimo
+              ? 'Jugá por diversión en modo anónimo 🎃'
+              : 'Tenés 1 oportunidad por pedido 🎃'}
           </Text>
         </View>
 
