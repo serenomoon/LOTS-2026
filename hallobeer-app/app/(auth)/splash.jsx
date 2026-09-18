@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from 'react';
-import { View, Text, Image, Animated, Dimensions, Easing } from 'react-native';
+import { View, Text, Animated, Dimensions, Easing } from 'react-native';
+import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
 import { useFonts, Creepster_400Regular } from '@expo-google-fonts/creepster';
 import { splashSound } from '../_layout';
@@ -49,7 +50,7 @@ export default function SplashScreen() {
     // ✅ Sonido con delay
     const soundTimer = setTimeout(() => {
       splashSound.play();
-    }, 500); // 👈 Cambiá este número según cuándo querés que suene
+    }, 1700); // 👈 Cambiá este número según cuándo querés que suene
 
     // Navegar al login
     const navigationTimer = setTimeout(() => {
@@ -79,7 +80,7 @@ export default function SplashScreen() {
         ]}
       >
         <Image
-          source={require('../../assets/images/logo.png')}
+          source={require('../../assets/images/animacion_splash.webp')}
           style={{ width: width * 0.6, height: width * 0.6 }}
           resizeMode="contain"
         />
