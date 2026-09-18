@@ -2,7 +2,7 @@ import { View, Text, TouchableOpacity, ScrollView, ActivityIndicator } from 'rea
 import { useState, useEffect, useCallback } from 'react';
 import { useRouter, useFocusEffect } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { HeaderBar, useModal } from '@/components';
+import { ScreenWrapper, HeaderBar, useModal } from '@/components';
 import TresEnRaya from '@/components/juegos/TresEnRaya';
 import MemoryGame from '@/components/juegos/Memory';
 import CazadorFantasmas from '@/components/juegos/CazadorFantasmas';
@@ -269,7 +269,7 @@ export default function JuegosScreen() {
   // =========================================================
   if (juegoSeleccionado === 'cazador') {
     return (
-      <View style={{ flex: 1, backgroundColor: COLORS.primary[600] }}>
+      <ScreenWrapper style={{ flex: 1, backgroundColor: COLORS.primary[600] }}>
         <TouchableOpacity
           onPress={handleVolverAlMenu}
           style={{ padding: 20, paddingTop: 40 }}
@@ -285,7 +285,7 @@ export default function JuegosScreen() {
           modoDiversion={modoDiversion}
         />
         <ModalComponent />
-      </View>
+      </ScreenWrapper>
     );
   }
 

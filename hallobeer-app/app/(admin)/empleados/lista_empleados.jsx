@@ -1,7 +1,7 @@
 // app/(admin)/empleados/index.jsx
 import { View, ActivityIndicator, Text, TouchableOpacity, ScrollView, TextInput, Image } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { TextApp, HeaderBar } from '@/components';
+import { ScreenWrapper, TextApp, HeaderBar } from '@/components';
 import { useListaEmpleados } from '@/hooks';
 import { FontAwesome6 } from '@expo/vector-icons';
 
@@ -151,7 +151,7 @@ export default function ListaEmpleadosScreen() {
   };
 
   return (
-    <SafeAreaView className="flex-1 bg-background px-4" edges={['left', 'right']}>
+    <ScreenWrapper className="flex-1  px-4" edges={['left', 'right']}>
       <HeaderBar subtitle="GESTIÓN DE PERSONAL" />
 
       <ScrollView
@@ -296,6 +296,6 @@ export default function ListaEmpleadosScreen() {
       </ScrollView>
 
       {modalElement}
-    </SafeAreaView>
+    </ScreenWrapper>
   );
 }

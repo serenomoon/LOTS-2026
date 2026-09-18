@@ -1,7 +1,7 @@
 import { View, FlatList, ActivityIndicator, TouchableOpacity } from 'react-native';
 import { useState, useEffect } from 'react';
 import { obtenerHistorialPedidosDB, obtenerItemsPedidoDB } from '@/services';
-import { TextApp } from '@/components';
+import { ScreenWrapper, TextApp } from '@/components';
 import { useAuth } from '@/hooks';
 import { useCart } from '@/hooks';
 import { useRouter } from 'expo-router';
@@ -86,7 +86,7 @@ export default function CompartidoPedidosScreen() {
   };
 
   return (
-    <View className="flex-1 bg-background px-4 pt-10">
+    <ScreenWrapper className="flex-1  px-4 pt-10">
       <View className="flex-row items-center mb-6 mt-4">
         <TouchableOpacity onPress={() => router.back()} className="mr-4">
           <FontAwesome6 name="arrow-left" size={24} color="#8FD943" />
@@ -113,6 +113,6 @@ export default function CompartidoPedidosScreen() {
           }
         />
       )}
-    </View>
+    </ScreenWrapper>
   );
 }

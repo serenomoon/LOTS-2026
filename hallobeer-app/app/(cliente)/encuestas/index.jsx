@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { View, ScrollView, TouchableOpacity, KeyboardAvoidingView, Platform } from 'react-native';
-import { TextApp, CustomButton, CustomInput, useModal } from '@/components';
+import { ScreenWrapper, TextApp, CustomButton, CustomInput, useModal } from '@/components';
 import { useAuth } from '@/hooks';
 import { FontAwesome } from '@expo/vector-icons';
 import { enviarEncuesta } from '@/services';
@@ -66,7 +66,7 @@ export default function EncuestasScreen() {
   );
 
   return (
-    <View className="flex-1 bg-background pt-12">
+    <ScreenWrapper className="flex-1  pt-12">
       <ScrollView
         className="flex-1"
         contentContainerStyle={{ flexGrow: 1, padding: 20, paddingBottom: 120 }}
@@ -139,6 +139,6 @@ export default function EncuestasScreen() {
 
       <ModalComponent />
     </ScrollView>
-    </View>
+    </ScreenWrapper>
   );
 }

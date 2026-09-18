@@ -11,7 +11,7 @@ import {
 import { useState, useEffect } from 'react';
 import { router } from 'expo-router';
 import { obtenerProductos, mesaService } from '@/services';
-import { TextApp, CustomButton } from '@/components';
+import { ScreenWrapper, TextApp, CustomButton } from '@/components';
 import { useCart } from '@/hooks';
 import { useAuth } from '@/hooks';
 import { Ionicons, FontAwesome6 } from '@expo/vector-icons';
@@ -275,7 +275,7 @@ export default function MenuScreen() {
   );
 
   return (
-    <View className="flex-1 bg-primary-600 px-4 pt-10">
+    <ScreenWrapper className="flex-1  px-4 pt-10">
       {/* Header con información de la mesa */}
       <View className="flex-row justify-between items-center mb-2 mt-4">
         <TextApp className="text-3xl font-extrabold text-accent-500">Menú</TextApp>
@@ -357,6 +357,6 @@ export default function MenuScreen() {
           </TouchableOpacity>
         </View>
       )}
-    </View>
+    </ScreenWrapper>
   );
 }

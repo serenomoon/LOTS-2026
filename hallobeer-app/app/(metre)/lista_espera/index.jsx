@@ -2,7 +2,7 @@
 import { View, FlatList, ActivityIndicator, Text } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useState } from 'react';
-import { TextApp, ActionCard, HeaderBar, SectionHeader, SearchBar } from '@/components';
+import { ScreenWrapper, TextApp, ActionCard, HeaderBar, SectionHeader, SearchBar } from '@/components';
 import { useListaEspera } from '@/hooks';
 import { Ionicons, FontAwesome6 } from '@expo/vector-icons';
 import { AgregarClienteEsperaModal, SeleccionarMesaModal } from '@/components';
@@ -32,7 +32,7 @@ export default function ListaEsperaScreen() {
   };
 
   return (
-    <SafeAreaView className="flex-1 bg-background px-4" edges={['left', 'right']}>
+    <ScreenWrapper className="flex-1  px-4" edges={['left', 'right']}>
       {/* CABECERA SUPERIOR RESTOBAR */}
       <HeaderBar subtitle="GESTIÓN DE RECEPCIÓN" />
 
@@ -115,6 +115,6 @@ export default function ListaEsperaScreen() {
 
       {/* ModalComponent */}
       {modalElement}
-    </SafeAreaView>
+    </ScreenWrapper>
   );
 }

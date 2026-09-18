@@ -3,6 +3,7 @@ import { FontAwesome6 } from '@expo/vector-icons';
 import { TextApp } from '../ui/text';
 import { CustomButton } from '../ui/CustomButton';
 import { ModalMesa } from '../modals/ModalMesa';
+import { ScreenWrapper } from '../ui/ScreenWrapper';
 import { getTipoMesaInfo } from '@/constants';
 
 export function MesasScreenLayout({
@@ -41,7 +42,7 @@ export function MesasScreenLayout({
     };
 
     return (
-        <View className="flex-1 bg-background">
+        <ScreenWrapper>
             <View className="flex-row justify-between items-center px-5 pt-12 pb-3 bg-primary-800 border-b border-primary-500/20">
                 {onBack && (
                     <TouchableOpacity onPress={onBack} className="mr-3">
@@ -159,6 +160,6 @@ export function MesasScreenLayout({
             />
 
             {ModalComponent && <ModalComponent />}
-        </View>
+        </ScreenWrapper>
     );
 }

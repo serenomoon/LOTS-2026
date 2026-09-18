@@ -346,6 +346,7 @@ export default function AltaClienteScreen() {
             <FormScreen
                 title={"Registro de Cliente".toUpperCase()}
                 submitButtonText={null}
+                useScreenWrapper={false}
             >
                 <View className="mb-4">
                     <TextApp className="text-sm font-bold text-accent-500 uppercase tracking-wider text-center mb-1">
@@ -436,6 +437,7 @@ export default function AltaClienteScreen() {
             submitButtonText={null}
             loading={loading}
             onBack={handleBackStep}
+            useScreenWrapper={false}
         >
             {/* --- CLIENTE ANÓNIMO (1 SOLO PASO) --- */}
             {isAnonimo && (

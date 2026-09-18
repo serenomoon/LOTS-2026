@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
+import { ScreenWrapper } from '../ui/ScreenWrapper';
 import {
   View,
   FlatList,
@@ -272,7 +273,7 @@ export function ListaProductosLayout({ tipo = 'plato' }) {
   };
 
   return (
-    <View className="flex-1 bg-primary-600 px-4 pt-2">
+    <ScreenWrapper className="px-4 pt-2">
       {/* Header con Botón de Regreso */}
       <View className="relative flex-row items-center justify-center mb-5 mt-2 min-h-[44px]">
         <View className="absolute left-0 z-10">
@@ -333,6 +334,6 @@ export function ListaProductosLayout({ tipo = 'plato' }) {
 
       {/* Modal global */}
       <ModalComponent />
-    </View>
+    </ScreenWrapper>
   );
 }
