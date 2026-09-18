@@ -1,5 +1,5 @@
 import { View, ActivityIndicator } from 'react-native';
-import { TextApp, ChatConversationView, HeaderBar } from '@/components';
+import { ScreenWrapper, TextApp, ChatConversationView, HeaderBar } from '@/components';
 import { useAuth, useChatRealtime } from '@/hooks';
 import { useState, useEffect } from 'react';
 import { mesaService } from '@/services';
@@ -40,9 +40,9 @@ export default function ClienteChatScreen() {
 
   if (cargandoMesa) {
     return (
-      <View className="flex-1 bg-primary-600 justify-center items-center">
+      <ScreenWrapper className="flex-1  justify-center items-center">
         <ActivityIndicator size="large" color="#2b9e82" />
-      </View>
+      </ScreenWrapper>
     );
   }
 

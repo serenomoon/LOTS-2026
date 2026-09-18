@@ -2,7 +2,7 @@ import { View, ScrollView, Text, Image } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import * as Haptics from 'expo-haptics';
-import { TextApp } from '@/components';
+import { ScreenWrapper, TextApp } from '@/components';
 import {
     CustomInput,
     CustomButton,
@@ -124,7 +124,7 @@ export default function AltaClienteCompletoScreen() {
     };
 
     return (
-        <View className="flex-1 bg-primary-600">
+        <ScreenWrapper className="flex-1 ">
 
             <ScrollView className="flex-1 px-4" showsVerticalScrollIndicator={false}>
                 <FormScreen
@@ -170,6 +170,6 @@ export default function AltaClienteCompletoScreen() {
                     <ModalComponent />
                 </FormScreen>
             </ScrollView>
-        </View>
+        </ScreenWrapper>
     );
 }

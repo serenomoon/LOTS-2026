@@ -1,7 +1,7 @@
 import { View, Text, FlatList, TouchableOpacity } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { TextApp } from '@/components';
+import { ScreenWrapper, TextApp } from '@/components';
 import { useCart } from '@/hooks';
 import { useAuth } from '@/hooks';
 import { crearPedido, reenviarPedidoModificado } from '@/services';
@@ -178,7 +178,7 @@ export default function PedidosScreen() {
     );
 
     return (
-        <View className="flex-1 bg-primary-600 px-4 pt-10">
+        <ScreenWrapper className="flex-1  px-4 pt-10">
             <View className="flex-row items-center mb-6 mt-4">
                 <TouchableOpacity onPress={() => router.back()} className="mr-4">
                     <Ionicons name="arrow-back" size={28} color="#1FA372" />
@@ -254,6 +254,6 @@ export default function PedidosScreen() {
                 onScan={handleScanMesa}
             />
             {modalElement}
-        </View>
+        </ScreenWrapper>
     );
 }

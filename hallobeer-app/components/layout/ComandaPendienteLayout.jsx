@@ -1,5 +1,6 @@
 import { View, FlatList, ActivityIndicator, Text } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { ScreenWrapper } from '../ui/ScreenWrapper';
 import { TextApp } from '../ui/text';
 import { ActionCard } from '../ui/ActionCard';
 import { SearchBar } from '../ui/SearchBar';
@@ -25,7 +26,7 @@ export function ComandaPendienteLayout({
   const totalCount = isBar ? totalBebidas : totalComidas;
 
   return (
-    <SafeAreaView className="flex-1 bg-background px-4" edges={['left', 'right']}>
+    <ScreenWrapper className="px-4" edges={['left', 'right']}>
       {/* CABECERA SUPERIOR RESTOBAR */}
       <HeaderBar subtitle={isBar ? "BARRA DE BEBIDAS" : "PANEL DE COCINA"} />
 
@@ -102,6 +103,6 @@ export function ComandaPendienteLayout({
       )}
 
       {modalElement}
-    </SafeAreaView>
+    </ScreenWrapper>
   );
 }

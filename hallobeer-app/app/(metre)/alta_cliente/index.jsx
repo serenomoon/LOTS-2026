@@ -1,6 +1,6 @@
 import { View, Text } from 'react-native';
 import { useRouter } from 'expo-router';
-import { TextApp } from '@/components';
+import { ScreenWrapper, TextApp } from '@/components';
 import { useAuth } from '@/hooks';
 import { CustomButton } from '@/components';
 import { FontAwesome6 } from '@expo/vector-icons';
@@ -10,7 +10,7 @@ export default function AltaClienteScreen() {
   const router = useRouter();
 
   return (
-    <View className="flex-1 bg-primary-600 p-5">
+    <ScreenWrapper className="flex-1  p-5">
       {/* Header */}
       <View className="mt-10 mb-6">
         <TextApp className="text-3xl font-bold text-white">
@@ -56,6 +56,6 @@ export default function AltaClienteScreen() {
           Los clientes registrados aparecerán en la lista de espera
         </TextApp>
       </View>
-    </View>
+    </ScreenWrapper>
   );
 }

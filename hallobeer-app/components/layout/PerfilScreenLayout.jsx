@@ -1,4 +1,5 @@
 import { View, Text } from 'react-native';
+import { ScreenWrapper } from '../ui/ScreenWrapper';
 import { TextApp } from '../ui/text';
 import { CustomButton } from '../ui/CustomButton';
 import { useAuth } from '@/hooks/auth';
@@ -8,7 +9,7 @@ export function PerfilScreenLayout() {
   const { user, logout } = useAuth();
 
   return (
-    <View className="flex-1 bg-[#38055b] justify-center items-center p-5">
+    <ScreenWrapper className="justify-center items-center p-5">
       <View className="w-24 h-24 rounded-full bg-[#2b9e82] justify-center items-center mb-4">
         <Text className="text-4xl text-white font-bold">
           {user?.nombre?.charAt(0) || 'U'}
@@ -34,6 +35,6 @@ export function PerfilScreenLayout() {
         containerClassName="mt-8 w-full"
         onPress={logout}
       />
-    </View>
+    </ScreenWrapper>
   );
 }

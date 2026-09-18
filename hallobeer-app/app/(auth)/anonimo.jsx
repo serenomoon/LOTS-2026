@@ -129,6 +129,7 @@ export default function IngresoAnonimoScreen() {
             submitButtonText="Entrar"
             loading={loading}
             onSubmit={handleSubmit}
+            useScreenWrapper={false}
         >
             <CustomInput
                 label="Nombre"

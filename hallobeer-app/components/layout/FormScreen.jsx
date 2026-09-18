@@ -1,5 +1,6 @@
 import { Text, ScrollView, KeyboardAvoidingView, Platform } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { ScreenWrapper } from "../ui/ScreenWrapper";
 import { useRouter } from "expo-router";
 import * as Haptics from "expo-haptics";
 import { useModal } from "../modals/modal";
@@ -18,9 +19,10 @@ export function FormScreen({
     onSuccess,
     validateForm,
     getFieldValues, 
-    containerClassName = "flex-1 bg-background px-5 py-2",
+    containerClassName = "flex-1 px-5 py-2",
     titleClassName = "text-3xl font-fredoka text-accent-500 text-center mb-1.5 tracking-wide",
     subtitleClassName = "text-base font-bold text-bone-200 text-center mb-6 tracking-wide",
+    useScreenWrapper = true,
     children
 }) {
     const router = useRouter();
@@ -65,40 +67,53 @@ export function FormScreen({
         }
     };
 
-    return (
-        <SafeAreaView className="flex-1 bg-background" edges={['top', 'left', 'right']}>
-            <KeyboardAvoidingView
-                className="flex-1 bg-background"
-                behavior={Platform.OS === "ios" ? "padding" : "height"}
+    const formContent = (
+        <KeyboardAvoidingView
+            className="flex-1"
+            behavior={Platform.OS === "ios" ? "padding" : "height"}
+        >
+            <ScrollView
+                className={containerClassName}
+                contentContainerStyle={{ paddingBottom: 50, flexGrow: 1 }}
+                keyboardShouldPersistTaps="handled"
+                showsVerticalScrollIndicator={false}
             >
-                <ScrollView
-                    className={containerClassName}
-                    contentContainerStyle={{ paddingBottom: 50 }}
-                    keyboardShouldPersistTaps="handled"
-                >
-                    {showBackButton && <BackButton onBack={handleBack} />}
+                {showBackButton && <BackButton onBack={handleBack} />}
 
-                    {Boolean(title) && <Text className={titleClassName}>{title}</Text>}
-                    {Boolean(subtitle) && <Text className={subtitleClassName}>{subtitle}</Text>}
+                {Boolean(title) && <Text className={titleClassName}>{title}</Text>}
+                {Boolean(subtitle) && <Text className={subtitleClassName}>{subtitle}</Text>}
 
-                    {children}
+                {children}
 
-                    {extraButtons}
+                {extraButtons}
 
-                    {Boolean(submitButtonText) && (
-                        <CustomButton
-                            textContent={submitButtonText}
-                            onPress={handleSubmit}
-                            loading={loading}
-                            variant="primary"
-                            size="lg"
-                            containerClassName="mt-4 mb-8"
-                        />
-                    )}
+                {Boolean(submitButtonText) && (
+                    <CustomButton
+                        textContent={submitButtonText}
+                        onPress={handleSubmit}
+                        loading={loading}
+                        variant="primary"
+                        size="lg"
+                        containerClassName="mt-4 mb-8"
+                    />
+                )}
 
-                    <ModalComponent />
-                </ScrollView>
-            </KeyboardAvoidingView>
-        </SafeAreaView>
+                <ModalComponent />
+            </ScrollView>
+        </KeyboardAvoidingView>
+    );
+
+    if (!useScreenWrapper) {
+        return (
+            <SafeAreaView className="flex-1 bg-background" edges={['top', 'left', 'right']}>
+                {formContent}
+            </SafeAreaView>
+        );
+    }
+
+    return (
+        <ScreenWrapper edges={['top', 'left', 'right']}>
+            {formContent}
+        </ScreenWrapper>
     );
 }

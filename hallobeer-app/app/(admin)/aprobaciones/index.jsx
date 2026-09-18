@@ -1,6 +1,6 @@
 import { View, FlatList, ActivityIndicator, Text } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { TextApp, ActionCard, HeaderBar, SectionHeader, SearchBar } from '@/components';
+import { ScreenWrapper, TextApp, ActionCard, HeaderBar, SectionHeader, SearchBar } from '@/components';
 import { useAprobacionesClientes } from '@/hooks';
 import { Ionicons } from '@expo/vector-icons';
 
@@ -22,7 +22,7 @@ export default function AprobacionesScreen() {
   };
 
   return (
-    <SafeAreaView className="flex-1 bg-background px-4" edges={['left', 'right']}>
+    <ScreenWrapper className="flex-1  px-4" edges={['left', 'right']}>
       {/* CABECERA SUPERIOR RESTOBAR */}
       <HeaderBar />
 
@@ -83,6 +83,6 @@ export default function AprobacionesScreen() {
       )}
 
       {modalElement}
-    </SafeAreaView>
+    </ScreenWrapper>
   );
 }

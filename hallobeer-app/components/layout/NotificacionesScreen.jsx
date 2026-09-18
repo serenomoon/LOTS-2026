@@ -1,5 +1,6 @@
 import { View, FlatList, ActivityIndicator, TouchableOpacity, Text } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { ScreenWrapper } from '../ui/ScreenWrapper';
 import { TextApp } from '../ui/text';
 import { useModal } from '../modals/modal';
 import { HeaderBar } from './HeaderBar';
@@ -209,7 +210,7 @@ export function NotificacionesScreen({ subtitle = 'NOTIFICACIONES' }) {
   };
 
   return (
-    <SafeAreaView className="flex-1 bg-background px-4" edges={['left', 'right']}>
+    <ScreenWrapper className="px-4" edges={['left', 'right']}>
       <HeaderBar subtitle={subtitle} />
 
       <View className="flex-row items-center justify-between mb-4 mt-2">
@@ -262,6 +263,6 @@ export function NotificacionesScreen({ subtitle = 'NOTIFICACIONES' }) {
 
       {/* ✅ Modal reutilizable */}
       {modalElement}
-    </SafeAreaView>
+    </ScreenWrapper>
   );
 }

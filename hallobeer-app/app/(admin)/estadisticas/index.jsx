@@ -1,7 +1,7 @@
 import { useState, useCallback } from 'react';
 import { View, ScrollView, TouchableOpacity, ActivityIndicator, Dimensions } from 'react-native';
 import { useFocusEffect } from 'expo-router';
-import { TextApp, CustomButton, useModal } from '@/components';
+import { ScreenWrapper, TextApp, CustomButton, useModal } from '@/components';
 import { obtenerEstadisticaEncuestas, suscribirCambiosEncuestasDB, removerSubscripcionEncuestasDB } from '@/services';
 import { BarChart, PieChart, LineChart } from 'react-native-chart-kit';
 export default function EstadisticasScreen() {
@@ -105,7 +105,7 @@ export default function EstadisticasScreen() {
   };
 
   return (
-    <View className="flex-1 bg-background p-5 pt-12">
+    <ScreenWrapper className="flex-1  p-5 pt-12">
       {/* TÍTULO */}
       <TextApp className="text-2xl font-bold text-primary-100 text-center mb-4">
         Estadísticas y Encuestas
@@ -214,6 +214,6 @@ export default function EstadisticasScreen() {
       )}
 
       <ModalComponent />
-    </View>
+    </ScreenWrapper>
   );
 }
