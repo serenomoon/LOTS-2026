@@ -4,8 +4,12 @@ import { supabase } from '../../lib/supabase';
  * 🎮 juegoService.js — Servicios de Gamificación y Registro de Descuentos
  */
 
-export const registrarResultadoJuego = async ({ pedidoId, juego, gano, porcentaje }) => {
+export const registrarResultadoJuego = async ({ pedidoId, juego, gano, porcentaje, isAnon = false }) => {
   try {
+    if (isAnon) {
+      return { ok: false, error: 'Los clientes anónimos no pueden acceder a descuentos.' };
+    }
+
     if (!pedidoId) {
       return { ok: false, error: 'Falta ID de pedido.' };
     }
