@@ -86,11 +86,6 @@ export default function ClienteLayout() {
 
   const pedidoEnPreparacion = pedidoActual?.estado === 'en_preparacion';
 
-
-<<<<<<< HEAD
-
-=======
->>>>>>> eccfeb0bd6c64dc9de7046f48fbb4f9f6143cf14
   return (
     <ProtectedRoute
       allowedRoles={[
