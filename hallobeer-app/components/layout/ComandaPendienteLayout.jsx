@@ -22,26 +22,7 @@ export function ComandaPendienteLayout({
   handleRechazarPedido,
   modalElement
 }) {
-  const isBar = tipo === 'bebida';
-  const MOCK_COMANDAS = [
-    {
-      id: 'mock-c1',
-      mesa_numero: 3,
-      cliente: 'Saulo Fernández',
-      foto_url: 'https://i.pravatar.cc/150?img=33',
-      tiempo_transcurrido: '6 min',
-      estado: 'confirmado',
-      bebidas_resumen: '2x IPA Neón 500ml',
-      platos_resumen: '1x Hamburguesa HalloBeer + Papas',
-      detalle: [
-        { nombre: isBar ? 'IPA Neón 500ml' : 'Hamburguesa HalloBeer doble carne', cantidad: 2 },
-        { nombre: isBar ? 'Pinta Porter Kraft' : 'Papas rústicas con cheddar', cantidad: 1 },
-      ],
-    },
-  ];
-
   const listaItems = isBar ? bebidasFiltradas : comidasFiltradas;
-  const itemsAMostrar = listaItems.length > 0 ? listaItems : MOCK_COMANDAS;
 
   return (
     <ScreenWrapper className="px-4" edges={['left', 'right']}>
@@ -51,7 +32,7 @@ export function ComandaPendienteLayout({
       {/* CABECERA DE SECCIÓN */}
       <SectionHeader
         title={isBar ? "Bebidas en Barra" : "Comidas en Marcha"}
-        count={itemsAMostrar.length}
+        count={listaItems.length}
         subtitle={isBar ? "Marcha de tragos, cervezas y aviso a salón" : "Preparación de comanda y aviso a salón"}
       />
 
@@ -71,9 +52,15 @@ export function ComandaPendienteLayout({
             {isBar ? "Cargando comanda de barra..." : "Cargando comanda de cocina..."}
           </TextApp>
         </View>
+      ) : listaItems.length === 0 ? (
+        <EmptyState
+          icon={isBar ? "glass-cheers" : "utensils"}
+          title={isBar ? "No hay bebidas pendientes" : "No hay comanda en marcha"}
+          message={isBar ? "Las bebidas confirmadas por el mozo aparecerán aquí." : "Los platos en preparación aparecerán en esta sección."}
+        />
       ) : (
         <FlatList
-          data={itemsAMostrar}
+          data={listaItems}
           keyExtractor={(item) => item.id}
           showsVerticalScrollIndicator={false}
           contentContainerStyle={{ paddingBottom: 20 }}

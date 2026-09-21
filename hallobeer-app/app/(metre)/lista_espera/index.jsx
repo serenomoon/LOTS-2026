@@ -40,36 +40,13 @@ export default function ListaEsperaScreen() {
     { id: 'anonimos', label: 'Anónimos', count: totalAnonimos, icon: 'user-secret', color: '#9A46CB' },
   ];
 
-  const MOCK_ESPERA = [
-    {
-      lista_espera_id: 'mock-e1',
-      nombre: 'Axel',
-      apellido: 'Gómez',
-      dni: '38999111',
-      foto_url: 'https://i.pravatar.cc/150?img=68',
-      tiempo_espera: '12 min',
-      esAnonimo: false,
-    },
-    {
-      lista_espera_id: 'mock-e2',
-      nombre: 'Cliente',
-      apellido: 'Anónimo #4',
-      dni: '12345678',
-      foto_url: null,
-      tiempo_espera: '5 min',
-      esAnonimo: true,
-    },
-  ];
-
-  const listaAMostrar = clientesFiltrados.length > 0 ? clientesFiltrados : MOCK_ESPERA;
-
   return (
     <ScreenWrapper className="flex-1 px-4" edges={['left', 'right']}>
       <HeaderBar subtitle="GESTIÓN DE RECEPCIÓN" />
 
       <SectionHeader
         title="Lista de Espera"
-        count={listaAMostrar.length}
+        count={clientesFiltrados.length}
         subtitle="Asigná mesas y gestioná el ingreso al salón"
       />
 
@@ -94,9 +71,15 @@ export default function ListaEsperaScreen() {
           <ActivityIndicator size="large" color="#f59e0b" />
           <TextApp className="text-xs text-primary-300 mt-2">Cargando lista de espera...</TextApp>
         </View>
+      ) : clientesFiltrados.length === 0 ? (
+        <EmptyState
+          icon="users"
+          title="No hay clientes en espera"
+          message="Los nuevos clientes asignados aparecerán en esta lista."
+        />
       ) : (
         <FlatList
-          data={listaAMostrar}
+          data={clientesFiltrados}
           keyExtractor={(item) => item.lista_espera_id}
           showsVerticalScrollIndicator={false}
           contentContainerStyle={{ paddingBottom: 20 }}

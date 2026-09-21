@@ -16,35 +16,15 @@ export default function PedidosScreen() {
     modalElement,
   } = usePedidosMozo();
 
-  const MOCK_PEDIDOS = [
-    {
-      id: 'mock-p1',
-      mesa_numero: 2,
-      cliente_nombre: 'María Luz',
-      cliente_foto: 'https://i.pravatar.cc/150?img=47',
-      total: 18500,
-      time_ago: '5 min',
-      estado: 'pendiente',
-      estado_badge: '🟡 Esperando confirmación',
-      items_resumen: '1x Pizza Calabresa, 2x Cerveza Roja 500ml',
-      details: [
-        { nombre: 'Pizza Calabresa grande artesanal', cantidad: 1 },
-        { nombre: 'Cerveza Roja 500ml', cantidad: 2 },
-      ],
-    },
-  ];
-
-  const listaAMostrar = pedidosFiltrados.length > 0 ? pedidosFiltrados : MOCK_PEDIDOS;
-
   return (
-    <ScreenWrapper className="flex-1  px-4" edges={['left', 'right']}>
+    <ScreenWrapper className="flex-1 px-4" edges={['left', 'right']}>
       {/* CABECERA SUPERIOR RESTOBAR */}
       <HeaderBar subtitle="GESTIÓN DE PEDIDOS" />
 
       {/* CABECERA DE SECCIÓN */}
       <SectionHeader
         title="Pedidos de Salón"
-        count={listaAMostrar.length}
+        count={pedidosFiltrados.length}
         subtitle="Confirmá comandas y entregá pedidos en mesa"
       />
 
@@ -62,9 +42,15 @@ export default function PedidosScreen() {
           <ActivityIndicator size="large" color="#f59e0b" />
           <TextApp className="text-xs text-primary-300 mt-2">Cargando pedidos de salón...</TextApp>
         </View>
+      ) : pedidosFiltrados.length === 0 ? (
+        <EmptyState
+          icon="receipt"
+          title="No hay pedidos registrados"
+          message="Los pedidos asignados a las mesas del salón aparecerán en esta pantalla."
+        />
       ) : (
         <FlatList
-          data={listaAMostrar}
+          data={pedidosFiltrados}
           keyExtractor={(item) => item.id}
           showsVerticalScrollIndicator={false}
           contentContainerStyle={{ paddingBottom: 20 }}
