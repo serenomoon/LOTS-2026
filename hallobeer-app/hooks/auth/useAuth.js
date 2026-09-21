@@ -117,26 +117,43 @@ export function AuthProvider({ children }) {
         .from('perfiles')
         .select('nombre, apellido, dni, cuil, foto_url, rol, estado')
         .eq('id', supabaseUser.id)
-        .single();
+        .maybeSingle();
 
-      if (error) {
-        console.error('Error obteniendo perfil:', error);
+      if (error || !perfil) {
+        if (error && error.code !== 'PGRST116') {
+           console.error('Error obteniendo perfil:', error);
+        }
 
         // Si no tiene perfil, crear uno por defecto
+        const metadata = supabaseUser.user_metadata || {};
         const email = supabaseUser.email || '';
+        const fullName = metadata.full_name || metadata.name || '';
+        
         let rol = 'cliente';
-        let nombre = email.split('@')[0] || 'Usuario';
+        let nombre = 'Usuario';
         let apellido = '';
+        let foto_url = metadata.avatar_url || metadata.picture || '';
+        let estado = 'pendiente'; // 👈 Por defecto los clientes nacen pendientes
+
+        if (fullName) {
+          const nameParts = fullName.trim().split(' ');
+          nombre = nameParts[0];
+          apellido = nameParts.length > 1 ? nameParts.slice(1).join(' ') : '';
+        } else {
+          nombre = email.split('@')[0] || 'Usuario';
+        }
 
         // Asignar rol según el email
         if (email.includes('dueno') || email.includes('dueño')) {
           rol = 'admin';
           nombre = 'Admin';
           apellido = 'Principal';
+          estado = 'aprobado';
         } else if (email.includes('supervisor')) {
           rol = 'admin';
           nombre = 'Supervisor';
           apellido = 'General';
+          estado = 'aprobado';
         } else if (email.includes('cocinero')) {
           rol = 'cocinero';
           nombre = 'Cocinero';
@@ -156,9 +173,29 @@ export function AuthProvider({ children }) {
         }
 
         // Generar un DNI temporal único para evitar conflictos con la base de datos
-        const tempDni = Date.now().toString().slice(-8);
+        const tempDni = 'TMP-' + Date.now().toString().slice(-5);
 
-        // Crear el perfil con estado 'aprobado'
+        // Si es un usuario de Google, authService.js ya se encarga de crearlo. 
+        // No hacemos el insert acá para evitar colisiones (duplicate key 23505).
+        if (supabaseUser.app_metadata?.provider === 'google') {
+          // Solo devolvemos un perfil temporal en memoria, el verdadero se insertará/actualizará desde authService
+          const userData = {
+            id: supabaseUser.id,
+            email: supabaseUser.email,
+            nombre: nombre,
+            apellido: apellido,
+            dni: null,
+            cuil: null,
+            foto_url: foto_url,
+            rol: rol,
+            estado: estado,
+            push_token: supabaseUser.push_token || ''
+          };
+          setUser(userData);
+          return userData;
+        }
+
+        // Crear el perfil con estado correspondiente
         const { data: nuevoPerfil, error: createError } = await supabase
           .from('perfiles')
           .insert({
@@ -166,15 +203,43 @@ export function AuthProvider({ children }) {
             nombre: nombre,
             apellido: apellido,
             dni: tempDni,
-            foto_url: '',
+            foto_url: foto_url,
             rol: rol,
-            estado: 'aprobado'  // 👈 Usar 'aprobado' en lugar de 'activo'
+            estado: estado,
+            email: email
           })
           .select()
           .single();
 
         if (createError) {
-          console.error('Error creando perfil:', createError);
+          if (createError.code === '23505') {
+            // El perfil ya fue insertado (probablemente por authService al mismo tiempo). Lo volvemos a buscar.
+            const { data: perfilRecuperado } = await supabase
+              .from('perfiles')
+              .select('nombre, apellido, dni, cuil, foto_url, rol, estado')
+              .eq('id', supabaseUser.id)
+              .single();
+              
+            if (perfilRecuperado) {
+              const userData = {
+                id: supabaseUser.id,
+                email: supabaseUser.email,
+                nombre: perfilRecuperado.nombre || 'Usuario',
+                apellido: perfilRecuperado.apellido || '',
+                dni: perfilRecuperado.dni || '',
+                cuil: perfilRecuperado.cuil || '',
+                foto_url: perfilRecuperado.foto_url || '',
+                rol: perfilRecuperado.rol || 'cliente',
+                estado: perfilRecuperado.estado || 'pendiente',
+                push_token: supabaseUser.push_token || ''
+              };
+              setUser(userData);
+              await AsyncStorage.setItem('user', JSON.stringify(userData));
+              return userData;
+            }
+          } else {
+             console.error('Error creando perfil:', createError);
+          }
           // Fallback: usar datos del email
           const userData = {
             id: supabaseUser.id,

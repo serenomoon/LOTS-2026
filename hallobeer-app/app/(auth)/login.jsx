@@ -14,8 +14,9 @@ import {
 import { useRouter } from 'expo-router';
 import { CustomButton, CustomInput, TextApp, useModal } from '@/components';
 import { useAuth } from '@/hooks';
-import { FontAwesome6 } from '@expo/vector-icons';
-import { actualizarPushTokenPerfil } from '@/services';
+import { supabase } from '@/lib/supabase';
+import { FontAwesome6, FontAwesome5 } from '@expo/vector-icons';
+import { actualizarPushTokenPerfil, iniciarSesionConGoogle } from '@/services';
 import Constants from 'expo-constants';
 
 // Configurar el projectId de Firebase
@@ -53,7 +54,7 @@ const registerForPushNotifications = async (userId) => {
 
 export default function LoginScreen() {
   const router = useRouter();
-  const { login, logout } = useAuth();
+  const { login, logout, refreshSession } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
@@ -114,7 +115,10 @@ export default function LoginScreen() {
           showAlert('Error', 'El usuario no tiene un perfil válido');
         }
       } else {
-        showAlert('Error de Autenticación', result.error);
+        const errorMsg = result.error?.toLowerCase().includes('invalid login credentials') 
+          ? 'Correo electrónico o contraseña incorrectos.' 
+          : result.error;
+        showAlert('Error de Autenticación', errorMsg);
       }
     } catch (error) {
       showAlert('Error', 'Ocurrió un error al iniciar sesión');
@@ -124,6 +128,37 @@ export default function LoginScreen() {
   };
 
   const handleLogin = () => ejecutarLogin(email, password);
+
+  const handleGoogleLogin = async () => {
+    setLoading(true);
+    const res = await iniciarSesionConGoogle();
+    setLoading(false);
+
+    if (res.ok) {
+      refreshSession();
+      // Validamos si falta DNI/CUIL
+      if (res.necesitaCompletar) {
+        // Lo mandamos a completar su perfil, pasándole su ID
+        router.replace(`/(auth)/completarGoogle?userId=${res.userId}`);
+      } else {
+        if (res.estado === 'pendiente') {
+          await supabase.auth.signOut();
+          showAlert('Solicitud Pendiente', 'Debe esperar a ser aprobado por el Dueño o Supervisor antes de ingresar.');
+          return;
+        } else if (res.estado === 'rechazado') {
+          await supabase.auth.signOut();
+          showAlert('Solicitud Rechazada', 'Su registro como cliente ha sido rechazado por la administración.');
+          return;
+        }
+
+        // Todo listo, vamos al home
+        router.replace("/(cliente)/cliente_home");
+      }
+    } else if (res.error !== "Inicio de sesión cancelado") {
+      showAlert("Error de Inicio", res.error);
+    }
+  };
+
 
   const [clickCountCliente, setClickCountCliente] = useState(0);
 
@@ -223,6 +258,25 @@ export default function LoginScreen() {
               onPress={() => router.push('/(auth)/registroCliente')}
             />
           </View>
+
+          {/* Separador */}
+          <View className="flex-row items-center my-5">
+            <View className="flex-1 h-[1px] bg-primary-400/50" />
+            <TextApp className="mx-4 text-sm font-bold text-primary-300">O INGRESA CON</TextApp>
+            <View className="flex-1 h-[1px] bg-primary-400/50" />
+          </View>
+
+          {/* Botón de Google */}
+          <TouchableOpacity 
+              onPress={handleGoogleLogin}
+              disabled={loading}
+              className="bg-bone-100 rounded-full flex-row items-center justify-center py-3.5 mb-2 shadow-sm border border-bone-300"
+          >
+              <FontAwesome5 name="google" size={20} color="#DB4437" className="mr-3" />
+              <TextApp className="text-background font-extrabold text-base ml-2 uppercase">
+                  Google
+              </TextApp>
+          </TouchableOpacity>
         </View>
 
         {/* SECCIÓN DE INGRESO RÁPIDO */}
