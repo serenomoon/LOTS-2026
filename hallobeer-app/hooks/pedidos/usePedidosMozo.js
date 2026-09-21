@@ -16,7 +16,7 @@ export function usePedidosMozo() {
     try {
       const { data, error } = await supabase
         .from('pedidos')
-        .select('*, perfiles:cliente_registrado_id(nombre, apellido, foto_url, email), mesas:mesa_id(numero)')
+        .select('*, perfiles:cliente_registrado_id(nombre, apellido, foto_url, email), mesas:mesa_id(numero), pedido_detalles(*, productos:producto_id(nombre, precio))')
         .order('created_at', { ascending: false });
 
       if (error) {
@@ -25,30 +25,42 @@ export function usePedidosMozo() {
       } else if (!data || data.length === 0) {
         setPedidos([]);
       } else {
-        const formateados = data.map((item) => ({
-          id: item.id,
-          mesa_numero: item.mesas?.numero || item.mesa_numero || '1',
-          cliente_id: item.cliente_registrado_id,
-          cliente_nombre: `${item.perfiles?.nombre || 'Cliente'} ${item.perfiles?.apellido || ''}`,
-          cliente_foto: item.perfiles?.foto_url || '',
-          total: item.total || 0,
-          estado: item.estado,
-          estado_badge:
-            item.estado === 'pendiente'
-              ? '🟡 Pendiente de confirmación'
-              : item.estado === 'confirmado'
-                ? '✅ Confirmado por cliente'
-                : item.estado === 'listo'
-                  ? '🟢 Listo para servir en mesa'
-                  : item.estado === 'entregado'
-                    ? '✅ Pedido entregado'
-                    : item.estado === 'cancelado'
-                      ? '❌ Pedido rechazado'
-                      : '👨‍🍳 En preparación',
-          items_resumen: 'Ver detalle de comanda',
-          created_at: item.created_at,
-          time_ago: 'Reciente',
-        }));
+        const formateados = data.map((item) => {
+          const detailsList = item.pedido_detalles?.map(d => ({
+            nombre: d.productos?.nombre || 'Producto',
+            cantidad: d.cantidad || 1,
+          })) || [];
+
+          const resumenStr = detailsList.length > 0
+            ? detailsList.map(d => `${d.cantidad}x ${d.nombre}`).join(', ')
+            : 'Ver detalle de comanda';
+
+          return {
+            id: item.id,
+            mesa_numero: item.mesas?.numero || item.mesa_numero || '1',
+            cliente_id: item.cliente_registrado_id,
+            cliente_nombre: `${item.perfiles?.nombre || 'Cliente'} ${item.perfiles?.apellido || ''}`,
+            cliente_foto: item.perfiles?.foto_url || '',
+            total: item.total || 0,
+            estado: item.estado,
+            estado_badge:
+              item.estado === 'pendiente'
+                ? '🟡 Pendiente de confirmación'
+                : item.estado === 'confirmado'
+                  ? '✅ Confirmado por cliente'
+                  : item.estado === 'listo'
+                    ? '🟢 Listo para servir en mesa'
+                    : item.estado === 'entregado'
+                      ? '✅ Pedido entregado'
+                      : item.estado === 'cancelado'
+                        ? '❌ Pedido rechazado'
+                        : '👨‍🍳 En preparación',
+            items_resumen: resumenStr,
+            details: detailsList,
+            created_at: item.created_at,
+            time_ago: 'Reciente',
+          };
+        });
         setPedidos(formateados);
       }
     } catch (err) {

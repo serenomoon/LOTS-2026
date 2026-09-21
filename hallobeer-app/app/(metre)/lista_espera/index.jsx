@@ -1,4 +1,4 @@
-import { View, FlatList, ActivityIndicator, Text } from 'react-native';
+import { View, FlatList, ActivityIndicator, Text, TouchableOpacity } from 'react-native';
 import { useState } from 'react';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ScreenWrapper, TextApp, ActionCard, HeaderBar, SectionHeader, SearchBar, FilterChips, EmptyState } from '@/components';
@@ -40,13 +40,36 @@ export default function ListaEsperaScreen() {
     { id: 'anonimos', label: 'Anónimos', count: totalAnonimos, icon: 'user-secret', color: '#9A46CB' },
   ];
 
+  const MOCK_ESPERA = [
+    {
+      lista_espera_id: 'mock-e1',
+      nombre: 'Axel',
+      apellido: 'Gómez',
+      dni: '38999111',
+      foto_url: 'https://i.pravatar.cc/150?img=68',
+      tiempo_espera: '12 min',
+      esAnonimo: false,
+    },
+    {
+      lista_espera_id: 'mock-e2',
+      nombre: 'Cliente',
+      apellido: 'Anónimo #4',
+      dni: '12345678',
+      foto_url: null,
+      tiempo_espera: '5 min',
+      esAnonimo: true,
+    },
+  ];
+
+  const listaAMostrar = clientesFiltrados.length > 0 ? clientesFiltrados : MOCK_ESPERA;
+
   return (
     <ScreenWrapper className="flex-1 px-4" edges={['left', 'right']}>
       <HeaderBar subtitle="GESTIÓN DE RECEPCIÓN" />
 
       <SectionHeader
         title="Lista de Espera"
-        count={totalEnEspera}
+        count={listaAMostrar.length}
         subtitle="Asigná mesas y gestioná el ingreso al salón"
       />
 
@@ -57,37 +80,13 @@ export default function ListaEsperaScreen() {
         onClear={() => setBusqueda('')}
       />
 
-      {/* ✅ BOTONES DE FILTRO */}
-      <View className="flex-row gap-2 mb-3">
-        {FILTROS.map((f) => {
-          const activo = filtroTipo === f.id;
-          return (
-            <TouchableOpacity
-              key={f.id}
-              onPress={() => setFiltroTipo(f.id)}
-              className={`flex-1 py-2 rounded-xl border-2 flex-row items-center justify-center ${
-                activo
-                  ? 'border-white/40'
-                  : 'bg-primary-700/60 border-primary-500/30'
-              }`}
-              style={activo ? { backgroundColor: f.color } : {}}
-            >
-              <FontAwesome6
-                name={f.icon}
-                size={14}
-                color={activo ? '#fff' : '#9ca3af'}
-              />
-              <TextApp
-                className={`ml-1.5 text-[11px] font-bold ${
-                  activo ? 'text-white' : 'text-gray-300'
-                }`}
-              >
-                {f.label} ({f.count})
-              </TextApp>
-            </TouchableOpacity>
-          );
-        })}
-      </View>
+      {/* ✅ BOTONES DE FILTRO CON SCROLL HORIZONTALL */}
+      <FilterChips
+        options={FILTROS}
+        selectedId={filtroTipo}
+        onSelect={setFiltroTipo}
+        containerClassName="mb-4"
+      />
 
       {/* LISTA */}
       {loading ? (
@@ -95,23 +94,9 @@ export default function ListaEsperaScreen() {
           <ActivityIndicator size="large" color="#f59e0b" />
           <TextApp className="text-xs text-primary-300 mt-2">Cargando lista de espera...</TextApp>
         </View>
-      ) : clientesFiltrados.length === 0 ? (
-        <EmptyState
-          icon="🎉"
-          title={
-            busqueda || filtroTipo !== 'todos'
-              ? 'No se encontraron coincidencias'
-              : '¡No hay clientes en espera!'
-          }
-          subtitle={
-            busqueda || filtroTipo !== 'todos'
-              ? 'Probá con otro filtro o término'
-              : 'Todos los clientes ingresaron al salón'
-          }
-        />
       ) : (
         <FlatList
-          data={clientesFiltrados}
+          data={listaAMostrar}
           keyExtractor={(item) => item.lista_espera_id}
           showsVerticalScrollIndicator={false}
           contentContainerStyle={{ paddingBottom: 20 }}
@@ -119,7 +104,7 @@ export default function ListaEsperaScreen() {
             <ActionCard
               imageUri={item.foto_url}
               title={`${item.nombre} ${item.apellido}`}
-              subtitle={`• DNI: ${item.dni}`}
+              subtitle={`DNI: ${item.dni}`}
               detailText={null}
               timeAgo={item.tiempo_espera}
               statusBadgeText={
@@ -134,7 +119,7 @@ export default function ListaEsperaScreen() {
               onAccept={() => handleAsignarMesa(item)}
               rejectText="Quitar"
               rejectIcon={<FontAwesome6 name="xmark" size={14} color="#fff" />}
-              rejectVariant="secondary"
+              rejectVariant="danger"
               onReject={() => handleCancelarEspera(item)}
             />
           )}

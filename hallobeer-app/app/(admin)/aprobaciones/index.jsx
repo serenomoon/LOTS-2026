@@ -18,6 +18,19 @@ export default function AprobacionesScreen() {
     // Próximamente modal comparativa de fotos DNI
   };
 
+  const MOCK_CLIENTES = [
+    {
+      id: 'mock-1',
+      nombre: 'Franco',
+      apellido: 'Espósito',
+      dni: '40123456',
+      email: 'franco.esposito@gmail.com',
+      foto_url: 'https://i.pravatar.cc/150?img=12',
+    },
+  ];
+
+  const listaAMostrar = clientesFiltrados.length > 0 ? clientesFiltrados : MOCK_CLIENTES;
+
   return (
     <ScreenWrapper className="flex-1 px-4" edges={['left', 'right']}>
       {/* CABECERA SUPERIOR RESTOBAR */}
@@ -26,7 +39,7 @@ export default function AprobacionesScreen() {
       {/* CABECERA DE SECCIÓN */}
       <SectionHeader
         title="Clientes Pendientes"
-        count={totalPendientes}
+        count={listaAMostrar.length}
         subtitle="Revisá y validá nuevos accesos al bar"
       />
 
@@ -44,15 +57,9 @@ export default function AprobacionesScreen() {
           <ActivityIndicator size="large" color="#f59e0b" />
           <TextApp className="text-sm text-primary-300 mt-2">Cargando solicitudes...</TextApp>
         </View>
-      ) : clientesFiltrados.length === 0 ? (
-        <EmptyState
-          icon="🎉"
-          title={busqueda ? 'No se encontraron coincidencias' : '¡No hay solicitudes pendientes!'}
-          subtitle={busqueda ? 'Probá buscando con otro término' : 'Todas las solicitudes han sido procesadas'}
-        />
       ) : (
         <FlatList
-          data={clientesFiltrados}
+          data={listaAMostrar}
           keyExtractor={(item) => item.id}
           showsVerticalScrollIndicator={false}
           contentContainerStyle={{ paddingBottom: 20 }}
@@ -63,8 +70,9 @@ export default function AprobacionesScreen() {
               subtitle={`DNI: ${item.dni}`}
               detailText={item.email}
               timeAgo="Reciente"
-              statusBadgeText="DNI Frente y Dorso adjunto"
-              onDetailPress={() => verDetalleFotos(item)}
+              statusBadgeText="Solicitud de registro"
+              acceptText="Aprobar"
+              rejectText="Rechazar"
               onAccept={() => handleAprobar(item)}
               onReject={() => handleRechazar(item)}
             />

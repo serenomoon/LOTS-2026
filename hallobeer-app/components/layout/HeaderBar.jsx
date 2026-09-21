@@ -59,7 +59,7 @@ export function HeaderBar({ subtitle, onNotificationPress }) {
     <View style={{ paddingTop: dynamicPaddingTop }} className="flex-row items-center justify-between mb-4">
       {/* SECCIÓN IZQUIERDA: LOGO + TITULOS */}
       <View className="flex-row items-center flex-1 mr-3">
-        <View className="w-16 h-16 rounded-full bg-primary-900/80 border-2 border-primary-400/60 justify-center items-center mr-3 shadow-md p-1 overflow-hidden">
+        <View className="w-16 h-16 rounded-full bg-primary-900/80 border-2 border-primary-400/60 justify-center items-center mr-3 shadow-md p-1 overflow-hidden shrink-0">
           <Image
             source={require('@/assets/images/logo.png')}
             className="w-full h-full"
@@ -67,12 +67,10 @@ export function HeaderBar({ subtitle, onNotificationPress }) {
           />
         </View>
         <View className="flex-1 justify-center">
-          <View className="flex-row items-center gap-x-2 flex-wrap">
-            <TextApp className="text-3xl text-accent-500 tracking-widest" fontFamily="Creepster_400Regular">HALLOBEER</TextApp>
-            <View className="bg-primary-900/90 px-2.5 py-1 rounded-full border border-primary-400/50 flex-row items-center self-start shadow-sm">
-              <Text className="text-xs mr-1">{emoji}</Text>
-              <TextApp className="text-[11px] text-accent-400 font-bold tracking-wider uppercase">{roleLabel}</TextApp>
-            </View>
+          <TextApp className="text-3xl text-accent-500 tracking-widest leading-none" fontFamily="Creepster_400Regular">HALLOBEER</TextApp>
+          <View className="bg-primary-900/90 px-3 py-1 rounded-full border border-primary-400/50 flex-row items-center self-start mt-1 shadow-sm">
+            <Text className="text-sm mr-1.5">{emoji}</Text>
+            <TextApp className="text-xs text-accent-400 font-black tracking-wider uppercase">{roleLabel}</TextApp>
           </View>
         </View>
       </View>
