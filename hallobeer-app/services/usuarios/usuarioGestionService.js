@@ -89,7 +89,9 @@ export const obtenerClientesPendientes = async () => {
       .from('perfiles')
       .select('*')
       .eq('rol', 'cliente')
-      .eq('estado', 'pendiente');
+      .eq('estado', 'pendiente')
+      .not('dni', 'is', null)
+      .not('dni', 'like', 'TMP-%');
 
     if (error) throw error;
 
@@ -121,13 +123,20 @@ const actualizarEstadoYNotificarCliente = async ({ clienteId, nuevoEstado, titul
     }
 
     if (cliente?.email) {
-      await supabase.functions.invoke('send-email', {
+      console.log('Intentando enviar email a:', cliente.email, 'Tipo:', tipoEmail);
+      const { data: edgeData, error: edgeError } = await supabase.functions.invoke('send-email', {
         body: {
           email: cliente.email,
           nombre: cliente.nombre || 'Cliente',
           tipo: tipoEmail
         }
       });
+      
+      if (edgeError) {
+        console.error('Error al enviar email (Edge Function):', edgeError);
+      } else {
+        console.log('Email enviado correctamente:', edgeData);
+      }
     }
 
     return { ok: true, data };

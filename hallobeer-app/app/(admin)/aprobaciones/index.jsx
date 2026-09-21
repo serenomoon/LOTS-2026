@@ -1,19 +1,16 @@
 import { View, FlatList, ActivityIndicator, Text } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { ScreenWrapper, TextApp, ActionCard, HeaderBar, SectionHeader, SearchBar } from '@/components';
+import { ScreenWrapper, TextApp, ActionCard, HeaderBar, SectionHeader, SearchBar, EmptyState } from '@/components';
 import { useAprobacionesClientes } from '@/hooks';
-import { Ionicons } from '@expo/vector-icons';
 
 export default function AprobacionesScreen() {
   const {
     clientesFiltrados,
-    totalClientes,
+    totalPendientes,
     loading,
     busqueda,
     setBusqueda,
     handleAprobar,
     handleRechazar,
-    handleAprobarTodos,
     modalElement,
   } = useAprobacionesClientes();
 
@@ -22,43 +19,38 @@ export default function AprobacionesScreen() {
   };
 
   return (
-    <ScreenWrapper className="flex-1  px-4" edges={['left', 'right']}>
+    <ScreenWrapper className="flex-1 px-4" edges={['left', 'right']}>
       {/* CABECERA SUPERIOR RESTOBAR */}
-      <HeaderBar />
+      <HeaderBar subtitle="APROBACIÓN DE ACCESOS" />
 
       {/* CABECERA DE SECCIÓN */}
       <SectionHeader
         title="Clientes Pendientes"
-        count={totalClientes}
+        count={clientesFiltrados.length}
         subtitle="Revisá y validá nuevos accesos al bar"
-        actionLabel={totalClientes > 0 ? "Aprobar Todos" : null}
-        actionIcon={totalClientes > 0 ? <Ionicons name="checkmark-done" size={16} color="#8FD943" /> : null}
-        onActionPress={totalClientes > 0 ? handleAprobarTodos : null}
       />
 
       {/* BUSCADOR */}
       <SearchBar
         value={busqueda}
         onChangeText={setBusqueda}
-        placeholder="Buscar por nombre, DNI o email..."
+        placeholder="Buscar por nombre, correo..."
         onClear={() => setBusqueda('')}
       />
 
-      {/* LISTA DE TARJETAS (FLATLIST) */}
+      {/* LISTA DE SOLICITUDES (FLATLIST) */}
       {loading ? (
         <View className="flex-1 justify-center items-center">
           <ActivityIndicator size="large" color="#f59e0b" />
           <TextApp className="text-sm text-primary-300 mt-2">Cargando solicitudes...</TextApp>
         </View>
       ) : clientesFiltrados.length === 0 ? (
-        <View className="bg-primary-800/60 p-6 rounded-2xl border border-primary-500/30 items-center my-auto">
-          <Text className="text-4xl mb-2">🎉</Text>
-          <TextApp className="text-lg font-bold text-bone-100 text-center mb-1">
-            {busqueda ? 'No se encontraron coincidencias' : '¡No hay solicitudes pendientes!'}
-          </TextApp>
-          <TextApp className="text-sm text-primary-300 text-center">
-            {busqueda ? 'Probá buscando con otro término' : 'Todas las solicitudes han sido procesadas'}
-          </TextApp>
+        <View className="flex-1 justify-center items-center pb-8">
+          <EmptyState
+            icon="user-check"
+            title="No hay clientes pendientes"
+            message="Todas las solicitudes de registro han sido procesadas."
+          />
         </View>
       ) : (
         <FlatList
@@ -73,8 +65,9 @@ export default function AprobacionesScreen() {
               subtitle={`DNI: ${item.dni}`}
               detailText={item.email}
               timeAgo="Reciente"
-              statusBadgeText="DNI Frente y Dorso adjunto"
-              onDetailPress={() => verDetalleFotos(item)}
+              statusBadgeText="Solicitud de registro"
+              acceptText="Aprobar"
+              rejectText="Rechazar"
               onAccept={() => handleAprobar(item)}
               onReject={() => handleRechazar(item)}
             />

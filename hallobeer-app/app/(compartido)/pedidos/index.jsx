@@ -1,7 +1,7 @@
 import { View, FlatList, ActivityIndicator, TouchableOpacity } from 'react-native';
 import { useState, useEffect } from 'react';
 import { obtenerHistorialPedidosDB, obtenerItemsPedidoDB } from '@/services';
-import { ScreenWrapper, TextApp } from '@/components';
+import { ScreenWrapper, TextApp, EmptyState } from '@/components';
 import { useAuth } from '@/hooks';
 import { useCart } from '@/hooks';
 import { useRouter } from 'expo-router';
@@ -107,9 +107,11 @@ export default function CompartidoPedidosScreen() {
           renderItem={renderItem}
           contentContainerStyle={{ paddingBottom: 20 }}
           ListEmptyComponent={
-            <View className="items-center mt-10">
-              <TextApp className="text-bone-100 text-lg">No hay pedidos registrados.</TextApp>
-            </View>
+            <EmptyState
+              icon="📦"
+              title="No hay pedidos registrados"
+              subtitle="Los nuevos pedidos aparecerán acá"
+            />
           }
         />
       )}

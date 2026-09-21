@@ -1,6 +1,6 @@
 import { View, FlatList, ActivityIndicator, Text } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { ScreenWrapper, TextApp, ActionCard, HeaderBar, SectionHeader, SearchBar } from '@/components';
+import { ScreenWrapper, TextApp, ActionCard, HeaderBar, SectionHeader, SearchBar, EmptyState } from '@/components';
 import { usePedidosMozo } from '@/hooks';
 
 export default function PedidosScreen() {
@@ -17,14 +17,14 @@ export default function PedidosScreen() {
   } = usePedidosMozo();
 
   return (
-    <ScreenWrapper className="flex-1  px-4" edges={['left', 'right']}>
+    <ScreenWrapper className="flex-1 px-4" edges={['left', 'right']}>
       {/* CABECERA SUPERIOR RESTOBAR */}
       <HeaderBar subtitle="GESTIÓN DE PEDIDOS" />
 
       {/* CABECERA DE SECCIÓN */}
       <SectionHeader
         title="Pedidos de Salón"
-        count={totalPedidos}
+        count={pedidosFiltrados.length}
         subtitle="Confirmá comandas y entregá pedidos en mesa"
       />
 
@@ -43,14 +43,12 @@ export default function PedidosScreen() {
           <TextApp className="text-xs text-primary-300 mt-2">Cargando pedidos de salón...</TextApp>
         </View>
       ) : pedidosFiltrados.length === 0 ? (
-        <View className="bg-primary-800/60 p-6 rounded-2xl border border-primary-500/30 items-center my-auto">
-          <Text className="text-3xl mb-2">🍽️</Text>
-          <TextApp className="text-base font-bold text-bone-100 text-center mb-1">
-            {busqueda ? 'No se encontraron coincidencias' : '¡Sin pedidos pendientes!'}
-          </TextApp>
-          <TextApp className="text-xs text-primary-300 text-center">
-            {busqueda ? 'Probá buscando con otro número de mesa' : 'Todas las comandas fueron entregadas'}
-          </TextApp>
+        <View className="flex-1 justify-center items-center pb-8">
+          <EmptyState
+            icon="receipt"
+            title="No hay pedidos registrados"
+            message="Los pedidos asignados a las mesas del salón aparecerán en esta pantalla."
+          />
         </View>
       ) : (
         <FlatList
@@ -61,23 +59,30 @@ export default function PedidosScreen() {
           renderItem={({ item }) => (
             <ActionCard
               imageUri={item.cliente_foto}
-              title={`Mesa #${item.mesa_numero} — ${item.cliente_nombre}`}
-              subtitle={`Total: $${item.total.toLocaleString()} • ${item.time_ago}`}
+              title={item.cliente_nombre}
+              tableNumber={item.mesa_numero}
+              subtitle={`Total: $${item.total.toLocaleString()}`}
               detailText={`📦 ${item.items_resumen}`}
+              details={item.details || item.detalle || []}
               timeAgo={item.time_ago}
               statusBadgeText={item.estado_badge}
-              detailButtonText="Ver Comanda ›"
-              onAccept={item.estado === 'pendiente' ? () => handleConfirmarPedido(item) : null}
-
-              onReject={
-              item.estado === 'pendiente'
-                ? () => handleRechazarPedido(item)
-                : item.estado === 'listo'
-                ? () => handleServirPedido(item)
-                : null
-                }
-              rejectText={item.estado === 'listo' ? 'Entregar' : undefined}
-              rejectVariant="secondary"
+              detailButtonText="Ver Comanda"
+              acceptText={
+                item.estado === 'pendiente'
+                  ? 'Confirmar'
+                  : item.estado === 'listo'
+                  ? 'Entregar en Mesa'
+                  : null
+              }
+              rejectText={item.estado === 'pendiente' ? 'Rechazar' : null}
+              onAccept={
+                item.estado === 'pendiente'
+                  ? () => handleConfirmarPedido(item)
+                  : item.estado === 'listo'
+                  ? () => handleServirPedido(item)
+                  : null
+              }
+              onReject={item.estado === 'pendiente' ? () => handleRechazarPedido(item) : null}
             />
           )}
         />

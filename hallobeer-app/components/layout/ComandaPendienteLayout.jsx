@@ -5,6 +5,7 @@ import { TextApp } from '../ui/text';
 import { ActionCard } from '../ui/ActionCard';
 import { SearchBar } from '../ui/SearchBar';
 import { SectionHeader } from '../ui/SectionHeader';
+import { EmptyState } from '../ui/EmptyState';
 import { HeaderBar } from './HeaderBar';
 
 export function ComandaPendienteLayout({
@@ -23,7 +24,6 @@ export function ComandaPendienteLayout({
 }) {
   const isBar = tipo === 'bebida';
   const listaItems = isBar ? bebidasFiltradas : comidasFiltradas;
-  const totalCount = isBar ? totalBebidas : totalComidas;
 
   return (
     <ScreenWrapper className="px-4" edges={['left', 'right']}>
@@ -33,7 +33,7 @@ export function ComandaPendienteLayout({
       {/* CABECERA DE SECCIÓN */}
       <SectionHeader
         title={isBar ? "Bebidas en Barra" : "Comidas en Marcha"}
-        count={totalCount}
+        count={listaItems.length}
         subtitle={isBar ? "Marcha de tragos, cervezas y aviso a salón" : "Preparación de comanda y aviso a salón"}
       />
 
@@ -54,18 +54,12 @@ export function ComandaPendienteLayout({
           </TextApp>
         </View>
       ) : listaItems.length === 0 ? (
-        <View className="bg-primary-800/60 p-6 rounded-2xl border border-primary-500/30 items-center my-auto">
-          <Text className="text-3xl mb-2">{isBar ? "🍹" : "👨‍🍳"}</Text>
-          <TextApp className="text-base font-bold text-bone-100 text-center mb-1">
-            {busqueda ? 'No se encontraron coincidencias' : isBar ? '¡Barra al día!' : '¡Cocina al día!'}
-          </TextApp>
-          <TextApp className="text-xs text-primary-300 text-center">
-            {busqueda
-              ? 'Probá buscando con otro número de mesa'
-              : isBar
-                ? 'No hay bebidas pendientes en la barra'
-                : 'No hay platos pendientes en la comanda'}
-          </TextApp>
+        <View className="flex-1 justify-center items-center pb-8">
+          <EmptyState
+            icon={isBar ? "champagne-glasses" : "utensils"}
+            title={isBar ? "No hay bebidas pendientes" : "No hay comanda en marcha"}
+            message={isBar ? "Las bebidas confirmadas por el mozo aparecerán aquí." : "Los platos en preparación aparecerán en esta sección."}
+          />
         </View>
       ) : (
         <FlatList
@@ -81,8 +75,9 @@ export function ComandaPendienteLayout({
             return (
               <ActionCard
                 imageUri={item.foto_url}
-                title={`Mesa #${item.mesa_numero} — ${item.cliente}`}
-                subtitle={`${emojiIcon} ${item.tiempo_transcurrido}`}
+                title={item.cliente}
+                tableNumber={item.mesa_numero}
+                subtitle={null}
                 detailText={`${isBar ? '🍺' : '🍳'} ${resumenText}`}
                 details={item.detalle || []}
                 timeAgo={item.tiempo_transcurrido}
@@ -94,6 +89,8 @@ export function ComandaPendienteLayout({
                       : "👨‍🍳 En preparación"
                 }
                 detailButtonText="Ver detalles"
+                acceptText={esConfirmado ? "Aceptar" : "Marcar Listo"}
+                rejectText={esConfirmado ? "Rechazar" : null}
                 onAccept={() => (esConfirmado ? handleTomarPedido(item) : handleMarcarListo(item))}
                 onReject={esConfirmado ? () => handleRechazarPedido(item) : null}
               />

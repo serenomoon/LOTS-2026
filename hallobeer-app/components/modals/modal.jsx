@@ -5,6 +5,7 @@ import { CustomButton } from "../ui/CustomButton";
 export const ModalApp = ({
   visible = false,
   title,
+  titleClassName,
   texto,
   icon,
   type = 'info',
@@ -15,6 +16,9 @@ export const ModalApp = ({
   cancelText = "Cancelar",
   acceptVariant = "primary",
   cancelVariant = "outline",
+  acceptTextClassName,
+  cancelTextClassName,
+  buttonTextClassName,
   onAccept,
   onCancel,
   onClose,
@@ -71,7 +75,7 @@ export const ModalApp = ({
           )}
 
           {title && (
-            <Text className="text-xl font-bold font-body text-bone-100 mb-2 text-center">
+            <Text className={titleClassName || "text-xl font-bold font-body text-bone-100 mb-2 text-center"}>
               {title}
             </Text>
           )}
@@ -95,6 +99,7 @@ export const ModalApp = ({
                 variant={cancelVariant}
                 size="md"
                 containerClassName="flex-1"
+                textClassName={cancelTextClassName || buttonTextClassName || "font-bold text-base"}
                 onPress={() => handleResult('cancel')}
               />
             )}
@@ -105,6 +110,7 @@ export const ModalApp = ({
                 variant={acceptVariant}
                 size="md"
                 containerClassName="flex-1"
+                textClassName={acceptTextClassName || buttonTextClassName || "font-bold text-base"}
                 onPress={() => handleResult('accept')}
               />
             )}
@@ -120,6 +126,7 @@ export const useModal = () => {
   const [modalProps, setModalProps] = useState({
     visible: false,
     title: '',
+    titleClassName: '',
     texto: '',
     icon: '',
     type: 'alert',
@@ -130,6 +137,9 @@ export const useModal = () => {
     cancelText: 'Cancelar',
     acceptVariant: 'primary',
     cancelVariant: 'outline',
+    acceptTextClassName: '',
+    cancelTextClassName: '',
+    buttonTextClassName: '',
     onAccept: null,
     onCancel: null,
     children: null,
@@ -150,6 +160,7 @@ export const useModal = () => {
 
   const showCustom = useCallback(({
     title,
+    titleClassName,
     children,
     icon,
     acceptText = 'Cerrar',
@@ -159,14 +170,18 @@ export const useModal = () => {
     showCancelButton = false,
     acceptVariant = 'primary',
     cancelVariant = 'outline',
+    acceptTextClassName,
+    cancelTextClassName,
+    buttonTextClassName,
     dismissible = true,
     size = 'default',
   }) => {
     openModal({
-      title, children, icon, type: 'custom', dismissible,
+      title, titleClassName, children, icon, type: 'custom', dismissible,
       showAcceptButton: true, showCancelButton,
       acceptText, cancelText: cancelText || 'Cancelar',
       acceptVariant, cancelVariant,
+      acceptTextClassName, cancelTextClassName, buttonTextClassName,
       onAccept: onAccept || null, onCancel: onCancel || null, size,
     });
   }, [openModal]);

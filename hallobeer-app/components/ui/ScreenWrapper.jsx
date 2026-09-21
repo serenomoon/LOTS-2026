@@ -7,6 +7,9 @@ export function ScreenWrapper({
   overlayOpacity = '',
   className = '' 
 }) {
+  // Prevenir duplicación de px-4 si viene pasado en className
+  const cleanClassName = className.replace(/\bpx-\d+\b/g, '').trim();
+
   return (
     <View className="flex-1 bg-background">
       <ImageBackground
@@ -14,8 +17,8 @@ export function ScreenWrapper({
         className="flex-1"
         resizeMode="cover"
       >
-        <View className={`flex-1 ${overlayOpacity}`}>
-          <SafeAreaView className={`flex-1 ${className}`} edges={edges}>
+        <View className={`flex-1 ${overlayOpacity} px-4`}>
+          <SafeAreaView className={`flex-1 ${cleanClassName}`} edges={edges}>
             {children}
           </SafeAreaView>
         </View>

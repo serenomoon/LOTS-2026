@@ -94,3 +94,16 @@ export const getPerfilIcon = (nombre, size = 18, color = colors.bone[100]) => {
   const iconName = ROLE_ICON_NAMES[key] || 'user';
   return <FontAwesome6 name={iconName} size={size} color={color} />;
 };
+
+export const ROLES_STYLES = {
+  admin: { color: '#8FD943', bg: 'bg-accent-500/20', border: 'border-accent-500', icon: 'crown', label: 'Dueño' },
+  dueno: { color: '#8FD943', bg: 'bg-accent-500/20', border: 'border-accent-500', icon: 'crown', label: 'Dueño' },
+  supervisor: { color: '#8FD943', bg: 'bg-accent-500/20', border: 'border-accent-500', icon: 'user-tie', label: 'Supervisor' },
+  metre: { color: '#2b9e82', bg: 'bg-secondary-500/20', border: 'border-secondary-500', icon: 'stopwatch', label: 'Metre' },
+  mozo: { color: '#2b9e82', bg: 'bg-secondary-500/20', border: 'border-secondary-500', icon: 'qrcode', label: 'Mozo' },
+  cocinero: { color: '#F59E0B', bg: 'bg-yellow-500/20', border: 'border-yellow-500', icon: 'utensils', label: 'Cocinero' },
+  bartender: { color: '#9A46CB', bg: 'bg-primary-500/20', border: 'border-primary-500', icon: 'beer-mug-empty', label: 'Cantinero' },
+  cliente: { color: '#3B82F6', bg: 'bg-blue-500/20', border: 'border-blue-500', icon: 'user', label: 'Cliente' },
+  cliente_anonimo: { color: '#9CA3AF', bg: 'bg-gray-500/20', border: 'border-gray-500', icon: 'user-secret', label: 'Cliente Anónimo' },
+};
+

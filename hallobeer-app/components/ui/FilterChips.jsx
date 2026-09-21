@@ -1,38 +1,53 @@
 import { View, Text, ScrollView, TouchableOpacity } from 'react-native';
+import { FontAwesome6 } from '@expo/vector-icons';
+import { TextApp } from './text';
 
 export function FilterChips({ options = [], selectedId, onSelect, containerClassName = "mb-4" }) {
   return (
     <ScrollView
       horizontal
       showsHorizontalScrollIndicator={false}
-      className={`flex-row ${containerClassName}`}
+      className={`grow-0 ${containerClassName}`}
+      contentContainerStyle={{ paddingRight: 16, paddingTop: 4, paddingBottom: 8, alignItems: 'center' }}
     >
       {options.map((item) => {
         const isSelected = selectedId === item.id;
+        const chipColor = item.color || '#8FD943';
+
         return (
           <TouchableOpacity
             key={item.id}
             activeOpacity={0.8}
             onPress={() => onSelect && onSelect(item.id)}
-            className={`flex-row items-center px-4 py-2 rounded-xl mr-2.5 border ${
+            className={`flex-row items-center px-4 h-12 rounded-xl mr-2.5 border-2 shadow-sm ${
               isSelected
-                ? 'bg-primary-500 border-primary-400 shadow-md'
-                : 'bg-primary-800/80 border-primary-500/30'
+                ? 'border-white/50'
+                : 'bg-primary-700/80 border-primary-500/30'
             }`}
+            style={isSelected ? { backgroundColor: chipColor } : {}}
           >
-            <Text className={`font-bold text-xs ${isSelected ? 'text-white' : 'text-primary-300'}`}>
+            {item.icon && (
+              <FontAwesome6
+                name={item.icon}
+                size={16}
+                color={isSelected ? '#fff' : '#9ca3af'}
+                style={{ marginRight: 8 }}
+              />
+            )}
+
+            <TextApp className={`font-black text-sm ${isSelected ? 'text-white' : 'text-bone-200'}`}>
               {item.label}
-            </Text>
+            </TextApp>
 
             {item.count !== undefined && (
               <View
-                className={`ml-2 px-1.5 py-0.5 rounded-full ${
-                  isSelected ? 'bg-white/20' : 'bg-primary-700'
+                className={`ml-2 px-2.5 py-0.5 rounded-full ${
+                  isSelected ? 'bg-black/25' : 'bg-primary-900/60'
                 }`}
               >
-                <Text className={`text-[10px] font-bold ${isSelected ? 'text-white' : 'text-primary-300'}`}>
+                <TextApp className={`text-xs font-black ${isSelected ? 'text-white' : 'text-accent-400'}`}>
                   {item.count}
-                </Text>
+                </TextApp>
               </View>
             )}
           </TouchableOpacity>

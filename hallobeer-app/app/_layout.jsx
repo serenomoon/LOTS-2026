@@ -23,6 +23,10 @@ import { Platform, LogBox } from 'react-native';
 import * as NavigationBar from 'expo-navigation-bar';
 import * as Notifications from 'expo-notifications';
 import { createAudioPlayer } from 'expo-audio';
+import * as WebBrowser from 'expo-web-browser';
+
+// Fundamental para que Expo AuthSession cierre los popups de Login en la web y maneje el retorno nativo
+WebBrowser.maybeCompleteAuthSession();
 
 import {
   useFonts,

@@ -1,6 +1,7 @@
 import { View, FlatList, ActivityIndicator, Text, TouchableOpacity } from 'react-native';
 import { useState } from 'react';
-import { ScreenWrapper, TextApp, ActionCard, HeaderBar, SectionHeader, SearchBar } from '@/components';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { ScreenWrapper, TextApp, ActionCard, HeaderBar, SectionHeader, SearchBar, FilterChips, EmptyState } from '@/components';
 import { useListaEspera } from '@/hooks';
 import { FontAwesome6 } from '@expo/vector-icons';
 import { AgregarClienteEsperaModal, SeleccionarMesaModal } from '@/components';
@@ -45,7 +46,7 @@ export default function ListaEsperaScreen() {
 
       <SectionHeader
         title="Lista de Espera"
-        count={totalEnEspera}
+        count={clientesFiltrados.length}
         subtitle="Asigná mesas y gestioná el ingreso al salón"
       />
 
@@ -56,37 +57,13 @@ export default function ListaEsperaScreen() {
         onClear={() => setBusqueda('')}
       />
 
-      {/* ✅ BOTONES DE FILTRO */}
-      <View className="flex-row gap-2 mb-3">
-        {FILTROS.map((f) => {
-          const activo = filtroTipo === f.id;
-          return (
-            <TouchableOpacity
-              key={f.id}
-              onPress={() => setFiltroTipo(f.id)}
-              className={`flex-1 py-2 rounded-xl border-2 flex-row items-center justify-center ${
-                activo
-                  ? 'border-white/40'
-                  : 'bg-primary-700/60 border-primary-500/30'
-              }`}
-              style={activo ? { backgroundColor: f.color } : {}}
-            >
-              <FontAwesome6
-                name={f.icon}
-                size={14}
-                color={activo ? '#fff' : '#9ca3af'}
-              />
-              <TextApp
-                className={`ml-1.5 text-[11px] font-bold ${
-                  activo ? 'text-white' : 'text-gray-300'
-                }`}
-              >
-                {f.label} ({f.count})
-              </TextApp>
-            </TouchableOpacity>
-          );
-        })}
-      </View>
+      {/* ✅ BOTONES DE FILTRO CON SCROLL HORIZONTALL */}
+      <FilterChips
+        options={FILTROS}
+        selectedId={filtroTipo}
+        onSelect={setFiltroTipo}
+        containerClassName="mb-4"
+      />
 
       {/* LISTA */}
       {loading ? (
@@ -95,18 +72,12 @@ export default function ListaEsperaScreen() {
           <TextApp className="text-xs text-primary-300 mt-2">Cargando lista de espera...</TextApp>
         </View>
       ) : clientesFiltrados.length === 0 ? (
-        <View className="bg-primary-800/60 p-6 rounded-2xl border border-primary-500/30 items-center my-auto">
-          <Text className="text-3xl mb-2">🎉</Text>
-          <TextApp className="text-base font-bold text-bone-100 text-center mb-1">
-            {busqueda || filtroTipo !== 'todos'
-              ? 'No se encontraron coincidencias'
-              : '¡No hay clientes en espera!'}
-          </TextApp>
-          <TextApp className="text-xs text-primary-300 text-center">
-            {busqueda || filtroTipo !== 'todos'
-              ? 'Probá con otro filtro o término'
-              : 'Todos los clientes ingresaron al salón'}
-          </TextApp>
+        <View className="flex-1 justify-center items-center pb-8">
+          <EmptyState
+            icon="users"
+            title="No hay clientes en espera"
+            message="Los nuevos clientes asignados aparecerán en esta lista."
+          />
         </View>
       ) : (
         <FlatList
@@ -118,7 +89,7 @@ export default function ListaEsperaScreen() {
             <ActionCard
               imageUri={item.foto_url}
               title={`${item.nombre} ${item.apellido}`}
-              subtitle={`• DNI: ${item.dni}`}
+              subtitle={`DNI: ${item.dni}`}
               detailText={null}
               timeAgo={item.tiempo_espera}
               statusBadgeText={
@@ -133,7 +104,7 @@ export default function ListaEsperaScreen() {
               onAccept={() => handleAsignarMesa(item)}
               rejectText="Quitar"
               rejectIcon={<FontAwesome6 name="xmark" size={14} color="#fff" />}
-              rejectVariant="secondary"
+              rejectVariant="danger"
               onReject={() => handleCancelarEspera(item)}
             />
           )}
