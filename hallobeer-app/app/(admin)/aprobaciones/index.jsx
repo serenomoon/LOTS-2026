@@ -45,11 +45,13 @@ export default function AprobacionesScreen() {
           <TextApp className="text-sm text-primary-300 mt-2">Cargando solicitudes...</TextApp>
         </View>
       ) : clientesFiltrados.length === 0 ? (
-        <EmptyState
-          icon="user-check"
-          title="No hay clientes pendientes"
-          message="Todas las solicitudes de registro han sido procesadas."
-        />
+        <View className="flex-1 justify-center items-center pb-8">
+          <EmptyState
+            icon="user-check"
+            title="No hay clientes pendientes"
+            message="Todas las solicitudes de registro han sido procesadas."
+          />
+        </View>
       ) : (
         <FlatList
           data={clientesFiltrados}

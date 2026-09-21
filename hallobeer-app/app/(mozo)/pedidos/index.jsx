@@ -43,11 +43,13 @@ export default function PedidosScreen() {
           <TextApp className="text-xs text-primary-300 mt-2">Cargando pedidos de salón...</TextApp>
         </View>
       ) : pedidosFiltrados.length === 0 ? (
-        <EmptyState
-          icon="receipt"
-          title="No hay pedidos registrados"
-          message="Los pedidos asignados a las mesas del salón aparecerán en esta pantalla."
-        />
+        <View className="flex-1 justify-center items-center pb-8">
+          <EmptyState
+            icon="receipt"
+            title="No hay pedidos registrados"
+            message="Los pedidos asignados a las mesas del salón aparecerán en esta pantalla."
+          />
+        </View>
       ) : (
         <FlatList
           data={pedidosFiltrados}

@@ -16,7 +16,7 @@ export function usePedidosMozo() {
     try {
       const { data, error } = await supabase
         .from('pedidos')
-        .select('*, perfiles:cliente_registrado_id(nombre, apellido, foto_url, email), mesas:mesa_id(numero), pedido_detalles(*, productos:producto_id(nombre, precio))')
+        .select('*, perfiles:cliente_registrado_id(nombre, apellido, foto_url, email), mesas:mesa_id(numero), pedido_items(*, productos:producto_id(nombre, precio))')
         .order('created_at', { ascending: false });
 
       if (error) {
@@ -26,10 +26,11 @@ export function usePedidosMozo() {
         setPedidos([]);
       } else {
         const formateados = data.map((item) => {
-          const detailsList = item.pedido_detalles?.map(d => ({
-            nombre: d.productos?.nombre || 'Producto',
+          const itemsList = item.pedido_items || item.pedido_detalles || [];
+          const detailsList = itemsList.map(d => ({
+            nombre: d.productos?.nombre || d.producto_nombre || 'Producto',
             cantidad: d.cantidad || 1,
-          })) || [];
+          }));
 
           const resumenStr = detailsList.length > 0
             ? detailsList.map(d => `${d.cantidad}x ${d.nombre}`).join(', ')

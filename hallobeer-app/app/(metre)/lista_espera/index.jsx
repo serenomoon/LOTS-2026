@@ -72,11 +72,13 @@ export default function ListaEsperaScreen() {
           <TextApp className="text-xs text-primary-300 mt-2">Cargando lista de espera...</TextApp>
         </View>
       ) : clientesFiltrados.length === 0 ? (
-        <EmptyState
-          icon="users"
-          title="No hay clientes en espera"
-          message="Los nuevos clientes asignados aparecerán en esta lista."
-        />
+        <View className="flex-1 justify-center items-center pb-8">
+          <EmptyState
+            icon="users"
+            title="No hay clientes en espera"
+            message="Los nuevos clientes asignados aparecerán en esta lista."
+          />
+        </View>
       ) : (
         <FlatList
           data={clientesFiltrados}

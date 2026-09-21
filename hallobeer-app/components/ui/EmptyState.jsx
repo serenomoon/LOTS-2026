@@ -1,23 +1,39 @@
 import { View, Text, TouchableOpacity } from 'react-native';
+import { FontAwesome6 } from '@expo/vector-icons';
 import { TextApp } from './text';
 
 export function EmptyState({
   icon = '🍽️',
   title = '¡Sin elementos!',
   subtitle,
+  message,
   actionLabel,
   onAction,
   containerClassName = 'bg-primary-800/60 px-6 py-10 rounded-2xl border border-primary-500/30 items-center justify-center mt-2 shadow-sm w-full',
-  titleClassName = 'text-xl font-black text-bone-100 text-center mb-1.5',
-  subtitleClassName = 'text-lg text-accent-400 text-center font-medium',
+  titleClassName = 'text-2xl font-black text-bone-100 text-center mb-1.5',
+  subtitleClassName = 'text-base text-bone-200 text-center font-bold mt-1',
 }) {
+  const displaySubtitle = subtitle || message;
+
+  const renderIcon = () => {
+    if (!icon) return null;
+    if (typeof icon !== 'string') {
+      return <View className="mb-3.5">{icon}</View>;
+    }
+    const isEmoji = /^\p{Extended_Pictographic}+$/u.test(icon.trim());
+    if (isEmoji) {
+      return <Text className="text-5xl mb-3.5">{icon}</Text>;
+    }
+    return (
+      <View className="mb-3.5">
+        <FontAwesome6 name={icon} size={44} color="#8FD943" />
+      </View>
+    );
+  };
+
   return (
     <View className={containerClassName}>
-      {typeof icon === 'string' ? (
-        <Text className="text-5xl mb-3.5">{icon}</Text>
-      ) : (
-        <View className="mb-3.5">{icon}</View>
-      )}
+      {renderIcon()}
 
       {title ? (
         <TextApp className={titleClassName}>
@@ -25,9 +41,9 @@ export function EmptyState({
         </TextApp>
       ) : null}
 
-      {subtitle ? (
+      {displaySubtitle ? (
         <TextApp className={subtitleClassName}>
-          {subtitle}
+          {displaySubtitle}
         </TextApp>
       ) : null}
 

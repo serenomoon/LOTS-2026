@@ -22,6 +22,7 @@ export function ComandaPendienteLayout({
   handleRechazarPedido,
   modalElement
 }) {
+  const isBar = tipo === 'bebida';
   const listaItems = isBar ? bebidasFiltradas : comidasFiltradas;
 
   return (
@@ -53,11 +54,13 @@ export function ComandaPendienteLayout({
           </TextApp>
         </View>
       ) : listaItems.length === 0 ? (
-        <EmptyState
-          icon={isBar ? "glass-cheers" : "utensils"}
-          title={isBar ? "No hay bebidas pendientes" : "No hay comanda en marcha"}
-          message={isBar ? "Las bebidas confirmadas por el mozo aparecerán aquí." : "Los platos en preparación aparecerán en esta sección."}
-        />
+        <View className="flex-1 justify-center items-center pb-8">
+          <EmptyState
+            icon={isBar ? "champagne-glasses" : "utensils"}
+            title={isBar ? "No hay bebidas pendientes" : "No hay comanda en marcha"}
+            message={isBar ? "Las bebidas confirmadas por el mozo aparecerán aquí." : "Los platos en preparación aparecerán en esta sección."}
+          />
+        </View>
       ) : (
         <FlatList
           data={listaItems}

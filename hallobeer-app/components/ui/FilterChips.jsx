@@ -7,7 +7,7 @@ export function FilterChips({ options = [], selectedId, onSelect, containerClass
     <ScrollView
       horizontal
       showsHorizontalScrollIndicator={false}
-      className={containerClassName}
+      className={`grow-0 ${containerClassName}`}
       contentContainerStyle={{ paddingRight: 16, paddingTop: 4, paddingBottom: 8, alignItems: 'center' }}
     >
       {options.map((item) => {
