@@ -2,6 +2,9 @@ import { supabase } from "../../lib/supabase";
 import { subirFotoEmpleadoDB } from "../infra/storageService";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { enviarNotificacion } from "../notificaciones/notificacionService";
+import { makeRedirectUri } from 'expo-auth-session';
+import * as QueryParams from 'expo-auth-session/build/QueryParams';
+import * as WebBrowser from 'expo-web-browser';
 
 export const CLIENT_REGISTRATION_IN_PROGRESS = "client_registration_in_progress";
 
@@ -327,3 +330,129 @@ export const crearPerfilAnonimoDB = async (datosAnonimo) => {
   return data;
 };
 
+export const iniciarSesionConGoogle = async () => {
+  try {
+    const redirectTo = makeRedirectUri({
+      scheme: 'hallobeer'
+    });
+    console.log("URI generada:", redirectTo);
+
+    const { data, error } = await supabase.auth.signInWithOAuth({
+      provider: 'google',
+      options: { redirectTo, skipBrowserRedirect: true },
+    });
+
+    if (error) throw error;
+    if (!data?.url) throw new Error("No se obtuvo URL de autenticación");
+
+    const res = await WebBrowser.openAuthSessionAsync(data.url, redirectTo);
+
+    if (res.type === 'success') {
+      const { url } = res;
+      const { params, errorCode } = QueryParams.getQueryParams(url);
+
+      if (errorCode) throw new Error(errorCode);
+      const { access_token, refresh_token, code } = params;
+
+      let sessionData, sessionError;
+
+      if (code) {
+        // Flujo PKCE (Supabase v2 por defecto)
+        const { data, error } = await supabase.auth.exchangeCodeForSession(code);
+        sessionData = data;
+        sessionError = error;
+      } else if (access_token) {
+        // Flujo Implícito
+        const { data, error } = await supabase.auth.setSession({
+          access_token,
+          refresh_token,
+        });
+        sessionData = data;
+        sessionError = error;
+      } else {
+        throw new Error("No se recibió token ni código de autenticación en la URL de respuesta.");
+      }
+
+      if (sessionError) throw sessionError;
+
+      // === ACÁ ESTÁ LA MAGIA ===
+      const user = sessionData.user;
+      const { data: perfil } = await supabase.from('perfiles').select('*').eq('id', user.id).maybeSingle();
+
+      let necesitaCompletar = false;
+
+      if (!perfil) {
+        // Usuario 100% nuevo
+        const metadata = user.user_metadata || {};
+        const fullName = metadata.full_name || metadata.name || 'Usuario Google';
+        const nameParts = fullName.trim().split(' ');
+        const nombreGoogle = nameParts[0];
+        const apellidoGoogle = nameParts.length > 1 ? nameParts.slice(1).join(' ') : '';
+
+        await supabase.from('perfiles').insert({
+          id: user.id,
+          nombre: nombreGoogle,
+          apellido: apellidoGoogle,
+          email: user.email,
+          rol: 'cliente',
+          estado: 'pendiente',
+          dni: 'TMP-' + Date.now().toString().slice(-5),
+          foto_url: metadata.avatar_url || metadata.picture || 'https://ui-avatars.com/api/?name=' + nombreGoogle,
+        });
+        necesitaCompletar = true;
+      } else if (!perfil.dni || !perfil.cuil || perfil.dni.startsWith('TMP-')) {
+        // Usuario que ya existía pero no completó DNI/CUIL
+        necesitaCompletar = true;
+      }
+
+      const estadoFinal = perfil ? perfil.estado : 'pendiente';
+
+      return { ok: true, necesitaCompletar, userId: user.id, estado: estadoFinal };
+    }
+
+    return { ok: false, error: "Inicio de sesión cancelado" };
+  } catch (error) {
+    console.error("Error Google Login:", error);
+    return { ok: false, error: error.message };
+  }
+};
+
+export const completarPerfilGoogleDB = async (userId, datos) => {
+  try {
+    // Subimos la foto usando la función existente
+    const photoResult = await subirFotoEmpleadoDB(datos.fotoUri, datos.dni);
+    if (!photoResult.ok) throw new Error(photoResult.error || "Error al subir foto");
+    
+    const updateData = {
+      dni: datos.dni,
+      cuil: datos.cuil,
+      foto_url: photoResult.url,
+      estado: 'pendiente'
+    };
+    
+    if (datos.apellido) {
+      updateData.apellido = datos.apellido;
+    }
+
+    const { data: perfilActualizado, error } = await supabase
+      .from('perfiles')
+      .update(updateData)
+      .eq('id', userId)
+      .select('nombre, apellido')
+      .single();
+    
+    if (error) throw error;
+    
+    if (perfilActualizado) {
+      await enviarNotificacion({
+        destinatarios: ["admin"],
+        titulo: "📋 Nueva Solicitud de Registro",
+        mensaje: `${perfilActualizado.nombre} ${perfilActualizado.apellido || ''} quiere registrarse (Vía Google).`,
+      });
+    }
+
+    return { ok: true };
+  } catch (error) {
+    return { ok: false, error: error.message };
+  }
+};
