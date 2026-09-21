@@ -2,22 +2,27 @@ import { useState, useEffect, useRef } from 'react';
 import { obtenerMensajes, enviarMensaje, suscribirMensajesMesa } from '@/services/chat/chatService';
 import { supabase } from '@/lib/supabase';
 
-export const useChatRealtime = ({ mesaId, mesaNumero, userId, esMozo, clienteId }) => {
+export const useChatRealtime = ({ mesaId, mesaNumero, userId, esMozo, clienteId, key }) => {
     const [mensajes, setMensajes] = useState([]);
     const [cargando, setCargando] = useState(true);
     const [nuevoMensaje, setNuevoMensaje] = useState('');
     const channelRef = useRef(null);
-    const perfilesCacheRef = useRef({});  // 👈 Caché de perfiles
+    const perfilesCacheRef = useRef({});
 
     useEffect(() => {
-        if (!mesaId) return;
+        if (!mesaId) {
+            setMensajes([]);
+            setCargando(false);
+            return;
+        }
 
         const cargarHistorial = async () => {
             setCargando(true);
+            setMensajes([]); // 👈 Limpiar antes
+
             const data = await obtenerMensajes(mesaId);
             setMensajes(data || []);
 
-            // ✅ Guardar los perfiles en caché
             (data || []).forEach((msg) => {
                 if (msg.perfiles && msg.remitente_id) {
                     perfilesCacheRef.current[msg.remitente_id] = msg.perfiles;
@@ -28,7 +33,7 @@ export const useChatRealtime = ({ mesaId, mesaNumero, userId, esMozo, clienteId 
         };
 
         cargarHistorial();
-    }, [mesaId]);
+    }, [mesaId, key]); // 👈 key como dependencia
 
     useEffect(() => {
         if (!mesaId) return;
@@ -38,7 +43,6 @@ export const useChatRealtime = ({ mesaId, mesaNumero, userId, esMozo, clienteId 
         }
 
         const channel = suscribirMensajesMesa(mesaId, async (nuevoMsg) => {
-            // ✅ 1. Verificar duplicado
             let yaExiste = false;
             setMensajes((prev) => {
                 yaExiste = prev.some((m) => m.id === nuevoMsg.id);
@@ -47,10 +51,8 @@ export const useChatRealtime = ({ mesaId, mesaNumero, userId, esMozo, clienteId 
 
             if (yaExiste) return;
 
-            // ✅ 2. Ver si el perfil está en caché
             let perfil = perfilesCacheRef.current[nuevoMsg.remitente_id];
 
-            // ✅ 3. Si no está, buscarlo
             if (!perfil) {
                 const { data } = await supabase
                     .from('perfiles')
