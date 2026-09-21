@@ -2,7 +2,7 @@
 import { View, Text, Image, TouchableOpacity } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
-import { useRouter } from 'expo-router'; 
+import { useRouter, usePathname } from 'expo-router';
 import { useAuth } from '@/hooks/auth/useAuth';
 import { useNotificaciones } from '@/context/NotificationContext';
 import { TextApp } from '../ui/text';
@@ -14,11 +14,13 @@ import {
   ROLE_EMOJIS,
   DEFAULT_ROLE_SUBTITLES,
   ROLE_NOTIFICATION_ROUTES,
+  ROLE_INITIAL_ROUTES,
 } from '@/constants';
 
 export function HeaderBar({ subtitle, onNotificationPress }) {
   const insets = useSafeAreaInsets();
   const router = useRouter(); // ✅ Hook de navegación
+  const pathname = usePathname(); // ✅ Detecta la ruta actual
   const { user, getUserRoleLabel } = useAuth();
   const { noLeidas } = useNotificaciones(); // ✅ Badge de no leídas
 
@@ -29,11 +31,22 @@ export function HeaderBar({ subtitle, onNotificationPress }) {
 
   const dynamicPaddingTop = Math.max(insets.top, 12);
 
-  // ✅ Manejar click en notificaciones
+  // ✅ Manejar click en notificaciones (Toggle: si ya está abierta, la cierra)
   const handleNotificationPress = () => {
     // Si viene una función personalizada, la usa
     if (onNotificationPress) {
       onNotificationPress();
+      return;
+    }
+
+    // Si ya estamos en notificaciones, la cerramos (volver atrás)
+    if (pathname?.includes('notificaciones')) {
+      if (router.canGoBack()) {
+        router.back();
+      } else {
+        const homeRuta = ROLE_INITIAL_ROUTES[userRole] || '/(cliente)/cliente_home/';
+        router.replace(homeRuta);
+      }
       return;
     }
 
@@ -46,24 +59,21 @@ export function HeaderBar({ subtitle, onNotificationPress }) {
     <View style={{ paddingTop: dynamicPaddingTop }} className="flex-row items-center justify-between mb-4">
       {/* SECCIÓN IZQUIERDA: LOGO + TITULOS */}
       <View className="flex-row items-center flex-1 mr-3">
-        <View className="w-11 h-11 rounded-full bg-primary-800 border border-primary-400/60 justify-center items-center mr-2.5 shadow-sm p-1.5 overflow-hidden">
+        <View className="w-16 h-16 rounded-full bg-primary-900/80 border-2 border-primary-400/60 justify-center items-center mr-3 shadow-md p-1 overflow-hidden">
           <Image
             source={require('@/assets/images/logo.png')}
             className="w-full h-full"
             resizeMode="contain"
           />
         </View>
-        <View className="flex-1">
-          <View className="flex-row items-center gap-x-2 flex-wrap mb-0.5">
-            <TextApp className="text-2xl text-accent-500 tracking-widest" fontFamily="Creepster_400Regular">HALLOBEER</TextApp>
-            <View className="bg-primary-800 px-2 py-0.5 rounded-md border border-primary-500/40 flex-row items-center shadow-sm">
+        <View className="flex-1 justify-center">
+          <View className="flex-row items-center gap-x-2 flex-wrap">
+            <TextApp className="text-3xl text-accent-500 tracking-widest" fontFamily="Creepster_400Regular">HALLOBEER</TextApp>
+            <View className="bg-primary-900/90 px-2.5 py-1 rounded-full border border-primary-400/50 flex-row items-center self-start shadow-sm">
               <Text className="text-xs mr-1">{emoji}</Text>
-              <TextApp className="text-[12px] text-accent-400 font-bold tracking-wider uppercase">{roleLabel}</TextApp>
+              <TextApp className="text-[11px] text-accent-400 font-bold tracking-wider uppercase">{roleLabel}</TextApp>
             </View>
           </View>
-          <TextApp className="text-[14px] font-bold text-bone-300 tracking-wider" numberOfLines={1}>
-            {displaySubtitle}
-          </TextApp>
         </View>
       </View>
 
@@ -72,14 +82,14 @@ export function HeaderBar({ subtitle, onNotificationPress }) {
         <TouchableOpacity
           onPress={handleNotificationPress}
           activeOpacity={0.7}
-          className="w-[40px] h-[40px] rounded-full bg-primary-800 border border-primary-500/40 justify-center items-center shadow-sm relative"
+          className="w-[50px] h-[50px] rounded-full bg-primary-800 border border-primary-500/40 justify-center items-center shadow-sm relative"
         >
-          <Ionicons name="notifications-outline" size={22} color={colors.accent[500]} />
-          
+          <Ionicons name="notifications-outline" size={28} color={colors.accent[500]} />
+
           {/* ✅ Badge de no leídas */}
           {noLeidas > 0 && (
-            <View className="absolute -top-1 -right-1 bg-halloween rounded-full min-w-[18px] h-[18px] items-center justify-center px-1 border-2 border-primary-800">
-              <Text className="text-bone-100 text-[10px] font-bold">
+            <View className="absolute -top-1 -right-1 bg-warning rounded-full min-w-[20px] h-[20px] items-center justify-center px-1 border-2 border-primary-900">
+              <Text className="text-primary-950 text-[11px] font-black">
                 {noLeidas > 99 ? '99+' : noLeidas}
               </Text>
             </View>

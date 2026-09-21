@@ -51,47 +51,55 @@ npx expo run:android --variant release
 
 ### Compilación independiente de APK e instalación por ADB
 
-Si querés generar el paquete binario (APK) una sola vez y luego distribuirlo a uno o varios celulares sin depender de recompilar cada vez:
+Si querés generar el paquete binario (APK) para distribuirlo a uno o varios celulares y emuladores sin depender de recompilar constantemente:
 
-#### 1. Compilar el APK en Release (sin requerir celular conectado)
+#### 1. Consideración de Arquitecturas de CPU (`INSTALL_FAILED_NO_MATCHING_ABIS`)
 
-Desde la carpeta `hallobeer-app/android`, ejecutá:
+* **Emuladores de PC**: Usan procesadores de arquitectura `x86` o `x86_64`.
+* **Celulares Físicos**: Usan procesadores ARM de 32 bits (`armeabi-v7a`, como el LG K22 / LM-K200) o ARM de 64 bits (`arm64-v8a`).
 
-```bash
-cd android
-./gradlew assembleRelease
-```
+> **Nota sobre errores:** Si intentás instalar una APK compilada solo para emulador en un dispositivo físico ARM, Android rechazará la instalación con el error `INSTALL_FAILED_NO_MATCHING_ABIS`. Para evitarlo, compilá siempre una **APK Universal** que incluya binarios nativos para todas las arquitecturas.
 
-*(Si querés la versión de prueba/desarrollo usá `./gradlew assembleDebug`).*
+#### 2. Compilar APK Universal (para cualquier celular o emulador)
 
-El archivo APK generado quedará en:
-`hallobeer-app/android/app/build/outputs/apk/release/app-release.apk`
+Desde la carpeta `hallobeer-app/android`:
 
-#### 2. Verificar los dispositivos conectados
+* **Para Modo Desarrollo / Pruebas (Debug Universal):**
+  ```bash
+  cd android
+  ./gradlew assembleDebug
+  ```
+  *Ubicación del APK:* `hallobeer-app/android/app/build/outputs/apk/debug/app-debug.apk`
 
-Conectá los teléfonos por USB con la depuración activada y ejecutá:
+* **Para Producción / Entrega Final (Release Universal):**
+  ```bash
+  cd android
+  ./gradlew assembleRelease
+  ```
+  *Ubicación del APK:* `hallobeer-app/android/app/build/outputs/apk/release/app-release.apk`
 
-```bash
-adb devices
-```
+#### 3. Compilar e Instalar directo en un Dispositivo Físico Específico por USB
 
-**Ejemplo de salida:**
-
-```text
-List of devices attached
-dispositivo_01    device
-dispositivo_02    device
-```
-
-#### 3. Instalar el APK en cada dispositivo
-
-Para instalar el APK compilado en cualquier celular conectado usando su identificador:
+Si querés compilar e instalar automáticamente en un dispositivo conectado por USB usando su identificador de `adb devices`:
 
 ```bash
-adb -s <ID_DISPOSITIVO> install -r android/app/build/outputs/apk/release/app-release.apk
+export ANDROID_SERIAL=<ID_DISPOSITIVO>
+./gradlew installDebug
 ```
 
-> **Tip:** La opción `-r` reinstala la aplicación manteniendo los datos si ya estaba instalada en el dispositivo.
+#### 4. Verificar e Instalar APK Manualmente mediante ADB
+
+1. Conectá los teléfonos por USB con la depuración activada y verificá los IDs:
+   ```bash
+   adb devices
+   ```
+
+2. Instalá el APK compilado en cualquier dispositivo específico:
+   ```bash
+   adb -s <ID_DISPOSITIVO> install -r android/app/build/outputs/apk/debug/app-debug.apk
+   ```
+
+> **Tip:** La opción `-r` reinstala la aplicación manteniendo los datos y la configuración del usuario si ya estaba instalada.
 
 ---
 

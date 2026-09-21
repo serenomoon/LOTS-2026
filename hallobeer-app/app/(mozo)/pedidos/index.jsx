@@ -1,6 +1,6 @@
 import { View, FlatList, ActivityIndicator, Text } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { ScreenWrapper, TextApp, ActionCard, HeaderBar, SectionHeader, SearchBar } from '@/components';
+import { ScreenWrapper, TextApp, ActionCard, HeaderBar, SectionHeader, SearchBar, EmptyState } from '@/components';
 import { usePedidosMozo } from '@/hooks';
 
 export default function PedidosScreen() {
@@ -43,15 +43,11 @@ export default function PedidosScreen() {
           <TextApp className="text-xs text-primary-300 mt-2">Cargando pedidos de salón...</TextApp>
         </View>
       ) : pedidosFiltrados.length === 0 ? (
-        <View className="bg-primary-800/60 p-6 rounded-2xl border border-primary-500/30 items-center my-auto">
-          <Text className="text-3xl mb-2">🍽️</Text>
-          <TextApp className="text-base font-bold text-bone-100 text-center mb-1">
-            {busqueda ? 'No se encontraron coincidencias' : '¡Sin pedidos pendientes!'}
-          </TextApp>
-          <TextApp className="text-xs text-primary-300 text-center">
-            {busqueda ? 'Probá buscando con otro número de mesa' : 'Todas las comandas fueron entregadas'}
-          </TextApp>
-        </View>
+        <EmptyState
+          icon="🍽️"
+          title={busqueda ? 'No se encontraron coincidencias' : '¡Sin pedidos pendientes!'}
+          subtitle={busqueda ? 'Probá buscando con otro número de mesa' : 'Todas las comandas fueron entregadas'}
+        />
       ) : (
         <FlatList
           data={pedidosFiltrados}

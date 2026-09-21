@@ -20,7 +20,7 @@ export const asignarMesaACliente = async ({ registroId, clienteId, mesaNumero })
   if (clienteId) {
     await enviarNotificacionPushAsync({
       targetUserIds: [clienteId],
-      title: '🍺 ¡Tu mesa está lista!',
+      title: '¡Tu mesa está lista!',
       body: `El Metre te asignó la Mesa #${mesaNumero}. Podés tomar asiento en el salón.`,
       data: { mesaNumero }
     });
@@ -78,7 +78,7 @@ export const asignarClienteAMesa = async (mesaId, clienteId, listaEsperaId, come
     if (cliente) {
       await enviarNotificacion({
         destinatarios: ["cliente"],
-        titulo: "🪑 ¡Mesa Asignada!",
+        titulo: "¡Mesa Asignada!",
         mensaje: `Hola ${cliente.nombre || 'cliente'}, se te ha asignado la Mesa #${mesa?.numero || '?'}. ¡Buen provecho!`,
         data: {
           type: "mesa_asignada",
@@ -91,7 +91,7 @@ export const asignarClienteAMesa = async (mesaId, clienteId, listaEsperaId, come
 
       await enviarNotificacion({
         destinatarios: ["admin", "metre"],
-        titulo: "🪑 Mesa Asignada",
+        titulo: "Mesa Asignada",
         mensaje: `Cliente ${cliente.nombre} ${cliente.apellido || ''} asignado a la Mesa #${mesa?.numero || '?'}`,
         data: {
           type: "mesa_asignada",

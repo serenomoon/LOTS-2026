@@ -1,6 +1,7 @@
-import { View, FlatList, ActivityIndicator, Text, TouchableOpacity } from 'react-native';
+import { View, FlatList, ActivityIndicator, Text } from 'react-native';
 import { useState } from 'react';
-import { ScreenWrapper, TextApp, ActionCard, HeaderBar, SectionHeader, SearchBar } from '@/components';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { ScreenWrapper, TextApp, ActionCard, HeaderBar, SectionHeader, SearchBar, FilterChips, EmptyState } from '@/components';
 import { useListaEspera } from '@/hooks';
 import { FontAwesome6 } from '@expo/vector-icons';
 import { AgregarClienteEsperaModal, SeleccionarMesaModal } from '@/components';
@@ -95,19 +96,19 @@ export default function ListaEsperaScreen() {
           <TextApp className="text-xs text-primary-300 mt-2">Cargando lista de espera...</TextApp>
         </View>
       ) : clientesFiltrados.length === 0 ? (
-        <View className="bg-primary-800/60 p-6 rounded-2xl border border-primary-500/30 items-center my-auto">
-          <Text className="text-3xl mb-2">🎉</Text>
-          <TextApp className="text-base font-bold text-bone-100 text-center mb-1">
-            {busqueda || filtroTipo !== 'todos'
+        <EmptyState
+          icon="🎉"
+          title={
+            busqueda || filtroTipo !== 'todos'
               ? 'No se encontraron coincidencias'
-              : '¡No hay clientes en espera!'}
-          </TextApp>
-          <TextApp className="text-xs text-primary-300 text-center">
-            {busqueda || filtroTipo !== 'todos'
+              : '¡No hay clientes en espera!'
+          }
+          subtitle={
+            busqueda || filtroTipo !== 'todos'
               ? 'Probá con otro filtro o término'
-              : 'Todos los clientes ingresaron al salón'}
-          </TextApp>
-        </View>
+              : 'Todos los clientes ingresaron al salón'
+          }
+        />
       ) : (
         <FlatList
           data={clientesFiltrados}

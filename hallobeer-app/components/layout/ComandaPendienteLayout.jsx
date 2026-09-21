@@ -5,6 +5,7 @@ import { TextApp } from '../ui/text';
 import { ActionCard } from '../ui/ActionCard';
 import { SearchBar } from '../ui/SearchBar';
 import { SectionHeader } from '../ui/SectionHeader';
+import { EmptyState } from '../ui/EmptyState';
 import { HeaderBar } from './HeaderBar';
 
 export function ComandaPendienteLayout({
@@ -54,19 +55,17 @@ export function ComandaPendienteLayout({
           </TextApp>
         </View>
       ) : listaItems.length === 0 ? (
-        <View className="bg-primary-800/60 p-6 rounded-2xl border border-primary-500/30 items-center my-auto">
-          <Text className="text-3xl mb-2">{isBar ? "🍹" : "👨‍🍳"}</Text>
-          <TextApp className="text-base font-bold text-bone-100 text-center mb-1">
-            {busqueda ? 'No se encontraron coincidencias' : isBar ? '¡Barra al día!' : '¡Cocina al día!'}
-          </TextApp>
-          <TextApp className="text-xs text-primary-300 text-center">
-            {busqueda
+        <EmptyState
+          icon={isBar ? "🍹" : "👨‍🍳"}
+          title={busqueda ? 'No se encontraron coincidencias' : isBar ? '¡Barra al día!' : '¡Cocina al día!'}
+          subtitle={
+            busqueda
               ? 'Probá buscando con otro número de mesa'
               : isBar
                 ? 'No hay bebidas pendientes en la barra'
-                : 'No hay platos pendientes en la comanda'}
-          </TextApp>
-        </View>
+                : 'No hay platos pendientes en la comanda'
+          }
+        />
       ) : (
         <FlatList
           data={listaItems}

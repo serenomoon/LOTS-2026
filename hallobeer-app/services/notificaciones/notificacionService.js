@@ -108,7 +108,7 @@ export const notificarAsignacionMesa = async ({
   try {
     await enviarNotificacion({
       destinatarios: ["cliente"],
-      titulo: "🪑 ¡Mesa Asignada!",
+      titulo: "¡Mesa Asignada!",
       mensaje: `Hola ${clienteNombre || "cliente"}, se te ha asignado la Mesa #${mesaNumero}. ¡Buen provecho!`,
       data: {
         type: "mesa_asignada",
@@ -121,7 +121,7 @@ export const notificarAsignacionMesa = async ({
 
     await enviarNotificacion({
       destinatarios: ["admin", "metre"],
-      titulo: "🪑 Mesa Asignada",
+      titulo: "Mesa Asignada",
       mensaje: `Cliente ${clienteNombre} asignado a la Mesa #${mesaNumero}`,
       data: {
         type: "mesa_asignada",

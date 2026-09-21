@@ -136,7 +136,7 @@ export function useClienteHome() {
         if (!isSameMesa) {
           setMesaQrValidada(false);
           showSuccess(
-            '🪑 ¡Mesa asignada!',
+            '¡Mesa asignada!',
             `Te asignaron la Mesa #${nuevaMesa.numero}. Ahora acercate a tu mesa y escaneá su código QR para acceder al menú.`
           );
         }
@@ -255,7 +255,7 @@ export function useClienteHome() {
           setMesaActual(mesaAsignada.numero);
 
           showAlert(
-            '🪑 Ya tenés una mesa asignada',
+            'Ya tenés una mesa asignada',
             `Ya tenés asignada la Mesa #${mesaAsignada.numero}. No necesitás volver a ingresar a la lista de espera.`,
             { acceptText: 'Entendido' }
           );

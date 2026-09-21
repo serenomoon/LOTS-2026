@@ -12,7 +12,7 @@ export function SectionHeader({
   titleClassName = 'text-2xl font-bold text-bone-100',
   countBadgeClassName = 'bg-primary-500 px-2 py-0.5 rounded-full',
   countTextClassName = 'text-xs font-extrabold text-accent-500',
-  subtitleClassName = 'text-base font-medium text-bone-300 mt-1',
+  subtitleClassName = 'text-[16px] font-medium text-bone-300',
   actionButtonClassName = 'bg-primary-800 border border-primary-400 px-3 py-1.5 rounded-xl flex-row items-center shadow-md gap-x-1.5',
   actionTextClassName = 'text-xs font-extrabold text-accent-400',
 }) {

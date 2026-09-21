@@ -2,10 +2,12 @@ import { View, FlatList, ActivityIndicator, TouchableOpacity, Text } from 'react
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ScreenWrapper } from '../ui/ScreenWrapper';
 import { TextApp } from '../ui/text';
+import { EmptyState } from '../ui/EmptyState';
 import { useModal } from '../modals/modal';
 import { HeaderBar } from './HeaderBar';
 import { useNotificaciones } from '@/context/NotificationContext';
 import { FontAwesome6 } from '@expo/vector-icons';
+import { getIconoTipoNotificacion } from '@/constants';
 
 export function NotificacionesScreen({ subtitle = 'NOTIFICACIONES' }) {
   const {
@@ -55,19 +57,6 @@ export function NotificacionesScreen({ subtitle = 'NOTIFICACIONES' }) {
     });
   };
 
-  // ✅ Icono según tipo
-  const getIconoTipo = (tipo) => {
-    const iconos = {
-      mesa_asignada: { icon: 'chair', color: '#8FD943' },
-      pedido_listo: { icon: 'bell-concierge', color: '#F59E0B' },
-      nuevo_cliente: { icon: 'user-plus', color: '#3B82F6' },
-      cuenta_aprobada: { icon: 'check-circle', color: '#10B981' },
-      nuevo_pedido: { icon: 'receipt', color: '#8FD943' },
-      general: { icon: 'bell', color: '#9ca3af' },
-    };
-    return iconos[tipo] || iconos.general;
-  };
-
   // ✅ Abrir modal con el detalle
   const handleAbrirNotificacion = async (notif) => {
     // Marcar como leída
@@ -75,32 +64,36 @@ export function NotificacionesScreen({ subtitle = 'NOTIFICACIONES' }) {
       await handleMarcarLeida(notif.id);
     }
 
-    const iconoInfo = getIconoTipo(notif.tipo);
+    const iconoInfo = getIconoTipoNotificacion(notif.tipo);
+    const tituloSinEmoji = notif.titulo?.replace(/[\u{1F300}-\u{1F9FF}]|[\u{2600}-\u{26FF}]/gu, '').trim();
 
     // ✅ Contenido del modal
     const contenidoModal = (
       <View className="w-full">
-        {/* Icono grande */}
-        <View className="items-center mb-4">
+        {/* Header: Icono circular verde a la izquierda + Título */}
+        <View className="flex-row items-center mb-4">
           <View
-            className="w-16 h-16 rounded-full items-center justify-center mb-2"
+            className="w-14 h-14 rounded-full items-center justify-center mr-3 shrink-0"
             style={{ backgroundColor: `${iconoInfo.color}30` }}
           >
-            <FontAwesome6 name={iconoInfo.icon} size={28} color={iconoInfo.color} />
+            <FontAwesome6 name={iconoInfo.icon} size={26} color={iconoInfo.color} />
           </View>
-
-          {/* Fecha completa */}
-          <TextApp className="text-primary-300 text-xs text-center capitalize">
-            {formatearFechaCompleta(notif.created_at)}
+          <TextApp className="text-2xl font-black text-bone-100 flex-1 leading-tight">
+            {tituloSinEmoji}
           </TextApp>
         </View>
+
+        {/* Fecha completa */}
+        <TextApp className="text-primary-100 text-[17px] mb-4 capitalize font-semibold">
+          {formatearFechaCompleta(notif.created_at)}
+        </TextApp>
 
         {/* Separador */}
         <View className="h-[1px] bg-primary-500/30 mb-4" />
 
         {/* Mensaje */}
-        <View className="bg-primary-900/40 rounded-xl p-4 mb-3 border border-primary-500/20">
-          <TextApp className="text-bone-200 text-sm leading-relaxed">
+        <View className="bg-primary-900/40 rounded-xl p-4 mb-4 border border-primary-500/20">
+          <TextApp className="text-bone-100 text-lg font-medium leading-relaxed">
             {notif.mensaje}
           </TextApp>
         </View>
@@ -108,8 +101,8 @@ export function NotificacionesScreen({ subtitle = 'NOTIFICACIONES' }) {
         {/* Info contextual según tipo */}
         {notif.tipo === 'mesa_asignada' && notif.data?.mesaNumero && (
           <View className="bg-accent-500/10 border border-accent-500/30 rounded-xl p-3 flex-row items-center">
-            <FontAwesome6 name="chair" size={16} color="#8FD943" />
-            <TextApp className="text-accent-400 text-sm font-bold ml-2">
+            <FontAwesome6 name="chair" size={18} color="#8FD943" />
+            <TextApp className="text-accent-400 text-[18px] font-bold ml-2">
               Mesa #{notif.data.mesaNumero}
             </TextApp>
           </View>
@@ -117,8 +110,8 @@ export function NotificacionesScreen({ subtitle = 'NOTIFICACIONES' }) {
 
         {notif.tipo === 'pedido_listo' && notif.data?.mesaNumero && (
           <View className="bg-warning/10 border border-warning/30 rounded-xl p-3 flex-row items-center">
-            <FontAwesome6 name="bell-concierge" size={16} color="#F59E0B" />
-            <TextApp className="text-warning text-sm font-bold ml-2">
+            <FontAwesome6 name="bell-concierge" size={18} color="#F59E0B" />
+            <TextApp className="text-warning text-base font-bold ml-2">
               Pedido listo - Mesa #{notif.data.mesaNumero}
             </TextApp>
           </View>
@@ -126,8 +119,8 @@ export function NotificacionesScreen({ subtitle = 'NOTIFICACIONES' }) {
 
         {notif.tipo === 'nuevo_cliente' && notif.data?.dni && (
           <View className="bg-info/10 border border-info/30 rounded-xl p-3 flex-row items-center">
-            <FontAwesome6 name="id-card" size={16} color="#3B82F6" />
-            <TextApp className="text-info text-sm font-bold ml-2">
+            <FontAwesome6 name="id-card" size={18} color="#3B82F6" />
+            <TextApp className="text-info text-base font-bold ml-2">
               DNI: {notif.data.dni}
             </TextApp>
           </View>
@@ -137,9 +130,10 @@ export function NotificacionesScreen({ subtitle = 'NOTIFICACIONES' }) {
 
     // ✅ Mostrar modal
     showCustom({
-      title: notif.titulo,
+      title: null,
       children: contenidoModal,
       acceptText: 'Entendido',
+      acceptTextClassName: 'text-lg font-extrabold',
       dismissible: true,
       size: 'large',
     });
@@ -162,36 +156,36 @@ export function NotificacionesScreen({ subtitle = 'NOTIFICACIONES' }) {
   };
 
   const renderNotificacion = ({ item }) => {
-    const iconoInfo = getIconoTipo(item.tipo);
+    const iconoInfo = getIconoTipoNotificacion(item.tipo);
 
     return (
       <TouchableOpacity
         onPress={() => handleAbrirNotificacion(item)}
         activeOpacity={0.7}
-        className={`rounded-xl p-4 mb-2 flex-row items-start border ${
+        className={`rounded-xl p-4 mb-3 flex-row items-center border ${
           item.leida
             ? 'bg-primary-800/50 border-primary-500/20'
             : 'bg-primary-700/60 border-accent-500/30'
         }`}
       >
         <View
-          className="w-10 h-10 rounded-full items-center justify-center mr-3"
+          className="w-12 h-12 rounded-full items-center justify-center mr-3 shrink-0"
           style={{ backgroundColor: `${iconoInfo.color}30` }}
         >
-          <FontAwesome6 name={iconoInfo.icon} size={16} color={iconoInfo.color} />
+          <FontAwesome6 name={iconoInfo.icon} size={20} color={iconoInfo.color} />
         </View>
 
         <View className="flex-1">
           <View className="flex-row items-center justify-between mb-1">
-            <TextApp className={`font-bold text-sm ${item.leida ? 'text-bone-200' : 'text-bone-100'}`}>
+            <TextApp className={`font-black text-xl ${item.leida ? 'text-bone-200' : 'text-bone-100'}`}>
               {item.titulo}
             </TextApp>
-            {!item.leida && <View className="w-2 h-2 rounded-full bg-accent-500 ml-2" />}
+            {!item.leida && <View className="w-2.5 h-2.5 rounded-full bg-accent-500 ml-2" />}
           </View>
-          <TextApp className="text-primary-300 text-xs mb-2" numberOfLines={2}>
+          <TextApp className="text-bone-200 text-base mb-2" numberOfLines={2}>
             {item.mensaje}
           </TextApp>
-          <TextApp className="text-primary-400 text-[10px]">
+          <TextApp className="text-primary-300 text-base font-semibold">
             {formatearFecha(item.created_at)}
           </TextApp>
         </View>
@@ -201,9 +195,9 @@ export function NotificacionesScreen({ subtitle = 'NOTIFICACIONES' }) {
             e.stopPropagation?.();
             handleEliminarConConfirmacion(item);
           }}
-          className="ml-2 p-1"
+          className="ml-2 p-1.5 self-start"
         >
-          <FontAwesome6 name="xmark" size={14} color="#6B7280" />
+          <FontAwesome6 name="xmark" size={20} color="#6B7280" />
         </TouchableOpacity>
       </TouchableOpacity>
     );
@@ -215,10 +209,10 @@ export function NotificacionesScreen({ subtitle = 'NOTIFICACIONES' }) {
 
       <View className="flex-row items-center justify-between mb-4 mt-2">
         <View className="flex-row items-center gap-x-2">
-          <TextApp className="text-xl font-bold text-bone-100">Notificaciones</TextApp>
+          <TextApp className="text-2xl font-bold text-bone-100">Notificaciones</TextApp>
           {noLeidas > 0 && (
             <View className="bg-accent-500 px-2 py-0.5 rounded-full">
-              <TextApp className="text-xs font-bold text-primary-900">{noLeidas}</TextApp>
+              <TextApp className="text-base font-bold text-primary-900">{noLeidas}</TextApp>
             </View>
           )}
         </View>
@@ -229,7 +223,7 @@ export function NotificacionesScreen({ subtitle = 'NOTIFICACIONES' }) {
             className="bg-primary-800 border border-primary-500/40 rounded-full px-3 py-1.5 flex-row items-center"
           >
             <FontAwesome6 name="check-double" size={12} color="#8FD943" />
-            <TextApp className="text-accent-400 text-xs font-bold ml-1.5">
+            <TextApp className="text-accent-400 text-base font-bold ml-1.5">
               Marcar todas
             </TextApp>
           </TouchableOpacity>
@@ -242,15 +236,11 @@ export function NotificacionesScreen({ subtitle = 'NOTIFICACIONES' }) {
           <TextApp className="text-xs text-primary-300 mt-2">Cargando notificaciones...</TextApp>
         </View>
       ) : notificaciones.length === 0 ? (
-        <View className="bg-primary-800/60 p-6 rounded-2xl border border-primary-500/30 items-center my-auto">
-          <Text className="text-4xl mb-2">🔔</Text>
-          <TextApp className="text-base font-bold text-bone-100 text-center mb-1">
-            No hay notificaciones
-          </TextApp>
-          <TextApp className="text-xs text-primary-300 text-center">
-            Cuando recibas una notificación aparecerá acá
-          </TextApp>
-        </View>
+        <EmptyState
+          icon="🔔"
+          title="No hay notificaciones"
+          subtitle="Cuando recibas una notificación aparecerá acá"
+        />
       ) : (
         <FlatList
           data={notificaciones}
