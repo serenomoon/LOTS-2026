@@ -14,7 +14,7 @@ export function ScreenWrapper({
         className="flex-1"
         resizeMode="cover"
       >
-        <View className={`flex-1 ${overlayOpacity} px-4`}>
+        <View className={`flex-1 ${overlayOpacity}`}>
           <SafeAreaView className={`flex-1 ${className}`} edges={edges}>
             {children}
           </SafeAreaView>

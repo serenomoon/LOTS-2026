@@ -594,5 +594,6 @@ export const mesaService = {
   obtenerMesaOcupada: obtenerMesaOcupadaClienteDB,
   obtenerMesaPorQrData: obtenerMesaPorQrDataDB,
   suscribirCambiosMesasCliente: suscribirCambiosMesasClienteDB,
+  removerSubscripcionDB,
 };
 
