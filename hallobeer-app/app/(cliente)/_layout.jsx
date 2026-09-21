@@ -84,7 +84,8 @@ export default function ClienteLayout() {
 
   }, [user?.id]);
 
-  const pedidoEnPreparacion = pedidoActual?.estado === 'en_preparacion';
+  const ESTADOS_CON_JUEGOS = ['en_preparacion', 'listo', 'entregado','confirmado'];
+  const pedidoEnPreparacion = ESTADOS_CON_JUEGOS.includes(pedidoActual?.estado);
 
   return (
     <ProtectedRoute

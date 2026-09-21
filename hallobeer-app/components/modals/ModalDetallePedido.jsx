@@ -69,7 +69,7 @@ export function ModalDetallePedido({
                 )}
 
                 {/* ACCIONES DEL MODAL SEGÚN EL ESTADO */}
-                {['entregado', 'listo'].includes(pedidoActual.estado) && (
+                {['entregado'].includes(pedidoActual.estado) && (
                     <View className="flex-row gap-2 mt-2">
                         <CustomButton
                             textContent="Recibido ✓"

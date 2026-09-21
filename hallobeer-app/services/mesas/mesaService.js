@@ -119,29 +119,60 @@ export const liberarMesa = async (mesaId) => {
 
     if (getError) throw getError;
 
+    // 1. Cancelar lista de espera
     if (mesa?.lista_espera_id) {
       const { error: listaError } = await supabase
         .from('lista_espera')
-        .update({
-          estado: 'cancelado',
-        })
+        .update({ estado: 'cancelado' })
         .eq('id', mesa.lista_espera_id);
 
       if (listaError) throw listaError;
     }
 
-    //👇 
-    const { error: pedidosError } = await supabase
+    // 2. Obtener los IDs de los pedidos de esta mesa
+    const { data: pedidosDeMesa, error: getPedidosError } = await supabase
       .from('pedidos')
-      .update({ estado: 'cancelado' })
-      .eq('mesa_id', mesaId)
-      .not('estado', 'in', '("pagado","cancelado")');
+      .select('id')
+      .eq('mesa_id', mesaId);
 
-    if (pedidosError) {
-      console.warn('Advertencia: No se pudieron cancelar los pedidos de la mesa:', pedidosError);
+    if (getPedidosError) throw getPedidosError;
+
+    // 3. Borrar items, pedidos y mensajes de chat
+    if (pedidosDeMesa && pedidosDeMesa.length > 0) {
+      const pedidoIds = pedidosDeMesa.map(p => p.id);
+
+      // 3.1 Borrar items del pedido
+      const { error: itemsError } = await supabase
+        .from('pedido_items')
+        .delete()
+        .in('pedido_id', pedidoIds);
+
+      if (itemsError) {
+        console.warn('Advertencia: No se pudieron borrar los items:', itemsError);
+      }
+
+      // 3.2 Borrar pedidos
+      const { error: pedidosError } = await supabase
+        .from('pedidos')
+        .delete()
+        .in('id', pedidoIds);
+
+      if (pedidosError) {
+        console.warn('Advertencia: No se pudieron borrar los pedidos:', pedidosError);
+      }
     }
 
+    // ✅ 4. BORRAR MENSAJES DEL CHAT DE ESTA MESA
+    const { error: chatError } = await supabase
+      .from('mensajes_chat')
+      .delete()
+      .eq('mesa_id', mesaId);
 
+    if (chatError) {
+      console.warn('Advertencia: No se pudieron borrar los mensajes del chat:', chatError);
+    }
+
+    // 5. Liberar la mesa
     const { error: mesaError } = await supabase
       .from('mesas')
       .update({

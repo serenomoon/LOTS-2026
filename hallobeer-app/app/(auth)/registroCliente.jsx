@@ -445,7 +445,7 @@ export default function AltaClienteScreen() {
                     <CustomInput
                         label="Tu Nombre o Apodo"
                         icon={<FontAwesome6 name="user" size={18} color="#9A46CB" />}
-                        placeholder="Ej: Juan o ElPirata"
+                        placeholder="Nombre..."
                         value={values.nombre}
                         onChangeText={(text) => handleChange("nombre", text)}
                         error={errors.nombre}

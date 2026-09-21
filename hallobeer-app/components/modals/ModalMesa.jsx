@@ -148,14 +148,14 @@ export function ModalMesa({
                     <View className="w-full">
                         {isLibre ? (
                             <>
-                                <CustomButton
+                                {/* <CustomButton
                                     onPress={onAsignarCliente}
                                     icon={<FontAwesome6 name="user-plus" size={18} color="#fff" />}
                                     textContent="Asignar Cliente"
                                     variant="primary"
                                     size="md"
                                     containerClassName="mb-2"
-                                />
+                                /> */}
                                 
                                 <CustomButton
                                     onPress={onVerListaEspera}

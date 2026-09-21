@@ -85,32 +85,29 @@ export default function LoginScreen() {
     try {
       const result = await login(emailClean, passClean);
 
+      // ✅ Si el login falla por estado pendiente/rechazado
+      if (!result.success && result.estado) {
+        if (result.estado === 'pendiente') {
+          showAlert(
+            'Solicitud Pendiente',
+            'Debe esperar a ser aprobado por el Dueño o Supervisor antes de ingresar.'
+            // ❌ NO llamar a logout() acá
+          );
+        } else if (result.estado === 'rechazado') {
+          showAlert(
+            'Solicitud Rechazada',
+            'Su registro como cliente ha sido rechazado por la administración.'
+            // ❌ NO llamar a logout() acá
+          );
+        }
+        return;
+      }
+
       if (result.success) {
-        // REGISTRAR NOTIFICACIONES DESPUÉS DEL LOGIN
+        // Registrar notificaciones
         await registerForPushNotifications(result.user.id);
 
-        const role = result.user.rol;
-
-        // Validación especial de estado para clientes
-        if (role === 'cliente') {
-          if (result.user.estado === "pendiente") {
-            showAlert(
-              'Solicitud Pendiente',
-              'Debe esperar a ser aprobado por el Dueño o Supervisor antes de ingresar.',
-              { onAccept: async () => { await logout(); } }
-            );
-            return;
-          } else if (result.user.estado === "rechazado") {
-            showAlert(
-              'Solicitud Rechazada',
-              'Su registro como cliente ha sido rechazado por la administración.',
-              { onAccept: async () => { await logout(); } }
-            );
-            return;
-          }
-        }
-
-        const targetRoute = ROLE_INITIAL_ROUTES[role];
+        const targetRoute = ROLE_INITIAL_ROUTES[result.user.rol];
         if (targetRoute) {
           router.replace(targetRoute);
         } else {

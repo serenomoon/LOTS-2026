@@ -1,11 +1,13 @@
 import { useState, useEffect, useRef } from 'react';
 import { obtenerMensajes, enviarMensaje, suscribirMensajesMesa } from '@/services/chat/chatService';
+import { supabase } from '@/lib/supabase';
 
 export const useChatRealtime = ({ mesaId, mesaNumero, userId, esMozo, clienteId }) => {
     const [mensajes, setMensajes] = useState([]);
     const [cargando, setCargando] = useState(true);
     const [nuevoMensaje, setNuevoMensaje] = useState('');
     const channelRef = useRef(null);
+    const perfilesCacheRef = useRef({});  // 👈 Caché de perfiles
 
     useEffect(() => {
         if (!mesaId) return;
@@ -14,6 +16,14 @@ export const useChatRealtime = ({ mesaId, mesaNumero, userId, esMozo, clienteId 
             setCargando(true);
             const data = await obtenerMensajes(mesaId);
             setMensajes(data || []);
+
+            // ✅ Guardar los perfiles en caché
+            (data || []).forEach((msg) => {
+                if (msg.perfiles && msg.remitente_id) {
+                    perfilesCacheRef.current[msg.remitente_id] = msg.perfiles;
+                }
+            });
+
             setCargando(false);
         };
 
@@ -27,11 +37,37 @@ export const useChatRealtime = ({ mesaId, mesaNumero, userId, esMozo, clienteId 
             channelRef.current.unsubscribe();
         }
 
-        const channel = suscribirMensajesMesa(mesaId, (nuevoMsg) => {
+        const channel = suscribirMensajesMesa(mesaId, async (nuevoMsg) => {
+            // ✅ 1. Verificar duplicado
+            let yaExiste = false;
             setMensajes((prev) => {
-                if (prev.some((m) => m.id === nuevoMsg.id)) return prev;
-                return [...prev, nuevoMsg];
+                yaExiste = prev.some((m) => m.id === nuevoMsg.id);
+                return prev;
             });
+
+            if (yaExiste) return;
+
+            // ✅ 2. Ver si el perfil está en caché
+            let perfil = perfilesCacheRef.current[nuevoMsg.remitente_id];
+
+            // ✅ 3. Si no está, buscarlo
+            if (!perfil) {
+                const { data } = await supabase
+                    .from('perfiles')
+                    .select('nombre, apellido, rol')
+                    .eq('id', nuevoMsg.remitente_id)
+                    .maybeSingle();
+
+                perfil = data;
+                perfilesCacheRef.current[nuevoMsg.remitente_id] = perfil;
+            }
+
+            const mensajeEnriquecido = {
+                ...nuevoMsg,
+                perfiles: perfil || null,
+            };
+
+            setMensajes((prev) => [...prev, mensajeEnriquecido]);
         });
 
         channelRef.current = channel;

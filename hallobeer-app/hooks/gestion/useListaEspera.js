@@ -8,6 +8,7 @@ export const useListaEspera = () => {
   const [clientesFiltrados, setClientesFiltrados] = useState([]);
   const [loading, setLoading] = useState(true);
   const [busqueda, setBusqueda] = useState('');
+  const [filtroTipo, setFiltroTipo] = useState('todos'); // 'todos' | 'registrados' | 'anonimos'
   const [showSelectorMesa, setShowSelectorMesa] = useState(false);
   const [clienteSeleccionado, setClienteSeleccionado] = useState(null);
   const [mesasDisponibles, setMesasDisponibles] = useState([]);
@@ -60,15 +61,17 @@ export const useListaEspera = () => {
 
       const ids = data.map(item => item.cliente_registrado_id);
 
+      // ✅ Traer perfiles incluyendo el 'rol'
       const { data: perfiles, error: perfilesError } = await supabase
         .from('perfiles')
-        .select('id, nombre, apellido, dni, foto_url')
+        .select('id, nombre, apellido, dni, foto_url, rol')  // 👈 Incluir rol
         .in('id', ids);
 
       if (perfilesError) throw perfilesError;
 
       const clientesConTiempo = data.map(item => {
         const perfil = perfiles?.find(p => p.id === item.cliente_registrado_id);
+        const esAnonimo = perfil?.rol === 'cliente_anonimo';  // 👈 Detectar anónimo
 
         return {
           id: item.cliente_registrado_id,
@@ -76,9 +79,11 @@ export const useListaEspera = () => {
           comensales: item.comensales || 1,
           tiempo_espera: calcularTiempoEspera(item.created_at),
           nombre: perfil?.nombre || 'Cliente',
-          apellido: perfil?.apellido || 'Sin apellido',
+          apellido: perfil?.apellido || '',
           dni: perfil?.dni || 'Sin DNI',
           foto_url: perfil?.foto_url || null,
+          rol: perfil?.rol || 'cliente',
+          esAnonimo,  // 👈 Flag para el filtro
         };
       });
 
@@ -92,27 +97,17 @@ export const useListaEspera = () => {
     }
   }, []);
 
-  // ✅ Cargar datos iniciales (solo una vez)
+  // Cargar datos iniciales
   useEffect(() => {
     obtenerListaEspera();
   }, []);
 
-  // ✅ Suscripción en tiempo real (independiente)
+  // Suscripción en tiempo real
   useEffect(() => {
-    // Si ya hay una suscripción activa, no crear otra
-    if (isSubscribedRef.current) {
-      console.log('⚠️ Ya hay una suscripción activa, saltando...');
-      return;
-    }
+    if (isSubscribedRef.current) return;
 
-    console.log('📡 Iniciando suscripción en tiempo real...');
     isSubscribedRef.current = true;
-
-    // Crear canal con nombre único para evitar conflictos
     const channelName = `lista_espera_changes_${Date.now()}`;
-    
-    // Realtime habilitado en Supabase con:
-    // ALTER PUBLICATION supabase_realtime ADD TABLE lista_espera;
 
     const channel = supabase
       .channel(channelName)
@@ -124,17 +119,11 @@ export const useListaEspera = () => {
           table: 'lista_espera',
         },
         (payload) => {
-          console.log('🔔 Cambio detectado:', payload.eventType);
           obtenerListaEspera();
         }
       )
       .subscribe((status, err) => {
-        console.log('📡 Estado suscripción:', status);
-        if (status === 'SUBSCRIBED') {
-          console.log('✅ Conectado a tiempo real');
-        }
         if (status === 'CHANNEL_ERROR') {
-          console.error('❌ Error:', err);
           isSubscribedRef.current = false;
         }
         if (status === 'CLOSED') {
@@ -145,15 +134,11 @@ export const useListaEspera = () => {
     channelRef.current = channel;
 
     return () => {
-      console.log('🧹 Limpiando suscripción');
       isSubscribedRef.current = false;
-      
       if (channelRef.current) {
         const channelToRemove = channelRef.current;
         channelRef.current = null;
-        supabase.removeChannel(channelToRemove).catch((err) => {
-          console.log('⚠️ Error al remover canal:', err);
-        });
+        supabase.removeChannel(channelToRemove).catch(() => {});
       }
     };
   }, [obtenerListaEspera]);
@@ -182,7 +167,6 @@ export const useListaEspera = () => {
   };
 
   const handleSeleccionarMesa = async (mesaId, cliente) => {
-    console.log(mesaId, cliente);
     try {
       setShowSelectorMesa(false);
       
@@ -244,26 +228,43 @@ export const useListaEspera = () => {
     }
   };
 
+  // ✅ Filtro combinado: tipo + búsqueda
   useEffect(() => {
-    if (!busqueda.trim()) {
-      setClientesFiltrados(clientes);
-      return;
+    let filtrados = [...clientes];
+
+    // 1. Filtrar por tipo
+    if (filtroTipo === 'registrados') {
+      filtrados = filtrados.filter(c => !c.esAnonimo);
+    } else if (filtroTipo === 'anonimos') {
+      filtrados = filtrados.filter(c => c.esAnonimo);
     }
 
-    const filtrados = clientes.filter(cliente => 
-      cliente.nombre?.toLowerCase().includes(busqueda.toLowerCase()) ||
-      cliente.apellido?.toLowerCase().includes(busqueda.toLowerCase()) ||
-      cliente.dni?.includes(busqueda)
-    );
+    // 2. Filtrar por búsqueda
+    if (busqueda.trim()) {
+      filtrados = filtrados.filter(cliente =>
+        cliente.nombre?.toLowerCase().includes(busqueda.toLowerCase()) ||
+        cliente.apellido?.toLowerCase().includes(busqueda.toLowerCase()) ||
+        cliente.dni?.includes(busqueda)
+      );
+    }
+
     setClientesFiltrados(filtrados);
-  }, [busqueda, clientes]);
+  }, [busqueda, clientes, filtroTipo]);
+
+  // Contadores para los botones
+  const totalRegistrados = clientes.filter(c => !c.esAnonimo).length;
+  const totalAnonimos = clientes.filter(c => c.esAnonimo).length;
 
   return {
     clientesFiltrados,
-    totalEnEspera: clientesFiltrados.length,
+    totalEnEspera: clientes.length,
+    totalRegistrados,
+    totalAnonimos,
     loading,
     busqueda,
     setBusqueda,
+    filtroTipo,
+    setFiltroTipo,
     handleAsignarMesa,
     handleCancelarEspera,
     modalElement: <ModalComponent />,

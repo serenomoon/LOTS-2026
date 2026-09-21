@@ -243,6 +243,14 @@ export function AuthProvider({ children }) {
     setLoading(true);
     setAuthAction('logging_in');
     try {
+      // 1. Verificar primero si el usuario existe y su estado
+      const { data: perfilCheck } = await supabase
+        .from('perfiles')
+        .select('estado, rol')
+        .eq('email', email.trim())  // ⚠️ Esto solo funciona si tenés email en perfiles
+        .maybeSingle();
+      // ...
+
       const { data, error } = await supabase.auth.signInWithPassword({
         email: email.trim(),
         password: password.trim(),
@@ -252,6 +260,23 @@ export function AuthProvider({ children }) {
 
       if (data?.user) {
         const userData = await loadUserData(data.user);
+
+        // ✅ Verificar estado antes de devolver success
+        if (userData.rol === 'cliente' && userData.estado !== 'aprobado') {
+          // ❌ NO loguear, cerrar sesión silenciosamente
+          await supabase.auth.signOut();
+          await AsyncStorage.removeItem('user');
+          setUser(null);
+
+          return {
+            success: false,
+            error: userData.estado === 'pendiente'
+              ? 'Solicitud Pendiente'
+              : 'Solicitud Rechazada',
+            estado: userData.estado,
+          };
+        }
+
         return { success: true, user: userData };
       }
 
@@ -269,19 +294,15 @@ export function AuthProvider({ children }) {
     setLoading(true);
     setAuthAction('logging_out');
     try {
-      // ✅ 1. Reproducir el sonido de logout
       const logoutPlayer = createAudioPlayer(require('../../assets/sounds/logout.mp3'));
 
-      // ✅ 2. Esperar a que el sonido termine usando una promesa
       await new Promise((resolve) => {
         logoutPlayer.play();
 
-        // Timeout de seguridad por si el evento nunca se dispara
         const timeout = setTimeout(() => {
           resolve();
         }, 3000);
 
-        // Escuchar cuando termina la reproducción
         logoutPlayer.addListener('playbackStatusUpdate', (status) => {
           if (status.didJustFinish) {
             clearTimeout(timeout);
@@ -290,17 +311,27 @@ export function AuthProvider({ children }) {
         });
       });
 
-      // ✅ 3. Liberar el player (ya terminó el sonido)
       logoutPlayer.release();
 
-      // ✅ 4. Limpiar Notificación Push en Supabase
+      if (user?.id) {
+        const { error: tokenError } = await supabase
+          .from('perfiles')
+          .update({ push_token: null })
+          .eq('id', user.id);
+
+        if (tokenError) {
+          console.warn('⚠️ No se pudo borrar el push_token:', tokenError.message);
+        } else {
+          console.log('✅ Push token borrado correctamente');
+        }
+      }
+
       const storedToken = await AsyncStorage.getItem('push_token');
       if (storedToken) {
         await desregistrarTokenPushAsync(storedToken);
         await AsyncStorage.removeItem('push_token');
       }
 
-      // ✅ 5. Cerrar sesión
       await supabase.auth.signOut();
       setUser(null);
       await AsyncStorage.removeItem('user');
