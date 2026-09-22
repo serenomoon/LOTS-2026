@@ -1,7 +1,8 @@
 import { useRef, useEffect } from 'react';
 import { FlatList, View, TextInput, TouchableOpacity, ActivityIndicator } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { ScreenWrapper, TextApp } from '@/components';
+import { ScreenWrapper } from './ScreenWrapper';
+import { TextApp } from './text';
 
 export function ChatConversationView({
   mensajes,

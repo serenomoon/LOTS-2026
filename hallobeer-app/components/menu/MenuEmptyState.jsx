@@ -1,6 +1,6 @@
 import { View } from 'react-native';
 import { FontAwesome6 } from '@expo/vector-icons';
-import { TextApp } from '@/components';
+import { TextApp } from '../ui/text';
 
 export function MenuEmptyState() {
   return (

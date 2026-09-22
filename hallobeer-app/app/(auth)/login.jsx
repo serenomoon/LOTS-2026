@@ -133,26 +133,37 @@ export default function LoginScreen() {
     setLoading(true);
     const res = await iniciarSesionConGoogle();
     setLoading(false);
+    console.log("Resultado handleGoogleLogin:", JSON.stringify(res));
 
     if (res.ok) {
-      refreshSession();
+      const userCargado = await refreshSession();
       // Validamos si falta DNI/CUIL
       if (res.necesitaCompletar) {
         // Lo mandamos a completar su perfil, pasándole su ID
         router.replace(`/(auth)/completarGoogle?userId=${res.userId}`);
       } else {
-        if (res.estado === 'pendiente') {
+        const estadoFinal = userCargado?.estado || res.estado;
+        const rolFinal = userCargado?.rol || res.rol || 'cliente';
+
+        if (estadoFinal === 'pendiente') {
           await supabase.auth.signOut();
           showAlert('Solicitud Pendiente', 'Debe esperar a ser aprobado por el Dueño o Supervisor antes de ingresar.');
           return;
-        } else if (res.estado === 'rechazado') {
+        } else if (estadoFinal === 'rechazado') {
           await supabase.auth.signOut();
           showAlert('Solicitud Rechazada', 'Su registro como cliente ha sido rechazado por la administración.');
           return;
         }
 
-        // Todo listo, vamos al home
-        router.replace("/(cliente)/cliente_home");
+        // Registrar notificaciones push si corresponde
+        if (userCargado?.id) {
+          await registerForPushNotifications(userCargado.id);
+        }
+
+        // Todo listo, vamos al home del rol correspondiente
+        const targetRoute = ROLE_INITIAL_ROUTES[rolFinal] || "/(cliente)/cliente_home/";
+        console.log(`Redirigiendo usuario (${rolFinal}) a:`, targetRoute);
+        router.replace(targetRoute);
       }
     } else if (res.error !== "Inicio de sesión cancelado") {
       showAlert("Error de Inicio", res.error);

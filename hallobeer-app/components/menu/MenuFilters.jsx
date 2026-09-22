@@ -1,7 +1,7 @@
 import { View, TouchableOpacity } from 'react-native';
 import { FontAwesome6 } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
-import { TextApp } from '@/components';
+import { TextApp } from '../ui/text';
 import { FILTROS_MENU } from '@/constants/menuConstants';
 
 export function MenuFilters({ filtro, onChangeFiltro }) {

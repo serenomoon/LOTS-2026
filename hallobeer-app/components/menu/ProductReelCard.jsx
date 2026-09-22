@@ -6,7 +6,7 @@ import {
 import { Image } from 'expo-image';
 import { useState, useRef, memo } from 'react';
 import { Ionicons, FontAwesome6 } from '@expo/vector-icons';
-import { TextApp } from '@/components';
+import { TextApp } from '../ui/text';
 import {
     CARD_HEIGHT,
     CARD_GAP,
