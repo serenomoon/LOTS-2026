@@ -1,26 +1,43 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { ScreenWrapper } from '../ui/ScreenWrapper';
 import {
   View,
   FlatList,
-  Image,
   ActivityIndicator,
   RefreshControl,
   TouchableOpacity,
   ScrollView,
 } from 'react-native';
+import { Image } from 'expo-image';
 import { FontAwesome6 } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
 import { CustomButton } from '../ui/CustomButton';
 import { TextApp } from '../ui/text';
 import { BackButton } from '../ui/BackButton';
+import { HeaderBar } from '../layout/HeaderBar';
+import { ModalDetalleProducto } from '../modals/ModalDetalleProducto';
 import { useModal } from '../modals/modal';
 import { obtenerProductosPorTipo, cambiarEstadoProducto } from '@/services';
+import {
+  CARD_HEIGHT,
+  CARD_GAP,
+  SNAP_INTERVAL,
+  SCREEN_WIDTH_CONST,
+} from '@/constants/menuConstants';
 
 function ProductoCardItem({ item, isUpdating, onToggleEstado, singularNombre, isBebida }) {
   const imagenes = Array.isArray(item.imagenes) && item.imagenes.length > 0 ? item.imagenes : [];
   const [activeIndex, setActiveIndex] = useState(0);
   const [containerWidth, setContainerWidth] = useState(0);
+  const [showModalDetalle, setShowModalDetalle] = useState(false);
+  const imagesScrollRef = useRef(null);
+
+  const handleOpenDetalle = () => {
+    try {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    } catch (e) { }
+    setShowModalDetalle(true);
+  };
 
   const getUri = (img) => {
     if (!img) return null;
@@ -29,9 +46,9 @@ function ProductoCardItem({ item, isUpdating, onToggleEstado, singularNombre, is
     return null;
   };
 
-  const esActivo = item.estado !== false; // por defecto true si no es strictly false
+  const esActivo = item.estado !== false;
 
-  const handleScroll = (event) => {
+  const handleScrollImg = (event) => {
     const offsetX = event.nativeEvent.contentOffset.x;
     if (containerWidth > 0) {
       const index = Math.round(offsetX / containerWidth);
@@ -41,152 +58,214 @@ function ProductoCardItem({ item, isUpdating, onToggleEstado, singularNombre, is
     }
   };
 
+  const irAFoto = (idx) => {
+    setActiveIndex(idx);
+    imagesScrollRef.current?.scrollTo({
+      x: idx * containerWidth,
+      animated: true,
+    });
+  };
+
+  const precioFormatted = parseFloat(item.precio || 0).toLocaleString('es-AR', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
+
   return (
-    <View
-      className={`rounded-2xl p-4 mb-5 border shadow-xl overflow-hidden ${esActivo
-        ? 'bg-primary-700/90 border-primary-500/40'
-        : 'bg-primary-900/90 border-red-500/40 opacity-90'
-        }`}
-    >
-      {/* Contenedor del Carrusel de Imágenes y Badges */}
-      <View
-        className="relative w-full h-56 rounded-xl overflow-hidden mb-3 bg-primary-800 justify-center items-center"
-        onLayout={(e) => setContainerWidth(e.nativeEvent.layout.width)}
-      >
-        {imagenes.length > 0 ? (
-          <ScrollView
-            horizontal
-            pagingEnabled
-            nestedScrollEnabled={true}
-            showsHorizontalScrollIndicator={false}
-            onScroll={handleScroll}
-            scrollEventThrottle={16}
-            style={{ width: '100%', height: '100%' }}
-          >
-            {imagenes.map((img, idx) => {
-              const imgUri = getUri(img);
-              if (!imgUri) return null;
-              return (
-                <Image
-                  key={`carousel-img-${idx}`}
-                  source={{ uri: imgUri }}
-                  style={{ width: containerWidth || 320, height: '100%' }}
-                  className={`h-full ${!esActivo ? 'grayscale opacity-75' : ''}`}
-                  resizeMode="cover"
-                />
-              );
-            })}
-          </ScrollView>
-        ) : (
-          <View className="items-center justify-center p-4">
-            <FontAwesome6
-              name={isBebida ? 'wine-glass-empty' : 'utensils'}
-              size={44}
-              color="#ab57a8"
-            />
-            <TextApp className="text-bone-300 text-xs mt-2 font-medium">Sin imagen disponible</TextApp>
-          </View>
-        )}
-
-        {/* Badge de Estado: Activo vs Inactivo */}
+    <View style={{ height: CARD_HEIGHT, marginBottom: CARD_GAP }} className="px-3">
+      <View className="relative w-full h-full rounded-3xl overflow-hidden bg-primary-900 shadow-2xl">
+        {/* Imagen / Carousel */}
         <View
-          pointerEvents="none"
-          className={`absolute top-3 left-3 px-3 py-1 rounded-full flex-row items-center border ${esActivo
-            ? 'bg-accent-500/90 border-accent-400'
-            : 'bg-error/90 border-red-400'
-            }`}
+          className="absolute inset-0"
+          onLayout={(e) => setContainerWidth(e.nativeEvent.layout.width)}
         >
-          <FontAwesome6
-            name={esActivo ? 'check-circle' : 'circle-xmark'}
-            size={12}
-            color={esActivo ? '#280C36' : '#ffffff'}
-            style={{ marginRight: 5 }}
-          />
-          <TextApp
-            className={`text-xs font-bold ${esActivo ? 'text-primary-900' : 'text-white'
+          {imagenes.length > 0 ? (
+            <ScrollView
+              ref={imagesScrollRef}
+              horizontal
+              pagingEnabled
+              showsHorizontalScrollIndicator={false}
+              onScroll={handleScrollImg}
+              scrollEventThrottle={16}
+              nestedScrollEnabled={true}
+            >
+              {imagenes.map((img, idx) => {
+                const imgUri = getUri(img);
+                if (!imgUri) return null;
+                return (
+                  <TouchableOpacity
+                    key={`img-${item.id}-${idx}`}
+                    activeOpacity={0.95}
+                    onPress={handleOpenDetalle}
+                    style={{ width: containerWidth || SCREEN_WIDTH_CONST, height: '100%' }}
+                  >
+                    <Image
+                      source={{ uri: imgUri }}
+                      style={{ width: '100%', height: '100%' }}
+                      contentFit="cover"
+                      cachePolicy="disk"
+                      transition={0}
+                      recyclingKey={`${item.id}-${idx}`}
+                      className={!esActivo ? 'opacity-70' : ''}
+                    />
+                  </TouchableOpacity>
+                );
+              })}
+            </ScrollView>
+          ) : (
+            <TouchableOpacity
+              activeOpacity={0.95}
+              onPress={handleOpenDetalle}
+              className="flex-1 items-center justify-center bg-primary-800"
+            >
+              <FontAwesome6
+                name={isBebida ? 'wine-glass-empty' : 'utensils'}
+                size={80}
+                color="#ab57a8"
+              />
+              <TextApp className="text-bone-300 text-base mt-4 font-semibold">Sin imagen disponible</TextApp>
+            </TouchableOpacity>
+          )}
+
+          {/* Sombra sutil general */}
+          <View className="absolute inset-0 bg-black/10" pointerEvents="none" />
+        </View>
+
+        {/* HEADER SUPERIOR: Estado (Activo/Inactivo), Tiempo Estimado y Paginador */}
+        <View className="absolute top-4 left-4 right-4 flex-row justify-between items-center z-20">
+          <View className="flex-row items-center gap-2">
+            {/* Badge Estado */}
+            <View
+              className={`px-3.5 py-1.5 rounded-full flex-row items-center shadow-md border ${
+                esActivo
+                  ? 'bg-accent-500 border-accent-400'
+                  : 'bg-error border-red-400'
               }`}
-          >
-            {esActivo ? 'Activo' : 'Inactivo'}
-          </TextApp>
-        </View>
+            >
+              <FontAwesome6
+                name={esActivo ? 'circle-check' : 'circle-xmark'}
+                size={13}
+                color={esActivo ? '#280C36' : '#ffffff'}
+                style={{ marginRight: 6 }}
+              />
+              <TextApp
+                className={`text-sm font-bold ${
+                  esActivo ? 'text-primary-900' : 'text-white'
+                }`}
+              >
+                {esActivo ? 'Activo' : 'Inactivo'}
+              </TextApp>
+            </View>
 
-        {/* Badge de tiempo de preparación */}
-        <View
-          pointerEvents="none"
-          className="absolute top-3 right-3 bg-primary-900/85 px-3 py-1.5 rounded-full flex-row items-center border border-accent-500/50 shadow-md"
-        >
-          <FontAwesome6 name="clock" size={13} color="#2b9e82" style={{ marginRight: 6 }} />
-          <TextApp className="text-accent-500 text-xs font-bold">
-            {item.tiempo_estimado} min
-          </TextApp>
-        </View>
-
-        {/* Contador de fotos */}
-        {imagenes.length > 1 && (
-          <View
-            pointerEvents="none"
-            className="absolute bottom-3 left-3 bg-primary-900/80 px-2.5 py-1 rounded-full border border-primary-400/40 z-10"
-          >
-            <TextApp className="text-white text-[11px] font-semibold">
-              📷 {activeIndex + 1} / {imagenes.length}
-            </TextApp>
+            {item.tiempo_estimado && (
+              <View className="bg-primary-900/90 px-3.5 py-1.5 rounded-full border border-white/20 flex-row items-center">
+                <FontAwesome6 name="clock" size={13} color="#8FD943" />
+                <TextApp className="text-white text-sm font-black ml-1.5">
+                  {item.tiempo_estimado} min
+                </TextApp>
+              </View>
+            )}
           </View>
-        )}
 
-        {/* Indicadores de Carrusel (Puntos) */}
+          {imagenes.length > 1 && (
+            <View className="bg-black/70 px-3.5 py-1.5 rounded-full border border-white/20 flex-row items-center">
+              <FontAwesome6 name="camera" size={13} color="#ffffff" style={{ marginRight: 6 }} />
+              <TextApp className="text-white text-sm font-bold">
+                {activeIndex + 1} / {imagenes.length}
+              </TextApp>
+            </View>
+          )}
+        </View>
+
+        {/* Puntos de paginación debajo del header */}
         {imagenes.length > 1 && (
-          <View
-            pointerEvents="none"
-            className="absolute bottom-3 right-3 flex-row items-center bg-primary-900/60 px-2 py-1 rounded-full z-10"
-          >
+          <View className="absolute top-14 left-0 right-0 flex-row justify-center items-center z-20 mt-1">
             {imagenes.map((_, idx) => (
-              <View
+              <TouchableOpacity
                 key={`dot-${idx}`}
-                className={`h-2 rounded-full mx-0.5 ${idx === activeIndex ? 'w-4 bg-accent-500' : 'w-2 bg-white/50'
-                  }`}
+                onPress={() => irAFoto(idx)}
+                className={`h-1.5 rounded-full mx-1 ${
+                  idx === activeIndex ? 'w-5 bg-accent-500' : 'w-1.5 bg-white/60'
+                }`}
               />
             ))}
           </View>
         )}
-      </View>
 
-      {/* Información del Producto: Nombre y Precio */}
-      <View className="flex-row justify-between items-start mb-2">
-        <TextApp className="text-xl font-bold text-white flex-1 mr-3 leading-6" numberOfLines={2}>
-          {item.nombre}
-        </TextApp>
-        <TextApp className="text-xl font-extrabold text-accent-500">
-          ${parseFloat(item.precio || 0).toLocaleString('es-AR', { minimumFractionDigits: 2 })}
-        </TextApp>
-      </View>
+        {/* CONTENIDO INFERIOR TRANSPARENTE CON LECTURA NÍTIDA */}
+        <View className="absolute bottom-0 left-0 right-0 p-5 pb-4 z-10 bg-black/35">
+          <TouchableOpacity onPress={handleOpenDetalle} activeOpacity={0.85}>
+            <TextApp
+              className="text-3xl font-black text-white mb-1 leading-9"
+              style={{
+                textShadowColor: 'rgba(0, 0, 0, 0.9)',
+                textShadowOffset: { width: 0, height: 1 },
+                textShadowRadius: 4,
+              }}
+            >
+              {item.nombre}
+            </TextApp>
 
-      {/* Descripción */}
-      <TextApp className="text-bone-200 text-sm mb-4 leading-5">
-        {item.descripcion}
-      </TextApp>
+            {item.descripcion ? (
+              <TextApp
+                className="text-bone-200 text-sm font-normal mb-2"
+                numberOfLines={1}
+                style={{
+                  textShadowColor: 'rgba(0, 0, 0, 0.9)',
+                  textShadowOffset: { width: 0, height: 1 },
+                  textShadowRadius: 3,
+                }}
+              >
+                {item.descripcion}
+              </TextApp>
+            ) : null}
+          </TouchableOpacity>
 
-      {/* Botón de Acción: Activar vs Desactivar */}
-      {esActivo ? (
-        <CustomButton
-          textContent={`Desactivar ${singularNombre}`}
-          variant="danger"
-          size="md"
-          loading={isUpdating}
-          disabled={isUpdating}
-          icon={<FontAwesome6 name="ban" size={16} color="#ffffff" />}
-          onPress={() => onToggleEstado(item, false)}
+          {/* Fila de Precio y Acción Staff */}
+          <View className="flex-row items-center justify-between pt-1 gap-3">
+            <View className="flex-1 shrink">
+              <TextApp className="text-[24px] font-black text-accent-500" numberOfLines={1} adjustsFontSizeToFit>
+                ${precioFormatted}
+              </TextApp>
+            </View>
+
+            <View className="shrink-0">
+              {esActivo ? (
+                <CustomButton
+                  textContent={`Desactivar`}
+                  variant="danger"
+                  size="md"
+                  loading={isUpdating}
+                  disabled={isUpdating}
+                  icon={<FontAwesome6 name="ban" size={15} color="#ffffff" />}
+                  onPress={() => onToggleEstado(item, false)}
+                  containerClassName="px-4 py-2.5 rounded-2xl"
+                  textClassName="font-bold text-sm"
+                />
+              ) : (
+                <CustomButton
+                  textContent={`Activar`}
+                  variant="primary"
+                  size="md"
+                  loading={isUpdating}
+                  disabled={isUpdating}
+                  icon={<FontAwesome6 name="check" size={15} color="#280C36" />}
+                  onPress={() => onToggleEstado(item, true)}
+                  containerClassName="px-4 py-2.5 rounded-2xl"
+                  textClassName="font-extrabold text-sm"
+                />
+              )}
+            </View>
+          </View>
+        </View>
+
+        {/* MODAL DETALLE PRODUCTO */}
+        <ModalDetalleProducto
+          visible={showModalDetalle}
+          onClose={() => setShowModalDetalle(false)}
+          item={item}
         />
-      ) : (
-        <CustomButton
-          textContent={`Activar ${singularNombre}`}
-          variant="primary"
-          size="md"
-          loading={isUpdating}
-          disabled={isUpdating}
-          icon={<FontAwesome6 name="check" size={16} color="#280C36" />}
-          onPress={() => onToggleEstado(item, true)}
-        />
-      )}
+      </View>
     </View>
   );
 }
@@ -194,6 +273,7 @@ function ProductoCardItem({ item, isUpdating, onToggleEstado, singularNombre, is
 export function ListaProductosLayout({ tipo = 'plato' }) {
   const isBebida = tipo === 'bebida';
   const titulo = isBebida ? 'Lista de Bebidas' : 'Lista de Platos';
+  const subtitleHeader = isBebida ? 'GESTIÓN DE BEBIDAS' : 'GESTIÓN DE PLATOS';
   const singularNombre = isBebida ? 'bebida' : 'plato';
 
   const { showAlert, showSuccess, showConfirm, ModalComponent } = useModal();
@@ -204,7 +284,6 @@ export function ListaProductosLayout({ tipo = 'plato' }) {
 
   const cargarProductos = useCallback(async () => {
     try {
-      // soloActivos = false para que Staff (Cocinero / Cantinero) vea todos los productos (activos e inactivos)
       const res = await obtenerProductosPorTipo(tipo, false);
       if (res.ok) {
         setProductos(res.data || []);
@@ -273,21 +352,22 @@ export function ListaProductosLayout({ tipo = 'plato' }) {
   };
 
   return (
-    <ScreenWrapper className="px-4 pt-2">
-      {/* Header con Botón de Regreso */}
-      <View className="relative flex-row items-center justify-center mb-5 mt-2 min-h-[44px]">
-        <View className="absolute left-0 z-10">
-          <BackButton containerClassName="mt-12" />
+    <ScreenWrapper className="flex-1" edges={['left', 'right']}>
+      {/* Header Bar superior alineado con el del Menú */}
+      <HeaderBar subtitle={subtitleHeader} />
+
+      {/* Título y Botón Atrás */}
+      <View className="flex-row justify-between items-center px-4 pt-2 pb-3">
+        <View className="flex-row items-center gap-3">
+          <BackButton />
+          <TextApp className="text-3xl font-black text-accent-500">{titulo}</TextApp>
         </View>
-        <TextApp className="text-3xl font-extrabold text-accent-500 text-center px-14 pt-8 ml-4">
-          {titulo}
-        </TextApp>
       </View>
 
       {/* Lista / Spinner */}
       {loading ? (
         <View className="flex-1 justify-center items-center">
-          <ActivityIndicator size="large" color="#2b9e82" />
+          <ActivityIndicator size="large" color="#8FD943" />
           <TextApp className="text-white mt-4 font-semibold">Cargando {isBebida ? 'bebidas' : 'platos'}...</TextApp>
         </View>
       ) : (
@@ -303,18 +383,29 @@ export function ListaProductosLayout({ tipo = 'plato' }) {
               isBebida={isBebida}
             />
           )}
-          contentContainerStyle={{ paddingBottom: 110 }}
+          pagingEnabled
+          snapToInterval={SNAP_INTERVAL}
+          decelerationRate="fast"
           showsVerticalScrollIndicator={false}
+          contentContainerStyle={{
+            paddingTop: 4,
+            paddingBottom: 20,
+          }}
+          getItemLayout={(_, index) => ({
+            length: SNAP_INTERVAL,
+            offset: SNAP_INTERVAL * index,
+            index,
+          })}
           refreshControl={
             <RefreshControl
               refreshing={refreshing}
               onRefresh={onRefresh}
-              tintColor="#2b9e82"
-              colors={['#2b9e82']}
+              tintColor="#8FD943"
+              colors={['#8FD943']}
             />
           }
           ListEmptyComponent={
-            <View className="flex-1 justify-center items-center py-16 px-6 bg-primary-700/50 rounded-2xl border border-dashed border-primary-400 mt-4">
+            <View className="flex-1 justify-center items-center py-16 px-6 bg-primary-700/50 rounded-2xl border border-dashed border-primary-400 mt-4 mx-3">
               <FontAwesome6
                 name={isBebida ? 'wine-bottle' : 'utensils'}
                 size={50}

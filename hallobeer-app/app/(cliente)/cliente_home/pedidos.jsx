@@ -238,23 +238,22 @@ export default function PedidosScreen() {
                 ? primeraImagen
                 : primeraImagen?.uri || null;
 
-        // ✅ Formatear subtotal con separador de miles
         const subtotal = (item.precio * item.cantidad).toLocaleString('es-AR', {
             minimumFractionDigits: 2,
             maximumFractionDigits: 2,
         });
 
-        // ✅ Formatear precio unitario
         const precioUnitario = parseFloat(item.precio || 0).toLocaleString('es-AR', {
             minimumFractionDigits: 2,
             maximumFractionDigits: 2,
         });
 
         return (
-            <View className="bg-primary-700/90 rounded-2xl mb-3 border border-primary-500/40 overflow-hidden">
-                <View className="flex-row p-4">
+            <View className="bg-primary-700/90 rounded-2xl mb-4 border border-primary-500/40 overflow-hidden p-4 shadow-xl">
+                {/* FILA SUPERIOR: Imagen, Nombre, Precio Unitario y Tacho */}
+                <View className="flex-row items-center mb-3">
                     {/* IMAGEN */}
-                    <View className="w-20 h-20 rounded-xl overflow-hidden bg-primary-800 mr-3">
+                    <View className="w-16 h-16 rounded-xl overflow-hidden bg-primary-800 mr-3.5 border border-primary-500/30">
                         {imagenUri ? (
                             <Image
                                 source={{ uri: imagenUri }}
@@ -272,73 +271,81 @@ export default function PedidosScreen() {
                         )}
                     </View>
 
-                    {/* INFO */}
-                    <View className="flex-1">
-                        <View className="flex-row justify-between items-start">
-                            <TextApp
-                                className="text-lg font-bold text-white leading-tight flex-1 mr-2"
-                                numberOfLines={2}
-                            >
-                                {item.nombre}
-                            </TextApp>
-
-                            <TouchableOpacity
-                                onPress={() => {
-                                    try {
-                                        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-                                    } catch (e) { }
-                                    deleteFromCart(item.id);
-                                }}
-                                className="p-1 -mr-1 -mt-1"
-                            >
-                                <Ionicons name="trash-outline" size={20} color="#ef4444" />
-                            </TouchableOpacity>
-                        </View>
-
-                        {/* ✅ Precio unitario con separador */}
-                        <TextApp className="text-primary-300 text-xs mt-0.5">
+                    {/* NOMBRE Y PRECIO UNITARIO */}
+                    <View className="flex-1 mr-2">
+                        <TextApp
+                            className="text-2xl font-black text-white leading-snug"
+                            numberOfLines={1}
+                        >
+                            {item.nombre}
+                        </TextApp>
+                        <TextApp className="text-bone-200 text-base font-semibold mt-0.5">
                             ${precioUnitario} c/u
                         </TextApp>
+                    </View>
 
-                        {/* CANTIDAD + SUBTOTAL */}
-                        <View className="flex-row justify-between items-center mt-3">
-                            <View className="flex-row items-center bg-primary-800 rounded-full border border-primary-500/50">
-                                <TouchableOpacity
-                                    onPress={() => {
-                                        try {
-                                            Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-                                        } catch (e) { }
-                                        removeFromCart(item.id);
-                                    }}
-                                    className="w-9 h-9 justify-center items-center"
-                                >
-                                    <Ionicons name="remove" size={18} color="#8FD943" />
-                                </TouchableOpacity>
+                    {/* BOTÓN ELIMINAR (TACHO) */}
+                    <TouchableOpacity
+                        onPress={() => {
+                            try {
+                                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                            } catch (e) { }
+                            deleteFromCart(item.id);
+                        }}
+                        className="w-10 h-10 rounded-full bg-red-500/15 border border-red-500/30 items-center justify-center active:bg-red-500/30"
+                    >
+                        <Ionicons name="trash-outline" size={20} color="#ef4444" />
+                    </TouchableOpacity>
+                </View>
 
-                                <View className="w-8 justify-center items-center">
-                                    <TextApp className="text-white font-black text-base">
-                                        {item.cantidad}
-                                    </TextApp>
-                                </View>
+                {/* SEPARADOR SUTIL */}
+                <View className="h-[1px] bg-primary-500/30 mb-3" />
 
-                                <TouchableOpacity
-                                    onPress={() => {
-                                        try {
-                                            Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-                                        } catch (e) { }
-                                        addToCart(item);
-                                    }}
-                                    className="w-9 h-9 justify-center items-center"
-                                >
-                                    <Ionicons name="add" size={18} color="#8FD943" />
-                                </TouchableOpacity>
-                            </View>
+                {/* FILA INFERIOR (ABAJO DE TODO): Subtotal y Selector de Cantidad Ergónomico */}
+                <View className="flex-row items-center justify-between">
+                    {/* SUBTOTAL */}
+                    <View className="flex-1 mr-3">
+                        <TextApp className="text-bone-300 text-base font-semibold uppercase tracking-wider mb-0.5">
+                            Subtotal
+                        </TextApp>
+                        <TextApp className="text-4xl font-black text-accent-500" numberOfLines={1} adjustsFontSizeToFit>
+                            ${subtotal}
+                        </TextApp>
+                    </View>
 
-                            {/* ✅ Subtotal con separador */}
-                            <TextApp className="text-xl font-black text-accent-500">
-                                ${subtotal}
+                    {/* SELECTOR DE CANTIDAD (BOTONES GRANDES Y CÓMODOS) */}
+                    <View className="flex-row items-center bg-primary-800/90 rounded-2xl border border-primary-500/60 p-1.5 gap-2">
+                        <TouchableOpacity
+                            onPress={() => {
+                                try {
+                                    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                                } catch (e) { }
+                                removeFromCart(item.id);
+                            }}
+                            className="w-11 h-11 rounded-xl bg-primary-700 border border-primary-500/40 justify-center items-center active:bg-accent-500/20"
+                            hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                        >
+                            <FontAwesome6 name="minus" size={16} color="#8FD943" />
+                        </TouchableOpacity>
+
+                        <View className="min-w-[36px] justify-center items-center px-1">
+                            <TextApp className="text-white font-black text-xl">
+                                {item.cantidad}
                             </TextApp>
                         </View>
+
+                        <TouchableOpacity
+                            onPress={() => {
+                                try {
+                                    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                                } catch (e) { }
+                                addToCart(item);
+                            }}
+                            className="w-11 h-11 rounded-xl bg-accent-500 justify-center items-center active:opacity-80 shadow-md"
+                            hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                        >
+                            <FontAwesome6 name="plus" size={16} color="#280C36" />
+                        </TouchableOpacity>
                     </View>
                 </View>
             </View>
@@ -354,15 +361,15 @@ export default function PedidosScreen() {
                 <HeaderBar subtitle="MI PEDIDO" />
 
                 <View className="flex-1 justify-center items-center px-6">
-                    <View className="w-28 h-28 rounded-full bg-primary-700/50 justify-center items-center mb-4">
+                    <View className="w-28 h-28 rounded-full bg-primary-700/50 justify-center items-center mb-4 border border-primary-500/30">
                         <Ionicons name="cart-outline" size={60} color="#ab57a8" />
                     </View>
 
-                    <TextApp className="text-white text-xl font-bold text-center">
+                    <TextApp className="text-white text-2xl font-black text-center">
                         Tu pedido está vacío
                     </TextApp>
 
-                    <TextApp className="text-bone-300 text-sm text-center mt-2 mb-6">
+                    <TextApp className="text-bone-300 text-base text-center mt-2 mb-6">
                         Agregá productos del menú para armar tu pedido
                     </TextApp>
 
@@ -385,27 +392,20 @@ export default function PedidosScreen() {
         <ScreenWrapper className="flex-1" edges={['left', 'right']}>
             <HeaderBar subtitle="MI PEDIDO" />
 
-            {/* TÍTULO Y CANTIDAD */}
+            {/* TÍTULO Y MESA */}
             <View className="flex-row justify-between items-center px-4 pt-2 pb-3">
-                <View>
-                    <TextApp className="text-2xl font-black text-accent-500">Mi Pedido</TextApp>
+                <View className="flex-row items-baseline gap-2.5">
+                    <TextApp className="text-3xl font-black text-accent-500">Mi Pedido</TextApp>
                     {mesaNumero && (
-                        <TextApp className="text-bone-300 text-xs">Mesa {mesaNumero}</TextApp>
+                        <TextApp className="text-bone-200 text-base font-bold">Mesa {mesaNumero}</TextApp>
                     )}
-                </View>
-
-                <View className="bg-accent-500 px-3 py-1.5 rounded-full flex-row items-center">
-                    <Ionicons name="cart" size={14} color="#280C36" />
-                    <TextApp className="text-primary-900 font-bold text-xs ml-1.5">
-                        {totalItems} {totalItems === 1 ? 'producto' : 'productos'}
-                    </TextApp>
                 </View>
             </View>
 
             {/* LISTA DE ITEMS */}
             <ScrollView
                 showsVerticalScrollIndicator={false}
-                contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 20 }}
+                contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 30 }}
             >
                 <FlatList
                     data={cartItems}
@@ -432,36 +432,36 @@ export default function PedidosScreen() {
                 )}
 
                 {/* RESUMEN DEL PEDIDO */}
-                <View className="bg-primary-700/90 border border-primary-500/40 rounded-2xl p-5 mb-4">
-                    <View className="flex-row items-center mb-3">
-                        <FontAwesome6 name="receipt" size={16} color="#8FD943" />
-                        <TextApp className="text-white font-black ml-2 text-base">
+                <View className="bg-primary-700/90 border border-primary-500/40 rounded-2xl p-5 mb-5 shadow-lg">
+                    <View className="flex-row items-center mb-4 pb-2.5 border-b border-primary-500/30">
+                        <FontAwesome6 name="receipt" size={22} color="#8FD943" />
+                        <TextApp className="text-white font-black ml-3 text-2xl">
                             Resumen del Pedido
                         </TextApp>
                     </View>
 
                     {/* Tiempo estimado */}
-                    <View className="flex-row justify-between items-center py-2 border-b border-primary-500/20">
+                    <View className="flex-row justify-between items-center py-3 border-b border-primary-500/20">
                         <View className="flex-row items-center">
-                            <FontAwesome6 name="clock" size={14} color="#2b9e82" />
-                            <TextApp className="text-bone-300 text-sm ml-2">Tiempo estimado</TextApp>
+                            <FontAwesome6 name="clock" size={18} color="#8FD943" style={{ width: 24 }} />
+                            <TextApp className="text-bone-200 text-lg font-semibold ml-1">Tiempo estimado</TextApp>
                         </View>
-                        <TextApp className="text-white font-bold">{tiempoEstimadoTotal} min</TextApp>
+                        <TextApp className="text-white text-lg font-black">{tiempoEstimadoTotal} min</TextApp>
                     </View>
 
                     {/* Cantidad de items */}
-                    <View className="flex-row justify-between items-center py-2 border-b border-primary-500/20">
+                    <View className="flex-row justify-between items-center py-3 border-b border-primary-500/20">
                         <View className="flex-row items-center">
-                            <FontAwesome6 name="box" size={14} color="#2b9e82" />
-                            <TextApp className="text-bone-300 text-sm ml-2">Productos</TextApp>
+                            <FontAwesome6 name="box" size={18} color="#8FD943" style={{ width: 24 }} />
+                            <TextApp className="text-bone-200 text-lg font-semibold ml-1">Productos</TextApp>
                         </View>
-                        <TextApp className="text-white font-bold">{totalItems}</TextApp>
+                        <TextApp className="text-white text-lg font-black">{totalItems}</TextApp>
                     </View>
 
                     {/* Total */}
-                    <View className="flex-row justify-between items-center pt-3 mt-1">
-                        <TextApp className="text-white text-lg font-black">Total</TextApp>
-                        <TextApp className="text-accent-500 text-3xl font-black">
+                    <View className="flex-row justify-between items-center pt-4 mt-1">
+                        <TextApp className="text-white text-2xl font-black">Total</TextApp>
+                        <TextApp className="text-accent-500 text-4xl font-black" numberOfLines={1} adjustsFontSizeToFit>
                             ${total.toLocaleString('es-AR', {
                                 minimumFractionDigits: 2,
                                 maximumFractionDigits: 2,
@@ -470,14 +470,14 @@ export default function PedidosScreen() {
                     </View>
                 </View>
 
-
-                {/* BOTÓN CONFIRMAR */}
+                {/* BOTÓN SEGUIR AGREGANDO */}
                 <CustomButton
                     textContent="Seguir agregando"
-                    variant="secondary"
+                    variant="purple"
                     size="lg"
-                    icon={<FontAwesome6 name="plus" size={18} color="#fff" />}
-                    containerClassName="mb-3"
+                    icon={<FontAwesome6 name="plus" size={18} color="#8FD943" />}
+                    containerClassName="mb-3 rounded-2xl border-primary-400/60"
+                    textClassName="text-bone-100 font-extrabold"
                     onPress={() => router.back()}
                 />
 
@@ -501,19 +501,9 @@ export default function PedidosScreen() {
                     }
                     onPress={handleConfirm}
                     loading={loading}
+                    containerClassName="rounded-2xl"
+                    textClassName="font-black"
                 />
-
-                {/* BOTÓN LIBERAR MESA (debug/admin) */}
-                {mesaId && false && (
-                    <CustomButton
-                        textContent="Finalizar Mesa"
-                        variant="danger"
-                        size="md"
-                        containerClassName="mt-3"
-                        onPress={handleLiberarMesa}
-                        loading={liberandoMesa}
-                    />
-                )}
             </ScrollView>
 
             <QrScannerModal

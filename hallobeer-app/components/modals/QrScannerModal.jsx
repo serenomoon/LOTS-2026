@@ -30,22 +30,10 @@ export const QrScannerModal = ({ visible, onClose, onScan }) => {
         >
             <View className="flex-1 bg-black justify-center items-center">
                 {!permission?.granted ? (
-                    <View className="items-center px-6">
-                        <CameraPermissionRequestView
-                            onRequestPermission={requestPermission}
-                            onClose={onClose}
-                        />
-                        {__DEV__ && (
-                            <TouchableOpacity
-                                onPress={() => handleBarcodeScanner({ data: JSON.stringify({ tipo: 'mesa', mesaId: 'c5db1323-9df1-4793-ae6e-561fa5c0957b', mesaNumero: 1 }) })}
-                                className="mt-6 px-6 py-3 bg-amber-600 rounded-full shadow-lg border border-amber-400"
-                            >
-                                <Text className="text-white font-bold text-sm text-center">
-                                    ⚡ [DEV] Simular QR Mesa #1
-                                </Text>
-                            </TouchableOpacity>
-                        )}
-                    </View>
+                    <CameraPermissionRequestView
+                        onRequestPermission={requestPermission}
+                        onClose={onClose}
+                    />
                 ) : (
                     <>
                         <CameraView
@@ -64,24 +52,15 @@ export const QrScannerModal = ({ visible, onClose, onScan }) => {
                             Apuntá la cámara al código QR o DNI
                         </Text>
 
-                        <CustomButton
-                            textContent="Cancelar"
-                            variant="outline"
-                            size="md"
-                            containerClassName="px-8 rounded-full"
-                            onPress={onClose}
-                        />
-
-                        {__DEV__ && (
-                            <TouchableOpacity
-                                onPress={() => handleBarcodeScanner({ data: JSON.stringify({ tipo: 'mesa', mesaId: 'c5db1323-9df1-4793-ae6e-561fa5c0957b', mesaNumero: 1 }) })}
-                                className="mt-4 px-6 py-3 bg-amber-600 rounded-full shadow-lg border border-amber-400"
-                            >
-                                <Text className="text-white font-bold text-sm text-center">
-                                    ⚡ [DEV] Simular QR Mesa #1
-                                </Text>
-                            </TouchableOpacity>
-                        )}
+                        <View className="absolute bottom-10 flex-row justify-center items-center w-full px-6">
+                            <CustomButton
+                                textContent="Cancelar"
+                                variant="danger"
+                                size="md"
+                                containerClassName="px-8 rounded-full"
+                                onPress={onClose}
+                            />
+                        </View>
                     </>
                 )}
             </View>

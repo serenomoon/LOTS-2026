@@ -1,16 +1,17 @@
-import { View, FlatList, ActivityIndicator, Alert } from 'react-native';
+import { View, FlatList, ActivityIndicator, Alert, Animated, TouchableOpacity } from 'react-native';
 import { useState, useEffect, useCallback, useRef } from 'react';  // 👈 Agregar useRef
 import { router } from 'expo-router';
+import { FontAwesome6 } from '@expo/vector-icons';
 import { obtenerProductos, mesaService } from '@/services';
+import { ScreenWrapper } from '@/components/ui/ScreenWrapper';
+import { TextApp } from '@/components/ui/text';
 import {
-  ScreenWrapper,
-  TextApp,
   ProductReelCard,
   MenuHeader,
   MenuFilters,
   MenuEmptyState,
   CartFloatingButton,
-} from '@/components';
+} from '@/components/menu';
 import { useCart, useAuth } from '@/hooks';
 import * as Haptics from 'expo-haptics';
 import { SNAP_INTERVAL } from '@/constants/menuConstants';
@@ -19,6 +20,8 @@ export default function MenuScreen() {
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [filtro, setFiltro] = useState('todos');
+  const [showHint, setShowHint] = useState(true);
+  const hintOpacity = useRef(new Animated.Value(0)).current;
   const flatListRef = useRef(null);  // 👈 Ref del FlatList
   const { user } = useAuth();
   const {
@@ -37,6 +40,24 @@ export default function MenuScreen() {
     return p.tipo === filtro;
   });
 
+  // Animación efímera de la leyenda flotante (aparece 3.5s y desaparece sola)
+  useEffect(() => {
+    if (!loading && products.length > 0 && showHint) {
+      Animated.sequence([
+        Animated.timing(hintOpacity, {
+          toValue: 1,
+          duration: 500,
+          useNativeDriver: true,
+        }),
+        Animated.delay(3500),
+        Animated.timing(hintOpacity, {
+          toValue: 0,
+          duration: 800,
+          useNativeDriver: true,
+        }),
+      ]).start(() => setShowHint(false));
+    }
+  }, [loading, products.length]);
 
   useEffect(() => {
     if (flatListRef.current && productosFiltrados.length > 0) {
@@ -103,6 +124,7 @@ export default function MenuScreen() {
       item={item}
       onAddToCart={handleAddToCart}
       cantidadEnCarrito={getItemQuantityInCart(item.id)}
+      hasCart={cartItems.length > 0}
     />
   ), [handleAddToCart, cartItems]);
 
@@ -122,6 +144,38 @@ export default function MenuScreen() {
       />
 
       <MenuFilters filtro={filtro} onChangeFiltro={setFiltro} />
+
+      {/* LEYENDA EFÍMERA ONBOARDING CENTRADA CON FONDO OSCURIDAD */}
+      {showHint && !loading && (
+        <Animated.View
+          style={{ opacity: hintOpacity }}
+          className="absolute inset-0 z-50 bg-black/80 justify-center items-center px-6"
+        >
+          <TouchableOpacity
+            activeOpacity={0.9}
+            onPress={() => setShowHint(false)}
+            className="bg-primary-900 border-2 border-accent-500/80 rounded-3xl p-7 items-center shadow-2xl w-full max-w-sm"
+          >
+            <View className="w-20 h-20 rounded-full bg-accent-500/20 border-2 border-accent-500 items-center justify-center mb-5">
+              <FontAwesome6 name="lightbulb" size={34} color="#8FD943" />
+            </View>
+
+            <TextApp className="text-2xl font-black text-bone-100 mb-3 text-center">
+              ¡Explorá el Menú!
+            </TextApp>
+
+            <TextApp className="text-center text-bone-200 text-base leading-relaxed mb-6">
+              Tocá cualquier producto para abrir su detalle completo y realizar tu pedido.
+            </TextApp>
+
+            <View className="bg-accent-500 px-8 py-3 rounded-full shadow-xl">
+              <TextApp className="text-primary-900 font-black text-base">
+                Entendido
+              </TextApp>
+            </View>
+          </TouchableOpacity>
+        </Animated.View>
+      )}
 
       {loading ? (
         <View className="flex-1 justify-center items-center">
