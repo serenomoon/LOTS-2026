@@ -1,9 +1,11 @@
-import { useState } from 'react';
-import { View, ScrollView, TouchableOpacity, KeyboardAvoidingView, Platform } from 'react-native';
+import { useState, useCallback } from 'react';
+import { View, ScrollView, TouchableOpacity, ActivityIndicator } from 'react-native';
 import { ScreenWrapper, TextApp, CustomButton, CustomInput, useModal } from '@/components';
 import { useAuth } from '@/hooks';
 import { FontAwesome } from '@expo/vector-icons';
-import { enviarEncuesta } from '@/services';
+import { enviarEncuesta, obtenerPedidoActualCliente } from '@/services';
+import { supabase } from '@/lib/supabase';
+import { useFocusEffect } from 'expo-router';
 
 export default function EncuestasScreen() {
   const { user } = useAuth();
@@ -15,6 +17,56 @@ export default function EncuestasScreen() {
   const [experiencia, setExperiencia] = useState('');
   const [comentario, setComentario] = useState('');
   const [enviando, setEnviando] = useState(false);
+  
+  const [loadingValidacion, setLoadingValidacion] = useState(true);
+  const [permitido, setPermitido] = useState(false);
+  const [mensajeRechazo, setMensajeRechazo] = useState('');
+
+  useFocusEffect(
+    useCallback(() => {
+      if (user?.id) {
+        validarEstadoEstadia();
+      }
+    }, [user])
+  );
+
+  const validarEstadoEstadia = async () => {
+    setLoadingValidacion(true);
+    
+    // 1. Obtener pedido actual (esto valida si tiene mesa ocupada y pedido en curso/finalizado de esa mesa)
+    const { success, pedido } = await obtenerPedidoActualCliente({ userId: user.id });
+    
+    if (!success || !pedido || pedido.estado !== 'recibido') {
+      setPermitido(false);
+      setMensajeRechazo('Para habilitar la encuesta, primero debés recibir tu pedido y confirmarlo desde la pantalla de Inicio.');
+      setLoadingValidacion(false);
+      return;
+    }
+
+    // 2. Verificar si ya envió una encuesta DESPUÉS de haber creado el pedido
+    const columnaId = user.isAnonimo ? 'cliente_anonimo_id' : 'perfil_id';
+    const { data: encuestas } = await supabase
+      .from('encuestas')
+      .select('created_at')
+      .eq(columnaId, user.id)
+      .order('created_at', { ascending: false })
+      .limit(1);
+
+    if (encuestas && encuestas.length > 0) {
+      const fechaUltimaEncuesta = new Date(encuestas[0].created_at);
+      const fechaPedido = new Date(pedido.created_at);
+      
+      if (fechaUltimaEncuesta > fechaPedido) {
+        setPermitido(false);
+        setMensajeRechazo('Ya enviaste una encuesta durante esta estadía. ¡Gracias por tu feedback!');
+        setLoadingValidacion(false);
+        return;
+      }
+    }
+
+    setPermitido(true);
+    setLoadingValidacion(false);
+  };
 
   const manejarEnvio = async () => {
     // 1. Validaciones
@@ -44,6 +96,9 @@ export default function EncuestasScreen() {
       setComida(0);
       setExperiencia('');
       setComentario('');
+      
+      // Volvemos a validar para bloquear el formulario
+      await validarEstadoEstadia();
     } else {
       showAlert('Error', 'Hubo un problema al enviar la encuesta. Intentá de nuevo.');
     }
@@ -67,11 +122,27 @@ export default function EncuestasScreen() {
 
   return (
     <ScreenWrapper className="flex-1  pt-12">
-      <ScrollView
-        className="flex-1"
-        contentContainerStyle={{ flexGrow: 1, padding: 20, paddingBottom: 120 }}
-        showsVerticalScrollIndicator={true}
-      >
+      {loadingValidacion ? (
+        <View className="flex-1 items-center justify-center">
+          <ActivityIndicator size="large" color="#f59e0b" />
+          <TextApp className="text-white mt-4 font-bold">Validando estadía...</TextApp>
+        </View>
+      ) : !permitido ? (
+        <View className="flex-1 items-center justify-center p-6">
+          <FontAwesome name="exclamation-circle" size={60} color="#f59e0b" className="mb-4" />
+          <TextApp className="text-2xl font-bold text-white text-center mt-2">
+            ¡Aviso!
+          </TextApp>
+          <TextApp className="text-primary-300 text-center mt-4 text-lg">
+            {mensajeRechazo}
+          </TextApp>
+        </View>
+      ) : (
+        <ScrollView
+          className="flex-1"
+          contentContainerStyle={{ flexGrow: 1, padding: 20, paddingBottom: 120 }}
+          showsVerticalScrollIndicator={true}
+        >
       <TextApp className="text-2xl font-bold text-primary-100 text-center mb-6">
         ¿Qué te pareció tu visita?
       </TextApp>
@@ -139,6 +210,7 @@ export default function EncuestasScreen() {
 
       <ModalComponent />
     </ScrollView>
+    )}
     </ScreenWrapper>
   );
 }

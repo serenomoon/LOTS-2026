@@ -175,7 +175,7 @@ export function useClienteHome() {
     setActualizandoPedido(tipo);
     
     // Anotamos instantáneamente qué hicimos para bloquear el evento realtime
-    const nuevoEstado = tipo === 'confirmado' ? 'confirmado' : 'cancelado';
+    const nuevoEstado = tipo === 'confirmado' ? 'recibido' : 'cancelado';
     respuestaEnviadaRef.current = nuevoEstado;
 
     const accion = tipo === 'confirmado'
@@ -330,8 +330,8 @@ export function useClienteHome() {
     }
   };
 
-  const respuestaClienteRegistrada = ['confirmado', 'cancelado'].includes(respuestaPedidoEnviada);
-  const estadosPedidoVisibles = ['pendiente', 'confirmado', 'en_preparacion', 'listo', 'entregado', 'cancelado'];
+  const respuestaClienteRegistrada = ['recibido', 'cancelado'].includes(respuestaPedidoEnviada);
+  const estadosPedidoVisibles = ['pendiente', 'confirmado', 'en_preparacion', 'listo', 'entregado', 'recibido', 'cancelado'];
   const mostrarCardPedido = pedidoActual && estadosPedidoVisibles.includes(pedidoActual.estado);
   const mostrarBotonesConfirmacion = pedidoActual?.estado === 'entregado' && !respuestaClienteRegistrada;
 

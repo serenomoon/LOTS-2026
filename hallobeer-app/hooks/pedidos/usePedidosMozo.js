@@ -102,6 +102,10 @@ export function usePedidosMozo() {
     });
   }, [pedidos, busqueda]);
 
+  const pedidosActivos = (pedidosFiltrados || []).filter(
+    p => !['entregado', 'cancelado', 'rechazado', 'recibido'].includes(p.estado)
+  );
+
   // Confirmar Pedido de Cliente -> Enviar a Cocina
   const handleConfirmarPedido = (pedido) => {
     showConfirm(
