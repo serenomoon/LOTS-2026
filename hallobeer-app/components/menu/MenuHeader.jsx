@@ -1,6 +1,7 @@
 import { View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { TextApp, HeaderBar } from '@/components';
+import { TextApp } from '../ui/text';
+import { HeaderBar } from '../layout/HeaderBar';
 
 export function MenuHeader({ mesaNumero, cartItems, total }) {
   return (

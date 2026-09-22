@@ -13,9 +13,8 @@ import {
     CustomButton
 } from "@/components";
 import { validarDNI, validarCuil, parsearDNI } from "@/utils";
-import { completarPerfilGoogleDB } from "@/services/usuarios/authService";
+import { completarPerfilGoogleDB, obtenerPerfilNecesitaApellidoDB, cerrarSesionAuthDB } from "@/services";
 import { useAuth } from "@/hooks";
-import { supabase } from "@/lib/supabase";
 
 export default function CompletarGoogleScreen() {
     const router = useRouter();
@@ -35,8 +34,8 @@ export default function CompletarGoogleScreen() {
     useEffect(() => {
         if (!userId) return;
         const fetchPerfil = async () => {
-            const { data } = await supabase.from('perfiles').select('apellido').eq('id', userId).single();
-            if (data && !data.apellido) {
+            const res = await obtenerPerfilNecesitaApellidoDB(userId);
+            if (res.ok && res.needsApellido) {
                 setNeedsApellido(true);
             }
         };
@@ -53,7 +52,7 @@ export default function CompletarGoogleScreen() {
     }, []);
 
     const handleBack = async () => {
-        await supabase.auth.signOut();
+        await cerrarSesionAuthDB();
         router.replace("/(auth)/login");
     };
 
@@ -112,7 +111,7 @@ export default function CompletarGoogleScreen() {
         setLoading(false);
 
         if (res.ok) {
-            await supabase.auth.signOut();
+            await cerrarSesionAuthDB();
             showSuccess("¡Registro exitoso!", "Tu solicitud de cuenta ha sido enviada y está pendiente de aprobación por la administración.", {
                 acceptText: "Entendido",
                 onAccept: () => router.replace("/(auth)/login")

@@ -42,8 +42,13 @@ export function ProtectedRoute({
     );
   }
 
-  if (user?.rol === 'cliente' && user?.estado !== 'aprobado') return null;
-  if (!user) return null;
+  if (!user || (user?.rol === 'cliente' && user?.estado !== 'aprobado')) {
+    return (
+      <View className="flex-1 bg-[#38055b] justify-center items-center">
+        <ActivityIndicator size="large" color="#2b9e82" />
+      </View>
+    );
+  }
   if (allowedRoles.length > 0 && !hasRole(allowedRoles)) return null;
 
   return children;

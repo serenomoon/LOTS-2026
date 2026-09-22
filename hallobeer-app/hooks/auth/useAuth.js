@@ -237,6 +237,12 @@ export function AuthProvider({ children }) {
               await AsyncStorage.setItem('user', JSON.stringify(userData));
               return userData;
             }
+          } else if (createError.code === '23503') {
+            console.warn('Sesión huérfana detectada (usuario no existe en auth.users). Limpiando sesión...');
+            await supabase.auth.signOut();
+            await AsyncStorage.removeItem('user');
+            setUser(null);
+            return null;
           } else {
              console.error('Error creando perfil:', createError);
           }
