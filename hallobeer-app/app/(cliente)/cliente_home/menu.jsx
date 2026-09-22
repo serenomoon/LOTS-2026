@@ -124,6 +124,7 @@ export default function MenuScreen() {
       item={item}
       onAddToCart={handleAddToCart}
       cantidadEnCarrito={getItemQuantityInCart(item.id)}
+      hasCart={cartItems.length > 0}
     />
   ), [handleAddToCart, cartItems]);
 

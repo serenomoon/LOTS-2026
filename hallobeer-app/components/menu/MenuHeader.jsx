@@ -18,7 +18,7 @@ export function MenuHeader({ mesaNumero, cartItems, total }) {
           )}
         </View>
 
-        {cartItems.length > 0 && (
+        {/* {cartItems.length > 0 && (
           <View className="bg-accent-500 px-3 py-1.5 rounded-full flex-row items-center">
             <Ionicons name="cart" size={14} color="#280C36" />
             <TextApp className="text-primary-900 font-bold text-xs ml-1.5">
@@ -29,7 +29,7 @@ export function MenuHeader({ mesaNumero, cartItems, total }) {
               })}
             </TextApp>
           </View>
-        )}
+        )} */}
       </View>
     </>
   );

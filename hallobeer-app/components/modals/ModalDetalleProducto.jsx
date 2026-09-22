@@ -134,28 +134,30 @@ export function ModalDetalleProducto({
                             </TextApp>
                         </View>
 
-                        <View className="flex-row items-center shrink-0 gap-2">
-                            {cantidadEnCarrito > 0 && (
-                                <View className="bg-white/10 px-2.5 py-2.5 rounded-xl border border-white/20 flex-row items-center">
-                                    <FontAwesome6 name="circle-check" size={16} color="#8FD943" />
-                                    <TextApp className="text-white text-xs font-black ml-1.5">
-                                        x{cantidadEnCarrito}
-                                    </TextApp>
-                                </View>
-                            )}
+                        {onAddToCart && (
+                            <View className="flex-row items-center shrink-0 gap-2">
+                                {cantidadEnCarrito > 0 && (
+                                    <View className="bg-white/10 px-2.5 py-2.5 rounded-xl border border-white/20 flex-row items-center">
+                                        <FontAwesome6 name="circle-check" size={16} color="#8FD943" />
+                                        <TextApp className="text-white text-xs font-black ml-1.5">
+                                            x{cantidadEnCarrito}
+                                        </TextApp>
+                                    </View>
+                                )}
 
-                            <CustomButton
-                                onPress={() => {
-                                    onAddToCart(item);
-                                }}
-                                textContent={cantidadEnCarrito > 0 ? 'Agregar otro' : 'Agregar al pedido'}
-                                icon={<FontAwesome6 name="circle-plus" size={18} color="#280C36" />}
-                                variant="primary"
-                                size="md"
-                                containerClassName="px-4 py-3 rounded-2xl"
-                                textClassName="font-extrabold text-sm"
-                            />
-                        </View>
+                                <CustomButton
+                                    onPress={() => {
+                                        onAddToCart(item);
+                                    }}
+                                    textContent={cantidadEnCarrito > 0 ? 'Agregar otro' : 'Agregar al pedido'}
+                                    icon={<FontAwesome6 name="circle-plus" size={18} color="#280C36" />}
+                                    variant="primary"
+                                    size="md"
+                                    containerClassName="px-4 py-3 rounded-2xl"
+                                    textClassName="font-extrabold text-sm"
+                                />
+                            </View>
+                        )}
                     </View>
                 </View>
             </View>

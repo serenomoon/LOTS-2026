@@ -19,6 +19,7 @@ function ProductReelCardComponent({
     item,
     onAddToCart,
     cantidadEnCarrito = 0,
+    hasCart = false,
 }) {
     const imagenes = Array.isArray(item.imagenes) && item.imagenes.length > 0 ? item.imagenes : [];
     const [activeIndex, setActiveIndex] = useState(0);
@@ -174,7 +175,7 @@ function ProductReelCardComponent({
                 )}
 
                 {/* CONTENIDO INFERIOR TRANSPARENTE CON LECTURA NÍTIDA */}
-                <View className="absolute bottom-0 left-0 right-0 p-5 pb-3 z-10 bg-black/25">
+                <View className={`absolute bottom-0 left-0 right-0 p-5 z-10 bg-black/25 ${hasCart ? 'pb-[42px]' : 'pb-3'}`}>
                     <TouchableOpacity onPress={handleOpenDetalle} activeOpacity={0.85}>
                         <TextApp
                             className="text-3xl font-black text-white mb-1 leading-9"
