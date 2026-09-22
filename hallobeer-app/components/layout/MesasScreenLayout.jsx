@@ -1,4 +1,5 @@
 import { View, ScrollView, TouchableOpacity, RefreshControl, Image } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { FontAwesome6 } from '@expo/vector-icons';
 import { TextApp } from '../ui/text';
 import { CustomButton } from '../ui/CustomButton';
@@ -15,6 +16,7 @@ export function MesasScreenLayout({
     onVerListaEspera,
     onBack,
 }) {
+    const insets = useSafeAreaInsets();
     const {
         mesas = [],
         loading = true,
@@ -31,7 +33,15 @@ export function MesasScreenLayout({
     } = gestion;
 
     const esAdminOSupervisor = userRol === 'admin' || userRol === 'supervisor';
+    const esMetre = rol === 'metre' || (userRol === 'metre' && !esAdminOSupervisor);
     const mostrarBotonCrear = (rol === 'admin' || rol === 'supervisor') && esAdminOSupervisor && onCrearMesa;
+
+    const mesasVisibles = mesas.filter((mesa) => {
+        if (esMetre && mesa.estado === 'ocupada' && !mesa.cliente_asignado_id) {
+            return false;
+        }
+        return true;
+    });
 
     const getTipoInfo = (tipo) => {
         const info = getTipoMesaInfo(tipo);
@@ -41,11 +51,16 @@ export function MesasScreenLayout({
         };
     };
 
+    const dynamicPaddingTop = Math.max(insets.top, 12);
+
     return (
-        <ScreenWrapper>
-            <View className="flex-row justify-between items-center px-5 pt-12 pb-3 bg-primary-800 border-b border-primary-500/20">
+        <ScreenWrapper noPadding edges={['left', 'right']}>
+            <View 
+                style={{ paddingTop: dynamicPaddingTop }} 
+                className="-mx-4 flex-row justify-between items-center px-5 pb-3 bg-primary-800 border-b border-primary-500/20"
+            >
                 {onBack && (
-                    <TouchableOpacity onPress={onBack} className="mr-3">
+                    <TouchableOpacity onPress={onBack} className="mr-3 p-1">
                         <TextApp className="text-secondary-400 text-lg font-bold">←</TextApp>
                     </TouchableOpacity>
                 )}
@@ -73,7 +88,7 @@ export function MesasScreenLayout({
                     <View className="flex-1 justify-center items-center py-10">
                         <TextApp className="text-primary-200">Cargando mesas...</TextApp>
                     </View>
-                ) : mesas.length === 0 ? (
+                ) : mesasVisibles.length === 0 ? (
                     <View className="flex-1 justify-center items-center py-10">
                         <TextApp className="text-primary-100 text-center font-bold text-lg">
                             No hay mesas registradas
@@ -86,7 +101,7 @@ export function MesasScreenLayout({
                     </View>
                 ) : (
                     <View className="flex-row flex-wrap justify-between py-4">
-                        {mesas.map((mesa) => {
+                        {mesasVisibles.map((mesa) => {
                             const tipoInfo = getTipoInfo(mesa.tipo);
                             const isLibre = mesa.estado === 'libre';
 
@@ -148,13 +163,15 @@ export function MesasScreenLayout({
                 )}
             </ScrollView>
 
-            <ModalMesa
+                  <ModalMesa
                 userRol={userRol}
                 visible={modalVisible}
                 mesa={mesaSeleccionada}
                 clienteAsignado={clienteAsignado}
                 onClose={() => setModalVisible(false)}
                 onLiberar={handleLiberarMesa}
+                onOcuparManual={gestion.handleOcuparMesaManual}
+                onLiberarManual={gestion.handleLiberarMesaManual}
                 onAsignarCliente={onAsignarCliente}
                 onVerListaEspera={onVerListaEspera}
             />

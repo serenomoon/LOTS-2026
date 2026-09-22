@@ -1,11 +1,11 @@
 import { View, ImageBackground } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-export function ScreenWrapper({ 
-  children, 
+export function ScreenWrapper({
+  children,
   edges = ['left', 'right'],
   overlayOpacity = '',
-  className = '' 
+  className = ''
 }) {
   // Prevenir duplicación de px-4 si viene pasado en className
   const cleanClassName = className.replace(/\bpx-\d+\b/g, '').trim();

@@ -200,15 +200,18 @@ export const marcarPedidoListo = async ({ pedidoId, mozoId, mesaNumero, tipoSect
 export const tomarPedidoSector = async ({ pedidoId, tipoSector }) => {
   await actualizarEstadoItemsSector({ pedidoId, tipoSector, nuevoEstado: 'en_preparacion' });
 
-  // 👇
+  const esBar = tipoSector === 'bebida';
+  const sectorNombre = esBar ? 'Barra' : 'Cocina';
+  const icono = esBar ? '🍺' : '👨‍🍳';
+
   const { data: pedidoData } = await supabase.from('pedidos').select('cliente_registrado_id').eq('id', pedidoId).single();
   if (pedidoData?.cliente_registrado_id) {
     try {
       await enviarNotificacionPushAsync({
         targetUserIds: [pedidoData.cliente_registrado_id],
-        title: '👨‍🍳 En Preparación',
-        body: '¡Tu pedido ya se está preparando!',
-        data: { pedidoId }
+        title: `${icono} ¡En Preparación en ${sectorNombre}!`,
+        body: `¡El pedido fue confirmado en ${sectorNombre}, ya se está preparando!`,
+        data: { pedidoId, sector: tipoSector, type: 'en_preparacion' }
       });
     } catch (error) {
       console.warn('Push cliente no enviado:', error);

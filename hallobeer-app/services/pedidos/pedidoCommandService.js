@@ -152,7 +152,7 @@ export const confirmarRecepcionPedido = async ({ pedidoId }) => {
   // 2. Actualizamos el estado
   const { error } = await supabase
     .from('pedidos')
-    .update({ estado: 'recibido' })
+    .update({ estado: 'confirmado' })
     .eq('id', pedidoId);
 
   if (error) return { success: false, error: error.message };
