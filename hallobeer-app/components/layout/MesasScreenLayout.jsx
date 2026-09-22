@@ -55,8 +55,8 @@ export function MesasScreenLayout({
 
     return (
         <ScreenWrapper noPadding edges={['left', 'right']}>
-            <View 
-                style={{ paddingTop: dynamicPaddingTop }} 
+            <View
+                style={{ paddingTop: dynamicPaddingTop }}
                 className="-mx-4 flex-row justify-between items-center px-5 pb-3 bg-primary-800 border-b border-primary-500/20"
             >
                 {onBack && (
@@ -163,7 +163,7 @@ export function MesasScreenLayout({
                 )}
             </ScrollView>
 
-                  <ModalMesa
+            <ModalMesa
                 userRol={userRol}
                 visible={modalVisible}
                 mesa={mesaSeleccionada}

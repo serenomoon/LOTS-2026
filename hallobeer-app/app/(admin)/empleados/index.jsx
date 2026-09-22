@@ -25,6 +25,7 @@ export default function EmpleadosScreen() {
         setStats({
           total: data.length,
           mozos: data.filter(e => e.rol === 'mozo').length,
+          metres: data.filter(e => e.rol === 'metre').length,
           cocineros: data.filter(e => e.rol === 'cocinero').length,
           cantineros: data.filter(e => e.rol === 'bartender').length,
         });
@@ -79,12 +80,16 @@ export default function EmpleadosScreen() {
             <TextApp className="text-xs text-primary-300">Mozos</TextApp>
           </View>
           <View className="flex-1 bg-primary-700 border border-secondary-500 rounded-xl p-3 items-center">
+            <TextApp className="text-2xl font-bold text-secondary-500">{stats.metres}</TextApp>
+            <TextApp className="text-xs text-primary-300">Metres</TextApp>
+          </View>
+          <View className="flex-1 bg-primary-700 border border-secondary-500 rounded-xl p-3 items-center">
             <TextApp className="text-2xl font-bold text-secondary-500">{stats.cocineros}</TextApp>
             <TextApp className="text-xs text-primary-300">Cocineros</TextApp>
           </View>
           <View className="flex-1 bg-primary-700 border border-secondary-500 rounded-xl p-3 items-center">
             <TextApp className="text-2xl font-bold text-secondary-500">{stats.cantineros}</TextApp>
-            <TextApp className="text-xs text-primary-300">Cantineros</TextApp>
+            <TextApp className="text-xs text-primary-300">Baristas</TextApp>
           </View>
         </View>
 
@@ -92,8 +97,9 @@ export default function EmpleadosScreen() {
 
         {ACCIONES.map((accion, i) => (
           <TouchableOpacity
-            key={i} className={`${accion.bgColor} ${accion.borderColor} border-2 rounded-2xl p-8 mb-4 flex-row items-center`}
-          >
+            key={i}
+            onPress={() => router.push(accion.ruta)}
+            className={`${accion.bgColor} ${accion.borderColor} border-2 rounded-2xl p-8 mb-4 flex-row items-center`}>
             <View
               className="w-20 h-20 rounded-2xl justify-center items-center mr-5"
               style={{ backgroundColor: `${accion.color}20` }}
