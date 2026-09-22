@@ -3,6 +3,7 @@ import { enviarNotificacionPushAsync } from '../infra/pushService';
 import { enviarNotificacion } from '../notificaciones/notificacionService';
 import { actualizarEstadoPedido } from './pedidoCommandService';
 
+
 /**
  * 🍽️ comandaSectorService.js — Gestión de comanda por sectores (Cocina, Bar y Mozo)
  */
@@ -31,26 +32,28 @@ export const confirmarPedido = async ({ pedidoId, mesaNumero }) => {
     return { success: false, error: error.message };
   }
 
-  if (tienePlatos) {
+  // Si el pedido incluye platos (o si no se detectó tipo explícito, notificar a cocina por defecto)
+  if (tienePlatos || (!tienePlatos && !tieneBebidas)) {
     try {
       await enviarNotificacionPushAsync({
         targetRole: 'cocinero',
         title: '🍳 ¡Nuevo Pedido!',
         body: `La Mesa #${mesaNumero} envió una comanda para preparar.`,
-        data: { pedidoId, mesaNumero, sector: 'plato' }
+        data: { pedidoId, mesaNumero, sector: 'plato', type: 'nuevo_pedido' }
       });
     } catch (error) {
       console.warn('Push cocina no enviado:', error?.message || error);
     }
   }
 
-  if (tieneBebidas) {
+  // Si el pedido incluye bebidas (o si no se detectó tipo explícito, notificar a barra por defecto)
+  if (tieneBebidas || (!tienePlatos && !tieneBebidas)) {
     try {
       await enviarNotificacionPushAsync({
         targetRole: 'bartender',
         title: '🍺 ¡Nuevo Pedido de Bebidas!',
         body: `La Mesa #${mesaNumero} pidió bebidas.`,
-        data: { pedidoId, mesaNumero, sector: 'bebida' }
+        data: { pedidoId, mesaNumero, sector: 'bebida', type: 'nuevo_pedido' }
       });
     } catch (error) {
       console.warn('Push bar no enviado:', error?.message || error);
@@ -74,10 +77,12 @@ export const confirmarPedido = async ({ pedidoId, mesaNumero }) => {
   return { success: true };
 };
 
-export const rechazarPedido = async ({ pedidoId, clienteId, mesaNumero }) => {
+
+export const rechazarPedido = async ({ pedidoId, clienteId, mesaNumero, motivo }) => {
+  // 1. Cambiar el estado del pedido a 'rechazado'
   const { error } = await supabase
     .from('pedidos')
-    .update({ estado: 'cancelado' })
+    .update({ estado: 'rechazado' })
     .eq('id', pedidoId);
 
   if (error) {
@@ -85,12 +90,21 @@ export const rechazarPedido = async ({ pedidoId, clienteId, mesaNumero }) => {
     return { success: false, error: error.message };
   }
 
+  // ❌ NO BORRAR los items — tienen que quedar para que el cliente pueda modificarlos
+
+  // 2. Notificar al cliente
   if (clienteId) {
     await enviarNotificacionPushAsync({
       targetUserIds: [clienteId],
       title: '⚠️ Pedido Rechazado',
-      body: `Tu pedido de la Mesa #${mesaNumero || '?'} fue rechazado por el mozo. Por favor, modifícalo y volvé a enviarlo.`,
-      data: { pedidoId, mesaNumero }
+      body: `Tu pedido de la Mesa #${mesaNumero || '?'} fue rechazado. Motivo: ${motivo || 'Sin especificar'}. Podés modificarlo en la app.`,
+      data: {
+        type: 'pedido_rechazado',
+        pedidoId,
+        clienteId,
+        mesaNumero,
+        motivo,
+      }
     });
   }
 
@@ -197,15 +211,18 @@ export const marcarPedidoListo = async ({ pedidoId, mozoId, mesaNumero, tipoSect
 export const tomarPedidoSector = async ({ pedidoId, tipoSector }) => {
   await actualizarEstadoItemsSector({ pedidoId, tipoSector, nuevoEstado: 'en_preparacion' });
 
-  // 👇
+  const esBar = tipoSector === 'bebida';
+  const sectorNombre = esBar ? 'Barra' : 'Cocina';
+  const icono = esBar ? '🍺' : '👨‍🍳';
+
   const { data: pedidoData } = await supabase.from('pedidos').select('cliente_registrado_id').eq('id', pedidoId).single();
   if (pedidoData?.cliente_registrado_id) {
     try {
       await enviarNotificacionPushAsync({
         targetUserIds: [pedidoData.cliente_registrado_id],
-        title: '👨‍🍳 En Preparación',
-        body: '¡Tu pedido ya se está preparando!',
-        data: { pedidoId }
+        title: `${icono} ¡En Preparación en ${sectorNombre}!`,
+        body: `¡El pedido fue confirmado en ${sectorNombre}, ya se está preparando!`,
+        data: { pedidoId, sector: tipoSector, type: 'en_preparacion' }
       });
     } catch (error) {
       console.warn('Push cliente no enviado:', error);
@@ -225,35 +242,42 @@ export const tomarPedidoSector = async ({ pedidoId, tipoSector }) => {
 };
 
 export const rechazarComandaSector = async ({ pedidoId, clienteId, mozoId, mesaNumero, motivo, tipoSector }) => {
-  await actualizarEstadoPedido({ pedidoId, estado: 'cancelado' });
-  await actualizarEstadoItemsSector({ pedidoId, tipoSector, nuevoEstado: 'rechazado' });
+  const esBar = tipoSector === 'bebida';  // 👈 AGREGAR
 
-  const esBar = tipoSector === 'bebida';
+  await actualizarEstadoPedido({ pedidoId, estado: 'rechazado' });
+  await actualizarEstadoItemsSector({ pedidoId, tipoSector, nuevoEstado: 'rechazado' });  // 👈 AGREGAR
 
+  // Notificar al cliente
   if (clienteId) {
     try {
       await enviarNotificacion({
         destinatarios: ['cliente'],
         titulo: '⚠️ Pedido Rechazado',
         mensaje: `Tu pedido de la Mesa #${mesaNumero || '?'} fue rechazado por ${esBar ? 'la Barra' : 'la Cocina'}. Motivo: ${motivo || 'Sin motivo especificado'}. Podés modificarlo en la app.`,
-        data: { clienteId, pedidoId, mesaNumero, estado: 'cancelado', motivo, type: 'pedido_rechazado' }
+        data: {
+          clienteId,
+          pedidoId,
+          mesaNumero,
+          estado: 'rechazado',
+          motivo,
+          type: 'pedido_rechazado'
+        }
       });
     } catch (error) {
       console.warn('Error enviando notificación al cliente:', error?.message || error);
     }
   }
 
-  if (mozoId) {
-    try {
-      await enviarNotificacion({
-        destinatarios: ['mozo'],
-        titulo: `🚨 Comanda Rechazada en ${esBar ? 'Barra' : 'Cocina'}`,
-        mensaje: `El sector ${esBar ? 'Barra' : 'Cocina'} rechazó la comanda de la Mesa #${mesaNumero || '?'}. Motivo: ${motivo || 'Sin motivo especificado'}.`,
-        data: { pedidoId, mesaNumero, estado: 'cancelado', motivo, type: 'comanda_rechazada' }
-      });
-    } catch (error) {
-      console.warn('Error enviando notificación al mozo:', error?.message || error);
-    }
+  // ✅ Notificar a TODOS los mozos (no solo a mozoId)
+  try {
+    await enviarNotificacion({
+      destinatarios: ['mozo'],
+      titulo: `🚨 Comanda Rechazada en ${esBar ? 'Barra' : 'Cocina'}`,
+      mensaje: `El sector ${esBar ? 'Barra' : 'Cocina'} rechazó la comanda de la Mesa #${mesaNumero || '?'}. Motivo: ${motivo || 'Sin motivo especificado'}.`,
+      data: { pedidoId, mesaNumero, estado: 'rechazado', motivo, type: 'comanda_rechazada' }
+    });
+  } catch (error) {
+    console.warn('Error enviando notificación al mozo:', error?.message || error);
   }
 
   return { success: true };

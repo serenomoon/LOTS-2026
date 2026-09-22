@@ -19,18 +19,15 @@ try {
 }
 
 export const registrarNotificacionesPushAsync = async (userId, isAnon = false) => {
-  if (!Device.isDevice) {
-    console.log("El usuario no está usando un dispositivo móvil");
-    return null;
-  }
-
   try {
     if (Platform.OS === 'android') {
       await Notifications.setNotificationChannelAsync('default', {
         name: 'default',
         importance: Notifications.AndroidImportance.MAX,
         vibrationPattern: [0, 250, 250, 250],
-        sound: 'notification.wav'
+        sound: 'notification.wav',
+        enableVibrate: true,
+        showBadge: true,
       });
     }
 
@@ -47,7 +44,7 @@ export const registrarNotificacionesPushAsync = async (userId, isAnon = false) =
       return null;
     }
   } catch (permErr) {
-    console.warn('Permisos de notificaciones no disponibles en Expo Go (SDK 53+):', permErr.message);
+    console.warn('Permisos de notificaciones:', permErr.message);
   }
 
   let pushToken = null;
@@ -57,13 +54,11 @@ export const registrarNotificacionesPushAsync = async (userId, isAnon = false) =
     });
     pushToken = tokenData.data;
   } catch (pushErr) {
-    console.warn('Push Notifications remotas no disponibles en Expo Go (SDK 53+). Usando token de dev:', pushErr.message);
+    console.warn('Push Notifications remotas en dev:', pushErr.message);
     pushToken = `ExponentPushToken[dev-expo-go-${userId.slice(0, 8)}]`;
   }
 
-  const payload = isAnon
-    ? { cliente_anonimo_id: userId, push_token: pushToken, dispositivo: Platform.OS }
-    : { perfil_id: userId, push_token: pushToken, dispositivo: Platform.OS };
+  if (!pushToken) return null;
 
   // 1. Desvincular este token físico si estaba asignado a otro usuario previo
   await supabase
@@ -102,39 +97,69 @@ export const desregistrarTokenPushAsync = async (pushToken) => {
 export const enviarNotificacionPushAsync = async ({ targetUserIds = [], targetRole = null, title, body, data = {} }) => {
   try {
     let pushTokens = [];
+    let userIds = [];
 
     // 1. Si mandamos a usuarios específicos
     if (targetUserIds.length > 0) {
       const { data: perfiles } = await supabase
         .from('perfiles')
-        .select('push_token')
-        .in('id', targetUserIds)
-        .not('push_token', 'is', null);
+        .select('id, push_token')
+        .in('id', targetUserIds);
 
-      if (perfiles) pushTokens = perfiles.map(p => p.push_token);
+      if (perfiles) {
+        userIds = perfiles.map(p => p.id);
+        pushTokens = perfiles.map(p => p.push_token).filter(Boolean);
+      }
 
-      // 2. Si mandamos a todos los de un rol específico (ej: 'mozo', 'cocinero')
+      // 2. Si mandamos a todos los de un rol específico (ej: 'mozo', 'cocinero', 'bartender')
     } else if (targetRole) {
       const { data: perfiles } = await supabase
         .from('perfiles')
-        .select('push_token')
-        .eq('rol', targetRole)
-        .not('push_token', 'is', null);
+        .select('id, push_token')
+        .eq('rol', targetRole);
 
-      if (perfiles) pushTokens = perfiles.map(p => p.push_token);
+      if (perfiles) {
+        userIds = perfiles.map(p => p.id);
+        pushTokens = perfiles.map(p => p.push_token).filter(Boolean);
+      }
     }
 
-    if (pushTokens.length === 0) {
-      console.log('No se encontraron tokens para los destinatarios.');
-      return false;
+    // Guardar notificación en la tabla 'notificaciones' para historial y Realtime
+    if (userIds.length > 0) {
+      const notificacionesAGuardar = userIds.map(uid => ({
+        usuario_id: uid,
+        titulo: title,
+        mensaje: body,
+        tipo: data.type || 'pedido',
+        data: data,
+        leida: false,
+      }));
+
+      const { error: dbError } = await supabase
+        .from('notificaciones')
+        .insert(notificacionesAGuardar);
+
+      if (dbError) {
+        console.warn('⚠️ Error guardando notificación en BD:', dbError.message);
+      }
     }
 
-    const messages = pushTokens.map(token => ({
+    // Filtrar tokens reales de Expo
+    const validPushTokens = pushTokens.filter(t => typeof t === 'string' && t.startsWith('ExponentPushToken['));
+
+    if (validPushTokens.length === 0) {
+      console.log(`ℹ️ Notificación guardada en BD para ${targetRole || 'destinatarios'}, pero no hay tokens push remotos válidos activos.`);
+      return true;
+    }
+
+    const messages = validPushTokens.map(token => ({
       to: token,
       sound: 'default',
       title: title,
       body: body,
       data: data,
+      priority: 'high',
+      channelId: 'default',
     }));
 
     const response = await fetch('https://exp.host/--/api/v2/push/send', {
@@ -147,6 +172,8 @@ export const enviarNotificacionPushAsync = async ({ targetUserIds = [], targetRo
       body: JSON.stringify(messages),
     });
 
+    const resResult = await response.json();
+    console.log('✅ Resultado envío Expo Push:', resResult);
     return response.ok;
   } catch (error) {
     console.warn('No se pudo enviar la notificación push:', error?.message || error);

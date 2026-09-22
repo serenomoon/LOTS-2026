@@ -164,8 +164,8 @@ export default function AltaClienteScreen() {
                 const res = await registrarCliente({
                     email: values.email,
                     password: values.password,
-                    firstName: values.nombre,
-                    lastName: values.apellido,
+                    firstName: values.nombre.trim(),
+                    lastName: values.apellido.trim(),
                     dni: values.dni,
                     cuil: values.cuil,
                     rol: values.rol,
@@ -177,11 +177,23 @@ export default function AltaClienteScreen() {
                     return;
                 }
 
-                showSuccess("¡Éxito!", "Cliente registrado correctamente.", {
-                    acceptText: "Ir al login",
-                    onAccept: () => router.replace("/(auth)/login")
-                });
+                showSuccess(
+                    "¡Registro Exitoso!",
+                    "Tu cuenta ha sido creada correctamente y se encuentra pendiente de aprobación por el dueño. Podrás iniciar sesión una vez aprobada.",
+                    {
+                        acceptText: "Ir al Login",
+                        dismissible: false,
+                        onAccept: () => {
+                            router.replace("/(auth)/login");
+                        }
+                    }
+                );
                 Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+
+                // Redirección automática de respaldo tras 3.5 segundos
+                setTimeout(() => {
+                    router.replace("/(auth)/login");
+                }, 3500);
             }
         }
     });

@@ -55,15 +55,20 @@ export function useClienteHome() {
 
     const channel = suscribirCambiosPedidosClienteDB(user.id, (nuevoPedido) => {
       if (
-        nuevoPedido?.estado === "cancelado" && 
-        respuestaEnviadaRef.current !== 'cancelado' &&
+        (nuevoPedido?.estado === "cancelado" || nuevoPedido?.estado === "rechazado") &&
+        respuestaEnviadaRef.current !== nuevoPedido.estado &&
         pedidoNotificadoRef.current !== nuevoPedido.id
       ) {
         pedidoNotificadoRef.current = nuevoPedido.id;
+
+        const esRechazo = nuevoPedido.estado === 'rechazado';
+
         showWarning(
-          "Pedido Rechazado",
-          "Tu pedido fue rechazado. Podés ir al detalle del pedido para modificarlo y volver a enviarlo."
-        )
+          esRechazo ? "Pedido Rechazado" : "Pedido Cancelado",
+          esRechazo
+            ? "Tu pedido fue rechazado. Podés ir al detalle del pedido para modificarlo y volver a enviarlo."
+            : "Tu pedido fue cancelado."
+        );
       }
       if (!respuestaEnviadaRef.current) {
         cargarPedidoActual(nuevoPedido.id);
@@ -132,11 +137,11 @@ export function useClienteHome() {
         const isSameMesa = mesaId === nuevaMesa.id;
         await updateMesaId(nuevaMesa.id, nuevaMesa.numero);
         setMesaActual(nuevaMesa.numero);
-        
+
         if (!isSameMesa) {
           setMesaQrValidada(false);
           showSuccess(
-            '¡Mesa asignada!',
+            '🪑 ¡Mesa asignada!',
             `Te asignaron la Mesa #${nuevaMesa.numero}. Ahora acercate a tu mesa y escaneá su código QR para acceder al menú.`
           );
         }
@@ -173,7 +178,7 @@ export function useClienteHome() {
     if (!pedidoActual?.id) return;
 
     setActualizandoPedido(tipo);
-    
+
     // Anotamos instantáneamente qué hicimos para bloquear el evento realtime
     const nuevoEstado = tipo === 'confirmado' ? 'confirmado' : 'cancelado';
     respuestaEnviadaRef.current = nuevoEstado;
@@ -184,7 +189,7 @@ export function useClienteHome() {
 
     const resultado = await accion;
     setActualizandoPedido(null);
-    
+
     // Cerramos el modal de detalles
     setShowDetalleModal(false);
 
@@ -255,7 +260,7 @@ export function useClienteHome() {
           setMesaActual(mesaAsignada.numero);
 
           showAlert(
-            'Ya tenés una mesa asignada',
+            '🪑 Ya tenés una mesa asignada',
             `Ya tenés asignada la Mesa #${mesaAsignada.numero}. No necesitás volver a ingresar a la lista de espera.`,
             { acceptText: 'Entendido' }
           );
@@ -347,8 +352,8 @@ export function useClienteHome() {
     }
   };
 
-  const respuestaClienteRegistrada = ['confirmado', 'cancelado'].includes(respuestaPedidoEnviada);
-  const estadosPedidoVisibles = ['pendiente', 'confirmado', 'en_preparacion', 'listo', 'entregado', 'cancelado'];
+  const respuestaClienteRegistrada = ['recibido', 'cancelado'].includes(respuestaPedidoEnviada);
+  const estadosPedidoVisibles = ['pendiente', 'confirmado', 'en_preparacion', 'listo', 'entregado', 'recibido', 'cancelado', 'rechazado'];
   const mostrarCardPedido = pedidoActual && estadosPedidoVisibles.includes(pedidoActual.estado);
   const mostrarBotonesConfirmacion = pedidoActual?.estado === 'entregado' && !respuestaClienteRegistrada;
 

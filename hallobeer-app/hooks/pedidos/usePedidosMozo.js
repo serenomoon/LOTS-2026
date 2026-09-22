@@ -45,17 +45,13 @@ export function usePedidosMozo() {
             total: item.total || 0,
             estado: item.estado,
             estado_badge:
-              item.estado === 'pendiente'
-                ? '🟡 Pendiente de confirmación'
-                : item.estado === 'confirmado'
-                  ? '✅ Confirmado por cliente'
-                  : item.estado === 'listo'
-                    ? '🟢 Listo para servir en mesa'
-                    : item.estado === 'entregado'
-                      ? '✅ Pedido entregado'
-                      : item.estado === 'cancelado'
-                        ? '❌ Pedido rechazado'
-                        : '👨‍🍳 En preparación',
+              item.estado === 'pendiente' ? '🟡 Pendiente de confirmación'
+                : item.estado === 'confirmado' ? '✅ Confirmado por cliente'
+                  : item.estado === 'listo' ? '🟢 Listo para servir en mesa'
+                    : item.estado === 'entregado' ? '✅ Pedido entregado'
+                      : item.estado === 'cancelado' ? '❌ Pedido cancelado'
+                        : item.estado === 'rechazado' ? '⚠️ Rechazado por cocina/bar'
+                          : '👨‍🍳 En preparación',
             items_resumen: resumenStr,
             details: detailsList,
             created_at: item.created_at,
@@ -101,6 +97,10 @@ export function usePedidosMozo() {
       );
     });
   }, [pedidos, busqueda]);
+
+  const pedidosActivos = (pedidosFiltrados || []).filter(
+    p => !['entregado', 'cancelado', 'rechazado', 'recibido'].includes(p.estado)
+  );
 
   // Confirmar Pedido de Cliente -> Enviar a Cocina
   const handleConfirmarPedido = (pedido) => {

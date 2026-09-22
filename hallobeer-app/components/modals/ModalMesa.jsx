@@ -10,6 +10,8 @@ export function ModalMesa({
     clienteAsignado,
     onClose,
     onLiberar,
+    onOcuparManual,
+    onLiberarManual,
     onAsignarCliente,
     onVerListaEspera,
     userRol
@@ -19,15 +21,15 @@ export function ModalMesa({
     if (!visible || !mesa) return null;
 
     const isLibre = mesa.estado === 'libre';
+    const esAdminOSupervisor = userRol === 'admin' || userRol === 'supervisor';
+    const esOcupadaPorCliente = !isLibre && (Boolean(mesa.cliente_asignado_id) || Boolean(clienteAsignado));
+    const esOcupadaManualAdmin = !isLibre && !esOcupadaPorCliente;
 
     // ✅ Usar el QR que ya viene de la base de datos
     const qrData = mesa.codigo_qr || JSON.stringify({
         tipo: 'mesa',
         mesaNumero: mesa.numero,
     });
-
-    // O puedes usar una URL directa
-    // const qrUrl = `miApp://menu?mesa=${mesa.numero}&cliente=${clienteAsignado?.id || ''}`;
 
     const handleCompartirQR = () => {
         console.log('Compartir QR:', qrData);
@@ -43,7 +45,7 @@ export function ModalMesa({
                             Mesa {mesa.numero}
                         </Text>
                         <Text className="text-primary-300 text-xs">
-                            {isLibre ? 'Disponible' : 'Ocupada'}
+                            {isLibre ? 'Disponible' : esOcupadaManualAdmin ? 'Ocupada por Admin' : 'Ocupada por Cliente'}
                         </Text>
                     </View>
                     <TouchableOpacity onPress={onClose}>
@@ -55,7 +57,7 @@ export function ModalMesa({
                 <View className={`p-3 rounded-xl mb-4 ${isLibre ? 'bg-primary-600/50' : 'bg-error/20'}`}>
                     <View className="flex-row items-center justify-between">
                         <Text className="text-bone-100 font-bold">
-                            {isLibre ? '🟢 LIBRE' : '🔴 OCUPADA'}
+                            {isLibre ? '🟢 LIBRE' : esOcupadaManualAdmin ? '🔴 OCUPADA (MANUAL)' : '🔴 OCUPADA (CLIENTE)'}
                         </Text>
                         <Text className="text-primary-300 text-sm">
                             Capacidad: {mesa.capacidad} personas
@@ -146,36 +148,50 @@ export function ModalMesa({
                     )}
                 </View>
 
-                {/* ACCIONES */}
-                {userRol == 'metre' ? (
+                {/* ACCIONES DE ADMIN / SUPERVISOR */}
+                {esAdminOSupervisor && (
+                    <View className="w-full mb-2">
+                        {isLibre ? (
+                            <CustomButton
+                                onPress={onOcuparManual}
+                                icon={<FontAwesome6 name="lock" size={18} color="#fff" />}
+                                textContent="Marcar como Ocupada"
+                                variant="primary"
+                                size="md"
+                                containerClassName="mb-2"
+                            />
+                        ) : esOcupadaManualAdmin ? (
+                            <CustomButton
+                                onPress={onLiberarManual}
+                                icon={<FontAwesome6 name="lock-open" size={18} color="#fff" />}
+                                textContent="Desocupar Mesa"
+                                variant="secondary"
+                                size="md"
+                                containerClassName="mb-2"
+                            />
+                        ) : (
+                            <View className="bg-error/20 border border-error/40 p-3 rounded-xl mb-2 flex-row items-center">
+                                <FontAwesome6 name="triangle-exclamation" size={18} color="#ef4444" />
+                                <Text className="text-bone-100 text-xs font-semibold flex-1 ml-3">
+                                    Mesa ocupada por un cliente activo. No se puede desocupar manualmente.
+                                </Text>
+                            </View>
+                        )}
+                    </View>
+                )}
+
+                {/* ACCIONES DE METRE */}
+                {userRol === 'metre' && (
                     <View className="w-full">
                         {isLibre ? (
-                            <>
-                                {/* <CustomButton
-                                    onPress={onAsignarCliente}
-                                    icon={<FontAwesome6 name="user-plus" size={18} color="#fff" />}
-                                    textContent="Asignar Cliente"
-                                    variant="primary"
-                                    size="md"
-                                    containerClassName="mb-2"
-                                /> */}
-                                
-                                <CustomButton
-                                    onPress={onVerListaEspera}
-                                    icon={<FontAwesome6 name="clock" size={18} color="#fff" />}
-                                    textContent="Ver Lista de Espera"
-                                    variant="secondary"
-                                    size="md"
-                                    containerClassName="mb-2"
-                                />
-                                <CustomButton
-                                    onPress={onVerListaEspera}
-                                    icon={<FontAwesome6 name="clock" size={18} color="#fff" />}
-                                    textContent="Marcar como ocupada"
-                                    variant="danger"
-                                    size="md"
-                                />
-                            </>
+                            <CustomButton
+                                onPress={onVerListaEspera}
+                                icon={<FontAwesome6 name="clock" size={18} color="#fff" />}
+                                textContent="Ver Lista de Espera"
+                                variant="secondary"
+                                size="md"
+                                containerClassName="mb-2"
+                            />
                         ) : (
                             <CustomButton
                                 onPress={onLiberar}
@@ -187,8 +203,6 @@ export function ModalMesa({
                             />
                         )}
                     </View>
-                ) : (
-                    <></>
                 )}
 
                 <CustomButton

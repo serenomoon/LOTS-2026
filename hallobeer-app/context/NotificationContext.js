@@ -9,6 +9,17 @@ import {
   eliminarNotificacion,
 } from '@/services';
 
+import * as Notifications from 'expo-notifications';
+import * as Haptics from 'expo-haptics';
+import { createAudioPlayer } from 'expo-audio';
+
+let notifAudioPlayer = null;
+try {
+  notifAudioPlayer = createAudioPlayer(require('../assets/sounds/notification.wav'));
+} catch (e) {
+  console.warn('Player audio notificaciones no inicializado:', e?.message || e);
+}
+
 const NotificationContext = createContext();
 
 export function NotificationProvider({ children }) {
@@ -16,7 +27,7 @@ export function NotificationProvider({ children }) {
   const [notificaciones, setNotificaciones] = useState([]);
   const [noLeidas, setNoLeidas] = useState(0);
   const [loading, setLoading] = useState(true);
-  
+
   const channelRef = useRef(null);
   const isSubscribedRef = useRef(false);
 
@@ -72,6 +83,38 @@ export function NotificationProvider({ children }) {
             // console.log('🔔 Nueva notificación recibida');
             setNotificaciones(prev => [payload.new, ...prev]);
             setNoLeidas(prev => prev + 1);
+
+            // 1. Reproducción de sonido inmediato de notificación
+            try {
+              if (notifAudioPlayer) {
+                notifAudioPlayer.seekTo(0);
+                notifAudioPlayer.play();
+              }
+            } catch (audioErr) {
+              console.warn('⚠️ Error al reproducir audio de notificación:', audioErr?.message || audioErr);
+            }
+
+            // 2. Vibración háptica
+            try {
+              Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+            } catch (hapticErr) {
+              // Haptics no disponible en algunas plataformas
+            }
+
+            // 3. Presentar notificación emergente (banner + sonido) en pantalla
+            try {
+              Notifications.scheduleNotificationAsync({
+                content: {
+                  title: payload.new.titulo || 'HalloBeer',
+                  body: payload.new.mensaje || '',
+                  data: payload.new.data || {},
+                  sound: 'default',
+                },
+                trigger: null,
+              });
+            } catch (notifErr) {
+              console.warn('No se pudo mostrar notificación local:', notifErr?.message || notifErr);
+            }
           }
         }
       )
@@ -91,7 +134,7 @@ export function NotificationProvider({ children }) {
       if (channelRef.current) {
         const ch = channelRef.current;
         channelRef.current = null;
-        supabase.removeChannel(ch).catch(() => {});
+        supabase.removeChannel(ch).catch(() => { });
       }
     };
   }, [user?.id]);
