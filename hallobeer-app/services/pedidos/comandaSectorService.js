@@ -3,6 +3,7 @@ import { enviarNotificacionPushAsync } from '../infra/pushService';
 import { enviarNotificacion } from '../notificaciones/notificacionService';
 import { actualizarEstadoPedido } from './pedidoCommandService';
 
+
 /**
  * 🍽️ comandaSectorService.js — Gestión de comanda por sectores (Cocina, Bar y Mozo)
  */
@@ -31,26 +32,28 @@ export const confirmarPedido = async ({ pedidoId, mesaNumero }) => {
     return { success: false, error: error.message };
   }
 
-  if (tienePlatos) {
+  // Si el pedido incluye platos (o si no se detectó tipo explícito, notificar a cocina por defecto)
+  if (tienePlatos || (!tienePlatos && !tieneBebidas)) {
     try {
       await enviarNotificacionPushAsync({
         targetRole: 'cocinero',
         title: '🍳 ¡Nuevo Pedido!',
         body: `La Mesa #${mesaNumero} envió una comanda para preparar.`,
-        data: { pedidoId, mesaNumero, sector: 'plato' }
+        data: { pedidoId, mesaNumero, sector: 'plato', type: 'nuevo_pedido' }
       });
     } catch (error) {
       console.warn('Push cocina no enviado:', error?.message || error);
     }
   }
 
-  if (tieneBebidas) {
+  // Si el pedido incluye bebidas (o si no se detectó tipo explícito, notificar a barra por defecto)
+  if (tieneBebidas || (!tienePlatos && !tieneBebidas)) {
     try {
       await enviarNotificacionPushAsync({
         targetRole: 'bartender',
         title: '🍺 ¡Nuevo Pedido de Bebidas!',
         body: `La Mesa #${mesaNumero} pidió bebidas.`,
-        data: { pedidoId, mesaNumero, sector: 'bebida' }
+        data: { pedidoId, mesaNumero, sector: 'bebida', type: 'nuevo_pedido' }
       });
     } catch (error) {
       console.warn('Push bar no enviado:', error?.message || error);
