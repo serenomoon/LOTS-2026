@@ -568,6 +568,63 @@ export const suscribirCambiosMesasClienteDB = (userId, callback) => {
 };
 
 
+export const ocuparMesaManual = async (mesaId) => {
+  try {
+    const { data, error } = await supabase
+      .from('mesas')
+      .update({
+        estado: 'ocupada',
+        cliente_asignado_id: null,
+        lista_espera_id: null,
+        hora_asignacion: new Date().toISOString()
+      })
+      .eq('id', mesaId)
+      .select()
+      .single();
+
+    if (error) throw error;
+    return { ok: true, data };
+  } catch (error) {
+    console.error('Error al ocupar mesa manualmente:', error);
+    return { ok: false, error: error.message };
+  }
+};
+
+export const desocuparMesaManual = async (mesaId) => {
+  try {
+    const { data: mesa, error: checkError } = await supabase
+      .from('mesas')
+      .select('cliente_asignado_id')
+      .eq('id', mesaId)
+      .single();
+
+    if (checkError) throw checkError;
+
+    if (mesa?.cliente_asignado_id) {
+      return { ok: false, error: 'No se puede desocupar manualmente una mesa que tiene un cliente asignado.' };
+    }
+
+    const { data, error } = await supabase
+      .from('mesas')
+      .update({
+        estado: 'libre',
+        cliente_asignado_id: null,
+        lista_espera_id: null,
+        comensales_asignados: null,
+        hora_asignacion: null
+      })
+      .eq('id', mesaId)
+      .select()
+      .single();
+
+    if (error) throw error;
+    return { ok: true, data };
+  } catch (error) {
+    console.error('Error al desocupar mesa manualmente:', error);
+    return { ok: false, error: error.message };
+  }
+};
+
 export const removerSubscripcionDB = (channel) => {
   if (channel) {
     supabase.removeChannel(channel);
@@ -579,6 +636,8 @@ export const mesaService = {
   obtenerLibres: obtenerMesasLibres,
   asignarClienteAMesa,
   liberarMesa,
+  ocuparMesaManual,
+  desocuparMesaManual,
   obtenerConDetalles: obtenerMesaConDetalles,
   obtenerTodasConEstado: obtenerTodasLasMesasConEstado,
   obtenerOcupadas: obtenerMesasOcupadas,

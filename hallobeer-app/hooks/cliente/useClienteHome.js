@@ -55,13 +55,8 @@ export function useClienteHome() {
 
     const channel = suscribirCambiosPedidosClienteDB(user.id, (nuevoPedido) => {
       if (
-<<<<<<< HEAD
         (nuevoPedido?.estado === "cancelado" || nuevoPedido?.estado === "rechazado") &&
         respuestaEnviadaRef.current !== nuevoPedido.estado &&
-=======
-        nuevoPedido?.estado === "cancelado" &&
-        respuestaEnviadaRef.current !== 'cancelado' &&
->>>>>>> 55536c9526879ec2e0a6c64c0c2b0aefc62b8f7c
         pedidoNotificadoRef.current !== nuevoPedido.id
       ) {
         pedidoNotificadoRef.current = nuevoPedido.id;
@@ -146,7 +141,7 @@ export function useClienteHome() {
         if (!isSameMesa) {
           setMesaQrValidada(false);
           showSuccess(
-            '¡Mesa asignada!',
+            '🪑 ¡Mesa asignada!',
             `Te asignaron la Mesa #${nuevaMesa.numero}. Ahora acercate a tu mesa y escaneá su código QR para acceder al menú.`
           );
         }
@@ -185,7 +180,7 @@ export function useClienteHome() {
     setActualizandoPedido(tipo);
 
     // Anotamos instantáneamente qué hicimos para bloquear el evento realtime
-    const nuevoEstado = tipo === 'confirmado' ? 'recibido' : 'cancelado';
+    const nuevoEstado = tipo === 'confirmado' ? 'confirmado' : 'cancelado';
     respuestaEnviadaRef.current = nuevoEstado;
 
     const accion = tipo === 'confirmado'
@@ -265,7 +260,7 @@ export function useClienteHome() {
           setMesaActual(mesaAsignada.numero);
 
           showAlert(
-            'Ya tenés una mesa asignada',
+            '🪑 Ya tenés una mesa asignada',
             `Ya tenés asignada la Mesa #${mesaAsignada.numero}. No necesitás volver a ingresar a la lista de espera.`,
             { acceptText: 'Entendido' }
           );

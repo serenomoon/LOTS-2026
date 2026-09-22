@@ -159,6 +159,80 @@ export function useGestionMesas() {
         }
     }, [showAlert, showConfirm, showSuccess, cargarMesas]);
 
+    const handleOcuparMesaManual = useCallback(async () => {
+        if (!mesaSeleccionada) return false;
+
+        const confirmado = await new Promise((resolve) => {
+            showConfirm(
+                'Marcar Mesa como Ocupada',
+                `¿Estás seguro que querés marcar como ocupada la Mesa ${mesaSeleccionada.numero}?`,
+                {
+                    acceptText: 'Ocupar Mesa',
+                    onAccept: () => resolve(true),
+                    onCancel: () => resolve(false),
+                }
+            );
+        });
+
+        if (!confirmado) return false;
+
+        try {
+            const result = await mesaService.ocuparMesaManual(mesaSeleccionada.id);
+
+            if (!result.ok) {
+                showAlert('Error', result.error || 'No se pudo ocupar la mesa');
+                return false;
+            }
+
+            showSuccess('Mesa Ocupada', `Mesa ${mesaSeleccionada.numero} marcada como ocupada correctamente`);
+            setModalVisible(false);
+            await cargarMesas();
+            Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+            return true;
+        } catch (error) {
+            console.error('Error al ocupar mesa manualmente:', error);
+            showAlert('Error', 'No se pudo ocupar la mesa');
+            return false;
+        }
+    }, [mesaSeleccionada, showConfirm, showAlert, showSuccess, cargarMesas]);
+
+    const handleLiberarMesaManual = useCallback(async () => {
+        if (!mesaSeleccionada) return false;
+
+        const confirmado = await new Promise((resolve) => {
+            showConfirm(
+                'Desocupar Mesa',
+                `¿Estás seguro que querés desocupar la Mesa ${mesaSeleccionada.numero}?`,
+                {
+                    acceptText: 'Desocupar',
+                    onAccept: () => resolve(true),
+                    onCancel: () => resolve(false),
+                }
+            );
+        });
+
+        if (!confirmado) return false;
+
+        try {
+            const result = await mesaService.desocuparMesaManual(mesaSeleccionada.id);
+
+            if (!result.ok) {
+                showAlert('Error', result.error || 'No se pudo desocupar la mesa');
+                return false;
+            }
+
+            showSuccess('Mesa Liberada', `Mesa ${mesaSeleccionada.numero} volvió a estar disponible`);
+            setModalVisible(false);
+            await cargarMesas();
+            Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+            return true;
+        } catch (error) {
+            console.error('Error al desocupar mesa manualmente:', error);
+            showAlert('Error', 'No se pudo desocupar la mesa');
+            return false;
+        }
+    }, [mesaSeleccionada, showConfirm, showAlert, showSuccess, cargarMesas]);
+
     return {
         mesas,
         loading,
@@ -171,6 +245,8 @@ export function useGestionMesas() {
         handleAbrirModalMesa,
         handleLiberarMesa,
         handleEliminarMesa,
+        handleOcuparMesaManual,
+        handleLiberarMesaManual,
         setModalVisible,
         ModalComponent,
     };

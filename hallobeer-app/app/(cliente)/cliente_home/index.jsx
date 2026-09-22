@@ -7,8 +7,7 @@ import {
   QrScannerModal,
   BannerBienvenidaCliente,
   PedidoActivoCard,
-  ModalDetallePedido,
-  ScreenWrapper
+  ModalDetallePedido
 } from '@/components';
 import { useClienteHome } from '@/hooks';
 
@@ -46,7 +45,7 @@ export default function ClienteHomeScreen() {
   };
 
   return (
-    <ScreenWrapper className="flex-1  px-4" edges={['left', 'right']}>
+    <SafeAreaView className="flex-1 bg-background px-4" edges={['left', 'right']}>
       <HeaderBar subtitle="EXPERIENCIA RESTOBAR" />
 
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 30 }}>
@@ -104,6 +103,6 @@ export default function ClienteHomeScreen() {
       />
 
       <ModalComponent />
-    </ScreenWrapper>
+    </SafeAreaView>
   );
 }
