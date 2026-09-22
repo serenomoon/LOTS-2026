@@ -6,6 +6,10 @@ import { enviarNotificacionPushAsync } from '../infra/pushService';
  */
 
 export const insertarPedidoItems = async (pedidoId, cartItems) => {
+  console.log('📦 insertarPedidoItems - pedidoId:', pedidoId);
+  console.log('📦 insertarPedidoItems - items a insertar:', cartItems.length);
+  console.log('📦 Detalle:', cartItems.map(i => `${i.nombre} x${i.cantidad}`));
+
   const itemsToInsert = cartItems.map(item => ({
     pedido_id: pedidoId,
     producto_id: item.id,
@@ -13,9 +17,12 @@ export const insertarPedidoItems = async (pedidoId, cartItems) => {
     estado: 'pendiente'
   }));
 
-  const { error } = await supabase
+  const { error, data } = await supabase
     .from('pedido_items')
-    .insert(itemsToInsert);
+    .insert(itemsToInsert)
+    .select();
+
+  console.log('📦 Resultado insert:', data?.length, 'items. Error:', error);
 
   if (error) throw error;
 };
@@ -28,6 +35,11 @@ export const crearPedido = async ({
   total,
   tiempoEstimado
 }) => {
+  console.log('🚀🚀🚀 crearPedido LLAMADO');
+  console.log('🚀 userId:', userId);
+  console.log('🚀 mesaId:', mesaId);
+  console.log('🚀 cartItems:', cartItems.length);
+
   try {
     if (!mesaId) {
       throw new Error("Debe escanear el QR de su mesa para poder hacer un pedido.");
@@ -61,6 +73,8 @@ export const crearPedido = async ({
 
     if (productosError) throw productosError;
 
+    console.log('🚀 Insertando pedido en tabla pedidos...');
+
     const { data: pedidoData, error: pedidoError } = await supabase
       .from('pedidos')
       .insert({
@@ -77,7 +91,11 @@ export const crearPedido = async ({
     if (pedidoError) throw pedidoError;
 
     const pedidoId = pedidoData.id;
+    console.log('🚀✅ Pedido creado con ID:', pedidoId);
+
     await insertarPedidoItems(pedidoId, cartItems);
+
+    console.log('🚀✅ Items insertados');
 
     await enviarNotificacionPushAsync({
       targetRole: 'mozo',
@@ -86,34 +104,49 @@ export const crearPedido = async ({
       data: { pedidoId, mesaNumero: mesaNumero || mesa.numero }
     });
 
+    console.log('🚀✅ Notificación enviada. FIN crearPedido');
+
     return { success: true, pedidoId };
   } catch (error) {
-    console.error('Error al crear pedido:', error.message);
+    console.error('🚀❌ Error al crear pedido:', error.message);
     return { success: false, error: error.message };
   }
 };
 
-export const reenviarPedidoModificado = async ({
-  pedidoId,
-  mesaNumero,
-  cartItems,
-  total,
-  tiempoEstimado
-}) => {
-  try {
-    if (!Array.isArray(cartItems) || cartItems.length === 0) {
-      throw new Error("Tu carrito está vacío. Agrega productos antes de confirmar.");
-    }
+export const reenviarPedidoModificado = async ({ pedidoId, mesaNumero, cartItems, total, tiempoEstimado }) => {
+  console.log('🔄🔄🔄 reenviarPedidoModificado LLAMADO');
+  console.log('🔄 pedidoId:', pedidoId);
+  console.log('🔄 cartItems:', cartItems.length);
 
-    const { error: deleteError } = await supabase
+  try {
+    // 1. BORRAR todos los items del pedido
+    const { error: deleteError, count: deleteCount } = await supabase
       .from('pedido_items')
-      .delete()
+      .delete({ count: 'exact' })
       .eq('pedido_id', pedidoId);
+
+    console.log('🗑️ Items borrados:', deleteCount, 'Error:', deleteError);
 
     if (deleteError) throw deleteError;
 
-    await insertarPedidoItems(pedidoId, cartItems);
+    // 2. INSERTAR los nuevos items
+    const itemsToInsert = cartItems.map(item => ({
+      pedido_id: pedidoId,
+      producto_id: item.id,
+      cantidad: item.cantidad,
+      estado: 'pendiente',
+    }));
 
+    const { error: insertError, data: insertData } = await supabase
+      .from('pedido_items')
+      .insert(itemsToInsert)
+      .select();
+
+    console.log('📦 Items insertados:', insertData?.length, 'Error:', insertError);
+
+    if (insertError) throw insertError;
+
+    // 3. Actualizar el pedido
     const { error: pedidoError } = await supabase
       .from('pedidos')
       .update({
@@ -125,6 +158,9 @@ export const reenviarPedidoModificado = async ({
 
     if (pedidoError) throw pedidoError;
 
+    console.log('✅ Pedido actualizado');
+
+    // 4. Notificar al mozo
     await enviarNotificacionPushAsync({
       targetRole: 'mozo',
       title: '📝 Pedido Corregido',
@@ -132,15 +168,16 @@ export const reenviarPedidoModificado = async ({
       data: { pedidoId, mesaNumero }
     });
 
+    console.log('🔄✅ FIN reenviarPedidoModificado');
+
     return { success: true };
   } catch (error) {
-    console.error('Error al reenviar pedido modificado:', error.message);
+    console.error('🔄❌ Error al reenviar pedido modificado:', error.message);
     return { success: false, error: error.message };
   }
 };
 
 export const confirmarRecepcionPedido = async ({ pedidoId }) => {
-  // 1. Buscamos el número de mesa para avisarle al mozo
   const { data: pedido } = await supabase
     .from('pedidos')
     .select('mesas(numero)')
@@ -149,7 +186,6 @@ export const confirmarRecepcionPedido = async ({ pedidoId }) => {
 
   const mesaNumero = pedido?.mesas?.numero || '?';
 
-  // 2. Actualizamos el estado
   const { error } = await supabase
     .from('pedidos')
     .update({ estado: 'confirmado' })
@@ -157,7 +193,6 @@ export const confirmarRecepcionPedido = async ({ pedidoId }) => {
 
   if (error) return { success: false, error: error.message };
 
-  // 3. Notificamos a los mozos
   try {
     await enviarNotificacionPushAsync({
       targetRole: 'mozo',
@@ -201,28 +236,6 @@ export const rechazarRecepcionPedido = async ({ pedidoId }) => {
 
   return { success: true };
 };
-
-// FUNCIONES VIEJAS (Las dejo por las dudas)
-
-// export const confirmarRecepcionPedido = async ({ pedidoId }) => {
-//   const { error } = await supabase
-//     .from('pedidos')
-//     .update({ estado: 'confirmado' })
-//     .eq('id', pedidoId);
-
-//   if (error) return { success: false, error: error.message };
-//   return { success: true };
-// };
-
-// export const rechazarRecepcionPedido = async ({ pedidoId }) => {
-//   const { error } = await supabase
-//     .from('pedidos')
-//     .update({ estado: 'cancelado' })
-//     .eq('id', pedidoId);
-
-//   if (error) return { success: false, error: error.message };
-//   return { success: true };
-// };
 
 export const actualizarEstadoPedido = async ({ pedidoId, estado }) => {
   if (!pedidoId || !estado) {

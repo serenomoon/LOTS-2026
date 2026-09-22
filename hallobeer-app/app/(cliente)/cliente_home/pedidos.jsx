@@ -5,8 +5,9 @@ import {
     ScrollView,
     Image,
 } from 'react-native';
+import { supabase } from '@/lib/supabase';
 import { useRouter } from 'expo-router';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { ScreenWrapper, TextApp, HeaderBar, CustomButton, QrScannerModal, useModal } from '@/components';
 import { useCart, useAuth } from '@/hooks';
 import { crearPedido, reenviarPedidoModificado, mesaService } from '@/services';
@@ -28,6 +29,8 @@ export default function PedidosScreen() {
         mesaNumero,
         updateMesaId,
         rejectedPedidoId,
+        setRejectedPedidoId,
+        loadRejectedPedido,
     } = useCart();
     const { user } = useAuth();
     const { showAlert, showSuccess, showConfirm, modalElement } = useModal();
@@ -35,9 +38,81 @@ export default function PedidosScreen() {
     const [showQrModal, setShowQrModal] = useState(false);
     const [liberandoMesa, setLiberandoMesa] = useState(false);
 
+    // ✅ NUEVO: Detectar si hay un pedido rechazado al entrar a la pantalla
+    useEffect(() => {
+        const detectarPedidoRechazado = async () => {
+            // Si no hay usuario, mesa, o ya hay un rejectedPedidoId, no hacer nada
+            if (!user?.id || !mesaId || rejectedPedidoId) return;
+
+            console.log('🔍 Buscando pedidos rechazados...');
+
+            const { data: pedidoRechazado, error } = await supabase
+                .from('pedidos')
+                .select(`
+                    id,
+                    estado,
+                    pedido_items:pedido_items(
+                        cantidad,
+                        productos:producto_id(
+                            id,
+                            nombre,
+                            precio,
+                            tiempo_estimado,
+                            imagenes,
+                            tipo
+                        )
+                    )
+                `)
+                .eq('cliente_registrado_id', user.id)
+                .eq('mesa_id', mesaId)
+                .eq('estado', 'rechazado')
+                .order('created_at', { ascending: false })
+                .limit(1)
+                .maybeSingle();
+
+            if (error) {
+                console.error('❌ Error buscando pedido rechazado:', error);
+                return;
+            }
+
+            if (pedidoRechazado?.pedido_items?.length > 0) {
+                console.log('✅ Pedido rechazado encontrado:', pedidoRechazado.id);
+
+                // Guardar el ID del pedido rechazado
+                setRejectedPedidoId(pedidoRechazado.id);
+
+                // Cargar los items del pedido rechazado en el carrito
+                const itemsParaCarrito = pedidoRechazado.pedido_items
+                    .filter(item => item.productos)
+                    .map((item) => ({
+                        id: item.productos.id,
+                        nombre: item.productos.nombre,
+                        precio: item.productos.precio,
+                        tiempo_estimado: item.productos.tiempo_estimado,
+                        imagenes: item.productos.imagenes,
+                        tipo: item.productos.tipo,
+                        cantidad: item.cantidad,
+                    }));
+
+                // 👇 CARGAR LOS ITEMS AL CARRITO
+                if (cartItems.length === 0 && itemsParaCarrito.length > 0) {
+                    loadRejectedPedido(pedidoRechazado.id, itemsParaCarrito);
+                    console.log('✅ Items cargados al carrito:', itemsParaCarrito.length);
+                }
+            }
+        };
+
+        detectarPedidoRechazado();
+    }, [user?.id, mesaId, rejectedPedidoId]);
+
     const totalItems = cartItems.reduce((acc, i) => acc + i.cantidad, 0);
 
     const handleConfirm = async () => {
+        console.log('🎯 handleConfirm LLAMADO');
+        console.log('🎯 cartItems:', cartItems.length);
+        console.log('🎯 rejectedPedidoId:', rejectedPedidoId);
+        console.log('🎯 mesaId:', mesaId);
+
         if (cartItems.length === 0) return;
         if (!mesaId) {
             setShowQrModal(true);
@@ -47,10 +122,15 @@ export default function PedidosScreen() {
     };
 
     const placeOrder = async (idMesa, numMesa) => {
+        console.log('🎯🎯🎯 placeOrder LLAMADO');
+        console.log('🎯 idMesa:', idMesa);
+        console.log('🎯 rejectedPedidoId:', rejectedPedidoId);
+
         setLoading(true);
         let result;
 
         if (rejectedPedidoId) {
+            console.log('🎯 → Ejecutando reenviarPedidoModificado');
             result = await reenviarPedidoModificado({
                 pedidoId: rejectedPedidoId,
                 mesaNumero: numMesa || '?',
@@ -58,7 +138,12 @@ export default function PedidosScreen() {
                 total: total,
                 tiempoEstimado: tiempoEstimadoTotal,
             });
+
+            if (result.success) {
+                setRejectedPedidoId(null);
+            }
         } else {
+            console.log('🎯 → Ejecutando crearPedido');
             result = await crearPedido({
                 userId: user?.id,
                 mesaId: idMesa,
@@ -69,6 +154,7 @@ export default function PedidosScreen() {
             });
         }
 
+        console.log('🎯 Resultado:', result);
         setLoading(false);
 
         if (result.success) {
