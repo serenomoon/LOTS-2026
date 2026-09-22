@@ -23,6 +23,7 @@ export const ESTADOS_PEDIDO_LABELS = {
   [ESTADOS_PEDIDO.LISTO]: 'Listo para entregar',
   [ESTADOS_PEDIDO.ENTREGADO]: 'Pedido entregado',
   [ESTADOS_PEDIDO.COBRADO]: 'Cuenta cobrada',
+  'recibido': 'Terminado',
   [ESTADOS_PEDIDO.CANCELADO]: 'Pedido rechazado',
 };
 
