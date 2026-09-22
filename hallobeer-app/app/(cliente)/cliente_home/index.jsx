@@ -34,6 +34,20 @@ export default function ClienteHomeScreen() {
   } = useClienteHome();
 
   const handleNavegarAMenu = () => {
+    // 1. Si hay un pedido activo que NO ha sido finalizado ni localmente ni en BD, bloqueamos.
+    const estadoBd = pedidoActual?.estado;
+    const isPedidoFinalizado = 
+      respuestaClienteRegistrada || 
+      ['recibido', 'cancelado', 'rechazado'].includes(estadoBd);
+      
+    if (pedidoActual && !isPedidoFinalizado) {
+      showAlert(
+        'Pedido en curso',
+        'Ya tenés un pedido en curso. Por favor esperá a recibirlo o cancelarlo antes de realizar otro pedido.'
+      );
+      return;
+    }
+
     if (mesaQrValidada) {
       router.push('/(cliente)/cliente_home/menu');
     } else {

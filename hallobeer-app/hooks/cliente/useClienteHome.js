@@ -180,7 +180,7 @@ export function useClienteHome() {
     setActualizandoPedido(tipo);
 
     // Anotamos instantáneamente qué hicimos para bloquear el evento realtime
-    const nuevoEstado = tipo === 'confirmado' ? 'confirmado' : 'cancelado';
+    const nuevoEstado = tipo === 'confirmado' ? 'recibido' : 'cancelado';
     respuestaEnviadaRef.current = nuevoEstado;
 
     const accion = tipo === 'confirmado'
