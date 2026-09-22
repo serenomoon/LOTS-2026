@@ -373,9 +373,7 @@ export default function JuegosScreen() {
             }}
             className="text-center"
           >
-            {esAnonimo
-              ? 'Jugá por diversión en modo anónimo 🎃'
-              : 'Tenés 1 oportunidad por pedido 🎃'}
+            Tenés 1 oportunidad por pedido 🎃
           </Text>
         </View>
 

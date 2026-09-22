@@ -55,7 +55,7 @@ export function useClienteHome() {
 
     const channel = suscribirCambiosPedidosClienteDB(user.id, (nuevoPedido) => {
       if (
-        nuevoPedido?.estado === "cancelado" && 
+        nuevoPedido?.estado === "cancelado" &&
         respuestaEnviadaRef.current !== 'cancelado' &&
         pedidoNotificadoRef.current !== nuevoPedido.id
       ) {
@@ -132,7 +132,7 @@ export function useClienteHome() {
         const isSameMesa = mesaId === nuevaMesa.id;
         await updateMesaId(nuevaMesa.id, nuevaMesa.numero);
         setMesaActual(nuevaMesa.numero);
-        
+
         if (!isSameMesa) {
           setMesaQrValidada(false);
           showSuccess(
@@ -173,7 +173,7 @@ export function useClienteHome() {
     if (!pedidoActual?.id) return;
 
     setActualizandoPedido(tipo);
-    
+
     // Anotamos instantáneamente qué hicimos para bloquear el evento realtime
     const nuevoEstado = tipo === 'confirmado' ? 'recibido' : 'cancelado';
     respuestaEnviadaRef.current = nuevoEstado;
@@ -184,7 +184,7 @@ export function useClienteHome() {
 
     const resultado = await accion;
     setActualizandoPedido(null);
-    
+
     // Cerramos el modal de detalles
     setShowDetalleModal(false);
 
