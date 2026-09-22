@@ -14,6 +14,8 @@ export const ESTADOS_PEDIDO = {
   ENTREGADO: 'entregado',
   COBRADO: 'cobrado',
   CANCELADO: 'cancelado',
+  RECHAZADO: 'rechazado',
+  RECIBIDO: 'recibido',
 };
 
 export const ESTADOS_PEDIDO_LABELS = {
@@ -23,8 +25,9 @@ export const ESTADOS_PEDIDO_LABELS = {
   [ESTADOS_PEDIDO.LISTO]: 'Listo para entregar',
   [ESTADOS_PEDIDO.ENTREGADO]: 'Pedido entregado',
   [ESTADOS_PEDIDO.COBRADO]: 'Cuenta cobrada',
-  'recibido': 'Terminado',
-  [ESTADOS_PEDIDO.CANCELADO]: 'Pedido rechazado',
+  [ESTADOS_PEDIDO.CANCELADO]: 'Pedido cancelado',
+  [ESTADOS_PEDIDO.RECHAZADO]: 'Pedido rechazado',
+  [ESTADOS_PEDIDO.RECIBIDO]: 'Terminado',
 };
 
 export const ESTADOS_PEDIDO_BADGES = {
@@ -34,5 +37,7 @@ export const ESTADOS_PEDIDO_BADGES = {
   [ESTADOS_PEDIDO.LISTO]: '🟢 Listo para servir en mesa',
   [ESTADOS_PEDIDO.ENTREGADO]: '✅ Pedido entregado',
   [ESTADOS_PEDIDO.COBRADO]: '💳 Cuenta cobrada',
-  [ESTADOS_PEDIDO.CANCELADO]: '❌ Pedido rechazado',
+  [ESTADOS_PEDIDO.CANCELADO]: '❌ Pedido cancelado',
+  [ESTADOS_PEDIDO.RECHAZADO]: '⚠️ Pedido rechazado',
+  [ESTADOS_PEDIDO.RECIBIDO]: '✅ Terminado',
 };

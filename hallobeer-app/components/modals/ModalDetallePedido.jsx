@@ -21,7 +21,8 @@ export function ModalDetallePedido({
         0
     );
 
-    const requiresAction = ['entregado', 'listo', 'cancelado'].includes(pedidoActual.estado);
+    // ✅ Incluir 'rechazado' como estado que requiere acción del cliente
+    const requiresAction = ['entregado', 'listo', 'cancelado', 'rechazado'].includes(pedidoActual.estado);
 
     return (
         <ModalApp
@@ -69,6 +70,8 @@ export function ModalDetallePedido({
                 )}
 
                 {/* ACCIONES DEL MODAL SEGÚN EL ESTADO */}
+
+                {/* ✅ Entregado: confirmar o rechazar recepción */}
                 {['entregado'].includes(pedidoActual.estado) && (
                     <View className="flex-row gap-2 mt-2">
                         <CustomButton
@@ -88,7 +91,8 @@ export function ModalDetallePedido({
                     </View>
                 )}
 
-                {pedidoActual.estado === 'cancelado' && (
+                {/* ✅ Cancelado o Rechazado por el mozo: modificar pedido */}
+                {['cancelado', 'rechazado'].includes(pedidoActual.estado) && (
                     <View className="mt-2">
                         <CustomButton
                             textContent="Modificar Pedido"
@@ -104,4 +108,3 @@ export function ModalDetallePedido({
         </ModalApp>
     );
 }
-
