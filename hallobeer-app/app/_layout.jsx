@@ -8,7 +8,7 @@ if (__DEV__) {
   console.error = (...args) => {
     const fullMessage = args.join(' ');
     if (IGNORED_ERRORS.some(pattern => fullMessage.includes(pattern))) {
-      return; 
+      return;
     }
     originalError(...args);
   };
@@ -61,7 +61,7 @@ LogBox.ignoreLogs([
   '`expo-notifications` functionality is not fully supported in Expo Go',
   '[Reanimated] Writing to',
   "Writing to 'value' during component render",
-  'Unable to activate keep awake', 
+  'Unable to activate keep awake',
   'The current activity is no longer available',
 ]);
 
@@ -91,10 +91,21 @@ export default function RootLayout() {
 
   useEffect(() => {
     const comprobarNotificaciones = async () => {
-      const permissions = await Notifications.getPermissionsAsync();
+      try {
+        await Notifications.getPermissionsAsync();
 
-      if (Platform.OS === 'android') {
-        const channels = await Notifications.getNotificationChannelsAsync();
+        if (Platform.OS === 'android') {
+          await Notifications.setNotificationChannelAsync('default', {
+            name: 'Notificaciones HalloBeer',
+            importance: Notifications.AndroidImportance.MAX,
+            vibrationPattern: [0, 250, 250, 250],
+            lightColor: '#FFA500',
+            enableVibrate: true,
+            showBadge: true,
+          });
+        }
+      } catch (e) {
+        console.warn('Error configurando canal de notificaciones:', e?.message || e);
       }
     };
 
