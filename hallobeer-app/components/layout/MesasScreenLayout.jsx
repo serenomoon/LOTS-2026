@@ -2,7 +2,6 @@ import { View, FlatList, ActivityIndicator, RefreshControl } from 'react-native'
 import { FontAwesome6 } from '@expo/vector-icons';
 import { TextApp } from '../ui/text';
 import { CustomButton } from '../ui/CustomButton';
-import { BackButton } from '../ui/BackButton';
 import { HeaderBar } from '../layout/HeaderBar';
 import { ModalMesa } from '../modals/ModalMesa';
 import { ScreenWrapper } from '../ui/ScreenWrapper';
@@ -51,10 +50,7 @@ export function MesasScreenLayout({
 
             {/* Título y Acciones de Encabezado */}
             <View className="flex-row justify-between items-center px-4 pt-2 pb-3">
-                <View className="flex-row items-center gap-3">
-                    {onBack && <BackButton onPress={onBack} />}
-                    <TextApp className="text-3xl font-black text-accent-500">Mesas</TextApp>
-                </View>
+                <TextApp className="text-3xl font-black text-accent-500">Mesas</TextApp>
 
                 {mostrarBotonCrear && (
                     <CustomButton
@@ -64,7 +60,7 @@ export function MesasScreenLayout({
                         size="sm"
                         onPress={onCrearMesa}
                         containerClassName="px-4 py-2 rounded-full"
-                        textClassName="font-extrabold text-xs"
+                        textClassName="font-extrabold text-base"
                     />
                 )}
             </View>

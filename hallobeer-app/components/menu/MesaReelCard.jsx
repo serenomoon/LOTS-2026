@@ -130,22 +130,12 @@ function MesaReelCardComponent({
                 {/* CONTENIDO INFERIOR TRANSPARENTE CON LECTURA NÍTIDA */}
                 <View className="absolute bottom-0 left-0 right-0 p-5 pb-4 z-10 bg-black/30">
                     <TouchableOpacity onPress={handlePressCard} activeOpacity={0.85}>
-                        <TextApp
-                            className="text-3xl font-black text-white mb-1 leading-9"
-                            style={{
-                                textShadowColor: 'rgba(0, 0, 0, 0.9)',
-                                textShadowOffset: { width: 0, height: 1 },
-                                textShadowRadius: 4,
-                            }}
-                        >
-                            Mesa {mesa.numero}
-                        </TextApp>
 
                         {/* Detalle de Capacidad / Comensales */}
                         <View className="flex-row items-center mb-3">
-                            <FontAwesome6 name="users" size={14} color="#8FD943" style={{ marginRight: 8 }} />
+                            <FontAwesome6 name="users" size={18} color="#8FD943" style={{ marginRight: 10 }} />
                             <TextApp
-                                className="text-bone-200 text-sm font-semibold"
+                                className="text-white text-lg font-bold"
                                 style={{
                                     textShadowColor: 'rgba(0, 0, 0, 0.9)',
                                     textShadowOffset: { width: 0, height: 1 },
