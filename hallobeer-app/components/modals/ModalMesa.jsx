@@ -74,7 +74,10 @@ export function ModalMesa({
                 {/* Cliente asignado */}
                 {clienteAsignado && (
                     <View className="bg-primary-700/50 rounded-xl p-4 mb-4">
-                        <Text className="text-bone-100 font-bold mb-2">👤 Cliente Asignado</Text>
+                        <View className="flex-row items-center gap-2 mb-2">
+                            <FontAwesome6 name="user-check" size={14} color="#8FD943" />
+                            <Text className="text-bone-100 font-bold">Cliente Asignado</Text>
+                        </View>
                         <View className="flex-row items-center">
                             {clienteAsignado.foto_url ? (
                                 <Image

@@ -330,6 +330,23 @@ export function useClienteHome() {
     }
   };
 
+  const handleBypassMenuDev = async () => {
+    if (!__DEV__) return;
+    try {
+      const mockMesaId = 'c5db1323-9df1-4793-ae6e-561fa5c0957b';
+      await updateMesaId(mockMesaId, 1);
+      setMesaActual(1);
+      setMesaQrValidada(true);
+      showSuccess(
+        '⚡ [DEV] Mesa simulada',
+        'Se validó la Mesa #1 para desarrollo. Redirigiendo al menú...'
+      );
+      router.push('/(cliente)/cliente_home/menu');
+    } catch (err) {
+      console.error('Error en bypass DEV:', err);
+    }
+  };
+
   const respuestaClienteRegistrada = ['confirmado', 'cancelado'].includes(respuestaPedidoEnviada);
   const estadosPedidoVisibles = ['pendiente', 'confirmado', 'en_preparacion', 'listo', 'entregado', 'cancelado'];
   const mostrarCardPedido = pedidoActual && estadosPedidoVisibles.includes(pedidoActual.estado);
@@ -347,6 +364,7 @@ export function useClienteHome() {
     respuestaClienteRegistrada,
     manejarRespuestaPedido,
     handleScanQr,
+    handleBypassMenuDev,
     ModalComponent,
     showAlert,
     showDetalleModal,

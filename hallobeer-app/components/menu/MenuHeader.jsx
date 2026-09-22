@@ -11,10 +11,10 @@ export function MenuHeader({ mesaNumero, cartItems, total }) {
 
       {/* TÍTULO Y MESA */}
       <View className="flex-row justify-between items-center px-4 pt-2 pb-2">
-        <View>
-          <TextApp className="text-2xl font-black text-accent-500">Menú</TextApp>
+        <View className="flex-row items-baseline gap-2.5">
+          <TextApp className="text-3xl font-black text-accent-500">Menú</TextApp>
           {mesaNumero && (
-            <TextApp className="text-bone-300 text-xs">Mesa {mesaNumero}</TextApp>
+            <TextApp className="text-bone-300 text-[17px]">Mesa {mesaNumero}</TextApp>
           )}
         </View>
 
