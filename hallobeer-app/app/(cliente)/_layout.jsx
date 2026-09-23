@@ -84,7 +84,7 @@ export default function ClienteLayout() {
 
   }, [user?.id]);
 
-  const ESTADOS_CON_JUEGOS = ['en_preparacion', 'listo', 'entregado','confirmado'];
+  const ESTADOS_CON_JUEGOS = ['pendiente', 'confirmado', 'en_preparacion', 'listo', 'entregado'];
   const pedidoEnPreparacion = ESTADOS_CON_JUEGOS.includes(pedidoActual?.estado);
 
   return (

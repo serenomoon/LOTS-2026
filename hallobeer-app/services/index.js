@@ -4,10 +4,11 @@
  * Expone toda la API pública de servicios del sistema.
  */
 
-// Pedidos (CQRS: Queries + Commands)
+// Pedidos (CQRS: Queries + Commands + Pagos)
 export * from './pedidos/pedidoQueryService';
 export * from './pedidos/pedidoCommandService';
 export * from './pedidos/comandaSectorService';
+export * from './pedidos/pagoService';
 
 // Juegos & Gamificación
 export * from './juegos/juegoService';

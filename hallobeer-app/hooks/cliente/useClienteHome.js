@@ -17,6 +17,7 @@ import {
   suscribirCambiosPedidosClienteDB,
   suscribirCambiosMesasClienteDB,
   removerSubscripcionDB,
+  solicitarCuentaCliente,
 } from '@/services';
 
 export function useClienteHome() {
@@ -32,6 +33,11 @@ export function useClienteHome() {
   const respuestaEnviadaRef = useRef(null);
   const pedidoNotificadoRef = useRef(null);
   const [showDetalleModal, setShowDetalleModal] = useState(false);
+  const [showPropinaModal, setShowPropinaModal] = useState(false);
+  const [showCuentaModal, setShowCuentaModal] = useState(false);
+  const [propinaSeleccionada, setPropinaSeleccionada] = useState(null);
+  const [propinaEscaneada, setPropinaEscaneada] = useState(false);
+  const [enviandoPago, setEnviandoPago] = useState(false);
 
   const cargarPedidoActual = useCallback(async (idPedidoOverride) => {
     if (!user?.id) return;
@@ -157,6 +163,8 @@ export function useClienteHome() {
         setMesaActual(null);
         setMesaQrValidada(false);
         setPedidoActual(null);
+        setPropinaEscaneada(false);
+        setPropinaSeleccionada(null);
         setRespuestaPedidoEnviada(null);
         respuestaEnviadaRef.current = null;
         pedidoNotificadoRef.current = null;
@@ -239,7 +247,19 @@ export function useClienteHome() {
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
 
     try {
-      const qrData = typeof data === 'string' ? JSON.parse(data) : data;
+      let qrData = null;
+      const rawString = typeof data === 'string' ? data : JSON.stringify(data);
+
+      if (typeof data === 'object' && data !== null) {
+        qrData = data;
+      } else if (typeof data === 'string') {
+        try {
+          const cleaned = data.replace(/\\/g, '');
+          qrData = JSON.parse(cleaned);
+        } catch (e) {
+          qrData = null;
+        }
+      }
 
       // QR DE ENTRADA AL LOCAL
       if (
@@ -286,9 +306,45 @@ export function useClienteHome() {
         return;
       }
 
+      // QR DE PROPINA (0%, 5%, 10%, 15%, 20%)
+      let isPropinaQR = false;
+      let pctPropina = 10;
+
+      if (qrData?.tipo === 'propina') {
+        isPropinaQR = true;
+        pctPropina = parseInt(qrData.porcentaje ?? 10, 10);
+      } else if (typeof rawString === 'string' && rawString.toLowerCase().includes('propina')) {
+        isPropinaQR = true;
+        const match = rawString.match(/\d+/);
+        if (match) pctPropina = parseInt(match[0], 10);
+      }
+
+      if (isPropinaQR) {
+        setShowQrModal(false);
+
+        // Validar que el cliente tenga un pedido en curso listo para pagar
+        const estadosValidosPago = ['recibido', 'entregado', 'pago_solicitado'];
+        if (!pedidoActual || !estadosValidosPago.includes(pedidoActual.estado)) {
+          showAlert(
+            'Sin pedido para pagar',
+            'Para escanear el QR de propina necesitás tener un pedido recibido listo para pedir la cuenta.'
+          );
+          return;
+        }
+
+        setPropinaSeleccionada(pctPropina);
+        setPropinaEscaneada(true);
+        showSuccess(
+          `✨ Propina del ${pctPropina}% seleccionada`,
+          'La propina fue asignada a tu pedido. Se abrirá el detalle de tu cuenta para abonar.'
+        );
+        setShowCuentaModal(true);
+        return;
+      }
+
       // QR DE MESA
       if (qrData?.tipo !== 'mesa') {
-        showAlert('QR inválido', 'El código no corresponde a una mesa.');
+        showAlert('QR inválido', 'El código no corresponde a una mesa ni propina.');
         return;
       }
 
@@ -352,8 +408,60 @@ export function useClienteHome() {
     }
   };
 
+  const handlePedirCuenta = () => {
+    setShowDetalleModal(false);
+
+    if (!propinaEscaneada && propinaSeleccionada === null) {
+      showAlert(
+        '📷 Escaneá el QR de Propina',
+        'Para pedir la cuenta primero debés escanear el QR de propina que te trajo el mozo a la mesa (0%, 5%, 10%, 15% o 20%).',
+        {
+          acceptText: 'Escanear QR',
+          onAccept: () => setShowQrModal(true),
+        }
+      );
+      return;
+    }
+
+    setShowCuentaModal(true);
+  };
+
+  const handleSeleccionarPropina = (pct) => {
+    setPropinaSeleccionada(pct);
+    setShowPropinaModal(false);
+    setShowCuentaModal(true);
+  };
+
+  const handleConfirmarPago = async (pct) => {
+    if (!pedidoActual?.id) return;
+    try {
+      setEnviandoPago(true);
+      const res = await solicitarCuentaCliente({
+        pedidoId: pedidoActual.id,
+        mesaId: mesaId || pedidoActual.mesa_id,
+        mesaNumero: mesaActual || pedidoActual.mesa_numero,
+        propinaPorcentaje: pct !== undefined ? pct : propinaSeleccionada,
+        clienteNombre: user?.nombre || 'Cliente',
+      });
+
+      if (!res.success) throw new Error(res.error);
+
+      setShowCuentaModal(false);
+      await cargarPedidoActual(pedidoActual.id);
+      showSuccess(
+        '💳 Solicitud de Pago Enviada',
+        'Tu solicitud de pago fue enviada al mozo. Por favor aguardá la confirmación.'
+      );
+    } catch (error) {
+      console.error('Error al confirmar pago:', error);
+      showAlert('Error', error.message || 'No se pudo enviar la solicitud de pago');
+    } finally {
+      setEnviandoPago(false);
+    }
+  };
+
   const respuestaClienteRegistrada = ['recibido', 'cancelado'].includes(respuestaPedidoEnviada);
-  const estadosPedidoVisibles = ['pendiente', 'confirmado', 'en_preparacion', 'listo', 'entregado', 'recibido', 'cancelado', 'rechazado'];
+  const estadosPedidoVisibles = ['pendiente', 'confirmado', 'en_preparacion', 'listo', 'entregado', 'recibido', 'pago_solicitado', 'pagado', 'cancelado', 'rechazado'];
   const mostrarCardPedido = pedidoActual && estadosPedidoVisibles.includes(pedidoActual.estado);
   const mostrarBotonesConfirmacion = pedidoActual?.estado === 'entregado' && !respuestaClienteRegistrada;
 
@@ -374,6 +482,15 @@ export function useClienteHome() {
     showAlert,
     showDetalleModal,
     setShowDetalleModal,
-    handleModificarPedido
+    handleModificarPedido,
+    showPropinaModal,
+    setShowPropinaModal,
+    showCuentaModal,
+    setShowCuentaModal,
+    propinaSeleccionada,
+    enviandoPago,
+    handlePedirCuenta,
+    handleSeleccionarPropina,
+    handleConfirmarPago,
   };
 }

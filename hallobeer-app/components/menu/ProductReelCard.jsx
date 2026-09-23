@@ -201,7 +201,7 @@ function ProductReelCardComponent({
                                 >
                                     {item.descripcion}
                                 </TextApp>
-                                
+
                             </View>
                         ) : null}
                     </TouchableOpacity>
@@ -209,7 +209,7 @@ function ProductReelCardComponent({
                     {/* Fila de Precio y Acción */}
                     <View className="flex-row items-center justify-between pt-1" style={{ gap: 12 }}>
                         {/* Precio */}
-                        <View style={{ flexShrink: 0 }}>                            
+                        <View style={{ flexShrink: 0 }}>
                             <TextApp className="text-[24px] font-black text-accent-500">
                                 ${precioFormatted}
                             </TextApp>
