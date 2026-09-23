@@ -20,6 +20,7 @@ function ProductReelCardComponent({
     onAddToCart,
     cantidadEnCarrito = 0,
     hasCart = false,
+    cardHeight,
 }) {
     const imagenes = Array.isArray(item.imagenes) && item.imagenes.length > 0 ? item.imagenes : [];
     const [activeIndex, setActiveIndex] = useState(0);
@@ -67,7 +68,7 @@ function ProductReelCardComponent({
     const isBebida = item.tipo === 'bebida';
 
     return (
-        <View style={{ height: CARD_HEIGHT, marginBottom: CARD_GAP }} className="px-3">
+        <View style={{ height: cardHeight || CARD_HEIGHT, marginBottom: CARD_GAP }} className="px-3">
             <View className="relative w-full h-full rounded-3xl overflow-hidden bg-primary-900 shadow-2xl">
                 {/* Imagen / Carousel */}
                 <View
@@ -175,7 +176,7 @@ function ProductReelCardComponent({
                 )}
 
                 {/* CONTENIDO INFERIOR TRANSPARENTE CON LECTURA NÍTIDA */}
-                <View className={`absolute bottom-0 left-0 right-0 p-5 z-10 bg-black/25 ${hasCart ? 'pb-[42px]' : 'pb-3'}`}>
+                <View className={`absolute bottom-0 left-0 right-0 p-5 z-10 bg-black/25 ${hasCart ? 'pb-28' : 'pb-4'}`}>
                     <TouchableOpacity onPress={handleOpenDetalle} activeOpacity={0.85}>
                         <TextApp
                             className="text-3xl font-black text-white mb-1 leading-9"

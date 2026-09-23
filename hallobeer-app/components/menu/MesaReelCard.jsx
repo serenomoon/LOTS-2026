@@ -18,6 +18,7 @@ function MesaReelCardComponent({
     onEliminarMesa,
     esAdminOSupervisor = false,
     rol = 'metre',
+    cardHeight,
 }) {
     if (!mesa) return null;
 
@@ -42,7 +43,7 @@ function MesaReelCardComponent({
     };
 
     return (
-        <View style={{ height: CARD_HEIGHT, marginBottom: CARD_GAP }} className="px-3">
+        <View style={{ height: cardHeight || CARD_HEIGHT, marginBottom: CARD_GAP }} className="px-3">
             <View className="relative w-full h-full rounded-3xl overflow-hidden bg-primary-900 shadow-2xl">
                 {/* Imagen o Fondo Ilustrado */}
                 <TouchableOpacity

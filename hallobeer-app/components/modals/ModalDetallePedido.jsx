@@ -29,32 +29,34 @@ export function ModalDetallePedido({
             visible={visible}
             onClose={onClose}
             title="Detalle del Pedido"
+            titleClassName="text-3xl font-black text-bone-100 mb-4 text-center"
             showAcceptButton={!requiresAction}
             acceptText="Cerrar"
+            acceptTextClassName="text-xl font-black text-primary-950"
             onAccept={onClose}
         >
-            <View className="mb-4">
-                <View className="flex-row justify-between items-center mb-2">
-                    <TextApp className="text-primary-200">Mesa:</TextApp>
-                    <TextApp className="font-bold text-bone-100">
+            <View className="mb-2">
+                <View className="flex-row justify-between items-center py-1.5 mb-1">
+                    <TextApp className="text-lg text-primary-200 font-semibold">Mesa:</TextApp>
+                    <TextApp className="text-xl font-bold text-bone-100">
                         #{mesaActual || pedidoActual.mesa_numero || 'Asignada'}
                     </TextApp>
                 </View>
 
-                <View className="flex-row justify-between items-center mb-4">
-                    <TextApp className="text-primary-200">Estado:</TextApp>
-                    <TextApp className="font-bold text-accent-400">{estadoLegible}</TextApp>
+                <View className="flex-row justify-between items-center py-1.5 mb-3">
+                    <TextApp className="text-lg text-primary-200 font-semibold">Estado:</TextApp>
+                    <TextApp className="text-xl font-black text-accent-400">{estadoLegible}</TextApp>
                 </View>
 
-                <View className="bg-primary-800 rounded-xl p-3 mb-4 border border-primary-500/30">
-                    <TextApp className="text-sm font-bold text-primary-100 mb-2">Productos:</TextApp>
-                    <ScrollView className="max-h-40">
+                <View className="bg-primary-900/90 rounded-2xl p-4 mb-4 border border-primary-500/30">
+                    <TextApp className="text-lg font-bold text-bone-100 mb-3">Productos:</TextApp>
+                    <ScrollView className="max-h-56">
                         {pedidoActual.pedido_items?.map((item, idx) => (
-                            <View key={idx} className="flex-row justify-between mb-1.5">
-                                <TextApp className="text-xs text-bone-200 flex-1 pr-2">
+                            <View key={idx} className="flex-row justify-between items-center py-2 border-b border-primary-500/10">
+                                <TextApp className="text-lg text-bone-100 font-semibold flex-1 pr-2">
                                     {item.cantidad}x {item.productos?.nombre}
                                 </TextApp>
-                                <TextApp className="text-xs text-primary-300">
+                                <TextApp className="text-lg font-black text-accent-400">
                                     ${((item.precio_unitario || item.productos?.precio || 0) * item.cantidad).toFixed(2)}
                                 </TextApp>
                             </View>
@@ -64,8 +66,8 @@ export function ModalDetallePedido({
 
                 {total > 0 && (
                     <View className="flex-row justify-between items-center mb-4 border-t border-primary-500/30 pt-3">
-                        <TextApp className="font-bold text-primary-200">Total:</TextApp>
-                        <TextApp className="font-bold text-accent-400">${total.toFixed(2)}</TextApp>
+                        <TextApp className="text-2xl font-bold text-bone-100">Total:</TextApp>
+                        <TextApp className="text-3xl font-black text-accent-400">${total.toFixed(2)}</TextApp>
                     </View>
                 )}
 
@@ -77,14 +79,18 @@ export function ModalDetallePedido({
                         <CustomButton
                             textContent="Recibido ✓"
                             variant="primary"
+                            size="lg"
                             containerClassName="flex-1"
+                            textClassName="text-lg font-black text-primary-950"
                             onPress={() => onRespuestaPedido('confirmado')}
                             loading={actualizandoPedido === 'confirmado'}
                         />
                         <CustomButton
                             textContent="Rechazar"
                             variant="danger"
+                            size="lg"
                             containerClassName="flex-1"
+                            textClassName="text-lg font-bold text-white"
                             onPress={() => onRespuestaPedido('rechazado')}
                             loading={actualizandoPedido === 'rechazado'}
                         />
@@ -97,9 +103,11 @@ export function ModalDetallePedido({
                         <CustomButton
                             textContent="Modificar Pedido"
                             variant="primary"
+                            size="lg"
+                            textClassName="text-lg font-black text-primary-950"
                             onPress={onModificarPedido}
                         />
-                        <TextApp className="text-[10px] text-center text-primary-300 mt-2">
+                        <TextApp className="text-sm text-center text-primary-300 mt-2 font-medium">
                             Se enviarán estos productos a tu carrito para que puedas editarlos.
                         </TextApp>
                     </View>

@@ -1,4 +1,5 @@
 import { View, TouchableOpacity } from 'react-native';
+import { FontAwesome6 } from '@expo/vector-icons';
 import { TextApp } from '../ui/text';
 import { ESTADOS_PEDIDO_LABELS } from '@/constants';
 
@@ -8,7 +9,6 @@ const obtenerEstadoPedido = (estado) => {
 };
 export function PedidoActivoCard({
   pedidoActual,
-  mesaActual,
   respuestaClienteRegistrada,
   onPress
 }) {
@@ -20,38 +20,36 @@ export function PedidoActivoCard({
     <TouchableOpacity
       activeOpacity={0.8}
       onPress={onPress}
-      className="bg-primary-700 border border-primary-500/40 rounded-2xl p-4 mb-5 shadow-lg"
+      className="bg-primary-900/90 border-2 border-primary-500/30 rounded-3xl p-6 mb-5 shadow-xl"
     >
-      <View className="flex-row items-center justify-between mb-2">
-        <TextApp className="text-lg font-bold text-bone-100">{tituloPedido}</TextApp>
-        <View className="bg-primary-800 border border-primary-400/40 px-2 py-1 rounded-full">
-          <TextApp className="text-[10px] font-bold text-accent-400">
+      <View className="flex-row items-center justify-between mb-3">
+        <TextApp className="text-2xl font-black text-bone-100 flex-1 mr-2">{tituloPedido}</TextApp>
+        <View className="bg-primary-950/80 border border-accent-400/40 px-3.5 py-1.5 rounded-full shadow-sm">
+          <TextApp className="text-sm font-black text-accent-400">
             #{pedidoActual.id.slice(0, 8)}
           </TextApp>
         </View>
       </View>
 
-      <TextApp className="text-sm text-primary-200 mb-2">
-        Mesa #{mesaActual || pedidoActual.mesa_numero || 'Asignada'}
-      </TextApp>
-
-      <TextApp className="text-xs text-bone-200 mb-2">
+      <TextApp className="text-xl font-bold text-bone-100 mb-4 leading-snug">
         {pedidoActual.pedido_items
           ?.map((item) => `${item.cantidad}x ${item.productos?.nombre || 'Producto'}`)
           .join(', ') || 'Detalle del pedido'}
       </TextApp>
 
-      <View className="flex-row items-center justify-between mb-1">
-        <TextApp className="text-xs text-primary-300">Estado:</TextApp>
-        <TextApp className="text-xs font-bold text-accent-400">
+      <View className="flex-row items-center justify-between py-2 border-t border-primary-500/20 mb-1">
+        <TextApp className="text-lg text-bone-200 font-semibold">Estado:</TextApp>
+        <TextApp className="text-xl font-black text-accent-400">
           {obtenerEstadoPedido(pedidoActual.estado)}
         </TextApp>
       </View>
 
-      <TextApp className="text-[10px] text-primary-400 text-center mt-3">
-        Toca para ver el detalle
-      </TextApp>
+      <View className="flex-row items-center justify-center mt-3 gap-x-2">
+        <FontAwesome6 name="lightbulb" size={16} color="#8FD943" />
+        <TextApp className="text-base text-primary-100 font-semibold">
+          Tocá para ver el detalle completo
+        </TextApp>
+      </View>
     </TouchableOpacity>
   );
-
 }

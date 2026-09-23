@@ -337,7 +337,7 @@ export default function JuegosScreen() {
   // Menú principal
   // =========================================================
   return (
-    <SafeAreaView className="flex-1 bg-background px-4" edges={['left', 'right']}>
+    <ScreenWrapper className="flex-1 px-4" edges={['left', 'right']}>
       <HeaderBar subtitle="JUEGOS Y DESCUENTOS" />
 
       <ScrollView
@@ -606,6 +606,6 @@ export default function JuegosScreen() {
       </ScrollView>
 
       <ModalComponent />
-    </SafeAreaView>
+    </ScreenWrapper>
   );
 }
