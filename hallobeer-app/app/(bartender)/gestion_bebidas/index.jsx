@@ -1,35 +1,14 @@
-import { View, Text } from 'react-native';
-import { ScreenWrapper, CustomButton, TextApp } from '@/components';
 import { useRouter } from 'expo-router';
-import { FontAwesome6 } from '@expo/vector-icons';
+import { ListaProductosLayout } from '@/components';
 
 export default function GestionBebidasScreen() {
   const router = useRouter();
-  
+
   return (
-    <ScreenWrapper className="flex-1  justify-center items-center p-5">
-      <TextApp className="text-2xl font-bold text-[#2b9e82] mb-6">
-        Panel del Bar
-      </TextApp>
-
-      <CustomButton
-        textContent="Alta bebida"
-        icon={<FontAwesome6 name="plus" size={18} color="#2b9e82" />}
-        variant="primary"
-        size="lg"
-        containerClassName="w-full mb-4"
-        onPress={() => router.push('/(bartender)/gestion_bebidas/alta')}
-      />
-
-      <CustomButton
-        textContent="Lista bebidas"
-        icon={<FontAwesome6 name="martini-glass" size={18} color="#2b9e82" />}
-        variant="primary"
-        size="lg"
-        containerClassName="w-full mb-4"
-        onPress={() => router.push('/(bartender)/gestion_bebidas/lista_bebidas')}
-      />
-
-    </ScreenWrapper>
+    <ListaProductosLayout
+      tipo="bebida"
+      showBackButton={false}
+      onAddPress={() => router.push('/(bartender)/gestion_bebidas/alta')}
+    />
   );
 }

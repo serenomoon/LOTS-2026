@@ -270,7 +270,7 @@ function ProductoCardItem({ item, isUpdating, onToggleEstado, singularNombre, is
   );
 }
 
-export function ListaProductosLayout({ tipo = 'plato' }) {
+export function ListaProductosLayout({ tipo = 'plato', showBackButton = true, onAddPress }) {
   const isBebida = tipo === 'bebida';
   const titulo = isBebida ? 'Lista de Bebidas' : 'Lista de Platos';
   const subtitleHeader = isBebida ? 'GESTIÓN DE BEBIDAS' : 'GESTIÓN DE PLATOS';
@@ -356,12 +356,22 @@ export function ListaProductosLayout({ tipo = 'plato' }) {
       {/* Header Bar superior alineado con el del Menú */}
       <HeaderBar subtitle={subtitleHeader} />
 
-      {/* Título y Botón Atrás */}
+      {/* Título, Botón Atrás (opcional) y Botón Alta (opcional) */}
       <View className="flex-row justify-between items-center px-4 pt-2 pb-3">
         <View className="flex-row items-center gap-3">
-          <BackButton />
+          {showBackButton && <BackButton />}
           <TextApp className="text-3xl font-black text-accent-500">{titulo}</TextApp>
         </View>
+
+        {onAddPress && (
+          <TouchableOpacity
+            activeOpacity={0.8}
+            onPress={onAddPress}
+            className="w-12 h-12 rounded-2xl bg-accent-400 items-center justify-center shadow-md border border-accent-400"
+          >
+            <FontAwesome6 name="plus" size={20} color="#280C36" />
+          </TouchableOpacity>
+        )}
       </View>
 
       {/* Lista / Spinner */}
