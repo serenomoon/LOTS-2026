@@ -216,4 +216,4 @@ export default function EstadisticasScreen() {
       <ModalComponent />
     </ScreenWrapper>
   );
-}
+}

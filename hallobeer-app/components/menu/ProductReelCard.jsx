@@ -6,22 +6,33 @@ import {
 import { Image } from 'expo-image';
 import { useState, useRef, memo } from 'react';
 import { Ionicons, FontAwesome6 } from '@expo/vector-icons';
+import * as Haptics from 'expo-haptics';
 import { TextApp } from '../ui/text';
+import { ModalDetalleProducto } from '../modals/ModalDetalleProducto';
 import {
     CARD_HEIGHT,
     CARD_GAP,
     SCREEN_WIDTH_CONST,
 } from '@/constants/menuConstants';
 
-export const ProductReelCard = memo(function ProductReelCard({
+function ProductReelCardComponent({
     item,
     onAddToCart,
     cantidadEnCarrito = 0,
+    hasCart = false,
 }) {
     const imagenes = Array.isArray(item.imagenes) && item.imagenes.length > 0 ? item.imagenes : [];
     const [activeIndex, setActiveIndex] = useState(0);
     const [containerWidth, setContainerWidth] = useState(0);
+    const [showModalDetalle, setShowModalDetalle] = useState(false);
     const imagesScrollRef = useRef(null);
+
+    const handleOpenDetalle = () => {
+        try {
+            Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+        } catch (e) { }
+        setShowModalDetalle(true);
+    };
 
     const getUri = (img) => {
         if (!img) return null;
@@ -57,7 +68,8 @@ export const ProductReelCard = memo(function ProductReelCard({
 
     return (
         <View style={{ height: CARD_HEIGHT, marginBottom: CARD_GAP }} className="px-3">
-            <View className="relative w-full h-full rounded-3xl overflow-hidden bg-primary-900">
+            <View className="relative w-full h-full rounded-3xl overflow-hidden bg-primary-900 shadow-2xl">
+                {/* Imagen / Carousel */}
                 <View
                     className="absolute inset-0"
                     onLayout={(e) => setContainerWidth(e.nativeEvent.layout.width)}
@@ -76,8 +88,10 @@ export const ProductReelCard = memo(function ProductReelCard({
                                 const imgUri = getUri(img);
                                 if (!imgUri) return null;
                                 return (
-                                    <View
+                                    <TouchableOpacity
                                         key={`img-${item.id}-${idx}`}
+                                        activeOpacity={0.95}
+                                        onPress={handleOpenDetalle}
                                         style={{ width: containerWidth || SCREEN_WIDTH_CONST, height: '100%' }}
                                     >
                                         <Image
@@ -88,92 +102,125 @@ export const ProductReelCard = memo(function ProductReelCard({
                                             transition={0}
                                             recyclingKey={`${item.id}-${idx}`}
                                         />
-                                    </View>
+                                    </TouchableOpacity>
                                 );
                             })}
                         </ScrollView>
                     ) : (
-                        <View className="flex-1 items-center justify-center bg-primary-800">
+                        <TouchableOpacity
+                            activeOpacity={0.95}
+                            onPress={handleOpenDetalle}
+                            className="flex-1 items-center justify-center bg-primary-800"
+                        >
                             <FontAwesome6
                                 name={isBebida ? 'wine-glass-empty' : 'utensils'}
                                 size={80}
                                 color="#ab57a8"
                             />
-                            <TextApp className="text-bone-300 text-sm mt-4">Sin imagen disponible</TextApp>
-                        </View>
+                            <TextApp className="text-bone-300 text-base mt-4 font-semibold">Sin imagen disponible</TextApp>
+                        </TouchableOpacity>
                     )}
 
-                    <View className="absolute inset-0 bg-black/40" pointerEvents="none" />
+                    {/* Sombra sutil general */}
+                    <View className="absolute inset-0 bg-black/10" pointerEvents="none" />
                 </View>
 
-                {imagenes.length > 1 && (
-                    <>
-                        <View className="absolute top-4 right-4 bg-black/60 px-3 py-1.5 rounded-full border border-white/20 z-20">
-                            <TextApp className="text-white text-xs font-bold">
-                                📷 {activeIndex + 1} / {imagenes.length}
+                {/* HEADER SUPERIOR: Tipo, Tiempo Estimado y Paginador de Fotos */}
+                <View className="absolute top-4 left-4 right-4 flex-row justify-between items-center z-20">
+                    <View className="flex-row items-center gap-2">
+                        {item.tipo && (
+                            <View className="bg-primary-900/90 px-3.5 py-1.5 rounded-full border border-white/20 flex-row items-center">
+                                <FontAwesome6
+                                    name={isBebida ? 'wine-bottle' : 'utensils'}
+                                    size={13}
+                                    color="#8FD943"
+                                    style={{ marginRight: 6 }}
+                                />
+                                <TextApp className="text-white text-sm font-bold capitalize">{item.tipo}</TextApp>
+                            </View>
+                        )}
+
+                        {item.tiempo_estimado && (
+                            <View className="bg-accent-500 px-3.5 py-1.5 rounded-full flex-row items-center shadow-md">
+                                <FontAwesome6 name="clock" size={13} color="#280C36" />
+                                <TextApp className="text-primary-900 text-sm font-black ml-1.5">
+                                    {item.tiempo_estimado} min
+                                </TextApp>
+                            </View>
+                        )}
+                    </View>
+
+                    {imagenes.length > 1 && (
+                        <View className="bg-black/70 px-3.5 py-1.5 rounded-full border border-white/20 flex-row items-center">
+                            <FontAwesome6 name="camera" size={13} color="#ffffff" style={{ marginRight: 6 }} />
+                            <TextApp className="text-white text-sm font-bold">
+                                {activeIndex + 1} / {imagenes.length}
                             </TextApp>
                         </View>
+                    )}
+                </View>
 
-                        <View className="absolute bottom-40 left-0 right-0 flex-row justify-center items-center z-20">
-                            {imagenes.map((_, idx) => (
-                                <TouchableOpacity
-                                    key={`dot-${idx}`}
-                                    onPress={() => irAFoto(idx)}
-                                    className={`h-1.5 rounded-full mx-1 ${idx === activeIndex ? 'w-6 bg-accent-500' : 'w-2 bg-white/50'
-                                        }`}
-                                />
-                            ))}
-                        </View>
-                    </>
-                )}
-
-                {item.tipo && (
-                    <View className="absolute top-4 left-4 bg-primary-900/90 px-3 py-1.5 rounded-full border border-white/20 z-10 flex-row items-center">
-                        <FontAwesome6
-                            name={isBebida ? 'wine-bottle' : 'utensils'}
-                            size={11}
-                            color="#8FD943"
-                            style={{ marginRight: 5 }}
-                        />
-                        <TextApp className="text-white text-xs font-bold capitalize">{item.tipo}</TextApp>
+                {/* Puntos de paginación justo debajo del header superior */}
+                {imagenes.length > 1 && (
+                    <View className="absolute top-14 left-0 right-0 flex-row justify-center items-center z-20 mt-1">
+                        {imagenes.map((_, idx) => (
+                            <TouchableOpacity
+                                key={`dot-${idx}`}
+                                onPress={() => irAFoto(idx)}
+                                className={`h-1.5 rounded-full mx-1 ${idx === activeIndex ? 'w-5 bg-accent-500' : 'w-1.5 bg-white/60'
+                                    }`}
+                            />
+                        ))}
                     </View>
                 )}
 
-                <View className="absolute bottom-0 left-0 right-0 p-5 pb-6 z-10">
-                    {item.tiempo_estimado && (
-                        <View className="self-start bg-accent-500 px-3 py-1.5 rounded-full flex-row items-center mb-3">
-                            <FontAwesome6 name="clock" size={12} color="#280C36" />
-                            <TextApp className="text-primary-900 text-xs font-bold ml-1.5">
-                                {item.tiempo_estimado} min
-                            </TextApp>
-                        </View>
-                    )}
-
-                    <TextApp className="text-3xl font-black text-white mb-2 leading-9">
-                        {item.nombre}
-                    </TextApp>
-
-                    {item.descripcion ? (
-                        <TextApp className="text-bone-200 text-sm mb-3 leading-5" numberOfLines={3}>
-                            {item.descripcion}
+                {/* CONTENIDO INFERIOR TRANSPARENTE CON LECTURA NÍTIDA */}
+                <View className={`absolute bottom-0 left-0 right-0 p-5 z-10 bg-black/25 ${hasCart ? 'pb-[42px]' : 'pb-3'}`}>
+                    <TouchableOpacity onPress={handleOpenDetalle} activeOpacity={0.85}>
+                        <TextApp
+                            className="text-3xl font-black text-white mb-1 leading-9"
+                            style={{
+                                textShadowColor: 'rgba(0, 0, 0, 0.9)',
+                                textShadowOffset: { width: 0, height: 1 },
+                                textShadowRadius: 4,
+                            }}
+                        >
+                            {item.nombre}
                         </TextApp>
-                    ) : null}
 
-                    <View className="flex-row items-center justify-between mt-2" style={{ gap: 8 }}>
+                        {item.descripcion ? (
+                            <View className="mb-2">
+                                <TextApp
+                                    className="text-bone-200 text-sm font-normal"
+                                    numberOfLines={1}
+                                    style={{
+                                        textShadowColor: 'rgba(0, 0, 0, 0.9)',
+                                        textShadowOffset: { width: 0, height: 1 },
+                                        textShadowRadius: 3,
+                                    }}
+                                >
+                                    {item.descripcion}
+                                </TextApp>
+                                
+                            </View>
+                        ) : null}
+                    </TouchableOpacity>
+
+                    {/* Fila de Precio y Acción */}
+                    <View className="flex-row items-center justify-between pt-1" style={{ gap: 12 }}>
                         {/* Precio */}
-                        <View style={{ flexShrink: 0 }}>
-                            <TextApp className="text-bone-300 text-xs">Precio</TextApp>
-                            <TextApp className="text-2xl font-black text-accent-500">
+                        <View style={{ flexShrink: 0 }}>                            
+                            <TextApp className="text-[24px] font-black text-accent-500">
                                 ${precioFormatted}
                             </TextApp>
                         </View>
 
-                        {/* Badge + Botón */}
-                        <View className="flex-row items-center" style={{ gap: 6, flexShrink: 1 }}>
+                        {/* Cantidad en carrito + Botón Agregar */}
+                        <View className="flex-row items-center" style={{ gap: 8, flexShrink: 1 }}>
                             {cantidadEnCarrito > 0 && (
-                                <View className="bg-white/20 backdrop-blur px-2 py-1.5 rounded-lg border border-white/30 flex-row items-center">
-                                    <Ionicons name="checkmark-circle" size={14} color="#8FD943" />
-                                    <TextApp className="text-white text-xs font-bold ml-1">
+                                <View className="bg-white/20 backdrop-blur px-3 py-2 rounded-xl border border-white/30 flex-row items-center">
+                                    <Ionicons name="checkmark-circle" size={16} color="#8FD943" />
+                                    <TextApp className="text-white text-sm font-black ml-1.5">
                                         x{cantidadEnCarrito}
                                     </TextApp>
                                 </View>
@@ -181,18 +228,26 @@ export const ProductReelCard = memo(function ProductReelCard({
 
                             <TouchableOpacity
                                 onPress={() => onAddToCart(item)}
-                                className="bg-accent-500 px-4 py-2.5 rounded-xl flex-row items-center shadow-xl"
+                                className="w-12 h-12 rounded-full bg-accent-500 items-center justify-center shadow-xl active:scale-95"
                                 activeOpacity={0.85}
                             >
-                                <Ionicons name="add-circle" size={18} color="#280C36" />
-                                <TextApp className="text-primary-900 font-black ml-1.5 text-sm">
-                                    {cantidadEnCarrito > 0 ? 'Otro' : 'Agregar'}
-                                </TextApp>
+                                <Ionicons name="add" size={28} color="#280C36" />
                             </TouchableOpacity>
                         </View>
                     </View>
                 </View>
+
+                {/* MODAL DETALLE PRODUCTO */}
+                <ModalDetalleProducto
+                    visible={showModalDetalle}
+                    onClose={() => setShowModalDetalle(false)}
+                    item={item}
+                    onAddToCart={onAddToCart}
+                    cantidadEnCarrito={cantidadEnCarrito}
+                />
             </View>
         </View>
     );
-});
+}
+
+export const ProductReelCard = memo(ProductReelCardComponent);

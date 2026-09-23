@@ -55,7 +55,10 @@ export function useClienteHome() {
 
     const channel = suscribirCambiosPedidosClienteDB(user.id, (nuevoPedido) => {
       if (
+<<<<<<< HEAD
 
+=======
+>>>>>>> 5381ebf4125f4754e7384c77b508d41b75805ec7
         (nuevoPedido?.estado === "cancelado" || nuevoPedido?.estado === "rechazado") &&
         respuestaEnviadaRef.current !== nuevoPedido.estado &&
         pedidoNotificadoRef.current !== nuevoPedido.id
@@ -142,7 +145,7 @@ export function useClienteHome() {
         if (!isSameMesa) {
           setMesaQrValidada(false);
           showSuccess(
-            '¡Mesa asignada!',
+            '🪑 ¡Mesa asignada!',
             `Te asignaron la Mesa #${nuevaMesa.numero}. Ahora acercate a tu mesa y escaneá su código QR para acceder al menú.`
           );
         }
@@ -261,7 +264,7 @@ export function useClienteHome() {
           setMesaActual(mesaAsignada.numero);
 
           showAlert(
-            'Ya tenés una mesa asignada',
+            '🪑 Ya tenés una mesa asignada',
             `Ya tenés asignada la Mesa #${mesaAsignada.numero}. No necesitás volver a ingresar a la lista de espera.`,
             { acceptText: 'Entendido' }
           );
@@ -336,6 +339,23 @@ export function useClienteHome() {
     }
   };
 
+  const handleBypassMenuDev = async () => {
+    if (!__DEV__) return;
+    try {
+      const mockMesaId = 'c5db1323-9df1-4793-ae6e-561fa5c0957b';
+      await updateMesaId(mockMesaId, 1);
+      setMesaActual(1);
+      setMesaQrValidada(true);
+      showSuccess(
+        '⚡ [DEV] Mesa simulada',
+        'Se validó la Mesa #1 para desarrollo. Redirigiendo al menú...'
+      );
+      router.push('/(cliente)/cliente_home/menu');
+    } catch (err) {
+      console.error('Error en bypass DEV:', err);
+    }
+  };
+
   const respuestaClienteRegistrada = ['recibido', 'cancelado'].includes(respuestaPedidoEnviada);
   const estadosPedidoVisibles = ['pendiente', 'confirmado', 'en_preparacion', 'listo', 'entregado', 'recibido', 'cancelado', 'rechazado'];
   const mostrarCardPedido = pedidoActual && estadosPedidoVisibles.includes(pedidoActual.estado);
@@ -353,6 +373,7 @@ export function useClienteHome() {
     respuestaClienteRegistrada,
     manejarRespuestaPedido,
     handleScanQr,
+    handleBypassMenuDev,
     ModalComponent,
     showAlert,
     showDetalleModal,

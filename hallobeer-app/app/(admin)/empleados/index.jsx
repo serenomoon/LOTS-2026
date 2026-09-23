@@ -25,6 +25,7 @@ export default function EmpleadosScreen() {
         setStats({
           total: data.length,
           mozos: data.filter(e => e.rol === 'mozo').length,
+          metres: data.filter(e => e.rol === 'metre').length,
           cocineros: data.filter(e => e.rol === 'cocinero').length,
           cantineros: data.filter(e => e.rol === 'bartender').length,
         });
@@ -79,12 +80,16 @@ export default function EmpleadosScreen() {
             <TextApp className="text-xs text-primary-300">Mozos</TextApp>
           </View>
           <View className="flex-1 bg-primary-700 border border-secondary-500 rounded-xl p-3 items-center">
+            <TextApp className="text-2xl font-bold text-secondary-500">{stats.metres}</TextApp>
+            <TextApp className="text-xs text-primary-300">Metres</TextApp>
+          </View>
+          <View className="flex-1 bg-primary-700 border border-secondary-500 rounded-xl p-3 items-center">
             <TextApp className="text-2xl font-bold text-secondary-500">{stats.cocineros}</TextApp>
             <TextApp className="text-xs text-primary-300">Cocineros</TextApp>
           </View>
           <View className="flex-1 bg-primary-700 border border-secondary-500 rounded-xl p-3 items-center">
             <TextApp className="text-2xl font-bold text-secondary-500">{stats.cantineros}</TextApp>
-            <TextApp className="text-xs text-primary-300">Cantineros</TextApp>
+            <TextApp className="text-xs text-primary-300">Baristas</TextApp>
           </View>
         </View>
 

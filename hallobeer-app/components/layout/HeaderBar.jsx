@@ -70,7 +70,9 @@ export function HeaderBar({ subtitle, onNotificationPress }) {
           <TextApp className="text-3xl text-accent-500 tracking-widest leading-none" fontFamily="Creepster_400Regular">HALLOBEER</TextApp>
           <View className="bg-primary-900/90 px-3 py-1 rounded-full border border-primary-400/50 flex-row items-center self-start mt-1 shadow-sm">
             <Text className="text-sm mr-1.5">{emoji}</Text>
-            <TextApp className="text-xs text-accent-400 font-black tracking-wider uppercase">{roleLabel}</TextApp>
+            <TextApp className="text-xs text-accent-400 font-black tracking-wider uppercase">
+              {roleLabel}{user?.nombre ? ` • ${user.nombre}` : ''}
+            </TextApp>
           </View>
         </View>
       </View>

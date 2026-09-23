@@ -1,5 +1,6 @@
 import { Modal, View, TouchableOpacity, Text } from "react-native";
 import { useState, useRef, useCallback, useMemo } from 'react';
+import { FontAwesome6 } from '@expo/vector-icons';
 import { CustomButton } from "../ui/CustomButton";
 
 export const ModalApp = ({
@@ -39,12 +40,23 @@ export const ModalApp = ({
     }
   };
 
-  const defaultIcon = icon || (
-    type === 'alert' ? '🚨' :
-      type === 'success' ? '✅' :
-        type === 'warning' ? '⚠️' :
-          type === 'confirm' ? '❓' : 'ℹ️'
-  );
+  const getIcon = () => {
+    if (icon) {
+      return typeof icon === 'string' ? <Text className="text-2xl">{icon}</Text> : icon;
+    }
+    switch (type) {
+      case 'alert':
+        return <FontAwesome6 name="triangle-exclamation" size={24} color="#ef4444" />;
+      case 'success':
+        return <FontAwesome6 name="circle-check" size={24} color="#8FD943" />;
+      case 'warning':
+        return <FontAwesome6 name="triangle-exclamation" size={24} color="#f59e0b" />;
+      case 'confirm':
+        return <FontAwesome6 name="circle-question" size={24} color="#3b82f6" />;
+      default:
+        return <FontAwesome6 name="circle-info" size={24} color="#3b82f6" />;
+    }
+  };
 
   const maxWidthClass = size === 'large' ? 'max-w-md' : 'max-w-sm';
 
@@ -68,9 +80,9 @@ export const ModalApp = ({
           activeOpacity={1}
           className={`bg-primary-700 border border-primary-400 w-full ${maxWidthClass} rounded-2xl p-6 items-center shadow-2xl`}
         >
-          {defaultIcon && !children && (
+          {!children && (
             <View className="w-14 h-14 rounded-full bg-primary-800 border border-primary-400/60 items-center justify-center mb-3">
-              <Text className="text-2xl">{defaultIcon}</Text>
+              {getIcon()}
             </View>
           )}
 
