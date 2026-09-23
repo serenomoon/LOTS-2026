@@ -3,6 +3,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { FontAwesome6 } from '@expo/vector-icons';
 import {
+  ScreenWrapper,
   TextApp,
   HeaderBar,
   QrScannerModal,
@@ -61,7 +62,7 @@ export default function ClienteHomeScreen() {
   };
 
   return (
-    <SafeAreaView className="flex-1 bg-background px-4" edges={['left', 'right']}>
+    <ScreenWrapper className="flex-1 px-4" edges={['left', 'right']}>
       <HeaderBar subtitle="EXPERIENCIA RESTOBAR" />
 
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 30 }}>
@@ -120,6 +121,6 @@ export default function ClienteHomeScreen() {
       />
 
       <ModalComponent />
-    </SafeAreaView>
+    </ScreenWrapper>
   );
 }
