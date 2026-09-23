@@ -123,7 +123,7 @@ export function MesasScreenLayout({
                     renderItem={({ item }) => (
                         <MesaReelCard
                             mesa={item}
-                            clienteAsignado={clienteAsignado}
+                            // clienteAsignado={clienteAsignado}
                             onOpenModal={handleAbrirModalMesa}
                             onEliminarMesa={handleEliminarMesa}
                             esAdminOSupervisor={esAdminOSupervisor}

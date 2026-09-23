@@ -14,7 +14,6 @@ import {
 
 function MesaReelCardComponent({
     mesa,
-    clienteAsignado,
     onOpenModal,
     onEliminarMesa,
     esAdminOSupervisor = false,
@@ -24,6 +23,7 @@ function MesaReelCardComponent({
 
     const isLibre = mesa.estado === 'libre';
     const tipoInfo = getTipoMesaInfo(mesa.tipo);
+    const clienteDeEstaMesa = mesa.cliente || null;
 
     const handlePressCard = () => {
         try {
@@ -85,8 +85,8 @@ function MesaReelCardComponent({
                         {/* Badge de Estado */}
                         <View
                             className={`px-3.5 py-1.5 rounded-full flex-row items-center shadow-md border ${isLibre
-                                    ? 'bg-accent-500 border-accent-400'
-                                    : 'bg-error border-red-400'
+                                ? 'bg-accent-500 border-accent-400'
+                                : 'bg-error border-red-400'
                                 }`}
                         >
                             <FontAwesome6
@@ -147,7 +147,7 @@ function MesaReelCardComponent({
                         </View>
 
                         {/* Cliente asignado (si está ocupada) */}
-                        {!isLibre && clienteAsignado && (
+                        {!isLibre && clienteDeEstaMesa && (
                             <View className="bg-white/10 backdrop-blur px-3.5 py-2.5 rounded-2xl border border-white/20 flex-row items-center mb-3">
                                 <FontAwesome6 name="user-check" size={16} color="#8FD943" style={{ marginRight: 10 }} />
                                 <View className="flex-1">
@@ -155,7 +155,8 @@ function MesaReelCardComponent({
                                         Cliente Asignado
                                     </TextApp>
                                     <TextApp className="text-white text-sm font-bold" numberOfLines={1}>
-                                        {clienteAsignado.nombre || 'Cliente'}
+                                        {clienteDeEstaMesa.nombre || 'Cliente'}
+                                        {clienteDeEstaMesa.apellido ? ` ${clienteDeEstaMesa.apellido}` : ''}
                                     </TextApp>
                                 </View>
                             </View>

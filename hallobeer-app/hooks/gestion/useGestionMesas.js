@@ -27,7 +27,7 @@ export function useGestionMesas() {
     const cargarMesas = useCallback(async () => {
         try {
             setLoading(true);
-            const result = await mesaService.obtenerTodas();
+            const result = await mesaService.obtenerTodasConEstado();
 
             if (!result.ok) {
                 showAlertRef.current('Error', result.error || 'No se pudieron cargar las mesas');
