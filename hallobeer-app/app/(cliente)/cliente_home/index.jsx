@@ -73,7 +73,6 @@ export default function ClienteHomeScreen() {
         {mostrarCardPedido && (
           <PedidoActivoCard
             pedidoActual={pedidoActual}
-            mesaActual={mesaActual}
             respuestaClienteRegistrada={respuestaClienteRegistrada}
             onPress={() => setShowDetalleModal(true)}
           />
@@ -86,17 +85,17 @@ export default function ClienteHomeScreen() {
             onLongPress={handleBypassMenuDev}
             delayLongPress={5000}
             activeOpacity={0.8}
-            className="bg-primary-800 border border-primary-500/30 p-4 rounded-2xl shadow-md items-center justify-center"
+            className="bg-primary-900/90 border-2 border-primary-500/30 p-6 rounded-3xl shadow-xl items-center justify-center mb-4"
           >
-            <View className="w-12 h-12 rounded-full bg-primary-700 justify-center items-center mb-2.5 border border-primary-400/40">
-              <FontAwesome6 name="book-open" size={20} color="#8FD943" />
+            <View className="w-16 h-16 rounded-2xl bg-accent-400/20 border border-accent-400/40 justify-center items-center mb-3">
+              <FontAwesome6 name="book-open" size={28} color="#8FD943" />
             </View>
 
-            <TextApp className="font-bold text-bone-100 text-sm mb-1 text-center">
+            <TextApp className="text-2xl font-black text-bone-100 mb-1 text-center">
               Menú Digital
             </TextApp>
 
-            <TextApp className="text-[10px] text-primary-300 text-center">
+            <TextApp className="text-sm text-primary-200 font-medium text-center">
               Comidas y Bebidas
             </TextApp>
           </TouchableOpacity>

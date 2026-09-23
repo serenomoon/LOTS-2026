@@ -98,9 +98,10 @@ export default function AltaClienteScreen() {
       </ScrollView>
 
       {/* Pie descriptivo */}
-      <View className="py-2 px-2">
+      <View className="py-2 px-2 flex-row items-center justify-center gap-x-2">
+        <FontAwesome6 name="lightbulb" size={15} color="#8FD943" />
         <TextApp className="text-sm text-primary-100 text-center font-semibold leading-relaxed">
-          💡 Los clientes registrados aparecerán automáticamente en la lista de espera.
+          Los clientes registrados aparecerán automáticamente en la lista de espera.
         </TextApp>
       </View>
     </ScreenWrapper>
