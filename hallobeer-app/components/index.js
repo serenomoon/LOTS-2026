@@ -29,6 +29,7 @@ export * from './ui/CameraPermissionRequestView';
 export * from './ui/RatingEstrellas';
 export * from './ui/ScreenWrapper';
 export * from './ui/EmptyState';
+export * from './ui/AnimatedTabIcon';
 
 
 // Layout

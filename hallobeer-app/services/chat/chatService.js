@@ -43,14 +43,14 @@ export const enviarMensaje = async ({ mesaId, mesaNumero, remitenteId, clienteId
         if (esMozo === false) {
             await enviarNotificacion({
                 destinatarios: ['mozo'],
-                titulo: `💬 Mesa #${mesaNumero || '?'} te escribió`,
+                titulo: `Mesa #${mesaNumero || '?'} te escribió`,
                 mensaje: mensaje.length > 50 ? mensaje.substring(0, 50) + '...' : mensaje,
                 data: { type: 'chat_mensaje', mesaId, mesaNumero }
             });
         } else {
             await enviarNotificacion({
                 destinatarios: ['cliente'],
-                titulo: '💬 Respuesta del Mozo',
+                titulo: 'Respuesta del Mozo',
                 mensaje: mensaje.length > 50 ? mensaje.substring(0, 50) + '...' : mensaje,
                 data: { type: 'chat_mensaje', mesaId, mesaNumero, clienteId }
             });

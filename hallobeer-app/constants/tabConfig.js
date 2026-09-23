@@ -8,24 +8,32 @@ export const DEFAULT_TAB_ICON_SIZE = 22;
 export const getTabScreenOptions = (insets = { bottom: 0 }) => ({
   headerShown: false,
   tabBarActiveTintColor: colors.accent[500],
-  tabBarInactiveTintColor: colors.primary[300],
+  tabBarInactiveTintColor: colors.bone[300],
 
   tabBarLabelStyle: {
-    fontFamily: fontFamily.bold[0],
-    fontSize: 13,
-    fontWeight: 'bold',
+    fontFamily: fontFamily.black ? fontFamily.black[0] : 'Nunito_900Black',
+    fontSize: 11,
+    fontWeight: '900',
+    letterSpacing: 0.2,
+    marginTop: 2,
   },
 
   tabBarStyle: {
-    backgroundColor: colors.primary[700],
+    backgroundColor: colors.primary[900],
     borderTopColor: colors.accent[500],
+    borderTopWidth: 2,
     paddingBottom: 6 + (insets.bottom || 0),
-    paddingTop: 4,
-    height: 64 + (insets.bottom || 0),
+    paddingTop: 6,
+    height: 62 + (insets.bottom || 0),
+    elevation: 25,
+    shadowColor: '#8FD943',
+    shadowOffset: { width: 0, height: -4 },
+    shadowOpacity: 0.35,
+    shadowRadius: 10,
   },
 
   headerStyle: {
-    backgroundColor: colors.primary[700],
+    backgroundColor: colors.primary[900],
   },
 
   headerTintColor: colors.accent[500],

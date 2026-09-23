@@ -1,6 +1,5 @@
 import { Tabs } from 'expo-router';
-import { FontAwesome6 } from '@expo/vector-icons';
-import { ProtectedRoute } from '@/components';
+import { ProtectedRoute, AnimatedTabIcon } from '@/components';
 import { useTabScreenOptions, DEFAULT_TAB_ICON_SIZE } from '@/constants';
 
 export default function MetreLayout() {
@@ -11,13 +10,9 @@ export default function MetreLayout() {
         <Tabs.Screen
           name="lista_espera/index"
           options={{
-            title: 'Lista de Espera',
-            tabBarIcon: ({ color }) => (
-              <FontAwesome6
-                name="list-ol"
-                size={DEFAULT_TAB_ICON_SIZE}
-                color={color}
-              />
+            title: 'Espera',
+            tabBarIcon: ({ color, focused }) => (
+              <AnimatedTabIcon name="list-ol" color={color} focused={focused} size={DEFAULT_TAB_ICON_SIZE} />
             ),
           }}
         />
@@ -25,13 +20,9 @@ export default function MetreLayout() {
         <Tabs.Screen
           name="alta_cliente"
           options={{
-            title: 'Alta Clientes',
-            tabBarIcon: ({ color }) => (
-              <FontAwesome6
-                name="user-plus"
-                size={DEFAULT_TAB_ICON_SIZE}
-                color={color}
-              />
+            title: 'Alta',
+            tabBarIcon: ({ color, focused }) => (
+              <AnimatedTabIcon name="user-plus" color={color} focused={focused} size={DEFAULT_TAB_ICON_SIZE} />
             ),
           }}
         />
@@ -40,12 +31,8 @@ export default function MetreLayout() {
           name="mesas"
           options={{
             title: 'Mesas',
-            tabBarIcon: ({ color }) => (
-              <FontAwesome6
-                name="chair"
-                size={DEFAULT_TAB_ICON_SIZE}
-                color={color}
-              />
+            tabBarIcon: ({ color, focused }) => (
+              <AnimatedTabIcon name="chair" color={color} focused={focused} size={DEFAULT_TAB_ICON_SIZE} />
             ),
           }}
         />
@@ -54,12 +41,8 @@ export default function MetreLayout() {
           name="perfil"
           options={{
             title: 'Perfil',
-            tabBarIcon: ({ color }) => (
-              <FontAwesome6
-                name="user"
-                size={DEFAULT_TAB_ICON_SIZE}
-                color={color}
-              />
+            tabBarIcon: ({ color, focused }) => (
+              <AnimatedTabIcon name="user" color={color} focused={focused} size={DEFAULT_TAB_ICON_SIZE} />
             ),
           }}
         />
