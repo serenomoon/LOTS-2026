@@ -10,10 +10,13 @@ export default function EstadisticasScreen() {
   const [loading, setLoading] = useState(true);
   const { showAlert, ModalComponent } = useModal();
 
-  // ---- CÁLCULOS MATEMÁTICOS REALES ----
+  const ORDEN_GRAFICOS = ['barras', 'torta', 'linea'];
+  const idxActual = ORDEN_GRAFICOS.indexOf(graficoActual);
+  const irSiguiente = () => setGraficoActual(ORDEN_GRAFICOS[(idxActual + 1) % ORDEN_GRAFICOS.length]);
+  const irAnterior = () => setGraficoActual(ORDEN_GRAFICOS[(idxActual - 1 + ORDEN_GRAFICOS.length) % ORDEN_GRAFICOS.length]);
+
   const totalEncuestas = encuestas.length > 0 ? encuestas.length : 1; // (evitamos dividir por 0)
 
-  // 1. Promedios (las estrellas valen 5 como máximo, calculamos el porcentaje sobre 5)
   const promAtencion = Math.round(
     (encuestas.reduce((acc, curr) => acc + (curr.atencion || 0), 0) / (totalEncuestas * 5)) * 100
   );
@@ -22,7 +25,6 @@ export default function EstadisticasScreen() {
     (encuestas.reduce((acc, curr) => acc + (curr.comida || 0), 0) / (totalEncuestas * 5)) * 100
   );
 
-  // 2. Porcentajes de Experiencia General
   const contarExperiencia = (tipo) => encuestas.filter(e => e.experiencia === tipo).length;
 
   const porcExcelente = Math.round((contarExperiencia('excelente') / totalEncuestas) * 100);
@@ -30,16 +32,14 @@ export default function EstadisticasScreen() {
   const porcRegular = Math.round((contarExperiencia('regular') / totalEncuestas) * 100);
   const porcMalo = Math.round((contarExperiencia('malo') / totalEncuestas) * 100);
 
-  // 3. Evolución por Día (Lunes a Viernes)
   const promediosPorDia = [1, 2, 3, 4, 5].map(diaNum => {
     const encuestasDia = encuestas.filter(e => {
       if (!e.created_at) return false;
       return new Date(e.created_at).getDay() === diaNum;
     });
     if (encuestasDia.length === 0) return 0;
-    // Promedio entre Atención y Comida de ese día
     const suma = encuestasDia.reduce((acc, curr) => acc + (curr.atencion + curr.comida) / 2, 0);
-    return (suma / encuestasDia.length).toFixed(1); // Redondeado a 1 decimal (ej: 4.5)
+    return (suma / encuestasDia.length).toFixed(1);
   });
 
   const diasNombres = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie'];
@@ -52,7 +52,6 @@ export default function EstadisticasScreen() {
     if (res.ok && res.data && res.data.length > 0) {
       setEncuestas(res.data);
     } else {
-      // Datos de muestra si la base aún no tiene encuestas registradas
       setEncuestas([
         { id: 1, atencion: 5, comida: 4, experiencia: 'excelente', fecha: '2026-09-01' },
         { id: 2, atencion: 4, comida: 5, experiencia: 'excelente', fecha: '2026-09-02' },
@@ -112,7 +111,7 @@ export default function EstadisticasScreen() {
       </TextApp>
 
       {/* SELECTOR DE GRÁFICOS (Un gráfico por pantalla) */}
-      <View className="flex-row justify-around bg-primary-800 p-1.5 rounded-xl mb-6 border border-primary-500/30">
+      {/* <View className="flex-row justify-around bg-primary-800 p-1.5 rounded-xl mb-6 border border-primary-500/30">
         <TouchableOpacity
           onPress={() => setGraficoActual('barras')}
           className={`px-4 py-2 rounded-lg flex-1 items-center ${graficoActual === 'barras' ? 'bg-primary-500' : ''
@@ -141,6 +140,21 @@ export default function EstadisticasScreen() {
           <TextApp className={`font-bold ${graficoActual === 'linea' ? 'text-white' : 'text-primary-300'}`}>
             📈 Lineal
           </TextApp>
+        </TouchableOpacity>
+      </View> */}
+      <View className="flex-row justify-between items-center mb-6 px-4">
+        <TouchableOpacity onPress={irAnterior} className="p-3 bg-primary-700 rounded-full">
+          <FontAwesome name="chevron-left" size={18} color="#CD9AEA" />
+        </TouchableOpacity>
+
+        <TextApp className="text-primary-100 font-bold text-lg">
+          {graficoActual === 'barras' && '📊 Promedio por rubro'}
+          {graficoActual === 'torta' && '🥧 Distribución de experiencias'}
+          {graficoActual === 'linea' && '📈 Evolución semanal'}
+        </TextApp>
+
+        <TouchableOpacity onPress={irSiguiente} className="p-3 bg-primary-700 rounded-full">
+          <FontAwesome name="chevron-right" size={18} color="#CD9AEA" />
         </TouchableOpacity>
       </View>
 

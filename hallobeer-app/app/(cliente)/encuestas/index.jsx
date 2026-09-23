@@ -1,13 +1,15 @@
 import { useState, useCallback } from 'react';
 import { View, ScrollView, TouchableOpacity, ActivityIndicator } from 'react-native';
-import { ScreenWrapper, TextApp, CustomButton, CustomInput, useModal } from '@/components';
+import { ScreenWrapper, TextApp, CustomButton, CustomInput, useModal, HeaderBar } from '@/components';
 import { useAuth } from '@/hooks';
 import { FontAwesome } from '@expo/vector-icons';
 import { enviarEncuesta, obtenerPedidoActualCliente } from '@/services';
 import { supabase } from '@/lib/supabase';
 import { useFocusEffect } from 'expo-router';
+import { useRouter } from 'expo-router';
 
 export default function EncuestasScreen() {
+  const router = useRouter();
   const { user } = useAuth();
   const { showAlert, showSuccess, ModalComponent } = useModal();
 
@@ -17,13 +19,21 @@ export default function EncuestasScreen() {
   const [experiencia, setExperiencia] = useState('');
   const [comentario, setComentario] = useState('');
   const [enviando, setEnviando] = useState(false);
-  
+
   const [loadingValidacion, setLoadingValidacion] = useState(true);
   const [permitido, setPermitido] = useState(false);
   const [mensajeRechazo, setMensajeRechazo] = useState('');
 
   useFocusEffect(
     useCallback(() => {
+      if (user?.isAnonimo) {
+        setPermitido(false);
+        setMensajeRechazo(
+          'Los clientes anónimos pueden ver los resultados de las encuestas, pero no responderlas. Registrate para poder participar.'
+        );
+        setLoadingValidacion(false);
+        return;
+      }
       if (user?.id) {
         validarEstadoEstadia();
       }
@@ -32,36 +42,43 @@ export default function EncuestasScreen() {
 
   const validarEstadoEstadia = async () => {
     setLoadingValidacion(true);
-    
-    // 1. Obtener pedido actual (esto valida si tiene mesa ocupada y pedido en curso/finalizado de esa mesa)
+
     const { success, pedido } = await obtenerPedidoActualCliente({ userId: user.id });
-    
     if (!success || !pedido || pedido.estado !== 'recibido') {
       setPermitido(false);
-      setMensajeRechazo('Para habilitar la encuesta, primero debés recibir tu pedido y confirmarlo desde la pantalla de Inicio.');
+      setMensajeRechazo(
+        'Para habilitar la encuesta, primero debés recibir tu pedido y confirmarlo desde la pantalla de Inicio.'
+      );
       setLoadingValidacion(false);
       return;
     }
 
-    // 2. Verificar si ya envió una encuesta DESPUÉS de haber creado el pedido
-    const columnaId = user.isAnonimo ? 'cliente_anonimo_id' : 'perfil_id';
+    const { data: mesa } = await supabase
+      .from('mesas')
+      .select('id, hora_asignacion')
+      .eq('cliente_asignado_id', user.id)
+      .eq('estado', 'ocupada')
+      .maybeSingle();
+
+    if (!mesa || !mesa.hora_asignacion) {
+      setPermitido(false);
+      setMensajeRechazo('No encontramos tu mesa asignada actualmente.');
+      setLoadingValidacion(false);
+      return;
+    }
+
     const { data: encuestas } = await supabase
       .from('encuestas')
       .select('created_at')
-      .eq(columnaId, user.id)
-      .order('created_at', { ascending: false })
+      .eq('perfil_id', user.id)
+      .gte('created_at', mesa.hora_asignacion)
       .limit(1);
 
     if (encuestas && encuestas.length > 0) {
-      const fechaUltimaEncuesta = new Date(encuestas[0].created_at);
-      const fechaPedido = new Date(pedido.created_at);
-      
-      if (fechaUltimaEncuesta > fechaPedido) {
-        setPermitido(false);
-        setMensajeRechazo('Ya enviaste una encuesta durante esta estadía. ¡Gracias por tu feedback!');
-        setLoadingValidacion(false);
-        return;
-      }
+      setPermitido(false);
+      setMensajeRechazo('Ya enviaste una encuesta durante esta estadía. ¡Gracias por tu feedback!');
+      setLoadingValidacion(false);
+      return;
     }
 
     setPermitido(true);
@@ -96,7 +113,7 @@ export default function EncuestasScreen() {
       setComida(0);
       setExperiencia('');
       setComentario('');
-      
+
       // Volvemos a validar para bloquear el formulario
       await validarEstadoEstadia();
     } else {
@@ -121,7 +138,28 @@ export default function EncuestasScreen() {
   );
 
   return (
-    <ScreenWrapper className="flex-1  pt-12">
+    <ScreenWrapper className="flex-1">
+      <HeaderBar subtitle="EXPERIENCIA RESTOBAR" />
+      <TouchableOpacity
+        onPress={() => router.push('/(cliente)/encuestas/resultados')}
+        activeOpacity={0.85}
+        className="mx-4 mt-2 mb-4 bg-primary-800 border border-primary-500/30 p-4 rounded-2xl flex-row items-center shadow-md"
+      >
+        <View className="w-12 h-12 rounded-full bg-primary-700 items-center justify-center mr-3 border border-primary-400/40">
+          <FontAwesome name="bar-chart" size={20} color="#8FD943" />
+        </View>
+
+        <View className="flex-1">
+          <TextApp className="text-bone-100 font-bold text-base mb-0.5">
+            Ver resultados de encuestas
+          </TextApp>
+          <TextApp className="text-primary-300 text-xs">
+            Conocé la opinión de otros clientes
+          </TextApp>
+        </View>
+
+        <FontAwesome name="chevron-right" size={16} color="#8FD943" />
+      </TouchableOpacity>
       {loadingValidacion ? (
         <View className="flex-1 items-center justify-center">
           <ActivityIndicator size="large" color="#f59e0b" />
@@ -143,74 +181,74 @@ export default function EncuestasScreen() {
           contentContainerStyle={{ flexGrow: 1, padding: 20, paddingBottom: 120 }}
           showsVerticalScrollIndicator={true}
         >
-      <TextApp className="text-2xl font-bold text-primary-100 text-center mb-6">
-        ¿Qué te pareció tu visita?
-      </TextApp>
+          <TextApp className="text-2xl font-bold text-primary-100 text-center mb-6">
+            ¿Qué te pareció tu visita?
+          </TextApp>
 
-      {/* 1. Rating de Atención */}
-      <View className="bg-primary-800 p-5 rounded-2xl border border-primary-500/30 mb-6 shadow-lg">
-        <TextApp className="text-lg font-bold text-white text-center">
-          Atención al Cliente
-        </TextApp>
-        <Estrellas valorActual={atencion} onSelect={setAtencion} />
-      </View>
+          {/* 1. Rating de Atención */}
+          <View className="bg-primary-800 p-5 rounded-2xl border border-primary-500/30 mb-6 shadow-lg">
+            <TextApp className="text-lg font-bold text-white text-center">
+              Atención al Cliente
+            </TextApp>
+            <Estrellas valorActual={atencion} onSelect={setAtencion} />
+          </View>
 
-      {/* 2. Rating de Comida */}
-      <View className="bg-primary-800 p-5 rounded-2xl border border-primary-500/30 mb-6 shadow-lg">
-        <TextApp className="text-lg font-bold text-white text-center">
-          Calidad de la Comida
-        </TextApp>
-        <Estrellas valorActual={comida} onSelect={setComida} />
-      </View>
+          {/* 2. Rating de Comida */}
+          <View className="bg-primary-800 p-5 rounded-2xl border border-primary-500/30 mb-6 shadow-lg">
+            <TextApp className="text-lg font-bold text-white text-center">
+              Calidad de la Comida
+            </TextApp>
+            <Estrellas valorActual={comida} onSelect={setComida} />
+          </View>
 
-      {/* 3. Selector de Experiencia General */}
-      <View className="bg-primary-800 p-5 rounded-2xl border border-primary-500/30 mb-6 shadow-lg">
-        <TextApp className="text-lg font-bold text-white text-center mb-4">
-          Experiencia General
-        </TextApp>
-        <View className="flex-row flex-wrap justify-between gap-y-3">
-          {['Excelente', 'Bueno', 'Regular', 'Malo'].map((opcion) => (
-            <TouchableOpacity
-              key={opcion}
-              onPress={() => setExperiencia(opcion.toLowerCase())}
-              className={`w-[48%] py-3 rounded-xl border ${experiencia === opcion.toLowerCase()
-                ? 'bg-secondary-500 border-secondary-400'
-                : 'bg-primary-900 border-primary-500/30'
-                }`}
-            >
-              <TextApp className={`text-center font-bold ${experiencia === opcion.toLowerCase() ? 'text-white' : 'text-primary-300'
-                }`}>
-                {opcion}
-              </TextApp>
-            </TouchableOpacity>
-          ))}
-        </View>
-      </View>
-      {/* 4. Comentarios */}
-      <View className="mb-6">
-        <CustomInput
-          label="Comentarios y sugerencias (Opcional)"
-          placeholder="¿Qué podemos mejorar?"
-          value={comentario}
-          onChangeText={setComentario}
-          multiline={true}
-          numberOfLines={4}
-          textAlignVertical="top"
-          inputClassName="min-h-[100px]"
-        />
-      </View>
-      {/* 5. Botón de Enviar */}
-      <CustomButton
-        textContent="Enviar Encuesta"
-        onPress={manejarEnvio}
-        loading={enviando}
-        disabled={enviando}
-        containerClassName="mt-2"
-      />
+          {/* 3. Selector de Experiencia General */}
+          <View className="bg-primary-800 p-5 rounded-2xl border border-primary-500/30 mb-6 shadow-lg">
+            <TextApp className="text-lg font-bold text-white text-center mb-4">
+              Experiencia General
+            </TextApp>
+            <View className="flex-row flex-wrap justify-between gap-y-3">
+              {['Excelente', 'Bueno', 'Regular', 'Malo'].map((opcion) => (
+                <TouchableOpacity
+                  key={opcion}
+                  onPress={() => setExperiencia(opcion.toLowerCase())}
+                  className={`w-[48%] py-3 rounded-xl border ${experiencia === opcion.toLowerCase()
+                    ? 'bg-secondary-500 border-secondary-400'
+                    : 'bg-primary-900 border-primary-500/30'
+                    }`}
+                >
+                  <TextApp className={`text-center font-bold ${experiencia === opcion.toLowerCase() ? 'text-white' : 'text-primary-300'
+                    }`}>
+                    {opcion}
+                  </TextApp>
+                </TouchableOpacity>
+              ))}
+            </View>
+          </View>
+          {/* 4. Comentarios */}
+          <View className="mb-6">
+            <CustomInput
+              label="Comentarios y sugerencias (Opcional)"
+              placeholder="¿Qué podemos mejorar?"
+              value={comentario}
+              onChangeText={setComentario}
+              multiline={true}
+              numberOfLines={4}
+              textAlignVertical="top"
+              inputClassName="min-h-[100px]"
+            />
+          </View>
+          {/* 5. Botón de Enviar */}
+          <CustomButton
+            textContent="Enviar Encuesta"
+            onPress={manejarEnvio}
+            loading={enviando}
+            disabled={enviando}
+            containerClassName="mt-2"
+          />
 
-      <ModalComponent />
-    </ScrollView>
-    )}
+          <ModalComponent />
+        </ScrollView>
+      )}
     </ScreenWrapper>
   );
 }
