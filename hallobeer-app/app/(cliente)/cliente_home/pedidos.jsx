@@ -97,7 +97,6 @@ export default function PedidosScreen() {
                 // 👇 CARGAR LOS ITEMS AL CARRITO
                 if (cartItems.length === 0 && itemsParaCarrito.length > 0) {
                     loadRejectedPedido(pedidoRechazado.id, itemsParaCarrito);
-                    console.log('✅ Items cargados al carrito:', itemsParaCarrito.length);
                 }
             }
         };
@@ -108,10 +107,6 @@ export default function PedidosScreen() {
     const totalItems = cartItems.reduce((acc, i) => acc + i.cantidad, 0);
 
     const handleConfirm = async () => {
-        console.log('🎯 handleConfirm LLAMADO');
-        console.log('🎯 cartItems:', cartItems.length);
-        console.log('🎯 rejectedPedidoId:', rejectedPedidoId);
-        console.log('🎯 mesaId:', mesaId);
 
         if (cartItems.length === 0) return;
         if (!mesaId) {
@@ -122,15 +117,11 @@ export default function PedidosScreen() {
     };
 
     const placeOrder = async (idMesa, numMesa) => {
-        console.log('🎯🎯🎯 placeOrder LLAMADO');
-        console.log('🎯 idMesa:', idMesa);
-        console.log('🎯 rejectedPedidoId:', rejectedPedidoId);
 
         setLoading(true);
         let result;
 
         if (rejectedPedidoId) {
-            console.log('🎯 → Ejecutando reenviarPedidoModificado');
             result = await reenviarPedidoModificado({
                 pedidoId: rejectedPedidoId,
                 mesaNumero: numMesa || '?',
@@ -143,7 +134,6 @@ export default function PedidosScreen() {
                 setRejectedPedidoId(null);
             }
         } else {
-            console.log('🎯 → Ejecutando crearPedido');
             result = await crearPedido({
                 userId: user?.id,
                 mesaId: idMesa,
@@ -154,7 +144,6 @@ export default function PedidosScreen() {
             });
         }
 
-        console.log('🎯 Resultado:', result);
         setLoading(false);
 
         if (result.success) {

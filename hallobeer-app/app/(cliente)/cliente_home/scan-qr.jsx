@@ -11,7 +11,6 @@ export default function ScanQRScreen() {
     const handleBarCodeScanned = async (data) => {
         try {
             const qrData = typeof data === 'string' ? JSON.parse(data) : data;
-            console.log('📱 QR escaneado:', qrData);
 
             // 📌 QR de ENTRADA AL LOCAL
             if (qrData.tipo === 'entrada') {

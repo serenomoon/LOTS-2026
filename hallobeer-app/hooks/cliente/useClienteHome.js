@@ -55,13 +55,9 @@ export function useClienteHome() {
 
     const channel = suscribirCambiosPedidosClienteDB(user.id, (nuevoPedido) => {
       if (
-<<<<<<< HEAD
+
         (nuevoPedido?.estado === "cancelado" || nuevoPedido?.estado === "rechazado") &&
         respuestaEnviadaRef.current !== nuevoPedido.estado &&
-=======
-        nuevoPedido?.estado === "cancelado" &&
-        respuestaEnviadaRef.current !== 'cancelado' &&
->>>>>>> 55536c9526879ec2e0a6c64c0c2b0aefc62b8f7c
         pedidoNotificadoRef.current !== nuevoPedido.id
       ) {
         pedidoNotificadoRef.current = nuevoPedido.id;

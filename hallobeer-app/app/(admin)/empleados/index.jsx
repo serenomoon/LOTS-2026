@@ -93,6 +93,7 @@ export default function EmpleadosScreen() {
         {ACCIONES.map((accion, i) => (
           <TouchableOpacity
             key={i} className={`${accion.bgColor} ${accion.borderColor} border-2 rounded-2xl p-8 mb-4 flex-row items-center`}
+            onPress={() => router.push(accion.ruta)}
           >
             <View
               className="w-20 h-20 rounded-2xl justify-center items-center mr-5"
