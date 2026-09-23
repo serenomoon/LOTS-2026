@@ -55,6 +55,10 @@ export function useClienteHome() {
 
     const channel = suscribirCambiosPedidosClienteDB(user.id, (nuevoPedido) => {
       if (
+<<<<<<< HEAD
+
+=======
+>>>>>>> 5381ebf4125f4754e7384c77b508d41b75805ec7
         (nuevoPedido?.estado === "cancelado" || nuevoPedido?.estado === "rechazado") &&
         respuestaEnviadaRef.current !== nuevoPedido.estado &&
         pedidoNotificadoRef.current !== nuevoPedido.id
@@ -180,7 +184,7 @@ export function useClienteHome() {
     setActualizandoPedido(tipo);
 
     // Anotamos instantáneamente qué hicimos para bloquear el evento realtime
-    const nuevoEstado = tipo === 'confirmado' ? 'confirmado' : 'cancelado';
+    const nuevoEstado = tipo === 'confirmado' ? 'recibido' : 'cancelado';
     respuestaEnviadaRef.current = nuevoEstado;
 
     const accion = tipo === 'confirmado'
