@@ -59,4 +59,6 @@ export * from './juegos/JuegoResultadoModal';
 // Cliente
 export * from './cliente';
 export * from './menu';
+export * from './empleados';
+
 

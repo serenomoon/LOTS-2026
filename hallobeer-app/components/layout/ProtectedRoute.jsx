@@ -43,13 +43,17 @@ export function ProtectedRoute({
   }
 
   if (!user || (user?.rol === 'cliente' && user?.estado !== 'aprobado')) {
+    console.log('🛡️ ProtectedRoute: Usuario no autorizado o cliente no aprobado. Renders fallback.');
     return (
       <View className="flex-1 bg-[#38055b] justify-center items-center">
         <ActivityIndicator size="large" color="#2b9e82" />
       </View>
     );
   }
-  if (allowedRoles.length > 0 && !hasRole(allowedRoles)) return null;
+  if (allowedRoles.length > 0 && !hasRole(allowedRoles)) {
+    console.log('🛡️ ProtectedRoute: No tiene rol permitido. Allowed:', allowedRoles, 'User rol:', user?.rol);
+    return null;
+  }
 
   return children;
 }
