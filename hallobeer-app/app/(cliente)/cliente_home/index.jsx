@@ -3,6 +3,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { FontAwesome6 } from '@expo/vector-icons';
 import {
+  ScreenWrapper,
   TextApp,
   HeaderBar,
   QrScannerModal,
@@ -26,6 +27,7 @@ export default function ClienteHomeScreen() {
     manejarRespuestaPedido,
     handleScanQr,
     handleBypassMenuDev,
+    tienePedidoPendiente,
     ModalComponent,
     showAlert,
     showDetalleModal,
@@ -34,16 +36,11 @@ export default function ClienteHomeScreen() {
   } = useClienteHome();
 
   const handleNavegarAMenu = () => {
-    // 1. Si hay un pedido activo que NO ha sido finalizado ni localmente ni en BD, bloqueamos.
-    const estadoBd = pedidoActual?.estado;
-    const isPedidoFinalizado = 
-      respuestaClienteRegistrada || 
-      ['recibido', 'cancelado', 'rechazado'].includes(estadoBd);
-      
-    if (pedidoActual && !isPedidoFinalizado) {
+    // Solo bloqueamos la navegación si hay un pedido en estado PENDIENTE de confirmación.
+    if (tienePedidoPendiente) {
       showAlert(
-        'Pedido en curso',
-        'Ya tenés un pedido en curso. Por favor esperá a recibirlo o cancelarlo antes de realizar otro pedido.'
+        'Pedido pendiente de confirmación',
+        'Ya tenés un pedido pendiente de confirmación. Por favor esperá a que sea aceptado antes de realizar otro pedido.'
       );
       return;
     }
@@ -61,7 +58,7 @@ export default function ClienteHomeScreen() {
   };
 
   return (
-    <SafeAreaView className="flex-1 bg-background px-4" edges={['left', 'right']}>
+    <ScreenWrapper className="flex-1 px-4" edges={['left', 'right']}>
       <HeaderBar subtitle="EXPERIENCIA RESTOBAR" />
 
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 30 }}>
@@ -120,6 +117,6 @@ export default function ClienteHomeScreen() {
       />
 
       <ModalComponent />
-    </SafeAreaView>
+    </ScreenWrapper>
   );
 }

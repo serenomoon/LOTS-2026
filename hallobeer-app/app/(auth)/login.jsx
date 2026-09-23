@@ -277,7 +277,7 @@ export default function LoginScreen() {
             </TextApp>
             <CustomButton
               textContent="REGISTRARSE"
-              variant="secondary"
+              variant="outline"
               size="sm"
               onPress={() => router.push('/(auth)/registroCliente')}
             />

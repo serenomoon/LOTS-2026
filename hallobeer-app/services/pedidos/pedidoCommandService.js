@@ -65,6 +65,20 @@ export const crearPedido = async ({
       throw new Error("No estás asignado a esta mesa. Por favor, escanea el QR de tu mesa.");
     }
 
+    // Verificar si ya existe un pedido en estado 'pendiente' para esta mesa
+    const { data: pedidoPendiente, error: pendienteError } = await supabase
+      .from('pedidos')
+      .select('id, estado')
+      .eq('mesa_id', mesaId)
+      .eq('estado', 'pendiente')
+      .limit(1);
+
+    if (pendienteError) throw pendienteError;
+
+    if (pedidoPendiente && pedidoPendiente.length > 0) {
+      throw new Error("Ya tenés un pedido pendiente de confirmación. Por favor esperá a que sea aceptado antes de realizar otro.");
+    }
+
     const productIds = [...new Set(cartItems.map(item => item.id).filter(Boolean))];
     const { data: productosCatalogo, error: productosError } = await supabase
       .from('productos')
