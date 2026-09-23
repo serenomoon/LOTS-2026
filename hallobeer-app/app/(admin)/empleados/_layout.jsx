@@ -11,19 +11,11 @@ export default function EmpleadosLayout() {
       />
 
       <Stack.Screen
-        name="lista_empleados"
-        options={{
-          headerShown: false,
-        }}
-      />
-
-      <Stack.Screen
         name="alta"
         options={{
           headerShown: false,
         }}
       />
-
     </Stack>
   );
 }

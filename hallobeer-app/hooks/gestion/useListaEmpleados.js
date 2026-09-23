@@ -11,7 +11,7 @@ export const useListaEmpleados = () => {
   const [filtroRol, setFiltroRol] = useState('todos');
   // ✅ Estado para controlar qué roles están expandidos
   const [rolesExpandidos, setRolesExpandidos] = useState({});
-  const { showAlert, ModalComponent } = useModal();
+  const { showAlert, modalProps, hideModal } = useModal();
 
   const obtenerEmpleados = useCallback(async () => {
     setLoading(true);
@@ -33,7 +33,7 @@ export const useListaEmpleados = () => {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [showAlert]);
 
   useEffect(() => {
     obtenerEmpleados();
@@ -114,6 +114,8 @@ export const useListaEmpleados = () => {
     filtroRol,
     setFiltroRol,
     refetch: obtenerEmpleados,
-    modalElement: <ModalComponent />,
+    modalProps,
+    hideModal,
+    showAlert,
   };
 };
