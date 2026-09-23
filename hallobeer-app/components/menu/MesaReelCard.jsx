@@ -164,7 +164,7 @@ function MesaReelCardComponent({
 
                     {/* Botón de Acción Principal */}
                     <View className="pt-1">
-                        {isLibre ? (
+                        {isLibre && rol != 'admin' ? (
                             <CustomButton
                                 textContent="Asignar Cliente"
                                 variant="primary"
