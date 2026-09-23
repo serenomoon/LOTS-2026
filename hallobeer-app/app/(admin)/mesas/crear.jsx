@@ -1,11 +1,11 @@
 import { useState } from 'react';
 import { View, TouchableOpacity, Image } from 'react-native';
 import { useRouter } from 'expo-router';
-import { 
-  CustomButton, 
-  useModal, 
-  SingleImagePickerField, 
-  FormScreen, 
+import {
+  CustomButton,
+  useModal,
+  SingleImagePickerField,
+  FormScreen,
   CustomInput,
   TextApp
 } from '@/components';
@@ -13,6 +13,7 @@ import { useForm } from '@/hooks';
 import { mesaService } from '@/services';
 import { FontAwesome6 } from '@expo/vector-icons';
 import { TIPOS_MESA_LISTA } from '@/constants';
+import * as Haptics from 'expo-haptics';
 
 const TIPOS_MESA = TIPOS_MESA_LISTA.map(item => ({
   ...item,
@@ -34,7 +35,7 @@ export default function CrearMesaAdminScreen() {
   } = useForm({
     initialValues: {
       numero: '',
-      capacidad: '', 
+      capacidad: '',
       tipo: 'estandar',
       fotoUri: null
     },
@@ -48,6 +49,10 @@ export default function CrearMesaAdminScreen() {
 
       if (!values.capacidad || isNaN(values.capacidad) || parseInt(values.capacidad) <= 0) {
         errors.capacidad = 'La capacidad debe ser un número entero mayor a 0';
+      }
+
+      if (!values.fotoUri) {                                    // 👈 ESTA ES LA QUE FALTA
+        errors.fotoUri = 'La fotografía de la mesa es obligatoria';
       }
 
       return {
@@ -70,7 +75,7 @@ export default function CrearMesaAdminScreen() {
         Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
         return;
       }
-      
+
       showSuccess('¡Éxito!', `Mesa ${values.numero} creada correctamente.`, {
         onAccept: () => router.replace('/(admin)/mesas')
       });
@@ -109,11 +114,10 @@ export default function CrearMesaAdminScreen() {
         {TIPOS_MESA.map((t) => (
           <TouchableOpacity
             key={t.id}
-            className={`px-4 py-2 rounded-lg border-2 flex-row items-center gap-2 ${
-              values.tipo === t.id 
-                ? 'border-primary-400 bg-primary-600' 
+            className={`px-4 py-2 rounded-lg border-2 flex-row items-center gap-2 ${values.tipo === t.id
+                ? 'border-primary-400 bg-primary-600'
                 : 'border-primary-500/30 bg-primary-700'
-            }`}
+              }`}
             onPress={() => handleChange('tipo', t.id)}
           >
             <TextApp className="text-white text-lg">{t.icon}</TextApp>

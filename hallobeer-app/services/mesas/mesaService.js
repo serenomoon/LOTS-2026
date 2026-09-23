@@ -355,6 +355,10 @@ export const crearMesa = async (mesaData) => {
       throw new Error('La capacidad debe ser mayor a 0');
     }
 
+    if (!fotoUri) {                                          
+      throw new Error('La fotografía de la mesa es obligatoria');
+    }
+
     const existCheck = await existeMesa(parseInt(numero));
     if (!existCheck.ok) throw new Error(existCheck.error);
     if (existCheck.exists) {
