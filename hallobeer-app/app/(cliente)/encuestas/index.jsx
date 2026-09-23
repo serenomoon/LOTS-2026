@@ -19,6 +19,7 @@ export default function EncuestasScreen() {
   const [experiencia, setExperiencia] = useState('');
   const [comentario, setComentario] = useState('');
   const [enviando, setEnviando] = useState(false);
+  const [yaRespondio, setYaRespondio] = useState(false);
 
   const [loadingValidacion, setLoadingValidacion] = useState(true);
   const [permitido, setPermitido] = useState(false);
@@ -27,6 +28,7 @@ export default function EncuestasScreen() {
   useFocusEffect(
     useCallback(() => {
       if (user?.isAnonimo) {
+        setYaRespondio(false);            // 👈
         setPermitido(false);
         setMensajeRechazo(
           'Los clientes anónimos pueden ver los resultados de las encuestas, pero no responderlas. Registrate para poder participar.'
@@ -45,6 +47,7 @@ export default function EncuestasScreen() {
 
     const { success, pedido } = await obtenerPedidoActualCliente({ userId: user.id });
     if (!success || !pedido || pedido.estado !== 'recibido') {
+      setYaRespondio(false);
       setPermitido(false);
       setMensajeRechazo(
         'Para habilitar la encuesta, primero debés recibir tu pedido y confirmarlo desde la pantalla de Inicio.'
@@ -53,34 +56,23 @@ export default function EncuestasScreen() {
       return;
     }
 
-    const { data: mesa } = await supabase
-      .from('mesas')
-      .select('id, hora_asignacion')
-      .eq('cliente_asignado_id', user.id)
-      .eq('estado', 'ocupada')
-      .maybeSingle();
-
-    if (!mesa || !mesa.hora_asignacion) {
-      setPermitido(false);
-      setMensajeRechazo('No encontramos tu mesa asignada actualmente.');
-      setLoadingValidacion(false);
-      return;
-    }
-
+    // 👇 Usamos el created_at del pedido como inicio de la estadía
     const { data: encuestas } = await supabase
       .from('encuestas')
       .select('created_at')
       .eq('perfil_id', user.id)
-      .gte('created_at', mesa.hora_asignacion)
+      .gte('created_at', pedido.created_at)   // 👈 clave
       .limit(1);
 
     if (encuestas && encuestas.length > 0) {
+      setYaRespondio(true);
       setPermitido(false);
       setMensajeRechazo('Ya enviaste una encuesta durante esta estadía. ¡Gracias por tu feedback!');
       setLoadingValidacion(false);
       return;
     }
 
+    setYaRespondio(false);
     setPermitido(true);
     setLoadingValidacion(false);
   };
@@ -167,13 +159,28 @@ export default function EncuestasScreen() {
         </View>
       ) : !permitido ? (
         <View className="flex-1 items-center justify-center p-6">
-          <FontAwesome name="exclamation-circle" size={60} color="#f59e0b" className="mb-4" />
+          <FontAwesome
+            name={yaRespondio ? "circle-check" : "exclamation-circle"}
+            size={60}
+            color={yaRespondio ? "#8FD943" : "#f59e0b"}
+            className="mb-4"
+          />
           <TextApp className="text-2xl font-bold text-white text-center mt-2">
-            ¡Aviso!
+            {yaRespondio ? '¡Gracias por tu opinión!' : '¡Aviso!'}
           </TextApp>
-          <TextApp className="text-primary-300 text-center mt-4 text-lg">
+          <TextApp className="text-primary-300 text-center mt-4 text-lg mb-8">
             {mensajeRechazo}
           </TextApp>
+
+          <CustomButton
+            textContent="Ver resultados de encuestas"
+            variant="primary"
+            size="md"
+            icon={<FontAwesome name="bar-chart" size={16} color="#280C36" />}
+            onPress={() => router.push('/(cliente)/encuestas/resultados')}
+            containerClassName="w-full max-w-[300px] rounded-2xl"
+            textClassName="font-bold text-sm"
+          />
         </View>
       ) : (
         <ScrollView
