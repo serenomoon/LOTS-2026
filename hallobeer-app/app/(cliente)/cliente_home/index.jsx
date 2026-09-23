@@ -3,7 +3,6 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { FontAwesome6 } from '@expo/vector-icons';
 import {
-  ScreenWrapper,
   TextApp,
   HeaderBar,
   QrScannerModal,
@@ -27,7 +26,6 @@ export default function ClienteHomeScreen() {
     manejarRespuestaPedido,
     handleScanQr,
     handleBypassMenuDev,
-    tienePedidoPendiente,
     ModalComponent,
     showAlert,
     showDetalleModal,
@@ -36,11 +34,16 @@ export default function ClienteHomeScreen() {
   } = useClienteHome();
 
   const handleNavegarAMenu = () => {
-    // Solo bloqueamos la navegación si hay un pedido en estado PENDIENTE de confirmación.
-    if (tienePedidoPendiente) {
+    // 1. Si hay un pedido activo que NO ha sido finalizado ni localmente ni en BD, bloqueamos.
+    const estadoBd = pedidoActual?.estado;
+    const isPedidoFinalizado = 
+      respuestaClienteRegistrada || 
+      ['recibido', 'cancelado', 'rechazado'].includes(estadoBd);
+      
+    if (pedidoActual && !isPedidoFinalizado) {
       showAlert(
-        'Pedido pendiente de confirmación',
-        'Ya tenés un pedido pendiente de confirmación. Por favor esperá a que sea aceptado antes de realizar otro pedido.'
+        'Pedido en curso',
+        'Ya tenés un pedido en curso. Por favor esperá a recibirlo o cancelarlo antes de realizar otro pedido.'
       );
       return;
     }
@@ -58,7 +61,7 @@ export default function ClienteHomeScreen() {
   };
 
   return (
-    <ScreenWrapper className="flex-1 px-4" edges={['left', 'right']}>
+    <SafeAreaView className="flex-1 bg-background px-4" edges={['left', 'right']}>
       <HeaderBar subtitle="EXPERIENCIA RESTOBAR" />
 
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 30 }}>
@@ -70,6 +73,7 @@ export default function ClienteHomeScreen() {
         {mostrarCardPedido && (
           <PedidoActivoCard
             pedidoActual={pedidoActual}
+            mesaActual={mesaActual}
             respuestaClienteRegistrada={respuestaClienteRegistrada}
             onPress={() => setShowDetalleModal(true)}
           />
@@ -82,17 +86,17 @@ export default function ClienteHomeScreen() {
             onLongPress={handleBypassMenuDev}
             delayLongPress={5000}
             activeOpacity={0.8}
-            className="bg-primary-900/90 border-2 border-primary-500/30 p-6 rounded-3xl shadow-xl items-center justify-center mb-4"
+            className="bg-primary-800 border border-primary-500/30 p-4 rounded-2xl shadow-md items-center justify-center"
           >
-            <View className="w-16 h-16 rounded-2xl bg-accent-400/20 border border-accent-400/40 justify-center items-center mb-3">
-              <FontAwesome6 name="book-open" size={28} color="#8FD943" />
+            <View className="w-12 h-12 rounded-full bg-primary-700 justify-center items-center mb-2.5 border border-primary-400/40">
+              <FontAwesome6 name="book-open" size={20} color="#8FD943" />
             </View>
 
-            <TextApp className="text-2xl font-black text-bone-100 mb-1 text-center">
+            <TextApp className="font-bold text-bone-100 text-sm mb-1 text-center">
               Menú Digital
             </TextApp>
 
-            <TextApp className="text-sm text-primary-200 font-medium text-center">
+            <TextApp className="text-[10px] text-primary-300 text-center">
               Comidas y Bebidas
             </TextApp>
           </TouchableOpacity>
@@ -117,6 +121,6 @@ export default function ClienteHomeScreen() {
       />
 
       <ModalComponent />
-    </ScreenWrapper>
+    </SafeAreaView>
   );
 }

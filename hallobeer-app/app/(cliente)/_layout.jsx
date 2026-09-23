@@ -122,7 +122,7 @@ export default function ClienteLayout() {
           />
 
           <Tabs.Screen
-            name="encuestas/index"
+            name="encuestas"
             options={{
               title: 'Encuestas',
               tabBarIcon: ({ color, focused }) => (
