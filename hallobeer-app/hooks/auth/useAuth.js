@@ -418,7 +418,8 @@ export function AuthProvider({ children }) {
   const hasRole = (roles) => {
     if (!user) return false;
     if (!Array.isArray(roles)) roles = [roles];
-    return roles.includes(user.rol);
+    const uRol = user.rol;
+    return roles.some(r => r === uRol || (r === 'admin' && uRol === 'dueno') || (r === 'dueno' && uRol === 'admin'));
   };
 
   const hasPermission = (permission) => {

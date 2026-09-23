@@ -6,7 +6,7 @@ import { useTabScreenOptions, DEFAULT_TAB_ICON_SIZE } from '@/constants';
 export default function AdminLayout() {
   const tabOptions = useTabScreenOptions();
   return (
-    <ProtectedRoute allowedRoles={['admin', 'supervisor']}>
+    <ProtectedRoute allowedRoles={['admin', 'supervisor', 'dueno']}>
       <Tabs screenOptions={tabOptions}>
         <Tabs.Screen
           name="aprobaciones/index"
