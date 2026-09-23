@@ -5,7 +5,7 @@ import { CustomButton } from '../ui/CustomButton';
 
 export function BannerBienvenidaCliente({ mesaActual, onPressScanQr }) {
   return (
-    <View className="bg-primary-700 border border-primary-500/40 rounded-2xl p-5 mb-5 shadow-lg">
+    <View className="bg-primary-900/90 border-2 border-primary-500/30 rounded-3xl p-6 mb-5 shadow-xl">
       <View className="flex-row items-center justify-between mb-3 gap-x-2">
         <Text className="text-2xl font-black text-bone-100 font-display flex-1">
           ¡Bienvenido a HalloBeer!

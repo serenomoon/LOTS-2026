@@ -78,7 +78,7 @@ export const ModalApp = ({
       >
         <TouchableOpacity
           activeOpacity={1}
-          className={`bg-primary-700 border border-primary-400 w-full ${maxWidthClass} rounded-2xl p-6 items-center shadow-2xl`}
+          className={`bg-primary-900/95 border-2 border-primary-500/30 w-full ${maxWidthClass} rounded-3xl p-6 items-center shadow-2xl`}
         >
           {!children && (
             <View className="w-14 h-14 rounded-full bg-primary-800 border border-primary-400/60 items-center justify-center mb-3">
