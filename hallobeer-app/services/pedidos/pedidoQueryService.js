@@ -35,6 +35,7 @@ export const obtenerPedidoActualCliente = async ({ userId, mesaId }) => {
     .select('*, pedido_items:pedido_items(cantidad, productos:producto_id(id, nombre, tipo, precio, tiempo_estimado))')
     .eq('cliente_registrado_id', userId)
     .eq('mesa_id', mesaActivaId)
+    .not('estado', 'in', '("pagado")') //
     .order('created_at', { ascending: false })
     .limit(1);
 

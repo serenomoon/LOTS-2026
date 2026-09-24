@@ -11,6 +11,7 @@ export function ModalDetallePedido({
     mesaActual,
     onRespuestaPedido,
     onModificarPedido,
+    onPedirCuenta,
     actualizandoPedido,
 }) {
     if (!pedidoActual) return null;
@@ -22,7 +23,7 @@ export function ModalDetallePedido({
     );
 
     // ✅ Incluir 'rechazado' como estado que requiere acción del cliente
-    const requiresAction = ['entregado', 'listo', 'cancelado', 'rechazado'].includes(pedidoActual.estado);
+    const requiresAction = ['entregado', 'listo', 'cancelado', 'rechazado', 'recibido'].includes(pedidoActual.estado);
 
     return (
         <ModalApp
@@ -93,6 +94,17 @@ export function ModalDetallePedido({
                             textClassName="text-lg font-bold text-white"
                             onPress={() => onRespuestaPedido('rechazado')}
                             loading={actualizandoPedido === 'rechazado'}
+                        />
+                    </View>
+                )}
+
+                {/* ✅ Recibido: Pedir la cuenta */}
+                {['recibido'].includes(pedidoActual.estado) && onPedirCuenta && (
+                    <View className="mt-2">
+                        <CustomButton
+                            textContent="Pedir la Cuenta 💳"
+                            variant="primary"
+                            onPress={onPedirCuenta}
                         />
                     </View>
                 )}

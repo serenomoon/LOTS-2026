@@ -52,6 +52,7 @@ export * from './modals/AgregarClienteEsperaModal';
 export * from './modals/ModalMesa';
 export * from './modals/SeleccionarMesaModal';
 export * from './modals/ModalDetallePedido';
+export * from './modals/ModalDetalleCuenta';
 
 // Juegos
 export * from './juegos/JuegoHeader';

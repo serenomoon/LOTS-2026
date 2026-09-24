@@ -77,11 +77,40 @@ export default function JuegosScreen() {
     }, [cargarPedido])
   );
 
-  const pedidoEnPreparacion = pedidoActual?.estado === 'en_preparacion';
+  const ESTADOS_PERMITEN_JUEGO = ['pendiente', 'confirmado', 'en_preparacion', 'listo', 'entregado'];
+  const esCuentaPedida = pedidoActual && ['recibido', 'pago_solicitado', 'pagado'].includes(pedidoActual.estado);
+  const pedidoEnPreparacion = pedidoActual && ESTADOS_PERMITEN_JUEGO.includes(pedidoActual.estado);
   const yaJugo = !!pedidoActual?.descuento_jugado_at;
   const ganoDescuento = !!pedidoActual?.descuento_ganado && (pedidoActual?.descuento_porcentaje ?? 0) > 0;
   const descuentoOtorgado = pedidoActual?.descuento_porcentaje ?? 0;
   const juegoOtorgado = pedidoActual?.descuento_juego ?? null;
+
+  const handleAbrirJuego = (juegoId) => {
+    if (esCuentaPedida) {
+      if (!yaJugo) {
+        showAlert(
+          '😴 ¡Se te durmió el descuento!',
+          'Pediste la cuenta de tu pedido sin haber jugado. Ya no podés acceder a los juegos para este pedido.'
+        );
+      } else {
+        showAlert(
+          'Cuenta pedida 💳',
+          'Pediste la cuenta de tu pedido. Los juegos ya no están disponibles.'
+        );
+      }
+      return;
+    }
+
+    if (!pedidoEnPreparacion && !esAnonimo) {
+      showAlert(
+        'Sin pedido activo',
+        'Necesitás tener un pedido en preparación o entregado para poder jugar por descuento.'
+      );
+      return;
+    }
+
+    setJuegoSeleccionado(juegoId);
+  };
 
   // =========================================================
   // Handler central: cuando un juego reporta resultado
@@ -111,11 +140,19 @@ export default function JuegosScreen() {
       return;
     }
 
+    if (esCuentaPedida) {
+      showAlert(
+        '😴 ¡Se te durmió el descuento!',
+        'Pediste la cuenta de tu pedido, así que esta partida no se registrará para descuento.'
+      );
+      return;
+    }
+
     // Si no hay chance disponible
     if (!pedidoEnPreparacion) {
       showAlert(
-        'Pedido fuera de preparación',
-        'Tu pedido ya no está en preparación, así que esta partida no se registró para descuento.'
+        'Pedido fuera de tiempo',
+        'Tu pedido ya no permite registrar esta partida para descuento.'
       );
       return;
     }
@@ -136,7 +173,7 @@ export default function JuegosScreen() {
       return;
     }
 
-    // Chance disponible: registrar en la RPC
+    // Chance disponible: registrar en Supabase
     setRegistrandoResultado(true);
     const res = await registrarResultadoJuego({
       pedidoId: pedidoActual.id,
@@ -207,11 +244,33 @@ export default function JuegosScreen() {
       );
     }
 
+    if (esCuentaPedida) {
+      if (!yaJugo) {
+        return (
+          <View className="bg-primary-800 border-2 border-halloween rounded-2xl p-4 mb-4">
+            <Text className="text-halloween font-black text-center text-base mb-1">
+              😴 ¡Se te durmió el descuento!
+            </Text>
+            <Text className="text-bone-100 text-center text-xs">
+              Pediste la cuenta de tu pedido sin haber jugado. Ya no podés acceder a los juegos para este pedido.
+            </Text>
+          </View>
+        );
+      }
+      return (
+        <View className="bg-primary-800 border border-primary-500/40 rounded-2xl p-4 mb-4">
+          <Text className="text-bone-100 font-bold text-center text-sm">
+            Pediste la cuenta de tu pedido. Los juegos ya no están disponibles.
+          </Text>
+        </View>
+      );
+    }
+
     if (!pedidoEnPreparacion) {
       return (
         <View className="bg-primary-800 border border-primary-500/40 rounded-2xl p-4 mb-4">
           <Text className="text-bone-100 font-bold text-center text-sm">
-            Los juegos con descuento están disponibles solo mientras tu pedido está en preparación.
+            Los juegos con descuento están disponibles cuando tenés un pedido activo.
           </Text>
         </View>
       );
@@ -387,7 +446,7 @@ export default function JuegosScreen() {
 
         <View style={{ flex: 1, gap: 14 }}>
           <TouchableOpacity
-            onPress={() => setJuegoSeleccionado('cazador')}
+            onPress={() => handleAbrirJuego('cazador')}
             style={{
               backgroundColor: COLORS.surface,
               padding: 20,
@@ -465,7 +524,7 @@ export default function JuegosScreen() {
           </TouchableOpacity>
 
           <TouchableOpacity
-            onPress={() => setJuegoSeleccionado('tresenraya')}
+            onPress={() => handleAbrirJuego('tresenraya')}
             style={{
               backgroundColor: COLORS.surface,
               padding: 20,
@@ -524,7 +583,7 @@ export default function JuegosScreen() {
           </TouchableOpacity>
 
           <TouchableOpacity
-            onPress={() => setJuegoSeleccionado('memory')}
+            onPress={() => handleAbrirJuego('memory')}
             style={{
               backgroundColor: COLORS.surface,
               padding: 20,

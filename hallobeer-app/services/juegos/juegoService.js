@@ -17,6 +17,17 @@ export const registrarResultadoJuego = async ({ pedidoId, juego, gano, porcentaj
     const ahora = new Date().toISOString();
     const descuentoOtorgado = gano ? (porcentaje || 0) : 0;
 
+    // Verificar si el pedido ya solicitó la cuenta o está pagado
+    const { data: pedidoPrev } = await supabase
+      .from('pedidos')
+      .select('estado')
+      .eq('id', pedidoId)
+      .maybeSingle();
+
+    if (pedidoPrev && ['pago_solicitado', 'pagado'].includes(pedidoPrev.estado)) {
+      return { ok: false, error: 'Pediste la cuenta. Ya no se pueden aplicar descuentos a este pedido.' };
+    }
+
     const { data, error } = await supabase
       .from('pedidos')
       .update({

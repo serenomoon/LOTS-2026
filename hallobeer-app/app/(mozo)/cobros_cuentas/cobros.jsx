@@ -1,18 +1,89 @@
-import { View, Text } from 'react-native';
-import { ScreenWrapper, TextApp } from '@/components';
-import { useAuth } from '@/hooks';
+import { View, FlatList, ActivityIndicator } from 'react-native';
+import { ScreenWrapper, TextApp, ActionCard, HeaderBar, SectionHeader, SearchBar, EmptyState } from '@/components';
+import { useCobrosMozo } from '@/hooks';
 
 export default function CobrosScreen() {
-  const { user } = useAuth();
-  
+  const {
+    cobrosFiltrados,
+    totalCobros,
+    loading,
+    busqueda,
+    setBusqueda,
+    procesandoId,
+    handleConfirmarCobro,
+    handleRechazarCobro,
+    modalElement,
+  } = useCobrosMozo();
+
   return (
-    <ScreenWrapper className="flex-1  justify-center items-center p-5">
-      <TextApp className="text-2xl font-bold text-[#2b9e82]">
-        Bienvenido {user?.nombre || 'Mozo'}
-      </TextApp>
-      <TextApp className="text-white mt-4">
-        Cobros
-      </TextApp>
+    <ScreenWrapper className="flex-1 px-4" edges={['left', 'right']}>
+      {/* CABECERA SUPERIOR RESTOBAR */}
+      <HeaderBar subtitle="MÓDULO DE COBROS" />
+
+      {/* CABECERA DE SECCIÓN */}
+      <SectionHeader
+        title="Cobros y Liberación de Mesas"
+        count={cobrosFiltrados.length}
+        subtitle="Confirmá pagos de cuenta y liberá mesas para nuevos clientes"
+      />
+
+      {/* BUSCADOR */}
+      <SearchBar
+        value={busqueda}
+        onChangeText={setBusqueda}
+        placeholder="Buscar por número de mesa (ej: 4) o cliente..."
+        onClear={() => setBusqueda('')}
+      />
+
+      {/* LISTA DE COBROS (FLATLIST) */}
+      {loading ? (
+        <View className="flex-1 justify-center items-center">
+          <ActivityIndicator size="large" color="#2b9e82" />
+          <TextApp className="text-xs text-primary-300 mt-2">Cargando mesas pendientes de cobro...</TextApp>
+        </View>
+      ) : cobrosFiltrados.length === 0 ? (
+        <View className="flex-1 justify-center items-center pb-8">
+          <EmptyState
+            icon="receipt"
+            title="No hay cobros pendientes"
+            message="Las mesas ocupadas con solicitud de cuenta o consumos pendientes aparecerán en esta lista."
+          />
+        </View>
+      ) : (
+        <FlatList
+          data={cobrosFiltrados}
+          keyExtractor={(item) => item.id}
+          showsVerticalScrollIndicator={false}
+          contentContainerStyle={{ paddingBottom: 20 }}
+          renderItem={({ item }) => {
+            const isProcessing = procesandoId === item.id;
+            const tienePropina = item.propinaPorcentaje > 0;
+
+            return (
+              <ActionCard
+                imageUri={item.cliente_foto}
+                title={item.cliente_nombre}
+                tableNumber={item.mesaNumero}
+                subtitle={`Total Final: $${item.total.toLocaleString('es-AR', { minimumFractionDigits: 2 })}`}
+                detailText={
+                  tienePropina
+                    ? `🪙 Propina: ${item.propinaPorcentaje}% ($${item.propinaMonto.toLocaleString('es-AR', { minimumFractionDigits: 1 })}) • Consumo: $${item.subtotal.toLocaleString('es-AR', { minimumFractionDigits: 2 })}`
+                    : `📦 ${item.items_resumen}`
+                }
+                details={item.details}
+                statusBadgeText={item.estado_badge}
+                detailButtonText="Ver Desglose"
+                acceptText={isProcessing ? 'Procesando...' : 'Confirmar Cobro'}
+                rejectText={item.estado === 'pago_solicitado' ? 'Rechazar' : null}
+                onAccept={() => handleConfirmarCobro(item)}
+                onReject={item.estado === 'pago_solicitado' ? () => handleRechazarCobro(item) : null}
+              />
+            );
+          }}
+        />
+      )}
+
+      {modalElement}
     </ScreenWrapper>
   );
 }
