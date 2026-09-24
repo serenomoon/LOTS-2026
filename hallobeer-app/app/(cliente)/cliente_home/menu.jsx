@@ -119,14 +119,20 @@ export default function MenuScreen() {
     addToCart(product);
   }, [addToCart]);
 
+  const [containerHeight, setContainerHeight] = useState(0);
+
+  const cardHeightCalculated = containerHeight > 0 ? containerHeight - 12 : undefined;
+  const snapIntervalCalculated = containerHeight > 0 ? containerHeight : SNAP_INTERVAL;
+
   const renderItem = useCallback(({ item }) => (
     <ProductReelCard
       item={item}
       onAddToCart={handleAddToCart}
       cantidadEnCarrito={getItemQuantityInCart(item.id)}
       hasCart={cartItems.length > 0}
+      cardHeight={cardHeightCalculated}
     />
-  ), [handleAddToCart, cartItems]);
+  ), [handleAddToCart, cartItems, cardHeightCalculated]);
 
   const handleIrAlPedido = () => {
     router.push({
@@ -185,29 +191,31 @@ export default function MenuScreen() {
       ) : productosFiltrados.length === 0 ? (
         <MenuEmptyState />
       ) : (
-        <FlatList
-          ref={flatListRef}                              // 👈 Asignar la ref
-          data={productosFiltrados}
-          keyExtractor={(item) => item.id?.toString()}
-          renderItem={renderItem}
-          extraData={cartItems}
-          pagingEnabled
-          snapToInterval={SNAP_INTERVAL}
-          decelerationRate="fast"
-          showsVerticalScrollIndicator={false}
-          contentContainerStyle={{
-            paddingTop: 4,
-            paddingBottom: cartItems.length > 0 ? 100 : 4,
-          }}
-          getItemLayout={(_, index) => ({
-            length: SNAP_INTERVAL,
-            offset: SNAP_INTERVAL * index,
-            index,
-          })}
-          initialNumToRender={2}
-          maxToRenderPerBatch={3}
-          windowSize={5}
-        />
+        <View className="flex-1" onLayout={(e) => setContainerHeight(e.nativeEvent.layout.height)}>
+          <FlatList
+            ref={flatListRef}
+            data={productosFiltrados}
+            keyExtractor={(item) => item.id?.toString()}
+            renderItem={renderItem}
+            extraData={[cartItems, cardHeightCalculated]}
+            pagingEnabled
+            snapToInterval={snapIntervalCalculated}
+            decelerationRate="fast"
+            showsVerticalScrollIndicator={false}
+            contentContainerStyle={{
+              paddingTop: 4,
+              paddingBottom: cartItems.length > 0 ? 100 : 4,
+            }}
+            getItemLayout={(_, index) => ({
+              length: snapIntervalCalculated,
+              offset: snapIntervalCalculated * index,
+              index,
+            })}
+            initialNumToRender={2}
+            maxToRenderPerBatch={3}
+            windowSize={5}
+          />
+        </View>
       )}
 
       <CartFloatingButton

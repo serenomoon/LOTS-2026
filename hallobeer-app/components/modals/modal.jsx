@@ -40,22 +40,44 @@ export const ModalApp = ({
     }
   };
 
-  const getIcon = () => {
-    if (icon) {
-      return typeof icon === 'string' ? <Text className="text-2xl">{icon}</Text> : icon;
+  const renderIconHeader = () => {
+    if (icon && typeof icon !== 'string') {
+      return (
+        <View className="w-16 h-16 rounded-2xl bg-accent-400/20 border border-accent-400/40 justify-center items-center mb-3 shadow-md">
+          {icon}
+        </View>
+      );
     }
-    switch (type) {
-      case 'alert':
-        return <FontAwesome6 name="triangle-exclamation" size={24} color="#ef4444" />;
-      case 'success':
-        return <FontAwesome6 name="circle-check" size={24} color="#8FD943" />;
-      case 'warning':
-        return <FontAwesome6 name="triangle-exclamation" size={24} color="#f59e0b" />;
-      case 'confirm':
-        return <FontAwesome6 name="circle-question" size={24} color="#3b82f6" />;
-      default:
-        return <FontAwesome6 name="circle-info" size={24} color="#3b82f6" />;
+
+    let iconName = 'circle-info';
+    let iconColor = '#8FD943';
+    let badgeStyle = 'bg-accent-400/20 border-accent-400/40';
+
+    const key = typeof icon === 'string' ? icon : type;
+
+    if (['alert', '🚨', 'error', 'danger'].includes(key)) {
+      iconName = 'triangle-exclamation';
+      iconColor = '#FF4D4D';
+      badgeStyle = 'bg-red-500/20 border-red-500/40';
+    } else if (['success', '✅'].includes(key)) {
+      iconName = 'circle-check';
+      iconColor = '#8FD943';
+      badgeStyle = 'bg-accent-400/20 border-accent-400/40';
+    } else if (['warning', '⚠️'].includes(key)) {
+      iconName = 'triangle-exclamation';
+      iconColor = '#F59E0B';
+      badgeStyle = 'bg-amber-500/20 border-amber-500/40';
+    } else if (['confirm', '❓', 'custom'].includes(key)) {
+      iconName = 'circle-question';
+      iconColor = '#8FD943';
+      badgeStyle = 'bg-accent-400/20 border-accent-400/40';
     }
+
+    return (
+      <View className={`w-16 h-16 rounded-2xl ${badgeStyle} border justify-center items-center mb-3 shadow-md`}>
+        <FontAwesome6 name={iconName} size={30} color={iconColor} />
+      </View>
+    );
   };
 
   const maxWidthClass = size === 'large' ? 'max-w-md' : 'max-w-sm';
@@ -70,7 +92,7 @@ export const ModalApp = ({
       }}
     >
       <TouchableOpacity
-        className="flex-1 justify-center items-center bg-black/75 px-5"
+        className="flex-1 justify-center items-center bg-black/80 px-5"
         activeOpacity={1}
         onPress={() => {
           if (dismissible) handleResult('close');
@@ -78,22 +100,18 @@ export const ModalApp = ({
       >
         <TouchableOpacity
           activeOpacity={1}
-          className={`bg-primary-700 border border-primary-400 w-full ${maxWidthClass} rounded-2xl p-6 items-center shadow-2xl`}
+          className={`bg-primary-900/95 border-2 border-primary-500/30 w-full ${maxWidthClass} rounded-3xl p-6 items-center shadow-2xl`}
         >
-          {!children && (
-            <View className="w-14 h-14 rounded-full bg-primary-800 border border-primary-400/60 items-center justify-center mb-3">
-              {getIcon()}
-            </View>
-          )}
+          {!children && renderIconHeader()}
 
           {title && (
-            <Text className={titleClassName || "text-xl font-bold font-body text-bone-100 mb-2 text-center"}>
+            <Text className={titleClassName || "text-2xl font-black font-body text-bone-100 mb-2 text-center"}>
               {title}
             </Text>
           )}
 
           {texto && (
-            <Text className="text-center font-body text-bone-200 text-sm mb-6 leading-relaxed">
+            <Text className="text-center font-body text-bone-200 text-base mb-6 leading-relaxed">
               {texto}
             </Text>
           )}
@@ -109,7 +127,7 @@ export const ModalApp = ({
               <CustomButton
                 textContent={cancelText}
                 variant={cancelVariant}
-                size="md"
+                size="lg"
                 containerClassName="flex-1"
                 textClassName={cancelTextClassName || buttonTextClassName || "font-bold text-base"}
                 onPress={() => handleResult('cancel')}
@@ -120,9 +138,9 @@ export const ModalApp = ({
               <CustomButton
                 textContent={acceptText}
                 variant={acceptVariant}
-                size="md"
+                size="lg"
                 containerClassName="flex-1"
-                textClassName={acceptTextClassName || buttonTextClassName || "font-bold text-base"}
+                textClassName={acceptTextClassName || buttonTextClassName || "font-black text-lg text-primary-950"}
                 onPress={() => handleResult('accept')}
               />
             )}

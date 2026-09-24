@@ -32,7 +32,6 @@ export const ESTADOS_PEDIDO_LABELS = {
   [ESTADOS_PEDIDO.RECHAZADO]: 'Pedido rechazado',
   [ESTADOS_PEDIDO.RECIBIDO]: 'Terminado',
   [ESTADOS_PEDIDO.PAGO_SOLICITADO]: 'Esperando confirmación del mozo...',
-  [ESTADOS_PEDIDO.SOLICITADO_PAGO]: 'Esperando confirmación del mozo...',
   [ESTADOS_PEDIDO.PAGADO]: '¡Pago Acreditado! Mesa Liberada',
 };
 
@@ -47,6 +46,5 @@ export const ESTADOS_PEDIDO_BADGES = {
   [ESTADOS_PEDIDO.RECHAZADO]: '⚠️ Pedido rechazado',
   [ESTADOS_PEDIDO.RECIBIDO]: '✅ Terminado',
   [ESTADOS_PEDIDO.PAGO_SOLICITADO]: '⏳ Esperando confirmación del mozo...',
-  [ESTADOS_PEDIDO.SOLICITADO_PAGO]: '⏳ Esperando confirmación del mozo...',
   [ESTADOS_PEDIDO.PAGADO]: '✅ Pago Acreditado',
 };

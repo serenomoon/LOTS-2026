@@ -469,6 +469,7 @@ export function useClienteHome() {
     mesaActual,
     mesaQrValidada,
     pedidoActual,
+    tienePedidoPendiente,
     actualizandoPedido,
     showQrModal,
     setShowQrModal,

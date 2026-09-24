@@ -25,7 +25,7 @@ import {
   SCREEN_WIDTH_CONST,
 } from '@/constants/menuConstants';
 
-function ProductoCardItem({ item, isUpdating, onToggleEstado, singularNombre, isBebida }) {
+function ProductoCardItem({ item, isUpdating, onToggleEstado, singularNombre, isBebida, cardHeight }) {
   const imagenes = Array.isArray(item.imagenes) && item.imagenes.length > 0 ? item.imagenes : [];
   const [activeIndex, setActiveIndex] = useState(0);
   const [containerWidth, setContainerWidth] = useState(0);
@@ -72,7 +72,7 @@ function ProductoCardItem({ item, isUpdating, onToggleEstado, singularNombre, is
   });
 
   return (
-    <View style={{ height: CARD_HEIGHT, marginBottom: CARD_GAP }} className="px-3">
+    <View style={{ height: cardHeight || CARD_HEIGHT, marginBottom: CARD_GAP }} className="px-3">
       <View className="relative w-full h-full rounded-3xl overflow-hidden bg-primary-900 shadow-2xl">
         {/* Imagen / Carousel */}
         <View
@@ -281,6 +281,10 @@ export function ListaProductosLayout({ tipo = 'plato', showBackButton = true, on
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [updatingId, setUpdatingId] = useState(null);
+  const [containerHeight, setContainerHeight] = useState(0);
+
+  const cardHeightCalculated = containerHeight > 0 ? containerHeight - 12 : undefined;
+  const snapIntervalCalculated = containerHeight > 0 ? containerHeight : SNAP_INTERVAL;
 
   const cargarProductos = useCallback(async () => {
     try {
@@ -381,31 +385,33 @@ export function ListaProductosLayout({ tipo = 'plato', showBackButton = true, on
           <TextApp className="text-white mt-4 font-semibold">Cargando {isBebida ? 'bebidas' : 'platos'}...</TextApp>
         </View>
       ) : (
-        <FlatList
-          data={productos}
-          keyExtractor={(item) => item.id.toString()}
-          renderItem={({ item }) => (
-            <ProductoCardItem
-              item={item}
-              isUpdating={updatingId === item.id}
-              onToggleEstado={handleToggleEstado}
-              singularNombre={singularNombre}
-              isBebida={isBebida}
-            />
-          )}
-          pagingEnabled
-          snapToInterval={SNAP_INTERVAL}
-          decelerationRate="fast"
-          showsVerticalScrollIndicator={false}
-          contentContainerStyle={{
-            paddingTop: 4,
-            paddingBottom: 20,
-          }}
-          getItemLayout={(_, index) => ({
-            length: SNAP_INTERVAL,
-            offset: SNAP_INTERVAL * index,
-            index,
-          })}
+        <View className="flex-1" onLayout={(e) => setContainerHeight(e.nativeEvent.layout.height)}>
+          <FlatList
+            data={productos}
+            keyExtractor={(item) => item.id.toString()}
+            renderItem={({ item }) => (
+              <ProductoCardItem
+                item={item}
+                isUpdating={updatingId === item.id}
+                onToggleEstado={handleToggleEstado}
+                singularNombre={singularNombre}
+                isBebida={isBebida}
+                cardHeight={cardHeightCalculated}
+              />
+            )}
+            pagingEnabled
+            snapToInterval={snapIntervalCalculated}
+            decelerationRate="fast"
+            showsVerticalScrollIndicator={false}
+            contentContainerStyle={{
+              paddingTop: 4,
+              paddingBottom: 20,
+            }}
+            getItemLayout={(_, index) => ({
+              length: snapIntervalCalculated,
+              offset: snapIntervalCalculated * index,
+              index,
+            })}
           refreshControl={
             <RefreshControl
               refreshing={refreshing}
@@ -431,7 +437,8 @@ export function ListaProductosLayout({ tipo = 'plato', showBackButton = true, on
             </View>
           }
         />
-      )}
+      </View>
+    )}
 
       {/* Modal global */}
       <ModalComponent />

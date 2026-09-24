@@ -34,6 +34,10 @@ export function MesasScreenLayout({
     } = gestion;
 
     const [filtroEstado, setFiltroEstado] = useState('todas');
+    const [containerHeight, setContainerHeight] = useState(0);
+
+    const cardHeightCalculated = containerHeight > 0 ? containerHeight - 12 : undefined;
+    const snapIntervalCalculated = containerHeight > 0 ? containerHeight : SNAP_INTERVAL;
 
     const esAdminOSupervisor = userRol === 'admin' || userRol === 'supervisor';
     const esMetre = rol === 'metre' || (userRol === 'metre' && !esAdminOSupervisor);
@@ -117,60 +121,62 @@ export function MesasScreenLayout({
                     <TextApp className="text-white mt-4 font-semibold">Cargando mesas...</TextApp>
                 </View>
             ) : (
-                <FlatList
-                    data={mesasVisibles}
-                    keyExtractor={(item) => item.id.toString()}
-                    renderItem={({ item }) => (
-                        <MesaReelCard
-                            mesa={item}
-                            // clienteAsignado={clienteAsignado}
-                            onOpenModal={handleAbrirModalMesa}
-                            onEliminarMesa={handleEliminarMesa}
-                            esAdminOSupervisor={esAdminOSupervisor}
-                            rol={rol}
-                        />
-                    )}
-                    pagingEnabled
-                    snapToInterval={SNAP_INTERVAL}
-                    decelerationRate="fast"
-                    showsVerticalScrollIndicator={false}
-                    contentContainerStyle={{ paddingTop: 4, paddingBottom: 20 }}
-                    getItemLayout={(_, index) => ({
-                        length: SNAP_INTERVAL,
-                        offset: SNAP_INTERVAL * index,
-                        index,
-                    })}
-                    refreshControl={
-                        <RefreshControl
-                            refreshing={refreshing}
-                            onRefresh={onRefresh}
-                            tintColor="#8FD943"
-                            colors={['#8FD943']}
-                        />
-                    }
-                    ListEmptyComponent={
-                        <View className="flex-1 justify-center items-center py-16 px-6 bg-primary-700/50 rounded-2xl border border-dashed border-primary-400 mt-4 mx-3">
-                            <FontAwesome6
-                                name={filtroEstado === 'ocupadas' ? 'user-group' : 'chair'}
-                                size={50}
-                                color="#ab57a8"
-                                style={{ marginBottom: 16 }}
+                <View className="flex-1" onLayout={(e) => setContainerHeight(e.nativeEvent.layout.height)}>
+                    <FlatList
+                        data={mesasVisibles}
+                        keyExtractor={(item) => item.id.toString()}
+                        renderItem={({ item }) => (
+                            <MesaReelCard
+                                mesa={item}
+                                onOpenModal={handleAbrirModalMesa}
+                                onEliminarMesa={handleEliminarMesa}
+                                esAdminOSupervisor={esAdminOSupervisor}
+                                rol={rol}
+                                cardHeight={cardHeightCalculated}
                             />
-                            <TextApp className="text-white text-lg font-bold text-center mb-2">
-                                {filtroEstado === 'todas' && 'No hay mesas registradas'}
-                                {filtroEstado === 'libres' && 'No hay mesas libres'}
-                                {filtroEstado === 'ocupadas' && 'No hay mesas ocupadas'}
-                            </TextApp>
-                            <TextApp className="text-bone-300 text-sm text-center">
-                                {filtroEstado === 'todas'
-                                    ? (mostrarBotonCrear
-                                        ? 'Presioná "Nueva Mesa" para registrar una en el sistema.'
-                                        : 'Desliza hacia abajo para actualizar la lista de mesas.')
-                                    : 'Probá con otro filtro o desliza hacia abajo para actualizar.'}
-                            </TextApp>
-                        </View>
-                    }
-                />
+                        )}
+                        pagingEnabled
+                        snapToInterval={snapIntervalCalculated}
+                        decelerationRate="fast"
+                        showsVerticalScrollIndicator={false}
+                        contentContainerStyle={{ paddingTop: 4, paddingBottom: 20 }}
+                        getItemLayout={(_, index) => ({
+                            length: snapIntervalCalculated,
+                            offset: snapIntervalCalculated * index,
+                            index,
+                        })}
+                        refreshControl={
+                            <RefreshControl
+                                refreshing={refreshing}
+                                onRefresh={onRefresh}
+                                tintColor="#8FD943"
+                                colors={['#8FD943']}
+                            />
+                        }
+                        ListEmptyComponent={
+                            <View className="flex-1 justify-center items-center py-16 px-6 bg-primary-700/50 rounded-2xl border border-dashed border-primary-400 mt-4 mx-3">
+                                <FontAwesome6
+                                    name={filtroEstado === 'ocupadas' ? 'user-group' : 'chair'}
+                                    size={50}
+                                    color="#ab57a8"
+                                    style={{ marginBottom: 16 }}
+                                />
+                                <TextApp className="text-white text-lg font-bold text-center mb-2">
+                                    {filtroEstado === 'todas' && 'No hay mesas registradas'}
+                                    {filtroEstado === 'libres' && 'No hay mesas libres'}
+                                    {filtroEstado === 'ocupadas' && 'No hay mesas ocupadas'}
+                                </TextApp>
+                                <TextApp className="text-bone-300 text-sm text-center">
+                                    {filtroEstado === 'todas'
+                                        ? (mostrarBotonCrear
+                                            ? 'Presioná "Nueva Mesa" para registrar una en el sistema.'
+                                            : 'Desliza hacia abajo para actualizar la lista de mesas.')
+                                        : 'Probá con otro filtro o desliza hacia abajo para actualizar.'}
+                                </TextApp>
+                            </View>
+                        }
+                    />
+                </View>
             )}
 
             <ModalMesa
