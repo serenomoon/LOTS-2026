@@ -50,6 +50,18 @@ export function useGestionMesas() {
         }, [cargarMesas])
     );
 
+    useEffect(() => {
+        const channel = mesaService.suscribirCambiosMesas(() => {
+            cargarMesas();
+        });
+
+        return () => {
+            if (channel) {
+                mesaService.removerSubscripcionDB(channel);
+            }
+        };
+    }, [cargarMesas]);
+
     const onRefresh = useCallback(() => {
         setRefreshing(true);
         cargarMesas();
