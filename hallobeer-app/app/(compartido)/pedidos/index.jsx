@@ -4,6 +4,7 @@ import { obtenerHistorialPedidosDB, obtenerItemsPedidoDB } from '@/services';
 import { ScreenWrapper, TextApp, EmptyState } from '@/components';
 import { useAuth } from '@/hooks';
 import { useCart } from '@/hooks';
+import { formatearTiempoRelativoArgentina } from '@/utils';
 import { useRouter } from 'expo-router';
 import { FontAwesome6 } from '@expo/vector-icons';
 import { CustomButton } from '@/components';
@@ -71,7 +72,7 @@ export default function CompartidoPedidosScreen() {
           </TextApp>
         </View>
         <TextApp className="text-bone-100 mb-1">Total: ${item.total}</TextApp>
-        <TextApp className="text-primary-100 text-sm mb-3">Fecha: {new Date(item.created_at).toLocaleString()}</TextApp>
+        <TextApp className="text-primary-100 text-sm mb-3">Fecha: {formatearTiempoRelativoArgentina(item.created_at)}</TextApp>
         
         {isRejected && user?.rol === 'cliente' && (
           <CustomButton 

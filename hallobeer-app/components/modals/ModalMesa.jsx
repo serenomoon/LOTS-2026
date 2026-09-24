@@ -3,6 +3,7 @@ import { FontAwesome6 } from '@expo/vector-icons';
 import { CustomButton } from '../ui/CustomButton';
 import QRCode from 'react-native-qrcode-svg';
 import { useState } from 'react';
+import { formatearHoraArgentina } from '@/utils';
 
 export function ModalMesa({
     visible,
@@ -94,7 +95,7 @@ export function ModalMesa({
                                 </Text>
                                 {!isLibre && mesa.hora_asignacion && (
                                     <Text className="text-bone-200 text-base font-bold">
-                                        Asignado: {new Date(mesa.hora_asignacion).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                                        Asignado: {formatearHoraArgentina(mesa.hora_asignacion)}
                                     </Text>
                                 )}
                             </View>

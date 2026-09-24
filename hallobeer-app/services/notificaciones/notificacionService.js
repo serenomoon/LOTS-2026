@@ -60,6 +60,7 @@ const enviarNotificacion = async ({
         tipo: data.type || 'general',
         data: data,
         leida: false,
+        created_at: new Date().toISOString()
       }));
 
       const { data: insertadas, error: dbError } = await supabase
