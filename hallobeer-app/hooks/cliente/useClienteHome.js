@@ -460,6 +460,9 @@ export function useClienteHome() {
     }
   };
 
+
+  const tienePedidoPendiente = pedidoActual?.estado === 'pendiente';
+
   const respuestaClienteRegistrada = ['recibido', 'cancelado'].includes(respuestaPedidoEnviada);
   const estadosPedidoVisibles = ['pendiente', 'confirmado', 'en_preparacion', 'listo', 'entregado', 'recibido', 'pago_solicitado', 'pagado', 'cancelado', 'rechazado'];
   const mostrarCardPedido = pedidoActual && estadosPedidoVisibles.includes(pedidoActual.estado);
