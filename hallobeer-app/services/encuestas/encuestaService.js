@@ -16,12 +16,16 @@ export const obtenerEstadisticaEncuestas = async () => {
 
 export const enviarEncuesta = async ({ atencion, comida, experiencia, comentario, userId, isAnon = false }) => {
     try {
+        if (isAnon) {
+            return { ok: false, error: 'Los clientes anónimos no pueden responder encuestas.' };
+        }
+
         const payload = {
-            atencion: atencion,
-            comida: comida,
-            experiencia: experiencia,
-            comentario: comentario,
-            ...(isAnon ? { cliente_anonimo_id: userId } : { perfil_id: userId })
+            atencion,
+            comida,
+            experiencia,
+            comentario,
+            perfil_id: userId
         };
 
         const { data, error } = await supabase
@@ -29,7 +33,6 @@ export const enviarEncuesta = async ({ atencion, comida, experiencia, comentario
             .insert(payload);
 
         if (error) throw error;
-
         return { ok: true, data };
     } catch (error) {
         console.error('Error al enviar encuesta:', error.message);

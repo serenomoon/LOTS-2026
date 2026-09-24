@@ -124,52 +124,47 @@ export default function AltaClienteCompletoScreen() {
     };
 
     return (
-        <ScreenWrapper className="flex-1 ">
+        <FormScreen
+            title="Alta de Cliente"
+            subtitle="Registro completo con todos los datos"
+            submitButtonText="Registrar cliente"
+            loading={loading}
+            onSubmit={handleSubmit}
+            onBack={() => router.back()}
+        >
+            <ClienteDatosPersonalesFields
+                values={values}
+                errors={errors}
+                handleChange={handleChange}
+            />
 
-            <ScrollView className="flex-1 px-4" showsVerticalScrollIndicator={false}>
-                <FormScreen
-                    title="Alta de Cliente"
-                    titleClassName="uppercase"
-                    subtitle="Registro completo con todos los datos"
-                    submitButtonText="Registrar cliente"
-                    loading={loading}
-                    onSubmit={handleSubmit}
-                >
-                    <ClienteDatosPersonalesFields
-                        values={values}
-                        errors={errors}
-                        handleChange={handleChange}
-                    />
+            <ClienteCredencialesFields
+                values={values}
+                errors={errors}
+                handleChange={handleChange}
+            />
 
-                    <ClienteCredencialesFields
-                        values={values}
-                        errors={errors}
-                        handleChange={handleChange}
-                    />
+            <SingleImagePickerField
+                value={values.fotoUri}
+                onChange={(uri) => setFieldValue("fotoUri", uri)}
+                error={errors.fotoUri}
+                buttonText="Tomar Foto de Perfil"
+                initialFacing="front"
+            />
 
-                    <SingleImagePickerField
-                        value={values.fotoUri}
-                        onChange={(uri) => setFieldValue("fotoUri", uri)}
-                        error={errors.fotoUri}
-                        buttonText="Tomar Foto de Perfil"
-                        initialFacing="front"
-                    />
+            <View className="mt-3 p-4 bg-primary-800/80 rounded-2xl border border-primary-500/30">
+                <TextApp className="text-xs text-primary-200 text-center font-medium">
+                    ℹ️ El cliente quedará en estado "pendiente" hasta que un administrador lo apruebe.
+                </TextApp>
+            </View>
 
-                    <View className="mt-2 p-3 bg-secondary-50 rounded-lg">
-                        <Text className="text-xs text-secondary-600 text-center font-body">
-                            ℹ️ El cliente quedará en estado "pendiente" hasta que un administrador lo apruebe.
-                        </Text>
-                    </View>
+            <CameraCaptureModal
+                visible={showCameraModal}
+                onClose={() => setShowCameraModal(false)}
+                onPictureTaken={handlePictureTaken}
+            />
 
-                    <CameraCaptureModal
-                        visible={showCameraModal}
-                        onClose={() => setShowCameraModal(false)}
-                        onPictureTaken={handlePictureTaken}
-                    />
-
-                    <ModalComponent />
-                </FormScreen>
-            </ScrollView>
-        </ScreenWrapper>
+            <ModalComponent />
+        </FormScreen>
     );
 }

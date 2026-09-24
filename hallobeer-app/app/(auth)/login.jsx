@@ -197,12 +197,12 @@ export default function LoginScreen() {
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
     >
       <ScrollView
-        contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', paddingHorizontal: 24, paddingVertical: 36 }}
+        contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', paddingHorizontal: 20, paddingVertical: 18 }}
         keyboardShouldPersistTaps="handled"
       >
         {/* LOGO SUPERIOR Y TÍTULOS */}
-        <View className="items-center mb-2">
-          <View className="w-16 h-16 rounded-2xl bg-primary-800 border border-primary-400/60 items-center justify-center mb-1 shadow-lg">
+        <View className="items-center mb-3">
+          <View className="w-16 h-16 rounded-2xl bg-primary-900/90 border-2 border-primary-500/40 items-center justify-center mb-1 shadow-lg">
             <Image
               source={require('../../assets/images/logo.png')}
               className="w-11 h-11"
@@ -211,18 +211,18 @@ export default function LoginScreen() {
           </View>
 
           <TextApp
-            className="text-5xl tracking-widest text-accent-500 text-center mb-1"
+            className="text-5xl tracking-widest text-accent-500 text-center mb-0.5"
             fontFamily="Creepster_400Regular">
             HALLOBEER
           </TextApp>
 
-          <TextApp className="text-xs font-extrabold text-bone-300 uppercase tracking-widest text-center">
+          <TextApp className="text-xs font-black text-bone-300 uppercase tracking-widest text-center">
             RESTOBAR • EXPERIENCIA CERVECERA
           </TextApp>
         </View>
 
         {/* TARJETA DEL FORMULARIO */}
-        <View className="bg-primary-700/90 border border-primary-400/50 rounded-3xl p-5 mb-2 shadow-2xl">
+        <View className="bg-primary-900/90 border-2 border-primary-500/30 rounded-3xl p-5 mb-2 shadow-2xl">
           <CustomInput
             label="Correo electrónico"
             icon={<FontAwesome6 name="envelope" size={18} color="#8FD943" />}
@@ -247,51 +247,45 @@ export default function LoginScreen() {
             secureTextEntry={true}
           />
 
-          <CustomButton
-            textContent="Ingresar"
-            textClassName="font-black uppercase tracking-wider text-[18px]"
-            variant="primary"
-            size="lg"
-            containerClassName="mt-1"
-            onPress={handleLogin}
-            disabled={loading}
-            loading={loading}
-          />
+          {/* Botones de Acción: Ingresar + Google */}
+          <View className="flex-row items-center gap-x-2.5 mt-2">
+            <CustomButton
+              textContent="Ingresar"
+              textClassName="font-black uppercase tracking-wider text-lg"
+              variant="primary"
+              size="lg"
+              containerClassName="flex-1"
+              onPress={handleLogin}
+              disabled={loading}
+              loading={loading}
+            />
 
-          <View className="flex-row items-center mt-4 justify-between">
-            <TextApp className="text-base text-bone-300 font-body mr-2">
+            <TouchableOpacity 
+              onPress={handleGoogleLogin}
+              disabled={loading}
+              activeOpacity={0.85}
+              className="w-14 h-14 bg-bone-100 rounded-2xl items-center justify-center border border-bone-300 shadow-md"
+            >
+              <FontAwesome5 name="google" size={22} color="#DB4437" />
+            </TouchableOpacity>
+          </View>
+
+          {/* Registro */}
+          <View className="flex-row items-center mt-3.5 justify-between">
+            <TextApp className="text-base text-bone-200 font-medium">
               ¿No tienes cuenta?
             </TextApp>
             <CustomButton
               textContent="REGISTRARSE"
-              variant="secondary"
+              variant="outline"
               size="sm"
               onPress={() => router.push('/(auth)/registroCliente')}
             />
           </View>
-
-          {/* Separador */}
-          <View className="flex-row items-center my-5">
-            <View className="flex-1 h-[1px] bg-primary-400/50" />
-            <TextApp className="mx-4 text-sm font-bold text-primary-300">O INGRESA CON</TextApp>
-            <View className="flex-1 h-[1px] bg-primary-400/50" />
-          </View>
-
-          {/* Botón de Google */}
-          <TouchableOpacity 
-              onPress={handleGoogleLogin}
-              disabled={loading}
-              className="bg-bone-100 rounded-full flex-row items-center justify-center py-3.5 mb-2 shadow-sm border border-bone-300"
-          >
-              <FontAwesome5 name="google" size={20} color="#DB4437" className="mr-3" />
-              <TextApp className="text-background font-extrabold text-base ml-2 uppercase">
-                  Google
-              </TextApp>
-          </TouchableOpacity>
         </View>
 
         {/* SECCIÓN DE INGRESO RÁPIDO */}
-        <View className="flex-row items-center my-3 px-2">
+        <View className="flex-row items-center my-2 px-2">
           <View className="flex-1 h-[1px] bg-primary-400/30" />
           <TextApp className="mx-3 text-sm font-bold text-accent-500 uppercase tracking-wider text-center">
             INGRESO RÁPIDO POR PERFIL
@@ -306,7 +300,7 @@ export default function LoginScreen() {
         />
 
         {/* FOOTER */}
-        <TextApp className="text-sm text-bone-300/70 text-center font-body font-medium mt-2">
+        <TextApp className="text-sm text-bone-300/70 text-center font-body font-medium mt-1">
           HalloBeer Mobile App • v3.0.0
         </TextApp>
       </ScrollView>
