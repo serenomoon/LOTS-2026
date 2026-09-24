@@ -8,7 +8,8 @@ import {
   QrScannerModal,
   BannerBienvenidaCliente,
   PedidoActivoCard,
-  ModalDetallePedido
+  ModalDetallePedido,
+  ModalDetalleCuenta,
 } from '@/components';
 import { useClienteHome } from '@/hooks';
 
@@ -30,16 +31,25 @@ export default function ClienteHomeScreen() {
     showAlert,
     showDetalleModal,
     setShowDetalleModal,
-    handleModificarPedido
+    handleModificarPedido,
+    showPropinaModal,
+    setShowPropinaModal,
+    showCuentaModal,
+    setShowCuentaModal,
+    propinaSeleccionada,
+    enviandoPago,
+    handlePedirCuenta,
+    handleSeleccionarPropina,
+    handleConfirmarPago,
   } = useClienteHome();
 
   const handleNavegarAMenu = () => {
     // 1. Si hay un pedido activo que NO ha sido finalizado ni localmente ni en BD, bloqueamos.
     const estadoBd = pedidoActual?.estado;
-    const isPedidoFinalizado = 
-      respuestaClienteRegistrada || 
-      ['recibido', 'cancelado', 'rechazado'].includes(estadoBd);
-      
+    const isPedidoFinalizado =
+      respuestaClienteRegistrada ||
+      ['recibido', 'pago_solicitado', 'pagado', 'cancelado', 'rechazado'].includes(estadoBd);
+
     if (pedidoActual && !isPedidoFinalizado) {
       showAlert(
         'Pedido en curso',
@@ -109,7 +119,7 @@ export default function ClienteHomeScreen() {
         onScan={handleScanQr}
       />
 
-      {/* NUEVO MODAL DE DETALLES */}
+      {/* MODAL DE DETALLES DEL PEDIDO */}
       <ModalDetallePedido
         visible={showDetalleModal}
         onClose={() => setShowDetalleModal(false)}
@@ -117,7 +127,20 @@ export default function ClienteHomeScreen() {
         mesaActual={mesaActual}
         onRespuestaPedido={manejarRespuestaPedido}
         onModificarPedido={handleModificarPedido}
+        onPedirCuenta={handlePedirCuenta}
         actualizandoPedido={actualizandoPedido}
+      />
+
+
+
+      {/* MODAL DESGLOSE DE CUENTA Y BOTON PAGAR */}
+      <ModalDetalleCuenta
+        visible={showCuentaModal}
+        onClose={() => setShowCuentaModal(false)}
+        pedido={pedidoActual}
+        propinaPorcentaje={propinaSeleccionada}
+        onConfirmarPago={handleConfirmarPago}
+        loading={enviandoPago}
       />
 
       <ModalComponent />
