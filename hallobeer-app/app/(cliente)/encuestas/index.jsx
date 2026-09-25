@@ -3,7 +3,7 @@ import { View, ScrollView, TouchableOpacity, ActivityIndicator } from 'react-nat
 import { ScreenWrapper, TextApp, CustomButton, CustomInput, useModal, HeaderBar } from '@/components';
 import { useAuth } from '@/hooks';
 import { FontAwesome } from '@expo/vector-icons';
-import { enviarEncuesta, obtenerPedidoActualCliente } from '@/services';
+import { enviarEncuesta, obtenerPedidosActivosCliente } from '@/services';
 import { supabase } from '@/lib/supabase';
 import { useFocusEffect } from 'expo-router';
 import { useRouter } from 'expo-router';
@@ -45,8 +45,10 @@ export default function EncuestasScreen() {
   const validarEstadoEstadia = async () => {
     setLoadingValidacion(true);
 
-    const { success, pedido } = await obtenerPedidoActualCliente({ userId: user.id });
-    if (!success || !pedido || pedido.estado !== 'recibido') {
+    const { success, pedidos } = await obtenerPedidosActivosCliente({ userId: user.id });
+    const pedidoValido = pedidos?.find(p => ['recibido', 'pagado'].includes(p.estado));
+
+    if (!success || !pedidoValido) {
       setYaRespondio(false);
       setPermitido(false);
       setMensajeRechazo(
@@ -61,7 +63,7 @@ export default function EncuestasScreen() {
       .from('encuestas')
       .select('created_at')
       .eq('perfil_id', user.id)
-      .gte('created_at', pedido.created_at)   // 👈 clave
+      .gte('created_at', pedidoValido.created_at)   // 👈 clave
       .limit(1);
 
     if (encuestas && encuestas.length > 0) {

@@ -37,6 +37,21 @@ export const useListaEmpleados = () => {
 
   useEffect(() => {
     obtenerEmpleados();
+
+    const channel = supabase
+      .channel('public:perfiles_empleados')
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'perfiles' },
+        () => {
+          obtenerEmpleados();
+        }
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
   }, [obtenerEmpleados]);
 
   // ✅ Filtrar por búsqueda y rol

@@ -59,6 +59,7 @@ export const registrarEmpleado = async (employeeData) => {
       apellido: apellido,
       dni: dni,
       cuil: cuil,
+      email: email,
       foto_url: photoResult.url,
       rol: rol,
       estado: "aprobado",
