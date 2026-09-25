@@ -111,12 +111,13 @@ export const enviarNotificacionPushAsync = async ({ targetUserIds = [], targetRo
         pushTokens = perfiles.map(p => p.push_token).filter(Boolean);
       }
 
-      // 2. Si mandamos a todos los de un rol específico (ej: 'mozo', 'cocinero', 'bartender')
+      // 2. Si mandamos a todos los de uno o varios roles específicos (ej: 'mozo', ['dueno', 'supervisor'])
     } else if (targetRole) {
+      const rolesArray = Array.isArray(targetRole) ? targetRole : [targetRole];
       const { data: perfiles } = await supabase
         .from('perfiles')
         .select('id, push_token')
-        .eq('rol', targetRole);
+        .in('rol', rolesArray);
 
       if (perfiles) {
         userIds = perfiles.map(p => p.id);

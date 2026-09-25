@@ -98,7 +98,15 @@ export function NotificacionesScreen({ subtitle = 'NOTIFICACIONES' }) {
           </TextApp>
         </View>
 
-        {/* Info contextual según tipo */}
+        {notif.tipo === 'pago_acreditado_admin' && notif.data?.mesaNumero && (
+          <View className="bg-accent-500/10 border border-accent-500/30 rounded-xl p-3 flex-row items-center">
+            <FontAwesome6 name="sack-dollar" size={18} color="#8FD943" />
+            <TextApp className="text-accent-400 text-[18px] font-bold ml-2">
+              Pago Cobrado - Mesa #{notif.data.mesaNumero}
+            </TextApp>
+          </View>
+        )}
+
         {notif.tipo === 'mesa_asignada' && notif.data?.mesaNumero && (
           <View className="bg-accent-500/10 border border-accent-500/30 rounded-xl p-3 flex-row items-center">
             <FontAwesome6 name="chair" size={18} color="#8FD943" />

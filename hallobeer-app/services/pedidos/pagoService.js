@@ -158,24 +158,50 @@ export const confirmarCobroMozo = async ({
     }
 
     // 6. Notificar a Admin (Dueño y Supervisor)
-    const { data: adminUsers } = await supabase
+    let adminUsers = [];
+    const { data: byRole, error: roleError } = await supabase
       .from('perfiles')
-      .select('id, push_token')
-      .or('rol.eq.admin,rol.eq.supervisor,rol.eq.dueno,email.ilike.%dueno%,email.ilike.%supervisor%');
+      .select('id, push_token, rol')
+      .in('rol', ['admin', 'supervisor', 'dueno']);
+
+    if (!roleError && byRole) {
+      adminUsers = [...byRole];
+    } else {
+      console.warn('⚠️ Error consultando adminUsers por rol:', roleError?.message);
+    }
+
+    // Por si hay dueños/supervisores con rol distinto pero email identificatorio:
+    const { data: byEmail } = await supabase
+      .from('perfiles')
+      .select('id, push_token, rol')
+      .or('email.ilike.%dueno%,email.ilike.%supervisor%');
+
+    if (byEmail && byEmail.length > 0) {
+      const existingIds = new Set(adminUsers.map((u) => u.id));
+      byEmail.forEach((u) => {
+        if (!existingIds.has(u.id)) {
+          adminUsers.push(u);
+        }
+      });
+    }
 
     const adminIds = (adminUsers || []).map((u) => u.id).filter(Boolean);
 
     if (adminIds.length > 0) {
+      const textoMozo = mozoNombre && mozoNombre !== 'Mozo' ? `El mozo ${mozoNombre}` : 'El mozo';
+      const propinaTexto = propinaPorc > 0 ? ` (Propina: ${propinaPorc}%)` : '';
+
       await enviarNotificacionPushAsync({
         targetUserIds: adminIds,
-        title: `💵 Pago Acreditado - Mesa #${mesaNumero}`,
-        body: `Se acreditó el pago de la Mesa #${mesaNumero} por $${totalCobrado.toLocaleString('es-AR', { minimumFractionDigits: 2 })} (Propina: ${propinaPorc}%). La mesa fue liberada.`,
+        title: `💰 ¡Pedido Cobrado con Éxito! - Mesa #${mesaNumero}`,
+        body: `${textoMozo} confirmó el cobro del pedido de la Mesa #${mesaNumero} por $${totalCobrado.toLocaleString('es-AR', { minimumFractionDigits: 2 })}${propinaTexto}. La mesa fue liberada.`,
         data: {
           type: 'pago_acreditado_admin',
           mesaId,
           mesaNumero,
           totalCobrado,
           propinaPorc,
+          mozoNombre,
         },
       });
     }

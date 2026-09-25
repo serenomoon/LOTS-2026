@@ -58,31 +58,33 @@ export function ModalDetalleCuenta({
               Productos consumidos:
             </TextApp>
 
-            <View className="bg-primary-800/80 border border-primary-500/30 rounded-2xl p-4 mb-4">
-              {items.map((item, index) => {
-                const prod = item.productos || item.producto || {};
-                const precio = parseFloat(prod.precio || 0);
-                const itemTotal = precio * item.cantidad;
+            <View className="bg-primary-800/80 border border-primary-500/30 rounded-2xl p-4 mb-4 max-h-60">
+              <ScrollView nestedScrollEnabled showsVerticalScrollIndicator={true}>
+                {items.map((item, index) => {
+                  const prod = item.productos || item.producto || {};
+                  const precio = parseFloat(item.precio_unitario || prod.precio || 0);
+                  const itemTotal = precio * item.cantidad;
 
-                return (
-                  <View
-                    key={`${prod.id || index}`}
-                    className="flex-row justify-between items-center py-2 border-b border-primary-500/15 last:border-b-0"
-                  >
-                    <View className="flex-1 mr-3">
-                      <TextApp className="text-bone-100 text-base font-bold" numberOfLines={1}>
-                        {prod.nombre || 'Producto'}
-                      </TextApp>
-                      <TextApp className="text-bone-300 text-xs font-semibold">
-                        ${precio.toLocaleString('es-AR', { minimumFractionDigits: 2 })} x {item.cantidad}
+                  return (
+                    <View
+                      key={`${prod.id || index}`}
+                      className="flex-row justify-between items-center py-2 border-b border-primary-500/15 last:border-b-0"
+                    >
+                      <View className="flex-1 mr-3">
+                        <TextApp className="text-bone-100 text-base font-bold" numberOfLines={1}>
+                          {prod.nombre || 'Producto'}
+                        </TextApp>
+                        <TextApp className="text-bone-300 text-xs font-semibold">
+                          ${precio.toLocaleString('es-AR', { minimumFractionDigits: 2 })} x {item.cantidad}
+                        </TextApp>
+                      </View>
+                      <TextApp className="text-accent-400 text-base font-black">
+                        ${itemTotal.toLocaleString('es-AR', { minimumFractionDigits: 2 })}
                       </TextApp>
                     </View>
-                    <TextApp className="text-accent-400 text-base font-black">
-                      ${itemTotal.toLocaleString('es-AR', { minimumFractionDigits: 2 })}
-                    </TextApp>
-                  </View>
-                );
-              })}
+                  );
+                })}
+              </ScrollView>
             </View>
 
             {/* RESUMEN DE CÁLCULO */}

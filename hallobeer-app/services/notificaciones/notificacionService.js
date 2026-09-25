@@ -35,8 +35,7 @@ const enviarNotificacion = async ({
       const { data: usuarios, error } = await supabase
         .from("perfiles")
         .select("id, push_token")
-        .in("rol", otrosRoles)
-        .not("push_token", "is", null);
+        .in("rol", otrosRoles);
 
       if (error) {
         if (error.code === '22P02') {
@@ -47,7 +46,8 @@ const enviarNotificacion = async ({
       }
 
       if (usuarios && usuarios.length > 0) {
-        tokens = [...tokens, ...usuarios.map(u => u.push_token)];
+        const validTokens = usuarios.map(u => u.push_token).filter(Boolean);
+        tokens = [...tokens, ...validTokens];
         usuariosIds = [...usuariosIds, ...usuarios.map(u => u.id)];
       }
     }
