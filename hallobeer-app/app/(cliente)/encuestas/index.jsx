@@ -132,27 +132,35 @@ export default function EncuestasScreen() {
   );
 
   return (
-    <ScreenWrapper className="flex-1">
+    <ScreenWrapper className="flex-1 px-4" edges={['left', 'right']}>
       <HeaderBar subtitle="EXPERIENCIA RESTOBAR" />
       <TouchableOpacity
         onPress={() => router.push('/(cliente)/encuestas/resultados')}
         activeOpacity={0.85}
-        className="mx-4 mt-2 mb-4 bg-primary-800 border border-primary-500/30 p-4 rounded-2xl flex-row items-center shadow-md"
+        className="my-3 bg-primary-800/90 border border-primary-500/40 p-5 rounded-2xl shadow-xl flex-row items-center justify-between"
+        style={{
+          borderLeftWidth: 5,
+          borderLeftColor: '#8FD943',
+        }}
       >
-        <View className="w-12 h-12 rounded-full bg-primary-700 items-center justify-center mr-3 border border-primary-400/40">
-          <FontAwesome name="bar-chart" size={20} color="#8FD943" />
+        <View className="flex-row items-center flex-1 mr-3">
+          <View className="w-14 h-14 rounded-2xl bg-primary-900 border-2 border-primary-500/50 items-center justify-center mr-4">
+            <FontAwesome name="bar-chart" size={22} color="#8FD943" />
+          </View>
+
+          <View className="flex-1">
+            <TextApp className="font-extrabold text-bone-100 text-xl mb-0.5">
+              Ver resultados de encuestas
+            </TextApp>
+            <TextApp className="text-sm text-bone-200 font-semibold">
+              Conocé la opinión de otros clientes
+            </TextApp>
+          </View>
         </View>
 
-        <View className="flex-1">
-          <TextApp className="text-bone-100 font-bold text-base mb-0.5">
-            Ver resultados de encuestas
-          </TextApp>
-          <TextApp className="text-primary-300 text-xs">
-            Conocé la opinión de otros clientes
-          </TextApp>
+        <View className="w-9 h-9 rounded-full bg-primary-700/60 items-center justify-center border border-primary-500/30">
+          <FontAwesome name="chevron-right" size={14} color="#8FD943" />
         </View>
-
-        <FontAwesome name="chevron-right" size={16} color="#8FD943" />
       </TouchableOpacity>
       {loadingValidacion ? (
         <View className="flex-1 items-center justify-center">
@@ -174,15 +182,6 @@ export default function EncuestasScreen() {
             {mensajeRechazo}
           </TextApp>
 
-          <CustomButton
-            textContent="Ver resultados de encuestas"
-            variant="primary"
-            size="md"
-            icon={<FontAwesome name="bar-chart" size={16} color="#280C36" />}
-            onPress={() => router.push('/(cliente)/encuestas/resultados')}
-            containerClassName="w-full max-w-[300px] rounded-2xl"
-            textClassName="font-bold text-sm"
-          />
         </View>
       ) : (
         <ScrollView

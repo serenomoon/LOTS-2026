@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Tabs } from 'expo-router';
 import { FontAwesome6 } from '@expo/vector-icons';
-import { ProtectedRoute } from '@/components';
+import { ProtectedRoute, AnimatedTabIcon } from '@/components';
 import { CartProvider } from '@/context/CartContext';
 import {
   useTabScreenOptions,
@@ -102,13 +102,8 @@ export default function ClienteLayout() {
             name="cliente_home"
             options={{
               title: 'Home',
-
-              tabBarIcon: ({ color }) => (
-                <FontAwesome6
-                  name="house"
-                  size={DEFAULT_TAB_ICON_SIZE}
-                  color={color}
-                />
+              tabBarIcon: ({ color, focused }) => (
+                <AnimatedTabIcon name="house" color={color} focused={focused} size={DEFAULT_TAB_ICON_SIZE} />
               ),
             }}
           />
@@ -117,16 +112,9 @@ export default function ClienteLayout() {
             name="juegos/index"
             options={{
               title: 'Juegos',
-              href: pedidoEnPreparacion
-                ? undefined
-                : null,
-
-              tabBarIcon: ({ color }) => (
-                <FontAwesome6
-                  name="gamepad"
-                  size={DEFAULT_TAB_ICON_SIZE}
-                  color={color}
-                />
+              href: (pedidoEnPreparacion || user?.rol === 'cliente_anonimo') ? undefined : null,
+              tabBarIcon: ({ color, focused }) => (
+                <AnimatedTabIcon name="gamepad" color={color} focused={focused} size={DEFAULT_TAB_ICON_SIZE} />
               ),
             }}
           />
@@ -135,13 +123,8 @@ export default function ClienteLayout() {
             name="encuestas"
             options={{
               title: 'Encuestas',
-
-              tabBarIcon: ({ color }) => (
-                <FontAwesome6
-                  name="square-poll-vertical"
-                  size={DEFAULT_TAB_ICON_SIZE}
-                  color={color}
-                />
+              tabBarIcon: ({ color, focused }) => (
+                <AnimatedTabIcon name="square-poll-vertical" color={color} focused={focused} size={DEFAULT_TAB_ICON_SIZE} />
               ),
             }}
           />
@@ -150,13 +133,8 @@ export default function ClienteLayout() {
             name="cliente_chat/index"
             options={{
               title: 'Chat',
-
-              tabBarIcon: ({ color }) => (
-                <FontAwesome6
-                  name="comments"
-                  size={DEFAULT_TAB_ICON_SIZE}
-                  color={color}
-                />
+              tabBarIcon: ({ color, focused }) => (
+                <AnimatedTabIcon name="comments" color={color} focused={focused} size={DEFAULT_TAB_ICON_SIZE} />
               ),
             }}
           />
@@ -165,13 +143,8 @@ export default function ClienteLayout() {
             name="perfil"
             options={{
               title: 'Perfil',
-
-              tabBarIcon: ({ color }) => (
-                <FontAwesome6
-                  name="user"
-                  size={DEFAULT_TAB_ICON_SIZE}
-                  color={color}
-                />
+              tabBarIcon: ({ color, focused }) => (
+                <AnimatedTabIcon name="user" color={color} focused={focused} size={DEFAULT_TAB_ICON_SIZE} />
               ),
             }}
           />

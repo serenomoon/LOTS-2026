@@ -41,8 +41,8 @@ export function ModalDetalleCuenta({
               </View>
               <View>
                 <TextApp className="text-2xl font-black text-white">Detalle de la Cuenta</TextApp>
-                <TextApp className="text-xs text-bone-300 font-semibold">
-                  Mesa #{pedido.mesa_id ? 'Asignada' : '?'} • Resumen de Consumos
+                <TextApp style={{ fontSize: 14, color: '#F5E7CE' }} className="font-semibold">
+                  Mesa #{pedido?.mesa_numero || (pedido?.mesa_id ? 'Asignada' : '?')} • Resumen de Consumos
                 </TextApp>
               </View>
             </View>
@@ -54,7 +54,7 @@ export function ModalDetalleCuenta({
 
           <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 20 }}>
             {/* LISTA DE ÍTEMS DE CONSUMO */}
-            <TextApp className="text-bone-200 text-xs font-bold uppercase tracking-wider mb-2">
+            <TextApp style={{ fontSize: 14, color: '#FBF4E6' }} className="font-extrabold uppercase tracking-wider mb-2">
               Productos consumidos:
             </TextApp>
 
@@ -67,17 +67,17 @@ export function ModalDetalleCuenta({
                 return (
                   <View
                     key={`${prod.id || index}`}
-                    className="flex-row justify-between items-center py-2 border-b border-primary-500/15 last:border-b-0"
+                    className="flex-row justify-between items-center py-2.5 border-b border-primary-500/15 last:border-b-0"
                   >
                     <View className="flex-1 mr-3">
-                      <TextApp className="text-bone-100 text-base font-bold" numberOfLines={1}>
+                      <TextApp style={{ fontSize: 17, color: '#FBF4E6' }} className="font-extrabold" numberOfLines={1}>
                         {prod.nombre || 'Producto'}
                       </TextApp>
-                      <TextApp className="text-bone-300 text-xs font-semibold">
+                      <TextApp style={{ fontSize: 14, color: '#F5E7CE' }} className="font-semibold mt-0.5">
                         ${precio.toLocaleString('es-AR', { minimumFractionDigits: 2 })} x {item.cantidad}
                       </TextApp>
                     </View>
-                    <TextApp className="text-accent-400 text-base font-black">
+                    <TextApp className="text-accent-400 text-lg font-black">
                       ${itemTotal.toLocaleString('es-AR', { minimumFractionDigits: 2 })}
                     </TextApp>
                   </View>
@@ -89,8 +89,8 @@ export function ModalDetalleCuenta({
             <View className="bg-primary-800/90 border border-primary-500/40 rounded-2xl p-4 mb-6 space-y-2">
               {/* Subtotal */}
               <View className="flex-row justify-between items-center py-1">
-                <TextApp className="text-bone-200 text-sm font-semibold">Subtotal Consumo</TextApp>
-                <TextApp className="text-white text-base font-bold">
+                <TextApp style={{ fontSize: 16, color: '#F5E7CE' }} className="font-bold">Subtotal Consumo</TextApp>
+                <TextApp className="text-white text-lg font-bold">
                   ${subtotal.toLocaleString('es-AR', { minimumFractionDigits: 2 })}
                 </TextApp>
               </View>
@@ -99,12 +99,12 @@ export function ModalDetalleCuenta({
               {descuentoPorcentaje > 0 && (
                 <View className="flex-row justify-between items-center py-1 border-t border-primary-500/20">
                   <View className="flex-row items-center">
-                    <FontAwesome6 name="gamepad" size={14} color="#8FD943" style={{ marginRight: 6 }} />
-                    <TextApp className="text-accent-400 text-sm font-bold">
+                    <FontAwesome6 name="gamepad" size={16} color="#8FD943" style={{ marginRight: 6 }} />
+                    <TextApp style={{ fontSize: 16, color: '#8FD943' }} className="font-extrabold">
                       Descuento Juegos ({descuentoPorcentaje}%)
                     </TextApp>
                   </View>
-                  <TextApp className="text-accent-400 text-base font-black">
+                  <TextApp className="text-accent-400 text-lg font-black">
                     -${descuentoMonto.toLocaleString('es-AR', { minimumFractionDigits: 2 })}
                   </TextApp>
                 </View>
@@ -113,12 +113,12 @@ export function ModalDetalleCuenta({
               {/* Propina */}
               <View className="flex-row justify-between items-center py-1 border-t border-primary-500/20">
                 <View className="flex-row items-center">
-                  <FontAwesome6 name="coins" size={14} color="#F59E0B" style={{ marginRight: 6 }} />
-                  <TextApp className="text-yellow-400 text-sm font-bold">
+                  <FontAwesome6 name="coins" size={16} color="#F59E0B" style={{ marginRight: 6 }} />
+                  <TextApp style={{ fontSize: 16, color: '#F59E0B' }} className="font-extrabold">
                     Propina ({pctPropinaEfectiva}%)
                   </TextApp>
                 </View>
-                <TextApp className="text-yellow-400 text-base font-black">
+                <TextApp className="text-yellow-400 text-lg font-black">
                   +${propinaMonto.toLocaleString('es-AR', { minimumFractionDigits: 2 })}
                 </TextApp>
               </View>

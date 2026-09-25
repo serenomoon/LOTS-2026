@@ -1,6 +1,5 @@
 import { Tabs } from 'expo-router';
-import { FontAwesome6 } from '@expo/vector-icons';
-import { ProtectedRoute } from '@/components';
+import { ProtectedRoute, AnimatedTabIcon } from '@/components';
 import { useTabScreenOptions, DEFAULT_TAB_ICON_SIZE } from '@/constants';
 
 export default function MozoLayout() {
@@ -12,12 +11,8 @@ export default function MozoLayout() {
           name="pedidos/index"
           options={{
             title: 'Pedidos',
-            tabBarIcon: ({ color }) => (
-              <FontAwesome6
-                name="bell-concierge"
-                size={DEFAULT_TAB_ICON_SIZE}
-                color={color}
-              />
+            tabBarIcon: ({ color, focused }) => (
+              <AnimatedTabIcon name="bell-concierge" color={color} focused={focused} size={DEFAULT_TAB_ICON_SIZE} />
             ),
           }}
         />
@@ -26,12 +21,8 @@ export default function MozoLayout() {
           name="cobros_cuentas"
           options={{
             title: 'Pagos',
-            tabBarIcon: ({ color }) => (
-              <FontAwesome6
-                name="file-invoice-dollar"
-                size={DEFAULT_TAB_ICON_SIZE}
-                color={color}
-              />
+            tabBarIcon: ({ color, focused }) => (
+              <AnimatedTabIcon name="file-invoice-dollar" color={color} focused={focused} size={DEFAULT_TAB_ICON_SIZE} />
             ),
           }}
         />
@@ -40,12 +31,8 @@ export default function MozoLayout() {
           name="consultas_chat/index"
           options={{
             title: 'Chat',
-            tabBarIcon: ({ color }) => (
-              <FontAwesome6
-                name="comments"
-                size={DEFAULT_TAB_ICON_SIZE}
-                color={color}
-              />
+            tabBarIcon: ({ color, focused }) => (
+              <AnimatedTabIcon name="comments" color={color} focused={focused} size={DEFAULT_TAB_ICON_SIZE} />
             ),
           }}
         />
@@ -54,12 +41,8 @@ export default function MozoLayout() {
           name="perfil"
           options={{
             title: 'Perfil',
-            tabBarIcon: ({ color }) => (
-              <FontAwesome6
-                name="user"
-                size={DEFAULT_TAB_ICON_SIZE}
-                color={color}
-              />
+            tabBarIcon: ({ color, focused }) => (
+              <AnimatedTabIcon name="user" color={color} focused={focused} size={DEFAULT_TAB_ICON_SIZE} />
             ),
           }}
         />

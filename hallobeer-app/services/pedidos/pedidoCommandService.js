@@ -113,7 +113,7 @@ export const crearPedido = async ({
 
     await enviarNotificacionPushAsync({
       targetRole: 'mozo',
-      title: '🛎️ Nuevo Pedido por Confirmar',
+      title: 'Nuevo Pedido por Confirmar',
       body: `La Mesa #${mesaNumero || mesa.numero} realizó un nuevo pedido.`,
       data: { pedidoId, mesaNumero: mesaNumero || mesa.numero }
     });
@@ -177,7 +177,7 @@ export const reenviarPedidoModificado = async ({ pedidoId, mesaNumero, cartItems
     // 4. Notificar al mozo
     await enviarNotificacionPushAsync({
       targetRole: 'mozo',
-      title: '📝 Pedido Corregido',
+      title: 'Pedido Corregido',
       body: `La Mesa #${mesaNumero || '?'} reenvió su pedido modificado.`,
       data: { pedidoId, mesaNumero }
     });
@@ -210,7 +210,7 @@ export const confirmarRecepcionPedido = async ({ pedidoId }) => {
   try {
     await enviarNotificacionPushAsync({
       targetRole: 'mozo',
-      title: '✅ Recepción Confirmada',
+      title: 'Recepción Confirmada',
       body: `El cliente de la Mesa #${mesaNumero} confirmó que recibió su pedido correctamente.`,
       data: { pedidoId, mesaNumero }
     });
@@ -240,7 +240,7 @@ export const rechazarRecepcionPedido = async ({ pedidoId }) => {
   try {
     await enviarNotificacionPushAsync({
       targetRole: 'mozo',
-      title: '❌ Recepción Rechazada',
+      title: 'Recepción Rechazada',
       body: `El cliente de la Mesa #${mesaNumero} indicó que NO recibió su pedido. Por favor, acercate a la mesa.`,
       data: { pedidoId, mesaNumero }
     });
