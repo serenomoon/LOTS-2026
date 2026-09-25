@@ -9,7 +9,7 @@ import {
   agregarClienteAListaEspera,
   enviarNotificacion,
   confirmarRecepcionPedido,
-  obtenerPedidoActualCliente,
+  obtenerPedidosActivosCliente,
   obtenerPedidoPorIdDB,
   rechazarRecepcionPedido,
   obtenerMesaOcupadaClienteDB,
@@ -27,11 +27,12 @@ export function useClienteHome() {
   const { showSuccess, showAlert, showWarning, ModalComponent } = useModal();
   const [showQrModal, setShowQrModal] = useState(false);
   const [mesaActual, setMesaActual] = useState(null);
-  const [pedidoActual, setPedidoActual] = useState(null);
+  const [pedidosActivos, setPedidosActivos] = useState([]);
+  const [pedidoSeleccionado, setPedidoSeleccionado] = useState(null);
   const [actualizandoPedido, setActualizandoPedido] = useState(null);
-  const [respuestaPedidoEnviada, setRespuestaPedidoEnviada] = useState(null);
-  const respuestaEnviadaRef = useRef(null);
-  const pedidoNotificadoRef = useRef(null);
+  const [respuestasPedidos, setRespuestasPedidos] = useState({});
+  const respuestaEnviadaRef = useRef({});
+  const pedidoNotificadoRef = useRef({});
   const [showDetalleModal, setShowDetalleModal] = useState(false);
   const [showPropinaModal, setShowPropinaModal] = useState(false);
   const [showCuentaModal, setShowCuentaModal] = useState(false);
@@ -39,21 +40,27 @@ export function useClienteHome() {
   const [propinaEscaneada, setPropinaEscaneada] = useState(false);
   const [enviandoPago, setEnviandoPago] = useState(false);
 
-  const cargarPedidoActual = useCallback(async (idPedidoOverride) => {
+  const cargarPedidosActivos = useCallback(async (idPedidoOverride) => {
     if (!user?.id) return;
-    if (respuestaPedidoEnviada && !idPedidoOverride) return;
 
     if (idPedidoOverride) {
       const { data, error } = await obtenerPedidoPorIdDB(idPedidoOverride);
       if (!error && data) {
-        setPedidoActual(data);
+        setPedidosActivos((prev) => {
+          const existe = prev.find(p => p.id === idPedidoOverride);
+          if (existe) {
+            return prev.map(p => p.id === idPedidoOverride ? data : p);
+          } else {
+            return [data, ...prev].sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+          }
+        });
         return;
       }
     }
 
-    const { pedido } = await obtenerPedidoActualCliente({ userId: user.id, mesaId: mesaId || undefined });
-    setPedidoActual(pedido);
-  }, [user?.id, mesaId, respuestaPedidoEnviada]);
+    const { pedidos } = await obtenerPedidosActivosCliente({ userId: user.id, mesaId: mesaId || undefined });
+    setPedidosActivos(pedidos || []);
+  }, [user?.id, mesaId]);
 
   // Suscripción Realtime a Pedidos y Polling
   useEffect(() => {
@@ -62,10 +69,10 @@ export function useClienteHome() {
     const channel = suscribirCambiosPedidosClienteDB(user.id, (nuevoPedido) => {
       if (
         (nuevoPedido?.estado === "cancelado" || nuevoPedido?.estado === "rechazado") &&
-        respuestaEnviadaRef.current !== nuevoPedido.estado &&
-        pedidoNotificadoRef.current !== nuevoPedido.id
+        respuestaEnviadaRef.current[nuevoPedido.id] !== nuevoPedido.estado &&
+        pedidoNotificadoRef.current[nuevoPedido.id] !== true
       ) {
-        pedidoNotificadoRef.current = nuevoPedido.id;
+        pedidoNotificadoRef.current[nuevoPedido.id] = true;
 
         const esRechazo = nuevoPedido.estado === 'rechazado';
 
@@ -76,26 +83,25 @@ export function useClienteHome() {
             : "Tu pedido fue cancelado."
         );
       }
-      if (!respuestaEnviadaRef.current) {
-        cargarPedidoActual(nuevoPedido.id);
+      cargarPedidosActivos(nuevoPedido.id);
+
+      if (nuevoPedido.estado === 'recibido' && !pedidoNotificadoRef.current[nuevoPedido.id]) {
+        showSuccess('¡Pedido Recibido!', 'Tu pedido ya fue confirmado y está en preparación.');
+        pedidoNotificadoRef.current[nuevoPedido.id] = true;
       }
     });
 
-    if (!respuestaEnviadaRef.current) {
-      cargarPedidoActual();
-    }
+    cargarPedidosActivos();
 
     const intervalo = setInterval(() => {
-      if (!respuestaEnviadaRef.current) {
-        cargarPedidoActual();
-      }
+      cargarPedidosActivos();
     }, 10000);
 
     return () => {
       clearInterval(intervalo);
       removerSubscripcionDB(channel);
     };
-  }, [user?.id, mesaId, cargarPedidoActual]);
+  }, [user?.id, mesaId, cargarPedidosActivos]);
 
   // Suscripción Realtime a Mesas
   useEffect(() => {
@@ -162,12 +168,12 @@ export function useClienteHome() {
         await clearMesa();
         setMesaActual(null);
         setMesaQrValidada(false);
-        setPedidoActual(null);
+        setPedidosActivos([]);
         setPropinaEscaneada(false);
         setPropinaSeleccionada(null);
-        setRespuestaPedidoEnviada(null);
-        respuestaEnviadaRef.current = null;
-        pedidoNotificadoRef.current = null;
+        setRespuestasPedidos({});
+        respuestaEnviadaRef.current = {};
+        pedidoNotificadoRef.current = {};
 
         showAlert(
           'Mesa liberada',
@@ -182,18 +188,19 @@ export function useClienteHome() {
     };
   }, [user?.id, isCartLoading, mesaId]);
 
-  const manejarRespuestaPedido = async (tipo) => {
-    if (!pedidoActual?.id) return;
+  const manejarRespuestaPedido = async (tipo, pedidoId) => {
+    const pedido = pedidosActivos.find(p => p.id === pedidoId) || pedidoSeleccionado;
+    if (!pedido?.id) return;
 
     setActualizandoPedido(tipo);
 
     // Anotamos instantáneamente qué hicimos para bloquear el evento realtime
     const nuevoEstado = tipo === 'confirmado' ? 'recibido' : 'cancelado';
-    respuestaEnviadaRef.current = nuevoEstado;
+    respuestaEnviadaRef.current[pedido.id] = nuevoEstado;
 
     const accion = tipo === 'confirmado'
-      ? confirmarRecepcionPedido({ pedidoId: pedidoActual.id })
-      : rechazarRecepcionPedido({ pedidoId: pedidoActual.id });
+      ? confirmarRecepcionPedido({ pedidoId: pedido.id })
+      : rechazarRecepcionPedido({ pedidoId: pedido.id });
 
     const resultado = await accion;
     setActualizandoPedido(null);
@@ -202,8 +209,8 @@ export function useClienteHome() {
     setShowDetalleModal(false);
 
     if (resultado?.success) {
-      setRespuestaPedidoEnviada(nuevoEstado);
-      setPedidoActual((prev) => (prev ? { ...prev, estado: nuevoEstado } : prev));
+      setRespuestasPedidos(prev => ({ ...prev, [pedido.id]: nuevoEstado }));
+      setPedidosActivos((prev) => prev.map(p => p.id === pedido.id ? { ...p, estado: nuevoEstado } : p));
 
       const mensaje = tipo === 'confirmado'
         ? 'Pedido confirmado correctamente.'
@@ -214,23 +221,24 @@ export function useClienteHome() {
     }
 
     // Si hubo error, revertimos la memoria
-    respuestaEnviadaRef.current = null;
+    respuestaEnviadaRef.current[pedido.id] = null;
     showAlert('Error', resultado?.error || 'No se pudo actualizar el estado del pedido.');
   };
 
-  const handleModificarPedido = () => {
-    if (!pedidoActual) return;
+  const handleModificarPedido = (pedidoId) => {
+    const pedido = pedidosActivos.find(p => p.id === pedidoId) || pedidoSeleccionado;
+    if (!pedido) return;
 
     // 1. Cerramos el modal
     setShowDetalleModal(false);
 
     // 2. Cargamos los productos rechazados directamente al Carrito
-    const productosParaCarrito = pedidoActual.pedido_items?.map(item => ({
+    const productosParaCarrito = pedido.pedido_items?.map(item => ({
       ...item.productos,
       cantidad: item.cantidad
     })) || [];
 
-    loadRejectedPedido(pedidoActual.id, productosParaCarrito);
+    loadRejectedPedido(pedido.id, productosParaCarrito);
 
     // 3. Avisamos y lo mandamos al menú DESPUÉS de que toque el botón
     showSuccess(
@@ -324,7 +332,8 @@ export function useClienteHome() {
 
         // Validar que el cliente tenga un pedido en curso listo para pagar
         const estadosValidosPago = ['recibido', 'entregado', 'pago_solicitado'];
-        if (!pedidoActual || !estadosValidosPago.includes(pedidoActual.estado)) {
+        const pedidoValido = pedidosActivos.find(p => estadosValidosPago.includes(p.estado));
+        if (!pedidoValido) {
           showAlert(
             'Sin pedido para pagar',
             'Para escanear el QR de propina necesitás tener un pedido recibido listo para pedir la cuenta.'
@@ -432,14 +441,16 @@ export function useClienteHome() {
     setShowCuentaModal(true);
   };
 
-  const handleConfirmarPago = async (pct) => {
-    if (!pedidoActual?.id) return;
+  const handleConfirmarPago = async (pct, pedidoId) => {
+    const pedidoAPagar = pedidosActivos.find(p => p.id === pedidoId) || pedidoSeleccionado;
+    if (!pedidoAPagar?.id) return;
+
     try {
       setEnviandoPago(true);
       const res = await solicitarCuentaCliente({
-        pedidoId: pedidoActual.id,
-        mesaId: mesaId || pedidoActual.mesa_id,
-        mesaNumero: mesaActual || pedidoActual.mesa_numero,
+        pedidoId: pedidoAPagar.id,
+        mesaId: mesaId || pedidoAPagar.mesa_id,
+        mesaNumero: mesaActual || pedidoAPagar.mesa_numero,
         propinaPorcentaje: pct !== undefined ? pct : propinaSeleccionada,
         clienteNombre: user?.nombre || 'Cliente',
       });
@@ -447,7 +458,7 @@ export function useClienteHome() {
       if (!res.success) throw new Error(res.error);
 
       setShowCuentaModal(false);
-      await cargarPedidoActual(pedidoActual.id);
+      await cargarPedidosActivos(pedidoAPagar.id);
       showSuccess(
         '💳 Solicitud de Pago Enviada',
         'Tu solicitud de pago fue enviada al mozo. Por favor aguardá la confirmación.'
@@ -460,23 +471,20 @@ export function useClienteHome() {
     }
   };
 
-  const tienePedidoPendiente = pedidoActual?.estado === 'pendiente';
-  const respuestaClienteRegistrada = ['recibido', 'cancelado'].includes(respuestaPedidoEnviada);
-  const estadosPedidoVisibles = ['pendiente', 'confirmado', 'en_preparacion', 'listo', 'entregado', 'recibido', 'pago_solicitado', 'pagado', 'cancelado', 'rechazado'];
-  const mostrarCardPedido = pedidoActual && estadosPedidoVisibles.includes(pedidoActual.estado);
-  const mostrarBotonesConfirmacion = pedidoActual?.estado === 'entregado' && !respuestaClienteRegistrada;
+  const tienePedidoPendiente = pedidosActivos.some(p => p.estado === 'pendiente');
 
   return {
+    mesaId,
     mesaActual,
     mesaQrValidada,
-    pedidoActual,
-    tienePedidoPendiente,
+    setMesaQrValidada,
+    pedidosActivos,
+    pedidoSeleccionado,
+    setPedidoSeleccionado,
     actualizandoPedido,
     showQrModal,
     setShowQrModal,
-    mostrarCardPedido,
-    mostrarBotonesConfirmacion,
-    respuestaClienteRegistrada,
+    respuestasPedidos,
     manejarRespuestaPedido,
     handleScanQr,
     handleBypassMenuDev,
@@ -494,5 +502,6 @@ export function useClienteHome() {
     handlePedirCuenta,
     handleSeleccionarPropina,
     handleConfirmarPago,
+    tienePedidoPendiente
   };
 }

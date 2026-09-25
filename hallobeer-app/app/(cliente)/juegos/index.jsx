@@ -7,7 +7,7 @@ import TresEnRaya from '@/components/juegos/TresEnRaya';
 import MemoryGame from '@/components/juegos/Memory';
 import CazadorFantasmas from '@/components/juegos/CazadorFantasmas';
 import { useAuth } from '@/hooks';
-import { obtenerPedidoActualCliente, registrarResultadoJuego } from '@/services';
+import { obtenerPedidosActivosCliente, registrarResultadoJuego } from '@/services';
 
 const COLORS = {
   primary: {
@@ -66,8 +66,8 @@ export default function JuegosScreen() {
     }
 
     setCargandoPedido(true);
-    const { pedido } = await obtenerPedidoActualCliente({ userId: user.id });
-    setPedidoActual(pedido || null);
+    const { pedidos } = await obtenerPedidosActivosCliente({ userId: user.id });
+    setPedidoActual(pedidos?.[0] || null);
     setCargandoPedido(false);
   }, [user?.id]);
 
