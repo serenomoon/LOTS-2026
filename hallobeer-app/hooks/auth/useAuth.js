@@ -112,12 +112,25 @@ export function AuthProvider({ children }) {
   const loadUserData = async (supabaseUser) => {
     try {
 
-      // Obtener el perfil desde la tabla perfiles
-      const { data: perfil, error } = await supabase
+      // Obtener el perfil desde la tabla perfiles (con reintento para JWT future bug)
+      let response = await supabase
         .from('perfiles')
         .select('nombre, apellido, dni, cuil, foto_url, rol, estado')
         .eq('id', supabaseUser.id)
         .maybeSingle();
+
+      if (response.error && response.error.code === 'PGRST303') {
+        // Supabase Auth and PostgREST clock skew: wait 1.5s and retry
+        console.warn('JWT issued at future bug detectado. Reintentando en 1.5s...');
+        await new Promise(resolve => setTimeout(resolve, 1500));
+        response = await supabase
+          .from('perfiles')
+          .select('nombre, apellido, dni, cuil, foto_url, rol, estado')
+          .eq('id', supabaseUser.id)
+          .maybeSingle();
+      }
+
+      const { data: perfil, error } = response;
 
       if (error || !perfil) {
         if (error && error.code !== 'PGRST116') {

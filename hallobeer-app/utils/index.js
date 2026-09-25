@@ -4,4 +4,5 @@
 
 export * from './dniParser';
 export * from './validators';
+export * from './dateUtils';
 

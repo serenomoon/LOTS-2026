@@ -8,6 +8,7 @@ import { HeaderBar } from './HeaderBar';
 import { useNotificaciones } from '@/context/NotificationContext';
 import { FontAwesome6 } from '@expo/vector-icons';
 import { getIconoTipoNotificacion } from '@/constants';
+import { formatearHoraArgentina, formatearFechaArgentina, formatearTiempoRelativoArgentina } from '@/utils';
 
 export function NotificacionesScreen({ subtitle = 'NOTIFICACIONES' }) {
   const {
@@ -20,42 +21,6 @@ export function NotificacionesScreen({ subtitle = 'NOTIFICACIONES' }) {
   } = useNotificaciones();
 
   const { showCustom, showConfirm, modalElement } = useModal();
-
-  // ✅ Formatear fecha corta
-  const formatearFecha = (fecha) => {
-    const date = new Date(fecha);
-    const hoy = new Date();
-    const ayer = new Date(hoy);
-    ayer.setDate(ayer.getDate() - 1);
-
-    const esHoy = date.toDateString() === hoy.toDateString();
-    const esAyer = date.toDateString() === ayer.toDateString();
-
-    const hora = date.toLocaleTimeString('es-AR', {
-      hour: '2-digit',
-      minute: '2-digit',
-    });
-
-    if (esHoy) return `Hoy ${hora}`;
-    if (esAyer) return `Ayer ${hora}`;
-    return date.toLocaleDateString('es-AR', {
-      day: '2-digit',
-      month: '2-digit',
-    }) + ` ${hora}`;
-  };
-
-  // ✅ Formatear fecha completa (para el modal)
-  const formatearFechaCompleta = (fecha) => {
-    const date = new Date(fecha);
-    return date.toLocaleDateString('es-AR', {
-      weekday: 'long',
-      day: 'numeric',
-      month: 'long',
-      year: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit',
-    });
-  };
 
   // ✅ Abrir modal con el detalle
   const handleAbrirNotificacion = async (notif) => {
@@ -85,7 +50,7 @@ export function NotificacionesScreen({ subtitle = 'NOTIFICACIONES' }) {
 
         {/* Fecha completa */}
         <TextApp className="text-primary-100 text-[17px] mb-4 capitalize font-semibold">
-          {formatearFechaCompleta(notif.created_at)}
+          {formatearTiempoRelativoArgentina(notif.created_at)}
         </TextApp>
 
         {/* Separador */}
@@ -194,7 +159,7 @@ export function NotificacionesScreen({ subtitle = 'NOTIFICACIONES' }) {
             {item.mensaje}
           </TextApp>
           <TextApp className="text-primary-300 text-base font-semibold">
-            {formatearFecha(item.created_at)}
+            {formatearTiempoRelativoArgentina(item.created_at)}
           </TextApp>
         </View>
 

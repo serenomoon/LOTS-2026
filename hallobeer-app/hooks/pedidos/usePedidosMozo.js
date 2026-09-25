@@ -3,6 +3,7 @@ import { supabase } from '@/lib/supabase';
 import { confirmarPedido, marcarPedidoEntregado, rechazarPedido } from '@/services';
 import { useModal } from '@/components/modals/modal';
 import * as Haptics from 'expo-haptics';
+import { formatearHoraArgentina } from '@/utils';
 
 export function usePedidosMozo() {
   const [pedidos, setPedidos] = useState([]);
@@ -55,7 +56,7 @@ export function usePedidosMozo() {
             items_resumen: resumenStr,
             details: detailsList,
             created_at: item.created_at,
-            time_ago: 'Reciente',
+            time_ago: formatearHoraArgentina(item.created_at),
           };
         });
         setPedidos(formateados);

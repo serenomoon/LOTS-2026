@@ -4,6 +4,7 @@ import { useFocusEffect } from 'expo-router';
 import { ScreenWrapper, TextApp, CustomButton, useModal } from '@/components';
 import { obtenerEstadisticaEncuestas, suscribirCambiosEncuestasDB, removerSubscripcionEncuestasDB } from '@/services';
 import { BarChart, PieChart, LineChart } from 'react-native-chart-kit';
+import { FontAwesome } from '@expo/vector-icons';
 export default function EstadisticasScreen() {
   const [graficoActual, setGraficoActual] = useState('barras');
   const [encuestas, setEncuestas] = useState([]);

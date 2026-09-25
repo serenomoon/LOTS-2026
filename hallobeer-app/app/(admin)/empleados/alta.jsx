@@ -127,7 +127,7 @@ export default function AltaEmpleadoScreen() {
                 }
 
                 showSuccess("¡Éxito!", "Empleado registrado correctamente.", {
-                    onAccept: () => router.replace('/(admin)/aprobaciones')
+                    onAccept: () => router.back()
                 });
                 Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
             } catch (error) {

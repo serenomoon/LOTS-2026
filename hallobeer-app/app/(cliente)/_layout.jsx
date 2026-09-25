@@ -9,7 +9,7 @@ import {
 } from '@/constants';
 import { useAuth } from '@/hooks';
 import {
-  obtenerPedidoActualCliente,
+  obtenerPedidosActivosCliente,
   suscribirCambiosPedidosClienteDB,
   removerSubscripcionDB,
 } from '@/services';
@@ -21,30 +21,30 @@ export default function ClienteLayout() {
 
   const { user } = useAuth();
 
-  const [pedidoActual, setPedidoActual] = useState(null);
+  const [pedidosActivos, setPedidosActivos] = useState([]);
 
-  const cargarPedidoActual = async () => {
+  const cargarPedidosActivos = async () => {
     if (!user?.id) {
-      setPedidoActual(null);
+      setPedidosActivos([]);
       return;
     }
 
     try {
-      const { pedido, error } =
-        await obtenerPedidoActualCliente({
+      const { pedidos, error } =
+        await obtenerPedidosActivosCliente({
           userId: user.id,
         });
 
       if (error) {
         console.error(
-          '❌ Error obteniendo pedido actual:',
+          '❌ Error obteniendo pedidos activos:',
           error
         );
 
         return;
       }
 
-      setPedidoActual(pedido || null);
+      setPedidosActivos(pedidos || []);
 
     } catch (error) {
       console.error(
@@ -57,23 +57,23 @@ export default function ClienteLayout() {
 
   useEffect(() => {
     if (!user?.id) {
-      setPedidoActual(null);
+      setPedidosActivos([]);
       return;
     }
 
-    cargarPedidoActual();
+    cargarPedidosActivos();
 
     const channel = suscribirCambiosPedidosClienteDB(user.id, (pedidoModificado) => {
       console.log(
-        '📡 Cambio de estado del pedido:',
+        '📡 Cambio de estado de un pedido:',
         pedidoModificado.estado
       );
 
-      cargarPedidoActual();
+      cargarPedidosActivos();
     });
 
     const intervalo = setInterval(() => {
-      cargarPedidoActual();
+      cargarPedidosActivos();
     }, 10000);
 
 
@@ -85,7 +85,7 @@ export default function ClienteLayout() {
   }, [user?.id]);
 
   const ESTADOS_CON_JUEGOS = ['pendiente', 'confirmado', 'en_preparacion', 'listo', 'entregado'];
-  const pedidoEnPreparacion = ESTADOS_CON_JUEGOS.includes(pedidoActual?.estado);
+  const pedidoEnPreparacion = pedidosActivos.some(p => ESTADOS_CON_JUEGOS.includes(p.estado));
 
   return (
     <ProtectedRoute

@@ -78,7 +78,7 @@ export function useCobrosMozo() {
             return true;
           });
 
-          // Filtrar ÚNICAMENTE los pedidos que ya hayan sido entregados al cliente o que tengan pago solicitado
+          // Para la pantalla de Cobros, considerar ÚNICAMENTE pedidos entregados en mesa o con pago solicitado
           const pedidosDeMesa = todosPedidosDeMesa.filter((p) =>
             ['entregado', 'recibido', 'pago_solicitado'].includes(p.estado)
           );
@@ -86,6 +86,9 @@ export function useCobrosMozo() {
           if (pedidosDeMesa.length === 0) return null;
 
           const hayPagoSolicitado = pedidosDeMesa.some((p) => p.estado === 'pago_solicitado');
+          const tieneEntregados = pedidosDeMesa.some((p) => ['entregado', 'recibido'].includes(p.estado));
+          const tienePendientes = pedidosDeMesa.some((p) => ['pendiente', 'confirmado', 'en_preparacion', 'listo'].includes(p.estado));
+
           const pedidoPrincipal = pedidosDeMesa.find((p) => p.estado === 'pago_solicitado') || pedidosDeMesa[0] || null;
 
           const clienteNombre = mesa.cliente
