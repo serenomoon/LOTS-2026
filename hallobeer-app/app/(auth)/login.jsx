@@ -301,7 +301,7 @@ export default function LoginScreen() {
 
         {/* FOOTER */}
         <TextApp className="text-sm text-bone-300/70 text-center font-body font-medium mt-1">
-          HalloBeer Mobile App • v3.0.0
+          HalloBeer Mobile App • v4.0.0
         </TextApp>
       </ScrollView>
 
