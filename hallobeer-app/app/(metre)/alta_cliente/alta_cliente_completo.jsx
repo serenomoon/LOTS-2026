@@ -164,7 +164,6 @@ export default function AltaClienteCompletoScreen() {
                 onPictureTaken={handlePictureTaken}
             />
 
-            <ModalComponent />
         </FormScreen>
     );
 }

@@ -12,6 +12,7 @@ import {
 import * as Notifications from 'expo-notifications';
 import * as Haptics from 'expo-haptics';
 import { createAudioPlayer } from 'expo-audio';
+import Constants from 'expo-constants';
 
 let notifAudioPlayer = null;
 try {
@@ -101,19 +102,20 @@ export function NotificationProvider({ children }) {
               // Haptics no disponible en algunas plataformas
             }
 
-            // 3. Presentar notificación emergente (banner + sonido) en pantalla
-            try {
+            // 3. Mostrar banner de notificación local (solo si no estamos en Expo Go)
+            // Si estamos en la app compilada (standalone), el push remoto puede fallar si no hay FCM configurado, 
+            // así que garantizamos que al menos vea la notificación local mientras tenga la app abierta.
+            const isExpoGo = Constants.appOwnership === 'expo';
+            if (!isExpoGo) {
               Notifications.scheduleNotificationAsync({
                 content: {
                   title: payload.new.titulo || 'HalloBeer',
-                  body: payload.new.mensaje || '',
+                  body: payload.new.mensaje || 'Nueva notificación',
                   data: payload.new.data || {},
                   sound: 'default',
                 },
-                trigger: null,
-              });
-            } catch (notifErr) {
-              console.warn('No se pudo mostrar notificación local:', notifErr?.message || notifErr);
+                trigger: null, // Mostrar inmediatamente
+              }).catch(err => console.warn('Error al mostrar notificación local:', err));
             }
           }
         }

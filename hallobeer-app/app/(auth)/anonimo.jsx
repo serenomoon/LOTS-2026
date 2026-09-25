@@ -148,7 +148,6 @@ export default function IngresoAnonimoScreen() {
                 initialFacing="front"
             />
 
-            <ModalComponent />
         </FormScreen>
     );
 }

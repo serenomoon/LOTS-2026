@@ -85,9 +85,14 @@ export function useClienteHome() {
       }
       cargarPedidosActivos(nuevoPedido.id);
 
-      if (nuevoPedido.estado === 'recibido' && !pedidoNotificadoRef.current[nuevoPedido.id]) {
-        showSuccess('¡Pedido Recibido!', 'Tu pedido ya fue confirmado y está en preparación.');
+      if (nuevoPedido.estado === 'confirmado' && !pedidoNotificadoRef.current[nuevoPedido.id]) {
+        showSuccess('¡Pedido Confirmado!', 'Tu pedido fue aceptado por el mozo y ya está en preparación.');
         pedidoNotificadoRef.current[nuevoPedido.id] = true;
+      }
+      
+      if (nuevoPedido.estado === 'pagado' && !pedidoNotificadoRef.current[nuevoPedido.id + '_pagado']) {
+        showSuccess('¡Pago Acreditado!', 'Tu pago ha sido registrado correctamente. ¡Gracias por elegir HalloBeer!');
+        pedidoNotificadoRef.current[nuevoPedido.id + '_pagado'] = true;
       }
     });
 

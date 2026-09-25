@@ -104,7 +104,8 @@ export function CustomTabBar({ state, descriptors, navigation }) {
         style={[
           styles.tabsRow,
           {
-            top: flatY + 6,
+            top: flatY,
+            height: barHeight,
             paddingBottom: Math.max(insets.bottom, 6),
           },
         ]}
@@ -194,7 +195,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-around',
-    height: 56,
   },
   tabButton: {
     flex: 1,
