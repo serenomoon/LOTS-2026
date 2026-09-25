@@ -52,7 +52,7 @@ export const solicitarCuentaCliente = async ({
     // 3. Notificar al Mozo
     await enviarNotificacionPushAsync({
       targetRole: 'mozo',
-      title: `🛎️ Solicitud de Pago - Mesa #${mesaNumero}`,
+      title: `Solicitud de Pago - Mesa #${mesaNumero}`,
       body: `${clienteNombre} solicita abonar la cuenta ($${totalFinal.toLocaleString('es-AR', { minimumFractionDigits: 2 })}) con ${propinaPorcentaje}% de propina.`,
       data: {
         type: 'solicitud_pago',
@@ -147,7 +147,7 @@ export const confirmarCobroMozo = async ({
     if (idClienteFinal) {
       await enviarNotificacionPushAsync({
         targetUserIds: [idClienteFinal],
-        title: '✅ ¡Pago Confirmado y Mesa Liberada!',
+        title: '¡Pago Confirmado y Mesa Liberada!',
         body: `Tu pago por $${totalCobrado.toLocaleString('es-AR', { minimumFractionDigits: 2 })} fue registrado. ¡Gracias por visitar HalloBeer!`,
         data: {
           type: 'pago_confirmado',
@@ -193,7 +193,7 @@ export const confirmarCobroMozo = async ({
 
       await enviarNotificacionPushAsync({
         targetUserIds: adminIds,
-        title: `💰 ¡Pedido Cobrado con Éxito! - Mesa #${mesaNumero}`,
+        title: `¡Pedido Cobrado con Éxito! - Mesa #${mesaNumero}`,
         body: `${textoMozo} confirmó el cobro del pedido de la Mesa #${mesaNumero} por $${totalCobrado.toLocaleString('es-AR', { minimumFractionDigits: 2 })}${propinaTexto}. La mesa fue liberada.`,
         data: {
           type: 'pago_acreditado_admin',
@@ -237,7 +237,7 @@ export const rechazarPagoMozo = async ({
     if (clienteId) {
       await enviarNotificacionPushAsync({
         targetUserIds: [clienteId],
-        title: '❌ Pago Rechazado',
+        title: 'Pago Rechazado',
         body: `El mozo rechazó el pago de la Mesa #${mesaNumero || '?'}: ${motivo}. Por favor consultá con el mozo.`,
         data: {
           type: 'pago_rechazado',

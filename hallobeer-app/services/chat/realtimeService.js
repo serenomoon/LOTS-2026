@@ -18,14 +18,14 @@ export const subscribeToRealtimeNotifications = (user, onNotification) => {
 
             if ((user.rol === 'cocinero' || user.rol === 'bartender') && pedido.estado === 'confirmado') {
                 onNotification({
-                    title: '🍳 Nuevo Pedido',
+                    title: 'Nuevo Pedido',
                     message: `El pedido #${pedido.id.slice(0, 5)} requiere preparación.`,
                     type: 'info'
                 });
             }
             else if (user.rol === 'mozo' && pedido.estado === 'listo') {
                 onNotification({
-                    title: '🛎️ Pedido Listo',
+                    title: 'Pedido Listo',
                     message: `Un pedido está listo para servir.`,
                     type: 'success'
                 });
@@ -44,7 +44,7 @@ export const subscribeToRealtimeNotifications = (user, onNotification) => {
 
             if (esSuMesa && registro.estado === 'asignado') {
                 onNotification({
-                    title: '🔔 ¡Tu mesa está lista!',
+                    title: '¡Tu mesa está lista!',
                     message: 'El Metre te asignó tu mesa. Acercate al salón.',
                     type: 'success'
                 });
