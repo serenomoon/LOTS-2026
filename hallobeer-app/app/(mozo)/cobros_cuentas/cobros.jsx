@@ -58,25 +58,34 @@ export default function CobrosScreen() {
           renderItem={({ item }) => {
             const isProcessing = procesandoId === item.id;
             const tienePropina = item.propinaPorcentaje > 0;
+            const isConfirmable = item.isConfirmable;
 
             return (
               <ActionCard
                 imageUri={item.cliente_foto}
                 title={item.cliente_nombre}
-                tableNumber={item.mesaNumero}
+                tableNumber={` Mesa N° ${item.mesaNumero}`}
                 subtitle={`Total Final: $${item.total.toLocaleString('es-AR', { minimumFractionDigits: 2 })}`}
                 detailText={
                   tienePropina
-                    ? `🪙 Propina: ${item.propinaPorcentaje}% ($${item.propinaMonto.toLocaleString('es-AR', { minimumFractionDigits: 1 })}) • Consumo: $${item.subtotal.toLocaleString('es-AR', { minimumFractionDigits: 2 })}`
+                    ? `🪙 Propina ${item.propinaPorcentaje}% ($${item.propinaMonto.toLocaleString('es-AR', { minimumFractionDigits: 1 })}) • 📦 ${item.items_resumen}`
                     : `📦 ${item.items_resumen}`
                 }
                 details={item.details}
                 statusBadgeText={item.estado_badge}
                 detailButtonText="Ver Desglose"
-                acceptText={isProcessing ? 'Procesando...' : 'Confirmar Cobro'}
-                rejectText={item.estado === 'pago_solicitado' ? 'Rechazar' : null}
-                onAccept={() => handleConfirmarCobro(item)}
-                onReject={item.estado === 'pago_solicitado' ? () => handleRechazarCobro(item) : null}
+                acceptText={
+                  isProcessing
+                    ? 'Procesando...'
+                    : isConfirmable
+                    ? 'Confirmar Cobro'
+                    : 'Esperando Pago del Cliente'
+                }
+                acceptDisabled={!isConfirmable || isProcessing}
+                acceptVariant={isConfirmable ? 'primary' : 'outline'}
+                rejectText={isConfirmable ? 'Rechazar' : null}
+                onAccept={isConfirmable ? () => handleConfirmarCobro(item) : null}
+                onReject={isConfirmable ? () => handleRechazarCobro(item) : null}
               />
             );
           }}

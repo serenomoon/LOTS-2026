@@ -556,7 +556,7 @@ export const suscribirCambiosMesasClienteDB = (userId, callback) => {
     .on(
       'postgres_changes',
       {
-        event: 'UPDATE',
+        event: '*',
         schema: 'public',
         table: 'mesas',
       },
@@ -565,7 +565,29 @@ export const suscribirCambiosMesasClienteDB = (userId, callback) => {
       }
     )
     .subscribe((status) => {
-      console.log('📡 Realtime mesas:', status);
+      console.log('📡 Realtime mesas cliente:', status);
+    });
+
+  return channel;
+};
+
+export const suscribirCambiosMesasDB = (callback) => {
+  const channelId = `mesas-global-${Math.random().toString(36).substring(2, 7)}`;
+  const channel = supabase
+    .channel(channelId)
+    .on(
+      'postgres_changes',
+      {
+        event: '*',
+        schema: 'public',
+        table: 'mesas',
+      },
+      (payload) => {
+        if (callback) callback(payload);
+      }
+    )
+    .subscribe((status) => {
+      console.log('📡 Realtime mesas global:', status);
     });
 
   return channel;
@@ -656,6 +678,7 @@ export const mesaService = {
   obtenerMesaAsignada: obtenerMesaAsignadaClienteDB,
   obtenerMesaOcupada: obtenerMesaOcupadaClienteDB,
   obtenerMesaPorQrData: obtenerMesaPorQrDataDB,
+  suscribirCambiosMesas: suscribirCambiosMesasDB,
   suscribirCambiosMesasCliente: suscribirCambiosMesasClienteDB,
   removerSubscripcionDB,
 };

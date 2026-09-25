@@ -87,21 +87,21 @@ export function usePedidosMozo() {
     };
   }, []);
 
-  const pedidosFiltrados = useMemo(() => {
-    return pedidos.filter((p) => {
-      const termino = busqueda.toLowerCase().trim();
-      return (
-        !termino ||
-        p.cliente_nombre?.toLowerCase().includes(termino) ||
-        p.mesa_numero?.toString().includes(termino) ||
-        p.items_resumen?.toLowerCase().includes(termino)
-      );
-    });
-  }, [pedidos, busqueda]);
+  const estadosVisiblesPedidosMozo = ['pendiente', 'confirmado', 'en_preparacion', 'listo'];
 
-  const pedidosActivos = (pedidosFiltrados || []).filter(
-    p => !['entregado', 'cancelado', 'rechazado', 'recibido'].includes(p.estado)
-  );
+  const pedidosFiltrados = useMemo(() => {
+    return pedidos
+      .filter((p) => estadosVisiblesPedidosMozo.includes(p.estado))
+      .filter((p) => {
+        const termino = busqueda.toLowerCase().trim();
+        return (
+          !termino ||
+          p.cliente_nombre?.toLowerCase().includes(termino) ||
+          p.mesa_numero?.toString().includes(termino) ||
+          p.items_resumen?.toLowerCase().includes(termino)
+        );
+      });
+  }, [pedidos, busqueda]);
 
   // Confirmar Pedido de Cliente -> Enviar a Cocina
   const handleConfirmarPedido = (pedido) => {

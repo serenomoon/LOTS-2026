@@ -471,6 +471,7 @@ export function useClienteHome() {
     }
   };
 
+
   const tienePedidoPendiente = pedidosActivos.some(p => p.estado === 'pendiente');
 
   return {

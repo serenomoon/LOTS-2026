@@ -3,9 +3,11 @@ import { useFocusEffect } from 'expo-router';
 import { supabase } from '@/lib/supabase';
 import { pagoService } from '@/services';
 import { useModal } from '@/components/modals/modal';
+import { useAuth } from '@/hooks/auth/useAuth';
 import * as Haptics from 'expo-haptics';
 
 export function useCobrosMozo() {
+  const { user } = useAuth();
   const { showAlert, showSuccess, showConfirm, modalElement } = useModal();
   const [cobros, setCobros] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -47,72 +49,140 @@ export function useCobrosMozo() {
         .select(`
           *,
           pedido_items (
-            id,
-            cantidad,
-            productos:producto_id (
-              id,
-              nombre,
-              precio
+            *,
+            productos (
+              *
             )
           )
         `)
         .in('mesa_id', mesaIds)
-        .neq('estado', 'cancelado')
+        .not('estado', 'in', '("pagado","cancelado")')
         .order('created_at', { ascending: false });
 
       if (pedidosError) throw pedidosError;
 
       // 3. Mapear cobros agrupados por mesa
-      const cobrosFormateados = mesasOcupadas.map((mesa) => {
-        const pedidosDeMesa = (pedidosMesa || []).filter((p) => p.mesa_id === mesa.id);
-        const pedidoPrincipal = pedidosDeMesa.find((p) => p.estado === 'pago_solicitado' || pedidosDeMesa[0] || null);
+      const cobrosFormateados = mesasOcupadas
+        .map((mesa) => {
+          const todosPedidosDeMesa = (pedidosMesa || []).filter((p) => {
+            if (p.mesa_id !== mesa.id) return false;
+            if (p.estado === 'pagado' || p.estado === 'cancelado') return false;
+            if (mesa.cliente_asignado_id && p.cliente_registrado_id && p.cliente_registrado_id !== mesa.cliente_asignado_id) {
+              return false;
+            }
+            if (mesa.hora_asignacion && p.created_at) {
+              const horaAsig = new Date(mesa.hora_asignacion).getTime();
+              const horaPed = new Date(p.created_at).getTime();
+              if (horaPed < horaAsig - 120000) return false;
+            }
+            return true;
+          });
 
-        const clienteNombre = mesa.cliente
-          ? `${mesa.cliente.nombre || ''} ${mesa.cliente.apellido || ''}`.trim()
-          : 'Cliente Anónimo';
+          // Para la pantalla de Cobros, considerar ÚNICAMENTE pedidos entregados en mesa o con pago solicitado
+          const pedidosDeMesa = todosPedidosDeMesa.filter((p) =>
+            ['entregado', 'recibido', 'pago_solicitado'].includes(p.estado)
+          );
 
-        const subtotal = pedidosDeMesa.reduce((acc, p) => acc + parseFloat(p.total || 0), 0);
-        const propinaMonto = parseFloat(pedidoPrincipal?.propina_monto || 0);
-        const descuentoPorcentaje = parseFloat(pedidoPrincipal?.descuento_porcentaje || 0);
-        const descuentoMonto = subtotal * (descuentoPorcentaje / 100);
-        const totalFinal = pedidoPrincipal?.total_final
-          ? parseFloat(pedidoPrincipal.total_final)
-          : Math.max(0, subtotal - descuentoMonto + propinaMonto);
+          if (pedidosDeMesa.length === 0) return null;
 
-        const itemsResumen = (pedidoPrincipal?.pedido_items || [])
-          .map((i) => `${i.productos?.nombre || 'Producto'} x${i.cantidad}`)
-          .join(', ');
+          const hayPagoSolicitado = pedidosDeMesa.some((p) => p.estado === 'pago_solicitado');
+          const tieneEntregados = pedidosDeMesa.some((p) => ['entregado', 'recibido'].includes(p.estado));
+          const tienePendientes = pedidosDeMesa.some((p) => ['pendiente', 'confirmado', 'en_preparacion', 'listo'].includes(p.estado));
 
-        const details = (pedidoPrincipal?.pedido_items || []).map((i) => ({
-          nombre: i.productos?.nombre || 'Producto',
-          cantidad: i.cantidad,
-          precio: i.productos?.precio || 0,
-        }));
+          const pedidoPrincipal = pedidosDeMesa.find((p) => p.estado === 'pago_solicitado') || pedidosDeMesa[0] || null;
 
-        const estadoMesaCobro = (pedidoPrincipal?.estado === 'pago_solicitado')
-          ? 'pago_solicitado'
-          : 'pendiente_cobro';
+          const clienteNombre = mesa.cliente
+            ? `${mesa.cliente.nombre || ''} ${mesa.cliente.apellido || ''}`.trim()
+            : 'Cliente Anónimo';
 
-        return {
-          id: pedidoPrincipal?.id || mesa.id,
-          pedidoId: pedidoPrincipal?.id || null,
-          mesaId: mesa.id,
-          mesaNumero: mesa.numero,
-          clienteId: mesa.cliente_asignado_id,
-          cliente_nombre: clienteNombre,
-          cliente_foto: mesa.cliente?.foto_url || null,
-          subtotal,
-          propinaPorcentaje: pedidoPrincipal?.propina_porcentaje || 0,
-          propinaMonto,
-          descuentoMonto,
-          total: totalFinal,
-          estado: estadoMesaCobro,
-          estado_badge: estadoMesaCobro === 'pago_solicitado' ? '💳 Pago Solicitado' : '⏳ Cobro Pendiente',
-          items_resumen: itemsResumen || 'Sin consumos registrados',
-          details,
-          hora_asignacion: mesa.hora_asignacion,
-        };
-      });
+          const subtotal = pedidosDeMesa.reduce((acc, p) => acc + parseFloat(p.total || 0), 0);
+          const propinaPorcentaje = parseFloat(pedidoPrincipal?.propina || pedidoPrincipal?.propina_porcentaje || 0);
+          const descuentoPorcentaje = parseFloat(pedidoPrincipal?.descuento_porcentaje || 0);
+          const descuentoMonto = subtotal * (descuentoPorcentaje / 100);
+          const subtotalConDescuento = Math.max(0, subtotal - descuentoMonto);
+          const propinaMonto = parseFloat(pedidoPrincipal?.propina_monto || (subtotalConDescuento * (propinaPorcentaje / 100)) || 0);
+          const totalFinal = pedidoPrincipal?.total_final
+            ? parseFloat(pedidoPrincipal.total_final)
+            : Math.max(0, subtotalConDescuento + propinaMonto);
+
+          const todosLosItems = pedidosDeMesa.flatMap((p) => p.pedido_items || []);
+
+          const details = todosLosItems.map((i) => {
+            const prodObj = i.productos || i.producto || {};
+            let precioUnit = parseFloat(i.precio_unitario || i.precio || prodObj.precio || 0);
+
+            if (precioUnit === 0 && subtotal > 0 && todosLosItems.length === 1) {
+              precioUnit = subtotal / (i.cantidad || 1);
+            }
+
+            const cant = i.cantidad || 1;
+            const totalItem = precioUnit * cant;
+
+            return {
+              nombre: prodObj.nombre || i.producto_nombre || 'Producto',
+              cantidad: cant,
+              precio: precioUnit,
+              totalItem: totalItem,
+            };
+          });
+
+          if (descuentoMonto > 0 || descuentoPorcentaje > 0) {
+            details.push({
+              nombre: descuentoPorcentaje > 0 ? `🎮 Descuento Juego (${descuentoPorcentaje}%)` : '🎮 Descuento Juego',
+              cantidad: 1,
+              precio: -descuentoMonto,
+              totalItem: -descuentoMonto,
+              isDescuento: true,
+            });
+          }
+
+          if (propinaMonto > 0 || propinaPorcentaje > 0) {
+            details.push({
+              nombre: propinaPorcentaje > 0 ? `🪙 Propina (${propinaPorcentaje}%)` : '🪙 Propina',
+              cantidad: 1,
+              precio: propinaMonto,
+              totalItem: propinaMonto,
+              isPropina: true,
+            });
+          }
+
+          const itemsResumen = details
+            .map((i) => {
+              if (i.totalItem < 0) {
+                return `${i.nombre} (-$${Math.abs(i.totalItem).toLocaleString('es-AR', { minimumFractionDigits: 2 })})`;
+              }
+              return i.totalItem > 0
+                ? `${i.nombre} x${i.cantidad} ($${i.totalItem.toLocaleString('es-AR', { minimumFractionDigits: 2 })})`
+                : `${i.nombre} x${i.cantidad}`;
+            })
+            .join(', ');
+
+          const estadoMesaCobro = hayPagoSolicitado ? 'pago_solicitado' : 'entregado';
+
+          return {
+            id: pedidoPrincipal?.id || mesa.id,
+            pedidoId: pedidoPrincipal?.id || null,
+            mesaId: mesa.id,
+            mesaNumero: mesa.numero,
+            clienteId: mesa.cliente_asignado_id,
+            cliente_nombre: clienteNombre,
+            cliente_foto: mesa.cliente?.foto_url || null,
+            subtotal,
+            propinaPorcentaje: pedidoPrincipal?.propina_porcentaje || 0,
+            propinaMonto,
+            descuentoMonto,
+            total: totalFinal,
+            estado: estadoMesaCobro,
+            isConfirmable: hayPagoSolicitado,
+            estado_badge: hayPagoSolicitado
+              ? '💳 Pago Solicitado por Cliente'
+              : '⏳ Pedido Entregado - Esperando pago',
+            items_resumen: itemsResumen || 'Sin consumos registrados',
+            details,
+            hora_asignacion: mesa.hora_asignacion,
+          };
+        })
+        .filter(Boolean);
 
       setCobros(cobrosFormateados);
     } catch (error) {
@@ -177,11 +247,16 @@ export function useCobrosMozo() {
 
     try {
       setProcesandoId(cobroItem.id);
+      const nombreMozo = user
+        ? `${user.nombre || ''} ${user.apellido || ''}`.trim() || user.email?.split('@')[0] || 'Mozo'
+        : 'Mozo';
+
       const res = await pagoService.confirmarCobroMozo({
         pedidoId: cobroItem.pedidoId,
         mesaId: cobroItem.mesaId,
         mesaNumero: cobroItem.mesaNumero,
         clienteId: cobroItem.clienteId,
+        mozoNombre: nombreMozo,
       });
 
       if (!res.success) throw new Error(res.error);
