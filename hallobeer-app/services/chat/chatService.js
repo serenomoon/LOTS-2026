@@ -33,7 +33,8 @@ export const enviarMensaje = async ({ mesaId, mesaNumero, remitenteId, clienteId
             .insert({
                 mesa_id: mesaId,
                 remitente_id: remitenteId,
-                mensaje: mensaje.trim()
+                mensaje: mensaje.trim(),
+                created_at: new Date().toISOString()
             })
             .select()
             .single();

@@ -5,6 +5,7 @@ import { useModal } from '@/components/modals/modal';
 import { CustomButton } from '@/components/ui/CustomButton';
 import * as Haptics from 'expo-haptics';
 import { View, Text } from 'react-native';
+import { formatearHoraArgentina } from '@/utils';
 
 
 /**
@@ -58,7 +59,7 @@ export function usePedidosSector(tipoSector = 'bebida') {
             foto_url: isBar
               ? 'https://images.unsplash.com/photo-1514933651103-005eec06c04b?w=150'
               : 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=150',
-            tiempo_transcurrido: 'En marcha',
+            tiempo_transcurrido: formatearHoraArgentina(pedido.created_at),
             detalle,
           };
         })

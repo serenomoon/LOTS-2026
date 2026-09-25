@@ -3,6 +3,7 @@ import { FlatList, View, TextInput, TouchableOpacity, ActivityIndicator } from '
 import { Ionicons } from '@expo/vector-icons';
 import { ScreenWrapper } from './ScreenWrapper';
 import { TextApp } from './text';
+import { formatearHoraArgentina } from '@/utils';
 
 export function ChatConversationView({
   mensajes,
@@ -29,13 +30,7 @@ export function ChatConversationView({
       ? `${item.perfiles.nombre} ${item.perfiles.apellido || ''}`.trim()
       : 'Usuario';
 
-    const hora = item.created_at
-      ? new Date(item.created_at).toLocaleTimeString('es-AR', {
-          hour: '2-digit',
-          minute: '2-digit',
-          timeZone: 'America/Argentina/Buenos_Aires',
-        })
-      : '';
+    const hora = formatearHoraArgentina(item.created_at);
 
     return (
       <ScreenWrapper className={`mb-3 ${esMio ? 'items-end' : 'items-start'}`}>
