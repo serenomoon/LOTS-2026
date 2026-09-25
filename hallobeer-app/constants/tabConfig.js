@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Keyboard, Platform } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { CustomTabBar } from '../components/layout/CustomTabBar';
 
 const tailwindConfig = require('../tailwind.config');
 const { colors, fontFamily } = tailwindConfig.theme.extend;
@@ -11,6 +12,7 @@ export const getTabScreenOptions = (insets = { bottom: 0 }, isKeyboardVisible = 
   headerShown: false,
   tabBarActiveTintColor: colors.accent[500],
   tabBarInactiveTintColor: colors.bone[300],
+  sceneContainerStyle: { backgroundColor: 'transparent' },
 
   tabBarLabelStyle: {
     fontFamily: fontFamily.black ? fontFamily.black[0] : 'Nunito_900Black',
@@ -22,18 +24,12 @@ export const getTabScreenOptions = (insets = { bottom: 0 }, isKeyboardVisible = 
 
   tabBarStyle: {
     display: isKeyboardVisible ? 'none' : 'flex',
-    backgroundColor: colors.primary[900],
-    borderTopColor: colors.accent[500],
-    borderTopWidth: 2,
-    paddingBottom: 6 + (insets.bottom || 0),
-    paddingTop: 6,
-    height: 62 + (insets.bottom || 0),
-    elevation: 25,
-    shadowColor: '#8FD943',
-    shadowOffset: { width: 0, height: -4 },
-    shadowOpacity: 0.35,
-    shadowRadius: 10,
+    backgroundColor: 'transparent',
+    borderTopWidth: 0,
+    elevation: 0,
   },
+
+  tabBar: isKeyboardVisible ? () => null : (props) => <CustomTabBar {...props} />,
 
   headerStyle: {
     backgroundColor: colors.primary[900],

@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Tabs } from 'expo-router';
 import { FontAwesome6 } from '@expo/vector-icons';
-import { ProtectedRoute, AnimatedTabIcon } from '@/components';
+import { ProtectedRoute, AnimatedTabIcon, CustomTabBar } from '@/components';
 import { CartProvider } from '@/context/CartContext';
 import {
   useTabScreenOptions,
@@ -96,7 +96,7 @@ export default function ClienteLayout() {
     >
       <CartProvider>
 
-        <Tabs screenOptions={tabOptions}>
+        <Tabs screenOptions={tabOptions} tabBar={(props) => <CustomTabBar {...props} />}>
 
           <Tabs.Screen
             name="cliente_home"

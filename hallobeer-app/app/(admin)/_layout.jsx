@@ -1,12 +1,12 @@
 import { Tabs } from 'expo-router';
-import { ProtectedRoute, AnimatedTabIcon } from '@/components';
+import { ProtectedRoute, AnimatedTabIcon, CustomTabBar } from '@/components';
 import { useTabScreenOptions, DEFAULT_TAB_ICON_SIZE } from '@/constants';
 
 export default function AdminLayout() {
   const tabOptions = useTabScreenOptions();
   return (
     <ProtectedRoute allowedRoles={['admin', 'supervisor', 'dueno']}>
-      <Tabs screenOptions={tabOptions}>
+      <Tabs screenOptions={tabOptions} tabBar={(props) => <CustomTabBar {...props} />}>
         <Tabs.Screen
           name="aprobaciones/index"
           options={{

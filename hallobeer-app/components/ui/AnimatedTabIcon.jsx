@@ -4,8 +4,8 @@ import { FontAwesome6 } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
 
 export function AnimatedTabIcon({ name, color, focused, size = 20 }) {
-  const scaleValue = useRef(new Animated.Value(focused ? 1.15 : 1)).current;
-  const opacityValue = useRef(new Animated.Value(focused ? 1 : 0)).current;
+  const scaleValue = useRef(new Animated.Value(focused ? 1.18 : 1)).current;
+  const translateYValue = useRef(new Animated.Value(focused ? -2 : 0)).current;
 
   useEffect(() => {
     if (focused) {
@@ -17,12 +17,13 @@ export function AnimatedTabIcon({ name, color, focused, size = 20 }) {
         Animated.spring(scaleValue, {
           toValue: 1.18,
           friction: 4,
-          tension: 90,
+          tension: 110,
           useNativeDriver: true,
         }),
-        Animated.timing(opacityValue, {
-          toValue: 1,
-          duration: 200,
+        Animated.spring(translateYValue, {
+          toValue: -2,
+          friction: 5,
+          tension: 100,
           useNativeDriver: true,
         }),
       ]).start();
@@ -30,13 +31,14 @@ export function AnimatedTabIcon({ name, color, focused, size = 20 }) {
       Animated.parallel([
         Animated.spring(scaleValue, {
           toValue: 1,
-          friction: 5,
-          tension: 70,
+          friction: 6,
+          tension: 80,
           useNativeDriver: true,
         }),
-        Animated.timing(opacityValue, {
+        Animated.spring(translateYValue, {
           toValue: 0,
-          duration: 150,
+          friction: 6,
+          tension: 80,
           useNativeDriver: true,
         }),
       ]).start();
@@ -45,8 +47,11 @@ export function AnimatedTabIcon({ name, color, focused, size = 20 }) {
 
   return (
     <View className="items-center justify-center relative py-0.5">
-      {/* Ícono animado con rebote elástico */}
-      <Animated.View style={{ transform: [{ scale: scaleValue }] }}>
+      <Animated.View
+        style={{
+          transform: [{ scale: scaleValue }, { translateY: translateYValue }],
+        }}
+      >
         <FontAwesome6 name={name} size={size} color={color} />
       </Animated.View>
     </View>

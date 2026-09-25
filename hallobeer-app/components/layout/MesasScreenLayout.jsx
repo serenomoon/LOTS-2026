@@ -59,11 +59,11 @@ export function MesasScreenLayout({
     };
 
     return (
-        <ScreenWrapper className="flex-1" edges={['left', 'right']}>
+        <ScreenWrapper className="flex-1 px-4" edges={['left', 'right']}>
             <HeaderBar subtitle="GESTIÓN DE MESAS" />
 
             {/* Título y Acciones */}
-            <View className="flex-row justify-between items-center px-4 pt-2 pb-3">
+            <View className="flex-row justify-between items-center pt-2 pb-3">
                 <TextApp className="text-3xl font-black text-accent-500">Mesas</TextApp>
 
                 {mostrarBotonCrear && (
@@ -80,7 +80,7 @@ export function MesasScreenLayout({
             </View>
 
             {/* Filtros de estado */}
-            <View className="flex-row gap-2 px-4 pb-3">
+            <View className="flex-row gap-2 pb-3">
                 {[
                     { id: 'todas', label: 'Todas', icon: 'layer-group' },
                     { id: 'libres', label: 'Libres', icon: 'chair' },

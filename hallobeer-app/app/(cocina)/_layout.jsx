@@ -1,13 +1,13 @@
 import { Tabs } from 'expo-router';
 import { FontAwesome6 } from '@expo/vector-icons';
-import { ProtectedRoute } from '@/components';
+import { ProtectedRoute, CustomTabBar } from '@/components';
 import { useTabScreenOptions, DEFAULT_TAB_ICON_SIZE } from '@/constants';
 
 export default function CocinaLayout() {
   const tabOptions = useTabScreenOptions();
   return (
     <ProtectedRoute allowedRoles={['cocinero']}>
-      <Tabs screenOptions={tabOptions}>
+      <Tabs screenOptions={tabOptions} tabBar={(props) => <CustomTabBar {...props} />}>
         <Tabs.Screen
           name="comidas_pendientes/index"
           options={{

@@ -38,6 +38,7 @@ export * from './layout/HeaderBar';
 export * from './layout/NotificacionesScreen';
 export * from './layout/ProtectedRoute';
 export * from './layout/PerfilScreenLayout';
+export * from './layout/CustomTabBar';
 export * from './layout/FormularioProducto';
 export * from './layout/ComandaPendienteLayout';
 export * from './layout/MesasScreenLayout';
