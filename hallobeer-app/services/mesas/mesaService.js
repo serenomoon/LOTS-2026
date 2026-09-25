@@ -657,6 +657,23 @@ export const removerSubscripcionDB = (channel) => {
   }
 };
 
+export const obtenerClienteEnListaEsperaDB = async (clienteId) => {
+  try {
+    const { data, error } = await supabase
+      .from('lista_espera')
+      .select('id, estado')
+      .eq('cliente_registrado_id', clienteId)
+      .eq('estado', 'esperando')
+      .maybeSingle();
+
+    if (error) throw error;
+    return { ok: true, data };
+  } catch (error) {
+    console.error('Error buscando cliente en lista de espera:', error);
+    return { ok: false, error: error.message };
+  }
+};
+
 export const mesaService = {
   obtenerTodas: obtenerTodasLasMesas,
   obtenerLibres: obtenerMesasLibres,
@@ -678,6 +695,7 @@ export const mesaService = {
   obtenerMesaAsignada: obtenerMesaAsignadaClienteDB,
   obtenerMesaOcupada: obtenerMesaOcupadaClienteDB,
   obtenerMesaPorQrData: obtenerMesaPorQrDataDB,
+  obtenerClienteEnListaEspera: obtenerClienteEnListaEsperaDB,
   suscribirCambiosMesas: suscribirCambiosMesasDB,
   suscribirCambiosMesasCliente: suscribirCambiosMesasClienteDB,
   removerSubscripcionDB,
