@@ -1,5 +1,5 @@
 import { useRef, useEffect } from 'react';
-import { FlatList, View, TextInput, TouchableOpacity, ActivityIndicator } from 'react-native';
+import { FlatList, View, TextInput, TouchableOpacity, ActivityIndicator, KeyboardAvoidingView, Platform } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { ScreenWrapper } from './ScreenWrapper';
 import { TextApp } from './text';
@@ -76,53 +76,59 @@ export function ChatConversationView({
 
   return (
     <ScreenWrapper className="flex-1">
-      <FlatList
-        ref={flatListRef}
-        data={mensajes}
-        keyExtractor={(item) => item.id}
-        renderItem={renderMensaje}
-        contentContainerStyle={{
-          paddingHorizontal: 16,
-          paddingTop: 16,
-          paddingBottom: 12,
-          flexGrow: 1,
-          justifyContent: 'flex-end',
-        }}
-        showsVerticalScrollIndicator={false}
-        onContentSizeChange={() => {
-          flatListRef.current?.scrollToEnd({ animated: true });
-        }}
-        onLayout={() => {
-          flatListRef.current?.scrollToEnd({ animated: false });
-        }}
-      />
-
-      {/* INPUT DE MENSAJE */}
-      <View className="flex-row items-center px-3.5 py-3 bg-primary-800 border-t border-primary-500/40">
-        <TextInput
-          value={textoValido}
-          onChangeText={setNuevoMensaje}
-          placeholder="Escribí un mensaje..."
-          placeholderTextColor="#9ca3af"
-          multiline
-          className="flex-1 bg-primary-700/90 text-white text-base px-4 py-3 rounded-2xl mr-2.5 max-h-28"
-          style={{ minHeight: 48, fontFamily: 'Nunito_600SemiBold', fontSize: 16 }}
+      <KeyboardAvoidingView
+        style={{ flex: 1 }}
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        keyboardVerticalOffset={Platform.OS === 'ios' ? 90 : 0}
+      >
+        <FlatList
+          ref={flatListRef}
+          data={mensajes}
+          keyExtractor={(item) => item.id}
+          renderItem={renderMensaje}
+          contentContainerStyle={{
+            paddingHorizontal: 16,
+            paddingTop: 16,
+            paddingBottom: 12,
+            flexGrow: 1,
+            justifyContent: 'flex-end',
+          }}
+          showsVerticalScrollIndicator={false}
+          onContentSizeChange={() => {
+            flatListRef.current?.scrollToEnd({ animated: true });
+          }}
+          onLayout={() => {
+            flatListRef.current?.scrollToEnd({ animated: false });
+          }}
         />
 
-        <TouchableOpacity
-          onPress={onEnviarMensaje}
-          disabled={!textoValido.trim()}
-          className={`w-12 h-12 rounded-full justify-center items-center ${
-            textoValido.trim() ? 'bg-accent-500 shadow-md' : 'bg-primary-700/80'
-          }`}
-        >
-          <Ionicons
-            name="send"
-            size={20}
-            color={textoValido.trim() ? '#280C36' : '#9ca3af'}
+        {/* INPUT DE MENSAJE */}
+        <View className="flex-row items-center px-3.5 py-3 bg-primary-800 border-t border-primary-500/40">
+          <TextInput
+            value={textoValido}
+            onChangeText={setNuevoMensaje}
+            placeholder="Escribí un mensaje..."
+            placeholderTextColor="#9ca3af"
+            multiline
+            className="flex-1 bg-primary-700/90 text-white text-base px-4 py-3 rounded-2xl mr-2.5 max-h-28"
+            style={{ minHeight: 48, fontFamily: 'Nunito_600SemiBold', fontSize: 16 }}
           />
-        </TouchableOpacity>
-      </View>
+
+          <TouchableOpacity
+            onPress={onEnviarMensaje}
+            disabled={!textoValido.trim()}
+            className={`w-12 h-12 rounded-full justify-center items-center ${
+              textoValido.trim() ? 'bg-accent-500 shadow-md' : 'bg-primary-700/80'
+            }`}
+          >
+            <Ionicons
+              name="send"
+              size={20}
+              color={textoValido.trim() ? '#280C36' : '#9ca3af'}
+            />
+          </TouchableOpacity>
+        </View>
+      </KeyboardAvoidingView>
     </ScreenWrapper>
   );
 }
