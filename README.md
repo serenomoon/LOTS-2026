@@ -6,7 +6,8 @@
 3. [Fases y Dependencias](#fases-y-dependencias)
 4. [Entregas y Fechas](#entregas-y-fechas)
 6. [Índice de Imágenes](#índice-de-imágenes)
-7. [Enlaces Útiles](#enlaces-útiles)
+8. [Índice de Estilos](#índice-de-estilos)
+9. [Enlaces Útiles](#enlaces-útiles)
 
 ---
 
@@ -238,7 +239,12 @@
 ---
 
 ## Índice de Imágenes
-- [Ver imagenes](./docs/IMAGENES.md)
+- [Ver imagenes](https://htmlpreview.github.io/?https://github.com/serenomoon/LOTS-2026/blob/feature/develop/docs/hallobeer-style-guide.html)
+
+---
+
+## Índice de Estilos
+- [Ver imagenes](https://htmlpreview.github.io/?https://github.com/serenomoon/LOTS-2026/blob/feature/develop/docs/qr-lista.html)
 
 ---
 
