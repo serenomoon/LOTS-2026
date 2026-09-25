@@ -52,7 +52,7 @@ export const solicitarCuentaCliente = async ({
     // 3. Notificar al Mozo
     await enviarNotificacionPushAsync({
       targetRole: 'mozo',
-      title: `🛎️ Solicitud de Pago - Mesa #${mesaNumero}`,
+      title: `Solicitud de Pago - Mesa #${mesaNumero}`,
       body: `${clienteNombre} solicita abonar la cuenta ($${totalFinal.toLocaleString('es-AR', { minimumFractionDigits: 2 })}) con ${propinaPorcentaje}% de propina.`,
       data: {
         type: 'solicitud_pago',
@@ -264,7 +264,7 @@ export const rechazarPagoMozo = async ({
     if (clienteId) {
       await enviarNotificacionPushAsync({
         targetUserIds: [clienteId],
-        title: '❌ Pago Rechazado',
+        title: 'Pago Rechazado',
         body: `El mozo rechazó el pago de la Mesa #${mesaNumero || '?'}: ${motivo}. Por favor consultá con el mozo.`,
         data: {
           type: 'pago_rechazado',
