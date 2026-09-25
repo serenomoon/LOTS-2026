@@ -148,7 +148,7 @@ El parámetro `destinatarios` recibe un arreglo con los roles que deben recibir 
 ```javascript
 await enviarNotificacion({
   destinatarios: ["admin"],
-  titulo: "📋 Nuevo Cliente Registrado",
+  titulo: "Nuevo Cliente Registrado",
   mensaje: "Juan Pérez está pendiente de aprobación.",
 });
 ```

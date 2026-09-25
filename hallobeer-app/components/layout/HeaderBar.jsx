@@ -1,4 +1,3 @@
-// components/HeaderBar.jsx
 import { View, Text, Image, TouchableOpacity } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
@@ -19,8 +18,9 @@ import {
 
 export function HeaderBar({ subtitle, onNotificationPress }) {
   const insets = useSafeAreaInsets();
-  const router = useRouter(); // ✅ Hook de navegación
-  const pathname = usePathname(); // ✅ Detecta la ruta actual
+  const router = useRouter();
+  const pathname = usePathname();
+
   const { user, getUserRoleLabel } = useAuth();
   const { noLeidas } = useNotificaciones(); // ✅ Badge de no leídas
 

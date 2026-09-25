@@ -77,7 +77,7 @@ export const registrarCliente = async (clientData) => {
 
     await enviarNotificacion({
       destinatarios: ["admin"],
-      titulo: "📋 Nuevo Cliente Registrado",
+      titulo: "Nuevo Cliente Registrado",
       mensaje: `${firstName} ${lastName} (DNI: ${dni}) está pendiente de aprobación.`,
     });
 
@@ -193,7 +193,7 @@ export const registrarClienteExpress = async (clientData) => {
 
     await enviarNotificacion({
       destinatarios: ["admin"],
-      titulo: "📋 Nuevo Cliente Express",
+      titulo: "Nuevo Cliente Express",
       mensaje: `${firstName} ${lastName} (DNI: ${dni}) registrado por el metre.`,
     });
 
@@ -479,7 +479,7 @@ export const completarPerfilGoogleDB = async (userId, datos) => {
     if (perfilActualizado) {
       await enviarNotificacion({
         destinatarios: ["admin"],
-        titulo: "📋 Nueva Solicitud de Registro",
+        titulo: "Nueva Solicitud de Registro",
         mensaje: `${perfilActualizado.nombre} ${perfilActualizado.apellido || ''} quiere registrarse (Vía Google).`,
       });
     }

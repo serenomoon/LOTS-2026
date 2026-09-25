@@ -219,6 +219,7 @@ export default function MemoryGame({ onResultado, onVolverAlMenu, modoDiversion 
     <View style={styles.container}>
       <JuegoHeader
         title="🧠 Juego de Memoria"
+        onBack={onVolverAlMenu}
         stats={[
           { label: 'Tiempo', value: formatearTiempo(tiempo), icon: '⏱️' },
           { label: 'Pares', value: `${paresEncontrados}/${paresTotales}`, icon: '🎯' },
@@ -249,9 +250,11 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     alignItems: 'center',
-    justifyContent: 'center',
-    padding: 16,
-    backgroundColor: COLORS.primary[600],
+    justifyContent: 'space-between',
+    paddingHorizontal: 16,
+    paddingTop: 4,
+    paddingBottom: 24,
+    backgroundColor: 'transparent',
   },
   header: {
     alignItems: 'center',

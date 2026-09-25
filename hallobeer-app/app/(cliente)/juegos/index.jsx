@@ -30,8 +30,8 @@ const COLORS = {
     500: '#1FA372',
   },
   halloween: '#FF6B35',
-  violet: '#805ad5',
-  surface: '#2d3748',
+  violet: '#9A46CB',
+  surface: 'rgba(62, 20, 84, 0.9)',
 };
 
 const JUEGO_A_RPC = {
@@ -320,24 +320,16 @@ export default function JuegosScreen() {
     cargarPedido();
   };
 
-  // Modo diversión si ya jugó o si es cliente anónimo (pasado a los juegos)
-  const modoDiversion = yaJugo || esAnonimo;
+  // Modo diversión si ya jugó, si es cliente anónimo o si no tiene pedido activo
+  const modoDiversion = yaJugo || esAnonimo || !pedidoEnPreparacion;
 
   // =========================================================
   // Render juego activo
   // =========================================================
   if (juegoSeleccionado === 'cazador') {
     return (
-      <ScreenWrapper style={{ flex: 1, backgroundColor: COLORS.primary[600] }}>
-        <TouchableOpacity
-          onPress={handleVolverAlMenu}
-          style={{ padding: 20, paddingTop: 40 }}
-        >
-          <Text style={{ color: COLORS.bone[100], fontSize: 18, fontWeight: '700' }}>
-            ← Volver
-          </Text>
-        </TouchableOpacity>
-
+      <ScreenWrapper className="flex-1 px-4" edges={['left', 'right']}>
+        <HeaderBar subtitle="CAZADOR DE FANTASMAS" />
         <CazadorFantasmas
           onResultado={handleResultado('cazador')}
           onVolverAlMenu={handleVolverAlMenu}
@@ -350,45 +342,29 @@ export default function JuegosScreen() {
 
   if (juegoSeleccionado === 'tresenraya') {
     return (
-      <View style={{ flex: 1, backgroundColor: COLORS.primary[600] }}>
-        <TouchableOpacity
-          onPress={handleVolverAlMenu}
-          style={{ padding: 20, paddingTop: 40 }}
-        >
-          <Text style={{ color: COLORS.bone[100], fontSize: 18, fontWeight: '700' }}>
-            ← Volver
-          </Text>
-        </TouchableOpacity>
-
+      <ScreenWrapper className="flex-1 px-4" edges={['left', 'right']}>
+        <HeaderBar subtitle="TRES EN RAYA" />
         <TresEnRaya
           onResultado={handleResultado('tresenraya')}
           onVolverAlMenu={handleVolverAlMenu}
           modoDiversion={modoDiversion}
         />
         <ModalComponent />
-      </View>
+      </ScreenWrapper>
     );
   }
 
   if (juegoSeleccionado === 'memory') {
     return (
-      <View style={{ flex: 1, backgroundColor: COLORS.primary[600] }}>
-        <TouchableOpacity
-          onPress={handleVolverAlMenu}
-          style={{ padding: 20, paddingTop: 40 }}
-        >
-          <Text style={{ color: COLORS.bone[100], fontSize: 18, fontWeight: '700' }}>
-            ← Volver
-          </Text>
-        </TouchableOpacity>
-
+      <ScreenWrapper className="flex-1 px-4" edges={['left', 'right']}>
+        <HeaderBar subtitle="JUEGO DE MEMORIA" />
         <MemoryGame
           onResultado={handleResultado('memory')}
           onVolverAlMenu={handleVolverAlMenu}
           modoDiversion={modoDiversion}
         />
         <ModalComponent />
-      </View>
+      </ScreenWrapper>
     );
   }
 
@@ -447,35 +423,17 @@ export default function JuegosScreen() {
         <View style={{ flex: 1, gap: 14 }}>
           <TouchableOpacity
             onPress={() => handleAbrirJuego('cazador')}
+            className="bg-primary-800/90 border border-primary-500/40 p-5 rounded-2xl flex-1 justify-center shadow-lg"
             style={{
-              backgroundColor: COLORS.surface,
-              padding: 20,
-              borderRadius: 16,
-              flex: 1,
-              minHeight: 100,
               borderLeftWidth: 5,
               borderLeftColor: COLORS.halloween,
-              shadowColor: '#000',
-              shadowOpacity: 0.15,
-              shadowRadius: 8,
-              shadowOffset: { width: 0, height: 4 },
-              justifyContent: 'center',
+              minHeight: 100,
             }}
             activeOpacity={0.8}
           >
             <View style={{ flexDirection: 'row', alignItems: 'center' }}>
               <View
-                style={{
-                  width: 56,
-                  height: 56,
-                  borderRadius: 28,
-                  backgroundColor: COLORS.primary[700],
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  marginRight: 16,
-                  borderWidth: 2,
-                  borderColor: COLORS.primary[400],
-                }}
+                className="w-14 h-14 rounded-full bg-primary-900 border-2 border-primary-500/50 items-center justify-center mr-4"
               >
                 <Text style={{ fontSize: 30 }}>👻</Text>
               </View>
@@ -525,35 +483,17 @@ export default function JuegosScreen() {
 
           <TouchableOpacity
             onPress={() => handleAbrirJuego('tresenraya')}
+            className="bg-primary-800/90 border border-primary-500/40 p-5 rounded-2xl flex-1 justify-center shadow-lg"
             style={{
-              backgroundColor: COLORS.surface,
-              padding: 20,
-              borderRadius: 16,
-              flex: 1,
-              minHeight: 100,
               borderLeftWidth: 5,
-              borderLeftColor: COLORS.secondary[500],
-              shadowColor: '#000',
-              shadowOpacity: 0.15,
-              shadowRadius: 8,
-              shadowOffset: { width: 0, height: 4 },
-              justifyContent: 'center',
+              borderLeftColor: COLORS.accent[500],
+              minHeight: 100,
             }}
             activeOpacity={0.8}
           >
             <View style={{ flexDirection: 'row', alignItems: 'center' }}>
               <View
-                style={{
-                  width: 56,
-                  height: 56,
-                  borderRadius: 28,
-                  backgroundColor: COLORS.primary[700],
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  marginRight: 16,
-                  borderWidth: 2,
-                  borderColor: COLORS.primary[400],
-                }}
+                className="w-14 h-14 rounded-full bg-primary-900 border-2 border-primary-500/50 items-center justify-center mr-4"
               >
                 <Text style={{ fontSize: 30 }}>❌</Text>
               </View>
@@ -584,35 +524,17 @@ export default function JuegosScreen() {
 
           <TouchableOpacity
             onPress={() => handleAbrirJuego('memory')}
+            className="bg-primary-800/90 border border-primary-500/40 p-5 rounded-2xl flex-1 justify-center shadow-lg"
             style={{
-              backgroundColor: COLORS.surface,
-              padding: 20,
-              borderRadius: 16,
-              flex: 1,
-              minHeight: 100,
               borderLeftWidth: 5,
               borderLeftColor: COLORS.violet,
-              shadowColor: '#000',
-              shadowOpacity: 0.15,
-              shadowRadius: 8,
-              shadowOffset: { width: 0, height: 4 },
-              justifyContent: 'center',
+              minHeight: 100,
             }}
             activeOpacity={0.8}
           >
             <View style={{ flexDirection: 'row', alignItems: 'center' }}>
               <View
-                style={{
-                  width: 56,
-                  height: 56,
-                  borderRadius: 28,
-                  backgroundColor: COLORS.primary[700],
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  marginRight: 16,
-                  borderWidth: 2,
-                  borderColor: COLORS.primary[400],
-                }}
+                className="w-14 h-14 rounded-full bg-primary-900 border-2 border-primary-500/50 items-center justify-center mr-4"
               >
                 <Text style={{ fontSize: 30 }}>🧠</Text>
               </View>
@@ -651,16 +573,7 @@ export default function JuegosScreen() {
             alignItems: 'center',
           }}
         >
-          <Text
-            style={{
-              color: COLORS.primary[300],
-              fontSize: 12,
-              fontFamily: 'Nunito',
-              fontWeight: '600',
-            }}
-          >
-            🎃 HalloBeer · Juegos temáticos
-          </Text>
+          
         </View>
       </ScrollView>
 

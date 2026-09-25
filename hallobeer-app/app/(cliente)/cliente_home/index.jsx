@@ -97,20 +97,31 @@ export default function ClienteHomeScreen() {
             onPress={handleNavegarAMenu}
             onLongPress={handleBypassMenuDev}
             delayLongPress={5000}
-            activeOpacity={0.8}
-            className="bg-primary-800 border border-primary-500/30 p-4 rounded-2xl shadow-md items-center justify-center"
+            activeOpacity={0.85}
+            className="bg-primary-800/90 border border-primary-500/40 p-5 rounded-2xl shadow-xl flex-row items-center justify-between"
+            style={{
+              borderLeftWidth: 5,
+              borderLeftColor: '#8FD943',
+            }}
           >
-            <View className="w-12 h-12 rounded-full bg-primary-700 justify-center items-center mb-2.5 border border-primary-400/40">
-              <FontAwesome6 name="book-open" size={20} color="#8FD943" />
+            <View className="flex-row items-center flex-1 mr-3">
+              <View className="w-14 h-14 rounded-2xl bg-primary-900 border-2 border-primary-500/50 items-center justify-center mr-4">
+                <FontAwesome6 name="utensils" size={24} color="#8FD943" />
+              </View>
+
+              <View className="flex-1">
+                <TextApp className="font-extrabold text-bone-100 text-xl mb-0.5">
+                  Menú Digital
+                </TextApp>
+                <TextApp className="text-base text-bone-200 font-semibold">
+                  Explorá nuestras comidas, bebidas y promociones
+                </TextApp>
+              </View>
             </View>
 
-            <TextApp className="font-bold text-bone-100 text-sm mb-1 text-center">
-              Menú Digital
-            </TextApp>
-
-            <TextApp className="text-[10px] text-primary-300 text-center">
-              Comidas y Bebidas
-            </TextApp>
+            <View className="w-9 h-9 rounded-full bg-primary-700/60 items-center justify-center border border-primary-500/30">
+              <FontAwesome6 name="chevron-right" size={14} color="#8FD943" />
+            </View>
           </TouchableOpacity>
         </View>
       </ScrollView>

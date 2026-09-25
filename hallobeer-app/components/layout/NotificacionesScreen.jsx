@@ -130,15 +130,16 @@ export function NotificacionesScreen({ subtitle = 'NOTIFICACIONES' }) {
 
   const renderNotificacion = ({ item }) => {
     const iconoInfo = getIconoTipoNotificacion(item.tipo);
+    const tituloLimpio = item.titulo?.replace(/[\u{1F300}-\u{1F9FF}]|[\u{2600}-\u{26FF}]|[\u{2700}-\u{27BF}]/gu, '').trim() || item.titulo;
 
     return (
       <TouchableOpacity
         onPress={() => handleAbrirNotificacion(item)}
         activeOpacity={0.7}
-        className={`rounded-xl p-4 mb-3 flex-row items-center border ${
+        className={`relative rounded-2xl p-4 mb-3 flex-row items-center border-2 ${
           item.leida
-            ? 'bg-primary-800/50 border-primary-500/20'
-            : 'bg-primary-700/60 border-accent-500/30'
+            ? 'bg-primary-800/40 border-primary-500/20 opacity-80'
+            : 'bg-primary-900/95 border-accent-500/40 shadow-xl'
         }`}
       >
         <View
@@ -148,12 +149,11 @@ export function NotificacionesScreen({ subtitle = 'NOTIFICACIONES' }) {
           <FontAwesome6 name={iconoInfo.icon} size={20} color={iconoInfo.color} />
         </View>
 
-        <View className="flex-1">
+        <View className="flex-1 pr-2">
           <View className="flex-row items-center justify-between mb-1">
             <TextApp className={`font-black text-xl ${item.leida ? 'text-bone-200' : 'text-bone-100'}`}>
-              {item.titulo}
+              {tituloLimpio}
             </TextApp>
-            {!item.leida && <View className="w-2.5 h-2.5 rounded-full bg-accent-500 ml-2" />}
           </View>
           <TextApp className="text-bone-200 text-base mb-2" numberOfLines={2}>
             {item.mensaje}
@@ -172,6 +172,11 @@ export function NotificacionesScreen({ subtitle = 'NOTIFICACIONES' }) {
         >
           <FontAwesome6 name="xmark" size={20} color="#6B7280" />
         </TouchableOpacity>
+
+        {/* Indicador de No Leída en esquina inferior derecha */}
+        {!item.leida && (
+          <View className="absolute bottom-3.5 right-4 w-3 h-3 rounded-full bg-accent-500 shadow-md border border-primary-900" />
+        )}
       </TouchableOpacity>
     );
   };

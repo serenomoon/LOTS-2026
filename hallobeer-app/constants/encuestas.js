@@ -31,10 +31,16 @@ export const ENCUESTAS_THEME_COLORS = {
 };
 
 export const CHART_CONFIG_THEME = {
-  backgroundGradientFrom: ENCUESTAS_THEME_COLORS.CHART_BG,
-  backgroundGradientTo: ENCUESTAS_THEME_COLORS.CHART_BG,
-  color: (opacity = 1) => `rgba(205, 154, 234, ${opacity})`, // primary.200 con opacidad
-  labelColor: (opacity = 1) => ENCUESTAS_THEME_COLORS.CHART_TEXT,
-  strokeWidth: 2,
-  barPercentage: 0.8
+  backgroundGradientFrom: '#3E1454',
+  backgroundGradientTo: '#3E1454',
+  color: (opacity = 1) => `rgba(143, 217, 67, ${opacity})`,
+  labelColor: (opacity = 1) => `rgba(251, 244, 230, ${opacity})`,
+  strokeWidth: 3,
+  barPercentage: 0.65,
+  decimalPlaces: 0,
+  propsForDots: {
+    r: '5',
+    strokeWidth: '2',
+    stroke: '#8FD943',
+  },
 };
