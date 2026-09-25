@@ -1,4 +1,4 @@
-import { View, Text, Image, TouchableOpacity } from 'react-native';
+import { View, Text, Image, TouchableOpacity, StatusBar, Platform } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter, usePathname } from 'expo-router';
@@ -29,7 +29,8 @@ export function HeaderBar({ subtitle, onNotificationPress }) {
   const emoji = ROLE_EMOJIS[userRole] || '🍺';
   const displaySubtitle = subtitle || DEFAULT_ROLE_SUBTITLES[userRole] || 'RESTOBAR';
 
-  const dynamicPaddingTop = Math.max(insets.top, 12);
+  const statusBarHeight = Platform.OS === 'android' ? (StatusBar.currentHeight || 24) : 0;
+  const dynamicPaddingTop = Math.max(insets.top, statusBarHeight) + 6;
 
   // ✅ Manejar click en notificaciones (Toggle: si ya está abierta, la cierra)
   const handleNotificationPress = () => {
