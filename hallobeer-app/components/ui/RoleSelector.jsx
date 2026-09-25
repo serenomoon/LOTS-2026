@@ -20,7 +20,7 @@ export const RoleSelector = ({ selectedRole, onSelectedRole }) => {
                 activeOpacity={0.7}
             >
                 <View className="flex-row items-center gap-3">
-                    <Text className="text-xl">{activeRole.icon}</Text>
+                    <FontAwesome6 name={activeRole.icon} size={18} color="#A9E85E" />
                     <Text className="text-bone-100 font-bold text-base">
                         {activeRole.label}
                     </Text>
@@ -58,7 +58,7 @@ export const RoleSelector = ({ selectedRole, onSelectedRole }) => {
                                             }`}
                                         >
                                             <View className="flex-row items-center gap-3">
-                                                <Text className="text-2xl">{rol.icon}</Text>
+                                                <FontAwesome6 name={rol.icon} size={18} color={isSelected ? "#1FA372" : "#A9E85E"} />
                                                 <Text className={`font-bold text-base ${isSelected ? "text-secondary-400" : "text-bone-100"}`}>
                                                     {rol.label}
                                                 </Text>

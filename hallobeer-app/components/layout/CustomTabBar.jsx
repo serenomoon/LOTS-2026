@@ -55,21 +55,25 @@ export function CustomTabBar({ state, descriptors, navigation }) {
   }, [activeIndex, tabWidth]);
 
   // Dimensiones de la curva estilo domo / ola neón
+  const topPadding = 3;
   const curveHeight = 16;
   const curveWidth = 72;
   const barHeight = 60 + Math.max(insets.bottom, 6);
-  const totalSvgHeight = barHeight + curveHeight;
+  const totalSvgHeight = barHeight + curveHeight + topPadding;
+
+  const peakY = topPadding;
+  const flatY = topPadding + curveHeight;
 
   const left = currentCenterX - curveWidth / 2;
   const right = currentCenterX + curveWidth / 2;
 
   // Path SVG del fondo con ola curva sobre la pestaña activa
   const bgPath = `
-    M 0,${curveHeight}
-    L ${Math.max(0, left)},${curveHeight}
-    C ${left + curveWidth * 0.25},${curveHeight} ${left + curveWidth * 0.22},0 ${currentCenterX},0
-    C ${right - curveWidth * 0.22},0 ${right - curveWidth * 0.25},${curveHeight} ${Math.min(containerWidth, right)},${curveHeight}
-    L ${containerWidth},${curveHeight}
+    M 0,${flatY}
+    L ${Math.max(0, left)},${flatY}
+    C ${left + curveWidth * 0.25},${flatY} ${left + curveWidth * 0.22},${peakY} ${currentCenterX},${peakY}
+    C ${right - curveWidth * 0.22},${peakY} ${right - curveWidth * 0.25},${flatY} ${Math.min(containerWidth, right)},${flatY}
+    L ${containerWidth},${flatY}
     L ${containerWidth},${totalSvgHeight}
     L 0,${totalSvgHeight}
     Z
@@ -77,17 +81,17 @@ export function CustomTabBar({ state, descriptors, navigation }) {
 
   // Path SVG de la línea neón verde superior
   const borderPath = `
-    M 0,${curveHeight}
-    L ${Math.max(0, left)},${curveHeight}
-    C ${left + curveWidth * 0.25},${curveHeight} ${left + curveWidth * 0.22},0 ${currentCenterX},0
-    C ${right - curveWidth * 0.22},0 ${right - curveWidth * 0.25},${curveHeight} ${Math.min(containerWidth, right)},${curveHeight}
-    L ${containerWidth},${curveHeight}
+    M 0,${flatY}
+    L ${Math.max(0, left)},${flatY}
+    C ${left + curveWidth * 0.25},${flatY} ${left + curveWidth * 0.22},${peakY} ${currentCenterX},${peakY}
+    C ${right - curveWidth * 0.22},${peakY} ${right - curveWidth * 0.25},${flatY} ${Math.min(containerWidth, right)},${flatY}
+    L ${containerWidth},${flatY}
   `;
 
   return (
     <View
       onLayout={(e) => setContainerWidth(e.nativeEvent.layout.width)}
-      style={[styles.wrapper, { height: totalSvgHeight }]}
+      style={[styles.wrapper, { height: totalSvgHeight, marginTop: -(18 + topPadding) }]}
     >
       {/* 🌊 SVG Wave Notch Background & Glowing Neon Top Line */}
       <Svg width={containerWidth} height={totalSvgHeight} style={styles.svg}>
@@ -100,7 +104,7 @@ export function CustomTabBar({ state, descriptors, navigation }) {
         style={[
           styles.tabsRow,
           {
-            top: curveHeight + 6,
+            top: flatY + 6,
             paddingBottom: Math.max(insets.bottom, 6),
           },
         ]}
