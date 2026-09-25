@@ -112,43 +112,59 @@ export const confirmarCobroMozo = async ({
     const totalCobrado = parseFloat(pedido?.total_final || pedido?.total || 0);
     const propinaPorc = parseFloat(pedido?.propina || 0);
 
-    // 2. Actualizar pedidos activos de la mesa a 'pagado'
+    // 2. Actualizar SOLO ESTE pedido a 'pagado'
     const { error: pedidosError } = await supabase
       .from('pedidos')
       .update({ estado: 'pagado' })
+      .eq('id', pedidoId);
+
+    if (pedidosError) console.warn('Advertencia al actualizar pedido:', pedidosError.message);
+
+    // 3. Verificar si quedan otros pedidos activos en la mesa
+    const { data: pedidosPendientes, error: pendingError } = await supabase
+      .from('pedidos')
+      .select('id')
       .eq('mesa_id', mesaId)
+      .neq('estado', 'pagado')
       .neq('estado', 'cancelado');
 
-    if (pedidosError) console.warn('Advertencia al actualizar pedidos:', pedidosError.message);
+    const quedanPedidos = pedidosPendientes && pedidosPendientes.length > 0;
+    
+    let mesaLiberada = false;
 
-    // 3. Cancelar / Finalizar lista de espera si existía
-    if (mesa?.lista_espera_id) {
-      await supabase
-        .from('lista_espera')
-        .update({ estado: 'cancelado' })
-        .eq('id', mesa.lista_espera_id);
+    if (!quedanPedidos) {
+      // 4. Cancelar / Finalizar lista de espera si existía
+      if (mesa?.lista_espera_id) {
+        await supabase
+          .from('lista_espera')
+          .update({ estado: 'cancelado' })
+          .eq('id', mesa.lista_espera_id);
+      }
+
+      // 5. Liberar mesa en Supabase
+      const { error: mesaError } = await supabase
+        .from('mesas')
+        .update({
+          estado: 'libre',
+          cliente_asignado_id: null,
+          lista_espera_id: null,
+          comensales_asignados: null,
+          hora_asignacion: null,
+        })
+        .eq('id', mesaId);
+
+      if (mesaError) throw mesaError;
+      mesaLiberada = true;
     }
-
-    // 4. Liberar mesa en Supabase
-    const { error: mesaError } = await supabase
-      .from('mesas')
-      .update({
-        estado: 'libre',
-        cliente_asignado_id: null,
-        lista_espera_id: null,
-        comensales_asignados: null,
-        hora_asignacion: null,
-      })
-      .eq('id', mesaId);
-
-    if (mesaError) throw mesaError;
 
     // 5. Notificar al Cliente
     if (idClienteFinal) {
       await enviarNotificacionPushAsync({
         targetUserIds: [idClienteFinal],
-        title: '✅ ¡Pago Confirmado y Mesa Liberada!',
-        body: `Tu pago por $${totalCobrado.toLocaleString('es-AR', { minimumFractionDigits: 2 })} fue registrado. ¡Gracias por visitar HalloBeer!`,
+        title: mesaLiberada ? '✅ ¡Pago Confirmado y Mesa Liberada!' : '✅ ¡Pago Confirmado!',
+        body: mesaLiberada 
+          ? `Tu pago por $${totalCobrado.toLocaleString('es-AR', { minimumFractionDigits: 2 })} fue registrado y la mesa ha sido liberada. ¡Gracias por visitar HalloBeer!`
+          : `Tu pago por $${totalCobrado.toLocaleString('es-AR', { minimumFractionDigits: 2 })} fue registrado exitosamente.`,
         data: {
           type: 'pago_confirmado',
           mesaId,
@@ -194,7 +210,9 @@ export const confirmarCobroMozo = async ({
       await enviarNotificacionPushAsync({
         targetUserIds: adminIds,
         title: `💰 ¡Pedido Cobrado con Éxito! - Mesa #${mesaNumero}`,
-        body: `${textoMozo} confirmó el cobro del pedido de la Mesa #${mesaNumero} por $${totalCobrado.toLocaleString('es-AR', { minimumFractionDigits: 2 })}${propinaTexto}. La mesa fue liberada.`,
+        body: mesaLiberada
+          ? `${textoMozo} confirmó el cobro del pedido de la Mesa #${mesaNumero} por $${totalCobrado.toLocaleString('es-AR', { minimumFractionDigits: 2 })}${propinaTexto}. La mesa fue liberada.`
+          : `${textoMozo} confirmó el cobro parcial de un pedido en la Mesa #${mesaNumero} por $${totalCobrado.toLocaleString('es-AR', { minimumFractionDigits: 2 })}${propinaTexto}.`,
         data: {
           type: 'pago_acreditado_admin',
           mesaId,
@@ -225,7 +243,16 @@ export const rechazarPagoMozo = async ({
   try {
     if (!pedidoId) throw new Error('Falta el ID del pedido');
 
-    // 1. Revertir estado del pedido a 'recibido'
+    // 0. Obtener mesa_id del pedido
+    const { data: pedidoData, error: pedidoError } = await supabase
+      .from('pedidos')
+      .select('mesa_id')
+      .eq('id', pedidoId)
+      .single();
+      
+    if (pedidoError) throw pedidoError;
+
+    // 1. Revertir estado de ESTE pedido a 'recibido'
     const { error } = await supabase
       .from('pedidos')
       .update({ estado: 'recibido' })

@@ -153,6 +153,10 @@ export default function ClienteHomeScreen() {
         onClose={() => setShowCuentaModal(false)}
         pedido={pedidoSeleccionado}
         propinaPorcentaje={propinaSeleccionada}
+        onChangePropina={() => {
+          setShowCuentaModal(false);
+          setShowQrModal(true);
+        }}
         onConfirmarPago={handleConfirmarPago}
         loading={enviandoPago}
       />

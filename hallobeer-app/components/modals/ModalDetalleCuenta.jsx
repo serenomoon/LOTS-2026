@@ -10,6 +10,7 @@ export function ModalDetalleCuenta({
   pedido,
   propinaPorcentaje = 0,
   onConfirmarPago,
+  onChangePropina,
   loading = false,
 }) {
   if (!pedido) return null;
@@ -113,12 +114,19 @@ export function ModalDetalleCuenta({
               )}
 
               {/* Propina */}
-              <View className="flex-row justify-between items-center py-1 border-t border-primary-500/20">
-                <View className="flex-row items-center">
-                  <FontAwesome6 name="coins" size={16} color="#F59E0B" style={{ marginRight: 6 }} />
-                  <TextApp style={{ fontSize: 16, color: '#F59E0B' }} className="font-extrabold">
-                    Propina ({pctPropinaEfectiva}%)
-                  </TextApp>
+              <View className="flex-row justify-between items-center py-2 border-t border-primary-500/20">
+                <View className="flex-col">
+                  <View className="flex-row items-center">
+                    <FontAwesome6 name="coins" size={16} color="#F59E0B" style={{ marginRight: 6 }} />
+                    <TextApp style={{ fontSize: 16, color: '#F59E0B' }} className="font-extrabold">
+                      Propina ({pctPropinaEfectiva}%)
+                    </TextApp>
+                  </View>
+                  {onChangePropina && (
+                    <TouchableOpacity onPress={onChangePropina} className="mt-1">
+                      <TextApp className="text-accent-400 text-xs font-bold underline">Cambiar propina (Escanear QR)</TextApp>
+                    </TouchableOpacity>
+                  )}
                 </View>
                 <TextApp className="text-yellow-400 text-lg font-black">
                   +${propinaMonto.toLocaleString('es-AR', { minimumFractionDigits: 2 })}

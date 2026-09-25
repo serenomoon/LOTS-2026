@@ -427,7 +427,6 @@ export default function AltaClienteScreen() {
                     </TouchableOpacity>
                 </View>
 
-                <ModalComponent />
             </FormScreen>
         );
     }
@@ -674,7 +673,6 @@ export default function AltaClienteScreen() {
                 onPictureTaken={handlePictureTaken}
             />
 
-            <ModalComponent />
         </FormScreen>
     );
 }
