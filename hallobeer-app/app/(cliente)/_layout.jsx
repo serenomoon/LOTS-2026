@@ -112,9 +112,7 @@ export default function ClienteLayout() {
             name="juegos/index"
             options={{
               title: 'Juegos',
-              href: pedidoEnPreparacion
-                ? undefined
-                : null,
+              href: (pedidoEnPreparacion || user?.rol === 'cliente_anonimo') ? undefined : null,
               tabBarIcon: ({ color, focused }) => (
                 <AnimatedTabIcon name="gamepad" color={color} focused={focused} size={DEFAULT_TAB_ICON_SIZE} />
               ),

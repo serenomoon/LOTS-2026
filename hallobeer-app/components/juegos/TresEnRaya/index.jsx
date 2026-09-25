@@ -183,6 +183,7 @@ export default function TresEnRaya({ onResultado, onVolverAlMenu, modoDiversion 
     <View style={styles.container}>
       <JuegoHeader
         title="❌ Tres en Raya"
+        onBack={onVolverAlMenu}
         stats={[
           { label: 'Turno', value: turno === 'X' ? 'Tu turno (❌)' : 'Máquina (⭕)' }
         ]}
@@ -210,9 +211,11 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     alignItems: 'center',
-    justifyContent: 'center',
-    padding: 20,
-    backgroundColor: COLORS.primary[600],
+    justifyContent: 'space-between',
+    paddingHorizontal: 20,
+    paddingTop: 4,
+    paddingBottom: 24,
+    backgroundColor: 'transparent',
   },
   header: {
     alignItems: 'center',
