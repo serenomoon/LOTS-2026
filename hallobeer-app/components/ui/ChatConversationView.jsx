@@ -1,7 +1,6 @@
 import { useRef, useEffect } from 'react';
-import { FlatList, View, TextInput, TouchableOpacity, ActivityIndicator, KeyboardAvoidingView, Platform } from 'react-native';
+import { FlatList, View, TextInput, Pressable, ActivityIndicator, KeyboardAvoidingView, Platform } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { ScreenWrapper } from './ScreenWrapper';
 import { TextApp } from './text';
 import { formatearFechaHoraArgentina } from '@/utils';
 
@@ -65,70 +64,93 @@ export function ChatConversationView({
 
   if (cargando) {
     return (
-      <ScreenWrapper className="flex-1 justify-center items-center">
+      <View className="flex-1 justify-center items-center">
         <ActivityIndicator size="large" color="#2b9e82" />
         <TextApp className="text-white mt-3 text-base font-medium">Cargando mensajes...</TextApp>
-      </ScreenWrapper>
+      </View>
     );
   }
 
   const textoValido = typeof nuevoMensaje === 'string' ? nuevoMensaje : '';
 
   return (
-    <ScreenWrapper className="flex-1">
-      <KeyboardAvoidingView
-        style={{ flex: 1 }}
-        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-        keyboardVerticalOffset={Platform.OS === 'ios' ? 90 : 0}
+    <KeyboardAvoidingView
+      style={{ flex: 1 }}
+      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+    >
+      <FlatList
+        ref={flatListRef}
+        data={mensajes}
+        keyExtractor={(item) => item.id}
+        renderItem={renderMensaje}
+        contentContainerStyle={{
+          paddingHorizontal: 16,
+          paddingTop: 16,
+          paddingBottom: 12,
+          flexGrow: 1,
+          justifyContent: 'flex-end',
+        }}
+        showsVerticalScrollIndicator={false}
+        onContentSizeChange={() => {
+          flatListRef.current?.scrollToEnd({ animated: true });
+        }}
+        onLayout={() => {
+          flatListRef.current?.scrollToEnd({ animated: false });
+        }}
+      />
+
+      {/* INPUT DE MENSAJE */}
+      <View
+        style={{
+          flexDirection: 'row',
+          alignItems: 'center',
+          paddingHorizontal: 14,
+          paddingVertical: 12,
+          backgroundColor: '#3b1852',
+          borderTopWidth: 1,
+          borderTopColor: 'rgba(88, 37, 120, 0.4)',
+        }}
       >
-        <FlatList
-          ref={flatListRef}
-          data={mensajes}
-          keyExtractor={(item) => item.id}
-          renderItem={renderMensaje}
-          contentContainerStyle={{
+        <TextInput
+          value={textoValido}
+          onChangeText={setNuevoMensaje}
+          placeholder="Escribí un mensaje..."
+          placeholderTextColor="#9ca3af"
+          multiline
+          style={{
+            flex: 1,
+            backgroundColor: 'rgba(56, 20, 80, 0.9)',
+            color: '#ffffff',
+            fontSize: 16,
             paddingHorizontal: 16,
-            paddingTop: 16,
-            paddingBottom: 12,
-            flexGrow: 1,
-            justifyContent: 'flex-end',
-          }}
-          showsVerticalScrollIndicator={false}
-          onContentSizeChange={() => {
-            flatListRef.current?.scrollToEnd({ animated: true });
-          }}
-          onLayout={() => {
-            flatListRef.current?.scrollToEnd({ animated: false });
+            paddingVertical: 12,
+            borderRadius: 16,
+            marginRight: 10,
+            maxHeight: 112,
+            minHeight: 48,
+            fontFamily: 'Nunito_600SemiBold',
           }}
         />
 
-        {/* INPUT DE MENSAJE */}
-        <View className="flex-row items-center px-3.5 py-3 bg-primary-800 border-t border-primary-500/40">
-          <TextInput
-            value={textoValido}
-            onChangeText={setNuevoMensaje}
-            placeholder="Escribí un mensaje..."
-            placeholderTextColor="#9ca3af"
-            multiline
-            className="flex-1 bg-primary-700/90 text-white text-base px-4 py-3 rounded-2xl mr-2.5 max-h-28"
-            style={{ minHeight: 48, fontFamily: 'Nunito_600SemiBold', fontSize: 16 }}
+        <Pressable
+          onPress={onEnviarMensaje}
+          disabled={!textoValido.trim()}
+          style={{
+            width: 48,
+            height: 48,
+            borderRadius: 24,
+            justifyContent: 'center',
+            alignItems: 'center',
+            backgroundColor: textoValido.trim() ? '#8FD943' : 'rgba(56, 20, 80, 0.8)',
+          }}
+        >
+          <Ionicons
+            name="send"
+            size={20}
+            color={textoValido.trim() ? '#280C36' : '#9ca3af'}
           />
-
-          <TouchableOpacity
-            onPress={onEnviarMensaje}
-            disabled={!textoValido.trim()}
-            className={`w-12 h-12 rounded-full justify-center items-center ${
-              textoValido.trim() ? 'bg-accent-500 shadow-md' : 'bg-primary-700/80'
-            }`}
-          >
-            <Ionicons
-              name="send"
-              size={20}
-              color={textoValido.trim() ? '#280C36' : '#9ca3af'}
-            />
-          </TouchableOpacity>
-        </View>
-      </KeyboardAvoidingView>
-    </ScreenWrapper>
+        </Pressable>
+      </View>
+    </KeyboardAvoidingView>
   );
 }
