@@ -1,6 +1,6 @@
 import { View, Text, Image, TouchableOpacity, StatusBar, Platform } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Ionicons } from '@expo/vector-icons';
+import { Ionicons, FontAwesome6 } from '@expo/vector-icons';
 import { useRouter, usePathname } from 'expo-router';
 import { useAuth } from '@/hooks/auth/useAuth';
 import { useNotificaciones } from '@/context/NotificationContext';
@@ -26,7 +26,7 @@ export function HeaderBar({ subtitle, onNotificationPress }) {
 
   const userRole = user?.rol || 'cliente';
   const roleLabel = getUserRoleLabel() || 'Usuario';
-  const emoji = ROLE_EMOJIS[userRole] || '🍺';
+  const roleIcon = ROLE_EMOJIS[userRole] || 'user';
   const displaySubtitle = subtitle || DEFAULT_ROLE_SUBTITLES[userRole] || 'RESTOBAR';
 
   const statusBarHeight = Platform.OS === 'android' ? (StatusBar.currentHeight || 24) : 0;
@@ -69,8 +69,8 @@ export function HeaderBar({ subtitle, onNotificationPress }) {
         </View>
         <View className="flex-1 justify-center">
           <TextApp className="text-3xl text-accent-500 tracking-widest leading-none" fontFamily="Creepster_400Regular">HALLOBEER</TextApp>
-          <View className="bg-primary-900/90 px-3 py-1 rounded-full border border-primary-400/50 flex-row items-center self-start mt-1 shadow-sm">
-            <Text className="text-sm mr-1.5">{emoji}</Text>
+          <View className="bg-primary-900/90 px-3 py-1 rounded-full border border-primary-400/50 flex-row items-center self-start mt-1 shadow-sm gap-1.5">
+            <FontAwesome6 name={roleIcon} size={12} color={colors.accent[400]} />
             <TextApp className="text-xs text-accent-400 font-black tracking-wider uppercase">
               {roleLabel}{user?.nombre ? ` • ${user.nombre}` : ''}
             </TextApp>
