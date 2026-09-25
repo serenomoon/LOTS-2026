@@ -1,13 +1,13 @@
 import { Tabs } from 'expo-router';
 import { FontAwesome6 } from '@expo/vector-icons';
-import { ProtectedRoute } from '@/components';
+import { ProtectedRoute, CustomTabBar } from '@/components';
 import { useTabScreenOptions, DEFAULT_TAB_ICON_SIZE } from '@/constants';
 
 export default function BartenderLayout() {
   const tabOptions = useTabScreenOptions();
   return (
     <ProtectedRoute allowedRoles={['bartender']}>
-      <Tabs screenOptions={tabOptions}>
+      <Tabs screenOptions={tabOptions} tabBar={(props) => <CustomTabBar {...props} />}>
         <Tabs.Screen
           name="bebidas_pendientes/index"
           options={{

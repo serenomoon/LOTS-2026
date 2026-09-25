@@ -1,12 +1,12 @@
 import { Tabs } from 'expo-router';
-import { ProtectedRoute, AnimatedTabIcon } from '@/components';
+import { ProtectedRoute, AnimatedTabIcon, CustomTabBar } from '@/components';
 import { useTabScreenOptions, DEFAULT_TAB_ICON_SIZE } from '@/constants';
 
 export default function MozoLayout() {
   const tabOptions = useTabScreenOptions();
   return (
     <ProtectedRoute allowedRoles={['mozo']}>
-      <Tabs screenOptions={tabOptions}>
+      <Tabs screenOptions={tabOptions} tabBar={(props) => <CustomTabBar {...props} />}>
         <Tabs.Screen
           name="pedidos/index"
           options={{
