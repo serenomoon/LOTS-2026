@@ -18,12 +18,13 @@ export default function ClienteHomeScreen() {
   const {
     mesaActual,
     mesaQrValidada,
-    pedidoActual,
+    pedidosActivos,
+    pedidoSeleccionado,
+    setPedidoSeleccionado,
     actualizandoPedido,
     showQrModal,
     setShowQrModal,
-    mostrarCardPedido,
-    respuestaClienteRegistrada,
+    respuestasPedidos,
     manejarRespuestaPedido,
     handleScanQr,
     handleBypassMenuDev,
@@ -44,16 +45,13 @@ export default function ClienteHomeScreen() {
   } = useClienteHome();
 
   const handleNavegarAMenu = () => {
-    // 1. Si hay un pedido activo que NO ha sido finalizado ni localmente ni en BD, bloqueamos.
-    const estadoBd = pedidoActual?.estado;
-    const isPedidoFinalizado =
-      respuestaClienteRegistrada ||
-      ['recibido', 'pago_solicitado', 'pagado', 'cancelado', 'rechazado'].includes(estadoBd);
-
-    if (pedidoActual && !isPedidoFinalizado) {
+    // Si hay algún pedido que esté esperando aceptación del mozo ('pendiente') o de la cocina ('confirmado'), no puede pedir de nuevo.
+    const pedidoBloqueante = pedidosActivos.find(p => ['pendiente', 'confirmado'].includes(p.estado));
+    
+    if (pedidoBloqueante) {
       showAlert(
         'Pedido en curso',
-        'Ya tenés un pedido en curso. Por favor esperá a recibirlo o cancelarlo antes de realizar otro pedido.'
+        'Tenés un pedido esperando confirmación del personal. Por favor aguardá a que pase a preparación para realizar un nuevo pedido.'
       );
       return;
     }
@@ -80,14 +78,18 @@ export default function ClienteHomeScreen() {
           onPressScanQr={() => setShowQrModal(true)}
         />
 
-        {mostrarCardPedido && (
+        {pedidosActivos.filter(p => ['pendiente', 'confirmado', 'en_preparacion', 'listo', 'entregado', 'recibido', 'pago_solicitado', 'rechazado'].includes(p.estado)).map(pedido => (
           <PedidoActivoCard
-            pedidoActual={pedidoActual}
+            key={pedido.id}
+            pedidoActual={pedido}
             mesaActual={mesaActual}
-            respuestaClienteRegistrada={respuestaClienteRegistrada}
-            onPress={() => setShowDetalleModal(true)}
+            respuestaClienteRegistrada={respuestasPedidos[pedido.id]}
+            onPress={() => {
+              setPedidoSeleccionado(pedido);
+              setShowDetalleModal(true);
+            }}
           />
-        )}
+        ))}
 
 
         <View className="flex-1 gap-3">
@@ -133,22 +135,23 @@ export default function ClienteHomeScreen() {
       {/* MODAL DE DETALLES DEL PEDIDO */}
       <ModalDetallePedido
         visible={showDetalleModal}
-        onClose={() => setShowDetalleModal(false)}
-        pedidoActual={pedidoActual}
+        onClose={() => {
+          setShowDetalleModal(false);
+          setPedidoSeleccionado(null);
+        }}
+        pedidoActual={pedidoSeleccionado}
         mesaActual={mesaActual}
-        onRespuestaPedido={manejarRespuestaPedido}
-        onModificarPedido={handleModificarPedido}
-        onPedirCuenta={handlePedirCuenta}
+        onRespuestaPedido={(fueRecibido) => manejarRespuestaPedido(fueRecibido, pedidoSeleccionado?.id)}
+        onModificarPedido={() => handleModificarPedido(pedidoSeleccionado?.id)}
+        onPedirCuenta={() => handlePedirCuenta(pedidoSeleccionado?.id)}
         actualizandoPedido={actualizandoPedido}
       />
-
-
 
       {/* MODAL DESGLOSE DE CUENTA Y BOTON PAGAR */}
       <ModalDetalleCuenta
         visible={showCuentaModal}
         onClose={() => setShowCuentaModal(false)}
-        pedido={pedidoActual}
+        pedido={pedidoSeleccionado}
         propinaPorcentaje={propinaSeleccionada}
         onConfirmarPago={handleConfirmarPago}
         loading={enviandoPago}

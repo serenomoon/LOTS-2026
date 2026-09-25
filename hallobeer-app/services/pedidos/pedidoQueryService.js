@@ -4,9 +4,9 @@ import { supabase } from '../../lib/supabase';
  * 🔍 pedidoQueryService.js — Consultas y listeners realtime de Pedidos
  */
 
-export const obtenerPedidoActualCliente = async ({ userId, mesaId }) => {
+export const obtenerPedidosActivosCliente = async ({ userId, mesaId }) => {
   if (!userId) {
-    return { success: false, pedido: null, error: 'Falta userId.' };
+    return { success: false, pedidos: [], error: 'Falta userId.' };
   }
 
   let mesaActivaId = mesaId || null;
@@ -27,7 +27,7 @@ export const obtenerPedidoActualCliente = async ({ userId, mesaId }) => {
   }
 
   if (!mesaActivaId) {
-    return { success: true, pedido: null };
+    return { success: true, pedidos: [] };
   }
 
   const { data, error } = await supabase
@@ -36,15 +36,14 @@ export const obtenerPedidoActualCliente = async ({ userId, mesaId }) => {
     .eq('cliente_registrado_id', userId)
     .eq('mesa_id', mesaActivaId)
     .not('estado', 'in', '("pagado")') //
-    .order('created_at', { ascending: false })
-    .limit(1);
+    .order('created_at', { ascending: false });
 
   if (error) {
-    console.error('Error al obtener pedido actual del cliente:', error.message);
-    return { success: false, pedido: null, error: error.message };
+    console.error('Error al obtener pedidos activos del cliente:', error.message);
+    return { success: false, pedidos: [], error: error.message };
   }
 
-  return { success: true, pedido: data?.[0] || null };
+  return { success: true, pedidos: data || [] };
 };
 
 export const obtenerHistorialPedidosDB = async ({ estado, clienteId } = {}) => {
