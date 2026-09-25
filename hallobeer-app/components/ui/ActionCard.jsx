@@ -95,7 +95,7 @@
 //   );
 // }
 import React, { useState } from 'react';
-import { View, Text, Image, TouchableOpacity } from 'react-native';
+import { View, Text, Image, TouchableOpacity, ScrollView } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { CustomButton } from './CustomButton';
 import { TextApp } from './text';
@@ -216,9 +216,11 @@ export function ActionCard({
 
           {/* Fila 4: Detalle extra (ej: ítems, email) */}
           {detailText && (
-            <TextApp className="text-sm text-bone-300 font-medium mt-1" numberOfLines={2}>
-              {detailText}
-            </TextApp>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} className="mt-1" contentContainerStyle={{ paddingRight: 20 }}>
+              <TextApp className="text-sm text-bone-300 font-medium">
+                {detailText}
+              </TextApp>
+            </ScrollView>
           )}
         </View>
       </View>
