@@ -7,14 +7,15 @@ const tailwindConfig = require('../tailwind.config');
 const { colors } = tailwindConfig.theme.extend;
 
 export const ROLE_EMOJIS = {
-  admin: '👑',
-  dueno: '👑',
-  supervisor: '🛡️',
-  cocinero: '👨‍🍳',
-  mozo: '🤵',
-  bartender: '🍹',
-  metre: '📋',
-  cliente: '👤',
+  admin: 'crown',
+  dueno: 'crown',
+  supervisor: 'user-shield',
+  cocinero: 'utensils',
+  mozo: 'bell-concierge',
+  bartender: 'beer-mug-empty',
+  metre: 'clipboard-list',
+  cliente: 'user',
+  cliente_anonimo: 'user-secret',
 };
 
 export const DEFAULT_ROLE_SUBTITLES = {
@@ -63,10 +64,10 @@ export const ROLE_HOME_ROUTES = {
 };
 
 export const ROLES_ASIGNABLES = [
-  { id: 'cocinero', label: 'Cocinero', icon: '👨‍🍳' },
-  { id: 'bartender', label: 'Bartender', icon: '🍸' },
-  { id: 'mozo', label: 'Mozo', icon: '🤵' },
-  { id: 'metre', label: 'Metre', icon: '📋' },
+  { id: 'cocinero', label: 'Cocinero', icon: 'utensils' },
+  { id: 'bartender', label: 'Bartender', icon: 'beer-mug-empty' },
+  { id: 'mozo', label: 'Mozo', icon: 'bell-concierge' },
+  { id: 'metre', label: 'Metre', icon: 'clipboard-list' },
 ];
 
 export const ROL_CONFIG = {
