@@ -3,12 +3,12 @@ import { FlatList, View, TextInput, TouchableOpacity, ActivityIndicator } from '
 import { Ionicons } from '@expo/vector-icons';
 import { ScreenWrapper } from './ScreenWrapper';
 import { TextApp } from './text';
-import { formatearHoraArgentina } from '@/utils';
+import { formatearFechaHoraArgentina } from '@/utils';
 
 export function ChatConversationView({
   mensajes,
   cargando,
-  nuevoMensaje,
+  nuevoMensaje = '',
   setNuevoMensaje,
   onEnviarMensaje,
   userId,
@@ -17,12 +17,12 @@ export function ChatConversationView({
   const flatListRef = useRef(null);
 
   useEffect(() => {
-    if (mensajes.length > 0) {
+    if (mensajes?.length > 0) {
       setTimeout(() => {
         flatListRef.current?.scrollToEnd({ animated: true });
       }, 100);
     }
-  }, [mensajes.length]);
+  }, [mensajes?.length]);
 
   const renderMensaje = ({ item }) => {
     const esMio = item.remitente_id === userId;
@@ -30,36 +30,36 @@ export function ChatConversationView({
       ? `${item.perfiles.nombre} ${item.perfiles.apellido || ''}`.trim()
       : 'Usuario';
 
-    const hora = formatearHoraArgentina(item.created_at);
+    const fechaHora = formatearFechaHoraArgentina(item.created_at);
 
     return (
-      <ScreenWrapper className={`mb-3 ${esMio ? 'items-end' : 'items-start'}`}>
+      <View className={`mb-3.5 ${esMio ? 'items-end' : 'items-start'}`}>
         {!esMio && (
-          <TextApp className="text-xs text-bone-300 mb-1 ml-1">
+          <TextApp className="text-base font-bold text-accent-300 mb-1 ml-1.5 tracking-wide">
             {nombreRemitente}
           </TextApp>
         )}
         <View
-          className={`max-w-[80%] px-4 py-2.5 rounded-2xl ${
+          className={`max-w-[82%] px-4 py-3 rounded-2xl ${
             esMio
-              ? 'bg-accent-500 rounded-br-sm'
-              : 'bg-primary-700 border border-primary-500/40 rounded-bl-sm'
+              ? 'bg-accent-500 rounded-br-xs shadow-sm'
+              : 'bg-primary-700/90 border border-primary-500/40 rounded-bl-xs shadow-sm'
           }`}
         >
           <TextApp
-            className={`${esMio ? 'text-primary-900' : 'text-white'} text-sm leading-5`}
+            className={`${esMio ? 'text-primary-950 font-bold' : 'text-white font-bold'} text-[18px] leading-6`}
           >
             {item.mensaje}
           </TextApp>
           <TextApp
-            className={`text-[10px] mt-1 ${
-              esMio ? 'text-primary-900/60' : 'text-bone-300/60'
+            className={`text-base mt-1.5 font-medium ${
+              esMio ? 'text-primary-950/70' : 'text-bone-300/70'
             } text-right`}
           >
-            {hora}
+            {fechaHora}
           </TextApp>
         </View>
-      </ScreenWrapper>
+      </View>
     );
   };
 
@@ -67,24 +67,26 @@ export function ChatConversationView({
     return (
       <ScreenWrapper className="flex-1 justify-center items-center">
         <ActivityIndicator size="large" color="#2b9e82" />
-        <TextApp className="text-white mt-2 text-sm">Cargando mensajes...</TextApp>
+        <TextApp className="text-white mt-3 text-base font-medium">Cargando mensajes...</TextApp>
       </ScreenWrapper>
     );
   }
 
+  const textoValido = typeof nuevoMensaje === 'string' ? nuevoMensaje : '';
+
   return (
     <ScreenWrapper className="flex-1">
       <FlatList
-        ref={flatListRef}                             
+        ref={flatListRef}
         data={mensajes}
         keyExtractor={(item) => item.id}
         renderItem={renderMensaje}
         contentContainerStyle={{
           paddingHorizontal: 16,
           paddingTop: 16,
-          paddingBottom: 8,
+          paddingBottom: 12,
           flexGrow: 1,
-          justifyContent: 'flex-end',                 
+          justifyContent: 'flex-end',
         }}
         showsVerticalScrollIndicator={false}
         onContentSizeChange={() => {
@@ -96,28 +98,28 @@ export function ChatConversationView({
       />
 
       {/* INPUT DE MENSAJE */}
-      <View className="flex-row items-center px-3 py-2 bg-primary-800 border-t border-primary-500/30">
+      <View className="flex-row items-center px-3.5 py-3 bg-primary-800 border-t border-primary-500/40">
         <TextInput
-          value={nuevoMensaje}
+          value={textoValido}
           onChangeText={setNuevoMensaje}
           placeholder="Escribí un mensaje..."
           placeholderTextColor="#9ca3af"
           multiline
-          className="flex-1 bg-primary-700 text-white px-4 py-2.5 rounded-2xl mr-2 max-h-24"
-          style={{ minHeight: 44 }}
+          className="flex-1 bg-primary-700/90 text-white text-base px-4 py-3 rounded-2xl mr-2.5 max-h-28"
+          style={{ minHeight: 48, fontFamily: 'Nunito_600SemiBold', fontSize: 16 }}
         />
 
         <TouchableOpacity
           onPress={onEnviarMensaje}
-          disabled={!nuevoMensaje.trim()}
+          disabled={!textoValido.trim()}
           className={`w-12 h-12 rounded-full justify-center items-center ${
-            nuevoMensaje.trim() ? 'bg-accent-500' : 'bg-primary-700'
+            textoValido.trim() ? 'bg-accent-500 shadow-md' : 'bg-primary-700/80'
           }`}
         >
           <Ionicons
             name="send"
             size={20}
-            color={nuevoMensaje.trim() ? '#280C36' : '#9ca3af'}
+            color={textoValido.trim() ? '#280C36' : '#9ca3af'}
           />
         </TouchableOpacity>
       </View>
