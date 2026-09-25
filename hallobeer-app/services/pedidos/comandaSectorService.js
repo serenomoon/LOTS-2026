@@ -96,7 +96,7 @@ export const rechazarPedido = async ({ pedidoId, clienteId, mesaNumero, motivo }
   if (clienteId) {
     await enviarNotificacionPushAsync({
       targetUserIds: [clienteId],
-      title: '⚠️ Pedido Rechazado',
+      title: 'Pedido Rechazado',
       body: `Tu pedido de la Mesa #${mesaNumero || '?'} fue rechazado. Motivo: ${motivo || 'Sin especificar'}. Podés modificarlo en la app.`,
       data: {
         type: 'pedido_rechazado',
@@ -127,7 +127,7 @@ export const marcarPedidoEntregado = async ({ pedidoId, mesaNumero, mozoId }) =>
     try {
       await enviarNotificacionPushAsync({
         targetUserIds: [pedidoData.cliente_registrado_id],
-        title: '🍽️ ¡Pedido Entregado!',
+        title: '¡Pedido Entregado!',
         body: `Tu pedido ya está en la mesa. Por favor, confirmá la recepción en la app.`,
         data: { pedidoId, estado: 'entregado' }
       });
@@ -213,14 +213,13 @@ export const tomarPedidoSector = async ({ pedidoId, tipoSector }) => {
 
   const esBar = tipoSector === 'bebida';
   const sectorNombre = esBar ? 'Barra' : 'Cocina';
-  const icono = esBar ? '🍺' : '👨‍🍳';
 
   const { data: pedidoData } = await supabase.from('pedidos').select('cliente_registrado_id').eq('id', pedidoId).single();
   if (pedidoData?.cliente_registrado_id) {
     try {
       await enviarNotificacionPushAsync({
         targetUserIds: [pedidoData.cliente_registrado_id],
-        title: `${icono} ¡En Preparación en ${sectorNombre}!`,
+        title: `¡En Preparación en ${sectorNombre}!`,
         body: `¡El pedido fue confirmado en ${sectorNombre}, ya se está preparando!`,
         data: { pedidoId, sector: tipoSector, type: 'en_preparacion' }
       });
