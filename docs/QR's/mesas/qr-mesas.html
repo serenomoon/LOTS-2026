@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>HalloBeer — QR de Mesas</title>
+    <title>HalloBeer — Códigos QR Oficiales</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Creepster&family=Nunito:wght@400;600;700;800;900&display=swap"
         rel="stylesheet">
@@ -81,7 +81,7 @@
 
         header p {
             margin: 12px auto 0;
-            max-width: 600px;
+            max-width: 650px;
             color: var(--primary-100);
             font-size: 15px;
         }
@@ -97,18 +97,17 @@
         }
 
         section>h2 {
-            font-size: 13px;
+            font-size: 14px;
             text-transform: uppercase;
             letter-spacing: 1.6px;
             color: var(--secondary-300);
-            border-left: 3px solid var(--accent-500);
-            padding-left: 10px;
-            margin-bottom: 20px;
+            border-left: 4px solid var(--accent-500);
+            padding-left: 12px;
+            margin-bottom: 22px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
         }
-
-        /* =========================
-   TOOLBAR
-========================= */
 
         .toolbar {
             display: flex;
@@ -169,6 +168,11 @@
             border: none;
             cursor: pointer;
             transition: .15s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
         }
 
         .btn:hover {
@@ -194,10 +198,6 @@
             border: 1px solid var(--primary-400);
             color: var(--bone-200);
         }
-
-        /* =========================
-   ESTADO
-========================= */
 
         .status {
             margin-top: 15px;
@@ -229,14 +229,9 @@
             color: #FCA5A5;
         }
 
-        /* =========================
-   MESAS
-========================= */
-
         .tables-grid {
             display: grid;
-            grid-template-columns:
-                repeat(auto-fill, minmax(270px, 1fr));
+            grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
             gap: 20px;
         }
 
@@ -320,6 +315,11 @@
             background: rgba(245, 158, 11, .13);
         }
 
+        .badge-promo {
+            color: var(--accent-400);
+            background: rgba(169, 232, 94, .15);
+        }
+
         .qr-container {
             background: var(--bone-100);
             margin: 18px;
@@ -336,20 +336,9 @@
             display: block;
             max-width: 100%;
             height: auto;
-        }
-
-        .qr-empty {
             width: 200px;
             height: 200px;
-
-            display: flex;
-            align-items: center;
-            justify-content: center;
-
-            color: var(--primary-400);
-            font-size: 13px;
-            text-align: center;
-            padding: 20px;
+            object-fit: contain;
         }
 
         .table-details {
@@ -391,13 +380,10 @@
             padding: 0 18px 18px;
         }
 
-        .card-actions button {
+        .card-actions button,
+        .card-actions a {
             flex: 1;
         }
-
-        /* =========================
-   EMPTY
-========================= */
 
         .empty {
             background: var(--surface);
@@ -424,12 +410,7 @@
             font-size: 13px;
         }
 
-        /* =========================
-   PRINT
-========================= */
-
         @media print {
-
             @page {
                 size: A4;
                 margin: 12mm;
@@ -500,16 +481,6 @@
                 background: white;
                 border: 1px solid #eee;
             }
-
-            .badge-free {
-                color: #15803D;
-                background: #DCFCE7;
-            }
-
-            .badge-busy {
-                color: #B45309;
-                background: #FEF3C7;
-            }
         }
 
         @media(max-width:600px) {
@@ -539,57 +510,235 @@
 <body>
     <header>
         <div class="logo">HalloBeer</div>
-        <p> Códigos QR de las mesas. Escaneá el código para acceder a la experiencia de la mesa. </p>
+        <p> Catálogo y Panel Oficial de Códigos QR. Escaneá los códigos para acceder al ingreso, promociones o mesas. </p>
     </header>
+
     <main>
+        <!-- TOOLBAR DE ACCIONES GLOBALES -->
         <section>
-            <h2>Gestión de códigos QR</h2>
+            <h2>⚙️ Gestión General de QR</h2>
 
             <div class="toolbar">
-
                 <div class="toolbar-info">
-
-                    <div class="toolbar-icon">
-                        ▦
-                    </div>
-
+                    <div class="toolbar-icon">▦</div>
                     <div>
-                        <strong>QR de mesas</strong>
-                        <span id="table-count">
-                            Cargando mesas...
-                        </span>
+                        <strong>Códigos QR de HalloBeer</strong>
+                        <span id="table-count">Cargando datos del sistema...</span>
                     </div>
-
                 </div>
 
                 <div class="actions">
-
                     <button class="btn btn-ghost" onclick="loadTables()">
-                        ↻ Actualizar
+                        ↻ Actualizar Mesas
                     </button>
-
                     <button class="btn btn-primary" onclick="printAll()">
-                        🖨 Imprimir todos
+                        🖨 Imprimir Todo
                     </button>
+                </div>
+            </div>
 
+            <div id="status" class="status"></div>
+        </section>
+
+        <!-- SECCIÓN 1: INGRESO / LISTA DE ESPERA -->
+        <section>
+            <h2>🚪 QR de Ingreso / Lista de Espera</h2>
+            <div class="tables-grid">
+                <div class="table-card">
+                    <div class="table-header">
+                        <div class="table-title">
+                            <div class="table-number">🚪</div>
+                            <div>
+                                <strong>Entrada Restobar</strong>
+                                <small>Lista de Espera • Ingreso Cliente</small>
+                            </div>
+                        </div>
+                        <span class="badge badge-free">Activo</span>
+                    </div>
+
+                    <div class="qr-container">
+                        <img src="../QrEntrada.png" alt="QR Ingreso Lista de Espera" />
+                    </div>
+
+                    <div class="table-details">
+                        <div class="detail-row">
+                            <span class="detail-label">Función</span>
+                            <span class="detail-value">Ingreso a Lista de Espera</span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="detail-label">Ubicación</span>
+                            <span class="detail-value">Puerta Principal Restobar</span>
+                        </div>
+                    </div>
+
+                    <div class="card-actions">
+                        <a href="../QrEntrada.png" download="QR_Ingreso_Lista_Espera.png" class="btn btn-secondary">
+                            ⬇ Descargar QR
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECCIÓN 2: DESCUENTOS Y PROMOCIONES -->
+        <section>
+            <h2>🎮 QR de Descuentos para Juegos</h2>
+            <div class="tables-grid">
+                <!-- 0% Descuento -->
+                <div class="table-card">
+                    <div class="table-header">
+                        <div class="table-title">
+                            <div class="table-number">0%</div>
+                            <div>
+                                <strong>Sin Descuento</strong>
+                                <small>Cupón Juego • 0%</small>
+                            </div>
+                        </div>
+                        <span class="badge badge-promo">Juegos</span>
+                    </div>
+                    <div class="qr-container">
+                        <img src="../descuentos/QR_0.png" alt="QR Descuento 0%" />
+                    </div>
+                    <div class="table-details">
+                        <div class="detail-row">
+                            <span class="detail-label">Descuento</span>
+                            <span class="detail-value">0% en el consumo</span>
+                        </div>
+                    </div>
+                    <div class="card-actions">
+                        <a href="../descuentos/QR_0.png" download="QR_Descuento_0.png" class="btn btn-secondary">
+                            ⬇ Descargar
+                        </a>
+                    </div>
                 </div>
 
-            </div>
+                <!-- 5% Descuento -->
+                <div class="table-card">
+                    <div class="table-header">
+                        <div class="table-title">
+                            <div class="table-number">5%</div>
+                            <div>
+                                <strong>Descuento 5%</strong>
+                                <small>Cupón Juego • 5% OFF</small>
+                            </div>
+                        </div>
+                        <span class="badge badge-promo">Juegos</span>
+                    </div>
+                    <div class="qr-container">
+                        <img src="../descuentos/QR_5.png" alt="QR Descuento 5%" />
+                    </div>
+                    <div class="table-details">
+                        <div class="detail-row">
+                            <span class="detail-label">Descuento</span>
+                            <span class="detail-value">5% en el consumo</span>
+                        </div>
+                    </div>
+                    <div class="card-actions">
+                        <a href="../descuentos/QR_5.png" download="QR_Descuento_5.png" class="btn btn-secondary">
+                            ⬇ Descargar
+                        </a>
+                    </div>
+                </div>
 
-            <div id="status" class="status">
-            </div>
+                <!-- 10% Descuento -->
+                <div class="table-card">
+                    <div class="table-header">
+                        <div class="table-title">
+                            <div class="table-number">10%</div>
+                            <div>
+                                <strong>Descuento 10%</strong>
+                                <small>Cupón Juego • 10% OFF</small>
+                            </div>
+                        </div>
+                        <span class="badge badge-promo">Juegos</span>
+                    </div>
+                    <div class="qr-container">
+                        <img src="../descuentos/QR_10.png" alt="QR Descuento 10%" />
+                    </div>
+                    <div class="table-details">
+                        <div class="detail-row">
+                            <span class="detail-label">Descuento</span>
+                            <span class="detail-value">10% en el consumo</span>
+                        </div>
+                    </div>
+                    <div class="card-actions">
+                        <a href="../descuentos/QR_10.png" download="QR_Descuento_10.png" class="btn btn-secondary">
+                            ⬇ Descargar
+                        </a>
+                    </div>
+                </div>
 
+                <!-- 15% Descuento -->
+                <div class="table-card">
+                    <div class="table-header">
+                        <div class="table-title">
+                            <div class="table-number">15%</div>
+                            <div>
+                                <strong>Descuento 15%</strong>
+                                <small>Cupón Juego • 15% OFF</small>
+                            </div>
+                        </div>
+                        <span class="badge badge-promo">Juegos</span>
+                    </div>
+                    <div class="qr-container">
+                        <img src="../descuentos/QR_15.png" alt="QR Descuento 15%" />
+                    </div>
+                    <div class="table-details">
+                        <div class="detail-row">
+                            <span class="detail-label">Descuento</span>
+                            <span class="detail-value">15% en el consumo</span>
+                        </div>
+                    </div>
+                    <div class="card-actions">
+                        <a href="../descuentos/QR_15.png" download="QR_Descuento_15.png" class="btn btn-secondary">
+                            ⬇ Descargar
+                        </a>
+                    </div>
+                </div>
+
+                <!-- 20% Descuento -->
+                <div class="table-card">
+                    <div class="table-header">
+                        <div class="table-title">
+                            <div class="table-number">20%</div>
+                            <div>
+                                <strong>Descuento 20%</strong>
+                                <small>Cupón Juego • 20% OFF</small>
+                            </div>
+                        </div>
+                        <span class="badge badge-promo">Juegos</span>
+                    </div>
+                    <div class="qr-container">
+                        <img src="../descuentos/QR_20.png" alt="QR Descuento 20%" />
+                    </div>
+                    <div class="table-details">
+                        <div class="detail-row">
+                            <span class="detail-label">Descuento</span>
+                            <span class="detail-value">20% en el consumo</span>
+                        </div>
+                    </div>
+                    <div class="card-actions">
+                        <a href="../descuentos/QR_20.png" download="QR_Descuento_20.png" class="btn btn-secondary">
+                            ⬇ Descargar
+                        </a>
+                    </div>
+                </div>
+            </div>
         </section>
+
+        <!-- SECCIÓN 3: MESAS DEL SALÓN (SUPABASE REALTIME / DB) -->
         <section>
-            <h2>Mesas</h2>
+            <h2>🪑 Mesas del Salón</h2>
 
             <div id="tables" class="tables-grid">
             </div>
-
         </section>
     </main>
-    <footer style=" text-align:center; padding:50px 20px 15px; color:var(--primary-300); font-size:12px; "> HalloBeer
-        Restobar — códigos QR de mesas </footer>
+
+    <footer style="text-align:center; padding:50px 20px 15px; color:var(--primary-300); font-size:12px;">
+        HalloBeer Restobar — Catálogo de Códigos QR
+    </footer>
+
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script>
         const SUPABASE_URL = 'https://qvohlamcnerjtrmdlflc.supabase.co';
