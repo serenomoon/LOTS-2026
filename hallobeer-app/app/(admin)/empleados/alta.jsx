@@ -1,6 +1,7 @@
 // screens/AltaEmpleadoScreen.jsx
 import { useState } from "react";
 import { Image, Text, View, TouchableOpacity } from "react-native";
+import { useRouter } from "expo-router";
 import * as Haptics from "expo-haptics";
 import {
     RoleSelector,
@@ -9,8 +10,11 @@ import {
     CustomInput,
     CuilInput,
     CustomButton,
+    SingleImagePickerField,
     useModal,
-    FormScreen
+    FormScreen,
+    ClienteDatosPersonalesFields,
+    ClienteCredencialesFields
 } from "@/components";
 import { useForm } from "@/hooks";
 import {
@@ -20,10 +24,12 @@ import {
     validarEmail,
     validarPassword
 } from "@/utils";
-import { registerEmployee } from "@/services";
+import { registrarEmpleado } from "@/services";
 import { FontAwesome6 } from '@expo/vector-icons';
 
+
 export default function AltaEmpleadoScreen() {
+    const router = useRouter();
     const { showAlert, showSuccess, ModalComponent } = useModal();
     const [step, setStep] = useState(1);
     const [stepLoading, setStepLoading] = useState(false);
@@ -95,7 +101,8 @@ export default function AltaEmpleadoScreen() {
         },
         onSubmit: async (values) => {
             try {
-                const res = await registerEmployee({
+                const res = await registrarEmpleado({
+
                     email: values.email,
                     password: values.password,
                     nombre: values.nombre,
@@ -119,7 +126,9 @@ export default function AltaEmpleadoScreen() {
                     throw new Error(mensajeError);
                 }
 
-                showSuccess("¡Éxito!", "Empleado registrado correctamente.");
+                showSuccess("¡Éxito!", "Empleado registrado correctamente.", {
+                    onAccept: () => router.back()
+                });
                 Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
             } catch (error) {
                 if (!error.message.includes("registrado") && !error.message.includes("Error al registrar")) {
@@ -265,40 +274,10 @@ export default function AltaEmpleadoScreen() {
             {/* --- PASO 1: DATOS PERSONALES --- */}
             {step === 1 && (
                 <View>
-                    <CustomInput
-                        label="Nombre"
-                        icon={<FontAwesome6 name="user" size={18} color="#A9E85E" />}
-                        placeholder="Nombre del empleado"
-                        value={values.nombre}
-                        onChangeText={(text) => handleChange("nombre", text)}
-                        error={errors.nombre}
-                    />
-
-                    <CustomInput
-                        label="Apellido"
-                        icon={<FontAwesome6 name="user" size={18} color="#A9E85E" />}
-                        placeholder="Apellido del empleado"
-                        value={values.apellido}
-                        onChangeText={(text) => handleChange("apellido", text)}
-                        error={errors.apellido}
-                    />
-
-                    <CustomInput
-                        label="DNI"
-                        icon={<FontAwesome6 name="id-card" size={18} color="#A9E85E" />}
-                        placeholder="Número de DNI sin puntos"
-                        value={values.dni}
-                        onChangeText={(text) => handleChange("dni", text)}
-                        keyboardType="numeric"
-                        maxLength={8}
-                        error={errors.dni}
-                    />
-
-                    <CuilInput
-                        dni={values.dni}
-                        value={values.cuil}
-                        onChangeText={(text) => handleChange("cuil", text)}
-                        error={errors.cuil}
+                    <ClienteDatosPersonalesFields
+                        values={values}
+                        errors={errors}
+                        handleChange={handleChange}
                     />
 
                     <CustomButton
@@ -329,43 +308,10 @@ export default function AltaEmpleadoScreen() {
             {/* --- PASO 2: CREDENCIALES DE ACCESO --- */}
             {step === 2 && (
                 <View>
-                    <CustomInput
-                        label="Correo Electrónico"
-                        icon={<FontAwesome6 name="envelope" size={18} color="#A9E85E" />}
-                        placeholder="email@ejemplo.com"
-                        value={values.email}
-                        onChangeText={(text) => handleChange("email", text)}
-                        keyboardType="email-address"
-                        autoCapitalize="none"
-                        autoComplete="off"
-                        importantForAutofill="no"
-                        error={errors.email}
-                    />
-
-                    <CustomInput
-                        label="Contraseña"
-                        icon={<FontAwesome6 name="lock" size={18} color="#A9E85E" />}
-                        placeholder="Mínimo 8 caracteres (mayús., minús., núm.)"
-                        value={values.password}
-                        onChangeText={(text) => handleChange("password", text)}
-                        secureTextEntry={true}
-                        autoComplete="off"
-                        textContentType="none"
-                        importantForAutofill="no"
-                        error={errors.password}
-                    />
-
-                    <CustomInput
-                        label="Repetir Contraseña"
-                        icon={<FontAwesome6 name="lock" size={18} color="#A9E85E" />}
-                        placeholder="Confirme su contraseña"
-                        value={values.password}
-                        onChangeText={(text) => handleChange("confirmPassword", text)}
-                        secureTextEntry={true}
-                        autoComplete="off"
-                        textContentType="none"
-                        importantForAutofill="no"
-                        error={errors.confirmPassword}
+                    <ClienteCredencialesFields
+                        values={values}
+                        errors={errors}
+                        handleChange={handleChange}
                     />
 
                     <View className="flex-row gap-3 mt-6">
@@ -410,24 +356,13 @@ export default function AltaEmpleadoScreen() {
                         📸 Foto de Perfil
                     </Text>
 
-                    <CustomButton
-                        onPress={() => setShowCameraModal(true)}
-                        icon={<FontAwesome6 name="camera" size={18} color="#F9F6EE" />}
-                        textContent={values.fotoUri ? "Cambiar Foto" : "Tomar Foto del Empleado"}
-                        variant="secondary"
-                        size="md"
-                        containerClassName="mb-3 mt-1"
+                    <SingleImagePickerField
+                        value={values.fotoUri}
+                        onChange={(uri) => setFieldValue("fotoUri", uri)}
+                        error={errors.fotoUri}
+                        buttonText="Tomar Foto del Empleado"
+                        initialFacing="front"
                     />
-
-                    {values.fotoUri ? (
-                        <Image
-                            source={{ uri: values.fotoUri }}
-                            className="w-24 h-24 rounded-full self-center my-2 border-2 border-secondary-500"
-                        />
-                    ) : null}
-                    {errors.fotoUri && (
-                        <Text className="text-error text-xs text-center mt-1 font-body">{errors.fotoUri}</Text>
-                    )}
 
                     <View className="flex-row gap-3 mt-6">
                         <View className="flex-1">
@@ -469,7 +404,6 @@ export default function AltaEmpleadoScreen() {
                 onPictureTaken={handlePictureTaken}
             />
 
-            <ModalComponent />
         </FormScreen>
     );
 }

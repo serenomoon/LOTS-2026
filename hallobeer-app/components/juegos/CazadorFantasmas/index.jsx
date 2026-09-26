@@ -1,6 +1,6 @@
 // components/juegos/CazadorFantasmas/index.jsx
 import { useState, useEffect, useRef } from 'react';
-import { View, Text, TouchableOpacity, StyleSheet, Dimensions } from 'react-native';
+import { View, Text, TouchableOpacity, StyleSheet, Dimensions, Animated, Easing } from 'react-native';
 import * as Haptics from 'expo-haptics';
 import {
   crearTablero,
@@ -8,7 +8,9 @@ import {
   CONFIG,
   PERSONAJES,
 } from './logic';
-import { useModal } from '@/components/modal';
+import { useModal } from '../../modals/modal';
+import { JuegoHeader } from '../JuegoHeader';
+
 
 const { width } = Dimensions.get('window');
 const CELL_SIZE = (width - 60) / CONFIG.COLUMNAS;
@@ -42,8 +44,114 @@ const COLORS = {
   halloween: '#FF6B35',
 };
 
-export default function CazadorFantasmas({ onResultado, onVolverAlMenu }) {
-  const { showSuccess, showAlert, modalElement } = useModal();
+function FloatingScorePop({ floatPop }) {
+  const translateY = useRef(new Animated.Value(0)).current;
+  const opacity = useRef(new Animated.Value(1)).current;
+
+  useEffect(() => {
+    translateY.setValue(0);
+    opacity.setValue(1);
+    Animated.parallel([
+      Animated.timing(translateY, {
+        toValue: -24,
+        duration: 650,
+        easing: Easing.out(Easing.ease),
+        useNativeDriver: true,
+      }),
+      Animated.timing(opacity, {
+        toValue: 0,
+        duration: 650,
+        easing: Easing.out(Easing.ease),
+        useNativeDriver: true,
+      }),
+    ]).start();
+  }, [floatPop?.key]);
+
+  return (
+    <Animated.Text
+      style={[
+        styles.floatingScoreText,
+        {
+          color: floatPop.color,
+          opacity: opacity,
+          transform: [{ translateY }],
+        },
+      ]}
+    >
+      {floatPop.texto}
+    </Animated.Text>
+  );
+}
+
+function CeldaItem({ celda, index, cellSize, onPress, disabled, floatPop }) {
+  const scaleAnim = useRef(new Animated.Value(0)).current;
+  const opacityAnim = useRef(new Animated.Value(0)).current;
+
+  useEffect(() => {
+    if (celda) {
+      scaleAnim.setValue(0);
+      opacityAnim.setValue(0);
+      Animated.parallel([
+        Animated.spring(scaleAnim, {
+          toValue: 1,
+          friction: 5,
+          tension: 150,
+          useNativeDriver: true,
+        }),
+        Animated.timing(opacityAnim, {
+          toValue: 1,
+          duration: 120,
+          useNativeDriver: true,
+        }),
+      ]).start();
+    } else {
+      scaleAnim.setValue(0);
+      opacityAnim.setValue(0);
+    }
+  }, [celda?.timestamp]);
+
+  const personaje = celda?.personaje;
+  const emoji = personaje ? personaje.emoji : null;
+  const esFantasma = personaje?.esBueno;
+
+  let estiloFondo = styles.celdaVacia;
+  if (personaje) {
+    estiloFondo = esFantasma ? styles.celdaFantasma : styles.celdaEnemigo;
+  }
+
+  return (
+    <TouchableOpacity
+      style={[
+        styles.celda,
+        { width: cellSize, height: cellSize },
+        estiloFondo,
+      ]}
+      onPress={onPress}
+      activeOpacity={0.8}
+      disabled={disabled}
+    >
+      {personaje ? (
+        <Animated.View
+          style={{
+            transform: [{ scale: scaleAnim }],
+            opacity: opacityAnim,
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
+        >
+          <Text style={styles.celdaTexto}>{emoji}</Text>
+        </Animated.View>
+      ) : (
+        <Text style={styles.celdaTexto}>🌑</Text>
+      )}
+
+      {floatPop && <FloatingScorePop floatPop={floatPop} />}
+    </TouchableOpacity>
+  );
+}
+
+export default function CazadorFantasmas({ onResultado, onVolverAlMenu, modoDiversion = false }) {
+  const { showSuccess, showAlert, ModalComponent } = useModal();
   const [tablero, setTablero] = useState(crearTablero());
   const [puntos, setPuntos] = useState(0);
   const [tiempo, setTiempo] = useState(CONFIG.TIEMPO_JUEGO);
@@ -54,6 +162,7 @@ export default function CazadorFantasmas({ onResultado, onVolverAlMenu }) {
   const [errores, setErrores] = useState(0);
   const [combo, setCombo] = useState(0);
   const [mejorCombo, setMejorCombo] = useState(0);
+  const [floatingPoints, setFloatingPoints] = useState({});
 
   const aciertosRef = useRef(0);
   const erroresRef = useRef(0);
@@ -160,6 +269,7 @@ export default function CazadorFantasmas({ onResultado, onVolverAlMenu }) {
     setErrores(0);
     setCombo(0);
     setMejorCombo(0);
+    setFloatingPoints({});
 
     juegoActivoRef.current = true;
 
@@ -181,6 +291,27 @@ export default function CazadorFantasmas({ onResultado, onVolverAlMenu }) {
     }, 300);
   };
 
+  const mostrarPuntajeFlotante = (index, texto, esBueno) => {
+    const key = Date.now() + Math.random();
+    setFloatingPoints(prev => ({
+      ...prev,
+      [index]: { texto, color: esBueno ? COLORS.accent[500] : COLORS.error, key }
+    }));
+
+    setTimeout(() => {
+      if (isMounted.current) {
+        setFloatingPoints(prev => {
+          if (prev[index]?.key === key) {
+            const copy = { ...prev };
+            delete copy[index];
+            return copy;
+          }
+          return prev;
+        });
+      }
+    }, 750);
+  };
+
   const handleTocarCelda = (index) => {
     if (!juegoActivoRef.current || juegoTerminado) return;
 
@@ -190,7 +321,7 @@ export default function CazadorFantasmas({ onResultado, onVolverAlMenu }) {
     const personaje = celda.personaje;
 
     if (personaje.esBueno) {
-      const puntosGanados = personaje.puntos + (comboRef.current * 2);
+      const puntosGanados = personaje.puntos;
       puntosRef.current += puntosGanados;
       aciertosRef.current += 1;
       comboRef.current += 1;
@@ -203,6 +334,7 @@ export default function CazadorFantasmas({ onResultado, onVolverAlMenu }) {
       setAciertos(aciertosRef.current);
       setCombo(comboRef.current);
       setMejorCombo(mejorComboRef.current);
+      mostrarPuntajeFlotante(index, `+${puntosGanados}`, true);
 
       try {
         Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
@@ -221,6 +353,7 @@ export default function CazadorFantasmas({ onResultado, onVolverAlMenu }) {
       setPuntos(puntosRef.current);
       setErrores(erroresRef.current);
       setCombo(0);
+      mostrarPuntajeFlotante(index, `${personaje.puntos}`, false);
 
       try {
         Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
@@ -238,7 +371,7 @@ export default function CazadorFantasmas({ onResultado, onVolverAlMenu }) {
     if (juegoTerminado) return;
 
     console.log('🏁 Finalizando juego...');
-    
+
     setJuegoActivo(false);
     setJuegoTerminado(true);
     juegoActivoRef.current = false;
@@ -246,55 +379,23 @@ export default function CazadorFantasmas({ onResultado, onVolverAlMenu }) {
 
     const resultado = calcularResultado(puntosRef.current);
 
-    if (resultado.descuento > 0) {
-      showSuccess(
-        `🎉 ${resultado.descuento}% DE DESCUENTO`,
-        `${resultado.mensaje}\n\n📊 Puntos: ${puntosRef.current} | Aciertos: ${aciertosRef.current}`,
-        {
-          acceptText: '¡Genial!',
-          onAccept: () => {
-            if (onResultado) {
-              onResultado({
-                ganador: 'cliente',
-                descuento: resultado.descuento,
-                mensaje: resultado.mensaje,
-                puntos: puntosRef.current,
-                aciertos: aciertosRef.current,
-                errores: erroresRef.current,
-                mejorCombo: mejorComboRef.current,
-                nivel: resultado.nivel,
-              });
-            }
-            // ✅ Volver al menú de juegos
-            if (onVolverAlMenu) {
-              onVolverAlMenu();
-            }
-          }
-        }
-      );
-    } else {
-      showAlert(
-        '😅 Sigue participando',
-        `${resultado.mensaje}\n\n📊 Puntos: ${puntosRef.current} | Aciertos: ${aciertosRef.current}`,
-        {
-          acceptText: 'Intentar de nuevo',
-          onAccept: () => {
-            if (onResultado) {
-              onResultado({
-                ganador: 'nadie',
-                descuento: 0,
-                mensaje: resultado.mensaje,
-                puntos: puntosRef.current,
-                aciertos: aciertosRef.current,
-                errores: erroresRef.current,
-                mejorCombo: mejorComboRef.current,
-                nivel: '',
-              });
-            }
-            iniciarJuego();
-          }
-        }
-      );
+    // ✅ Notificar SIEMPRE al padre, sin mostrar modales propios
+    if (onResultado) {
+      onResultado({
+        ganador: resultado.descuento > 0 ? 'cliente' : 'nadie',
+        descuento: resultado.descuento,
+        mensaje: resultado.mensaje,
+        puntos: puntosRef.current,
+        aciertos: aciertosRef.current,
+        errores: erroresRef.current,
+        mejorCombo: mejorComboRef.current,
+        nivel: resultado.nivel || '',
+      });
+    }
+
+    // Volver al menú (el JuegosScreen muestra el modal correspondiente)
+    if (onVolverAlMenu) {
+      onVolverAlMenu();
     }
   };
 
@@ -313,89 +414,35 @@ export default function CazadorFantasmas({ onResultado, onVolverAlMenu }) {
     }
   };
 
-  const renderCelda = (celda, index) => {
-    const personaje = celda?.personaje;
-    const emoji = personaje ? personaje.emoji : null;
-    const esFantasma = personaje?.esBueno;
-
-    let estiloFondo = styles.celdaVacia;
-    if (personaje) {
-      estiloFondo = esFantasma ? styles.celdaFantasma : styles.celdaEnemigo;
-    }
-
-    return (
-      <TouchableOpacity
-        key={index}
-        style={[
-          styles.celda,
-          { width: CELL_SIZE, height: CELL_SIZE },
-          estiloFondo,
-        ]}
-        onPress={() => handleTocarCelda(index)}
-        activeOpacity={0.8}
-        disabled={!juegoActivo || juegoTerminado}
-      >
-        <Text style={styles.celdaTexto}>
-          {emoji || '🌑'}
-        </Text>
-      </TouchableOpacity>
-    );
-  };
-
   const formatearTiempo = (segundos) => `${segundos}s`;
 
   return (
     <View style={styles.container}>
-      <View style={styles.header}>
-        <Text style={styles.titulo}>👻 Cazador de Fantasmas</Text>
-
-        <View style={styles.statsRow}>
-          <View style={styles.statItem}>
-            <Text style={styles.statLabel}>⭐</Text>
-            <Text style={styles.statValue}>{puntos}</Text>
-          </View>
-          <View style={styles.statItem}>
-            <Text style={styles.statLabel}>⏱️</Text>
-            <Text style={[styles.statValue, tiempo <= 5 && styles.statValueWarning]}>
-              {formatearTiempo(tiempo)}
-            </Text>
-          </View>
-          <View style={styles.statItem}>
-            <Text style={styles.statLabel}>✅</Text>
-            <Text style={styles.statValue}>{aciertos}</Text>
-          </View>
-          <View style={styles.statItem}>
-            <Text style={styles.statLabel}>❌</Text>
-            <Text style={styles.statValue}>{errores}</Text>
-          </View>
-          {combo > 1 && (
-            <View style={[styles.statItem, styles.comboBadge]}>
-              <Text style={styles.statLabel}>🔥</Text>
-              <Text style={styles.statValue}>{combo}x</Text>
-            </View>
-          )}
-        </View>
-
-        <Text style={styles.mensaje}>{mensaje}</Text>
-      </View>
+      <JuegoHeader
+        title="Cazador de Fantasmas"
+        onBack={onVolverAlMenu}
+        stats={[
+          { label: 'Puntos', value: puntos, icon: '⭐' },
+          { label: 'Tiempo', value: `${tiempo}s`, icon: '⏱️' },
+          { label: 'Aciertos', value: aciertos, icon: '✅' },
+          { label: 'Errores', value: errores, icon: '❌' },
+          ...(combo > 1 ? [{ label: 'Combo', value: `${combo}x`, icon: '🔥' }] : [])
+        ]}
+      />
+      <Text style={styles.mensaje}>{mensaje}</Text>
 
       <View style={styles.tablero}>
-        {tablero.map((celda, index) => renderCelda(celda, index))}
-      </View>
-
-      <View style={styles.leyenda}>
-        <View style={styles.leyendaItem}>
-          <Text style={styles.leyendaEmoji}>👻</Text>
-          <Text style={[styles.leyendaTexto, styles.leyendaTextoBueno]}>+10 pts</Text>
-        </View>
-        <View style={styles.leyendaItem}>
-          <Text style={styles.leyendaEmoji}>🎃</Text>
-          <Text style={[styles.leyendaTexto, styles.leyendaTextoError]}>-5 pts</Text>
-        </View>
-        <View style={styles.leyendaItem}>
-          <Text style={styles.leyendaEmoji}>🦇</Text>
-          <Text style={[styles.leyendaTexto, styles.leyendaTextoError]}>-3 pts</Text>
-        </View>
+        {tablero.map((celda, index) => (
+          <CeldaItem
+            key={index}
+            celda={celda}
+            index={index}
+            cellSize={CELL_SIZE}
+            onPress={() => handleTocarCelda(index)}
+            disabled={!juegoActivo || juegoTerminado}
+            floatPop={floatingPoints[index]}
+          />
+        ))}
       </View>
 
       <TouchableOpacity
@@ -409,7 +456,7 @@ export default function CazadorFantasmas({ onResultado, onVolverAlMenu }) {
         </Text>
       </TouchableOpacity>
 
-      {modalElement}
+      <ModalComponent />
     </View>
   );
 }
@@ -418,21 +465,23 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     alignItems: 'center',
-    justifyContent: 'center',
-    padding: 16,
-    backgroundColor: COLORS.primary[600],
+    justifyContent: 'space-between',
+    paddingHorizontal: 16,
+    paddingTop: 4,
+    paddingBottom: 24,
+    backgroundColor: 'transparent',
   },
   header: {
     alignItems: 'center',
-    marginBottom: 12,
+    marginBottom: 8,
     width: '100%',
   },
   titulo: {
-    fontSize: 26,
+    fontSize: 24,
     fontWeight: '900',
     color: COLORS.bone[100],
     fontFamily: 'Nunito',
-    marginBottom: 8,
+    marginBottom: 6,
     textShadowColor: 'rgba(0,0,0,0.3)',
     textShadowOffset: { width: 0, height: 2 },
     textShadowRadius: 4,
@@ -441,19 +490,19 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-around',
     width: '100%',
-    marginBottom: 8,
+    marginBottom: 6,
     flexWrap: 'wrap',
     gap: 6,
   },
   statItem: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: COLORS.primary[700],
+    backgroundColor: 'rgba(62, 20, 84, 0.9)',
     paddingHorizontal: 12,
     paddingVertical: 5,
     borderRadius: 20,
     borderWidth: 1,
-    borderColor: COLORS.primary[400],
+    borderColor: 'rgba(154, 70, 203, 0.5)',
   },
   statLabel: {
     fontSize: 14,
@@ -461,7 +510,7 @@ const styles = StyleSheet.create({
     color: COLORS.bone[300],
   },
   statValue: {
-    color: COLORS.bone[100],
+    color: COLORS.accent[400],
     fontSize: 16,
     fontWeight: '800',
   },
@@ -476,7 +525,7 @@ const styles = StyleSheet.create({
     color: COLORS.bone[300],
     fontSize: 14,
     textAlign: 'center',
-    minHeight: 36,
+    minHeight: 28,
     fontFamily: 'Nunito',
     fontWeight: '600',
   },
@@ -487,83 +536,70 @@ const styles = StyleSheet.create({
     gap: 6,
     width: '100%',
     maxWidth: 420,
-    backgroundColor: COLORS.primary[700],
+    backgroundColor: 'rgba(62, 20, 84, 0.95)',
     padding: 14,
     borderRadius: 20,
     borderWidth: 2,
-    borderColor: COLORS.primary[500],
+    borderColor: 'rgba(154, 70, 203, 0.4)',
   },
   celda: {
-    backgroundColor: COLORS.primary[800],
-    borderRadius: 12,
+    backgroundColor: COLORS.primary[900],
+    borderRadius: 14,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 2,
-    borderColor: COLORS.primary[500],
+    borderColor: 'rgba(154, 70, 203, 0.3)',
     margin: 1,
+    position: 'relative',
   },
   celdaVacia: {
-    backgroundColor: COLORS.primary[800],
-    borderColor: COLORS.primary[500],
+    backgroundColor: COLORS.primary[900],
+    borderColor: 'rgba(154, 70, 203, 0.3)',
   },
   celdaFantasma: {
-    backgroundColor: '#2d4a3e',
+    backgroundColor: 'rgba(31, 163, 114, 0.25)',
     borderColor: COLORS.accent[500],
     shadowColor: COLORS.accent[500],
-    shadowOpacity: 0.4,
+    shadowOpacity: 0.5,
     shadowRadius: 10,
     shadowOffset: { width: 0, height: 0 },
   },
   celdaEnemigo: {
-    backgroundColor: '#4a2a2a',
+    backgroundColor: 'rgba(239, 68, 68, 0.25)',
     borderColor: COLORS.error,
   },
   celdaTexto: {
     fontSize: 28,
   },
-  leyenda: {
-    flexDirection: 'row',
-    justifyContent: 'center',
-    marginTop: 14,
-    gap: 20,
-  },
-  leyendaItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-  },
-  leyendaEmoji: {
+  floatingScoreText: {
+    position: 'absolute',
     fontSize: 18,
-  },
-  leyendaTexto: {
-    fontSize: 12,
-    fontWeight: '700',
-    fontFamily: 'Nunito',
-  },
-  leyendaTextoBueno: {
-    color: COLORS.accent[500],
-  },
-  leyendaTextoError: {
-    color: COLORS.error,
+    fontWeight: '900',
+    fontFamily: 'Creepster_400Regular',
+    zIndex: 25,
+    textShadowColor: 'rgba(0, 0, 0, 0.9)',
+    textShadowOffset: { width: 1, height: 1 },
+    textShadowRadius: 3,
   },
   boton: {
-    marginTop: 16,
-    paddingHorizontal: 32,
+    width: '100%',
+    maxWidth: 320,
+    marginTop: 10,
+    marginBottom: 8,
     paddingVertical: 14,
-    backgroundColor: COLORS.halloween,
-    borderRadius: 12,
-    shadowColor: COLORS.halloween,
-    shadowOpacity: 0.3,
-    shadowRadius: 8,
+    backgroundColor: COLORS.accent[500],
+    borderRadius: 16,
+    alignItems: 'center',
+    shadowColor: COLORS.accent[500],
+    shadowOpacity: 0.35,
+    shadowRadius: 10,
     shadowOffset: { width: 0, height: 4 },
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.1)',
   },
   botonDeshabilitado: {
     opacity: 0.5,
   },
   botonTexto: {
-    color: COLORS.bone[100],
+    color: '#280C36',
     fontSize: 18,
     fontWeight: '900',
     fontFamily: 'Nunito',

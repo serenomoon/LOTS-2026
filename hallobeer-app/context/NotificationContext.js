@@ -1,14 +1,25 @@
-// context/NotificationContext.jsx
 import { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react';
 import { supabase } from '@/lib/supabase';
-import { useAuth } from '@/hooks/useAuth';
+import { useAuth } from '@/hooks/auth/useAuth';
 import {
   obtenerNotificaciones,
   contarNoLeidas,
   marcarComoLeida,
   marcarTodasComoLeidas,
   eliminarNotificacion,
-} from '@/services/notificationHistoryService';
+} from '@/services';
+
+import * as Notifications from 'expo-notifications';
+import * as Haptics from 'expo-haptics';
+import { createAudioPlayer } from 'expo-audio';
+import Constants from 'expo-constants';
+
+let notifAudioPlayer = null;
+try {
+  notifAudioPlayer = createAudioPlayer(require('../assets/sounds/notification.wav'));
+} catch (e) {
+  console.warn('Player audio notificaciones no inicializado:', e?.message || e);
+}
 
 const NotificationContext = createContext();
 
@@ -17,7 +28,7 @@ export function NotificationProvider({ children }) {
   const [notificaciones, setNotificaciones] = useState([]);
   const [noLeidas, setNoLeidas] = useState(0);
   const [loading, setLoading] = useState(true);
-  
+
   const channelRef = useRef(null);
   const isSubscribedRef = useRef(false);
 
@@ -70,16 +81,49 @@ export function NotificationProvider({ children }) {
         (payload) => {
           // ✅ Filtrar en cliente (más confiable que el filter del server)
           if (payload.new?.usuario_id === user.id) {
-            console.log('🔔 Nueva notificación recibida');
+            // console.log('🔔 Nueva notificación recibida');
             setNotificaciones(prev => [payload.new, ...prev]);
             setNoLeidas(prev => prev + 1);
+
+            // 1. Reproducción de sonido inmediato de notificación
+            try {
+              if (notifAudioPlayer) {
+                notifAudioPlayer.seekTo(0);
+                notifAudioPlayer.play();
+              }
+            } catch (audioErr) {
+              console.warn('⚠️ Error al reproducir audio de notificación:', audioErr?.message || audioErr);
+            }
+
+            // 2. Vibración háptica
+            try {
+              Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+            } catch (hapticErr) {
+              // Haptics no disponible en algunas plataformas
+            }
+
+            // 3. Mostrar banner de notificación local (solo si no estamos en Expo Go)
+            // Si estamos en la app compilada (standalone), el push remoto puede fallar si no hay FCM configurado, 
+            // así que garantizamos que al menos vea la notificación local mientras tenga la app abierta.
+            const isExpoGo = Constants.appOwnership === 'expo';
+            if (!isExpoGo) {
+              Notifications.scheduleNotificationAsync({
+                content: {
+                  title: payload.new.titulo || 'HalloBeer',
+                  body: payload.new.mensaje || 'Nueva notificación',
+                  data: payload.new.data || {},
+                  sound: 'default',
+                },
+                trigger: null, // Mostrar inmediatamente
+              }).catch(err => console.warn('Error al mostrar notificación local:', err));
+            }
           }
         }
       )
       .subscribe((status, err) => {
         if (status === 'SUBSCRIBED') console.log('✅ Realtime notificaciones activo');
         if (status === 'CHANNEL_ERROR') {
-          console.error('❌ Error realtime:', err);
+          console.warn('⚠️ Transport realtime no disponible temporalmente:', err?.message || err);
           isSubscribedRef.current = false;
         }
         if (status === 'CLOSED') isSubscribedRef.current = false;
@@ -92,7 +136,7 @@ export function NotificationProvider({ children }) {
       if (channelRef.current) {
         const ch = channelRef.current;
         channelRef.current = null;
-        supabase.removeChannel(ch).catch(() => {});
+        supabase.removeChannel(ch).catch(() => { });
       }
     };
   }, [user?.id]);

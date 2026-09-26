@@ -16,7 +16,8 @@
       "**/*"
     ],
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "com.hallobeerapp"
     },
     "android": {
       "adaptiveIcon": {
@@ -24,7 +25,7 @@
         "backgroundColor": "#38055b"
       },
       "splash": {
-        "image": "./assets/images/logo.png",
+        "image": "./assets/images/logo_apk.png",
         "resizeMode": "contain",
         "backgroundColor": "#38055b"
       },
@@ -32,7 +33,11 @@
       "googleServicesFile": "./android/app/google-services.json",
       "navigationBar": {
         "visible": "sticky-immersive"
-      }
+      },
+      "permissions": [
+        "android.permission.RECORD_AUDIO",
+        "android.permission.MODIFY_AUDIO_SETTINGS"
+      ]
     },
     "web": {
       "favicon": "./assets/images/icons/icon_96x96.png"
@@ -50,7 +55,9 @@
             "./assets/sounds/notification.wav"
           ]
         }
-      ]
+      ],
+      "expo-audio",
+      "expo-web-browser"
     ],
     "extra": {
       "eas": {

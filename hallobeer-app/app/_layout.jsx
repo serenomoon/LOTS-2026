@@ -1,11 +1,32 @@
+// Lista de errores que a ignorar
+const IGNORED_ERRORS = [
+  'Unable to activate keep awake',
+  'The current activity is no longer available',
+];
+if (__DEV__) {
+  const originalError = console.error;
+  console.error = (...args) => {
+    const fullMessage = args.join(' ');
+    if (IGNORED_ERRORS.some(pattern => fullMessage.includes(pattern))) {
+      return;
+    }
+    originalError(...args);
+  };
+}
+
 import '../global.css';
 import { Stack } from 'expo-router';
-import { AuthProvider } from '../hooks/useAuth';
+import { AuthProvider } from '@/hooks';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { useEffect } from 'react';
 import { Platform, LogBox } from 'react-native';
 import * as NavigationBar from 'expo-navigation-bar';
 import * as Notifications from 'expo-notifications';
+import { createAudioPlayer } from 'expo-audio';
+import * as WebBrowser from 'expo-web-browser';
+
+// Fundamental para que Expo AuthSession cierre los popups de Login en la web y maneje el retorno nativo
+WebBrowser.maybeCompleteAuthSession();
 
 import {
   useFonts,
@@ -25,9 +46,27 @@ import {
 } from '@expo-google-fonts/fredoka';
 import { NotificationProvider } from '@/context/NotificationContext';
 
+import { configureReanimatedLogger, ReanimatedLogLevel } from 'react-native-reanimated';
+
+
+export const splashSound = createAudioPlayer(require('../assets/sounds/groovy.mp3'));
+
+try {
+  configureReanimatedLogger({
+    level: ReanimatedLogLevel.warn,
+    strict: false,
+  });
+} catch (e) {
+  // Ignorar si el logger de Reanimated no está presente
+}
+
 LogBox.ignoreLogs([
   'expo-notifications: Android Push notifications',
   '`expo-notifications` functionality is not fully supported in Expo Go',
+  '[Reanimated] Writing to',
+  "Writing to 'value' during component render",
+  'Unable to activate keep awake',
+  'The current activity is no longer available',
 ]);
 
 Notifications.setNotificationHandler({
@@ -56,10 +95,21 @@ export default function RootLayout() {
 
   useEffect(() => {
     const comprobarNotificaciones = async () => {
-      const permissions = await Notifications.getPermissionsAsync();
+      try {
+        await Notifications.getPermissionsAsync();
 
-      if (Platform.OS === 'android') {
-        const channels = await Notifications.getNotificationChannelsAsync();
+        if (Platform.OS === 'android') {
+          await Notifications.setNotificationChannelAsync('default', {
+            name: 'Notificaciones HalloBeer',
+            importance: Notifications.AndroidImportance.MAX,
+            vibrationPattern: [0, 250, 250, 250],
+            lightColor: '#FFA500',
+            enableVibrate: true,
+            showBadge: true,
+          });
+        }
+      } catch (e) {
+        console.warn('Error configurando canal de notificaciones:', e?.message || e);
       }
     };
 
@@ -74,12 +124,10 @@ export default function RootLayout() {
   }, []);
 
   useEffect(() => {
-    // Listener para notificaciones recibidas en primer plano
     const subscription = Notifications.addNotificationReceivedListener(notification => {
-      console.log('Notificación recibida:', notification);
+      // console.log('Notificación recibida:', notification);
     });
 
-    // Listener para cuando el usuario toca una notificación
     const responseSubscription = Notifications.addNotificationResponseReceivedListener(response => {
       console.log('Notificación tocada:', response);
     });

@@ -1,8 +1,10 @@
 import { useState, useCallback } from 'react';
-import { View, ScrollView, TouchableOpacity, ActivityIndicator } from 'react-native';
+import { View, ScrollView, TouchableOpacity, ActivityIndicator, Dimensions } from 'react-native';
 import { useFocusEffect } from 'expo-router';
-import { TextApp, CustomButton, useModal } from '@/components';
-import { obtenerEstadisticaEncuestas } from '@/services';
+import { ScreenWrapper, TextApp, HeaderBar, useModal } from '@/components';
+import { obtenerEstadisticaEncuestas, suscribirCambiosEncuestasDB, removerSubscripcionEncuestasDB } from '@/services';
+import { BarChart, PieChart, LineChart } from 'react-native-chart-kit';
+import { FontAwesome, FontAwesome6 } from '@expo/vector-icons';
 
 export default function EstadisticasScreen() {
   const [graficoActual, setGraficoActual] = useState('barras');
@@ -10,19 +12,53 @@ export default function EstadisticasScreen() {
   const [loading, setLoading] = useState(true);
   const { showAlert, ModalComponent } = useModal();
 
+  const ORDEN_GRAFICOS = ['barras', 'torta', 'linea'];
+  const idxActual = ORDEN_GRAFICOS.indexOf(graficoActual);
+  const irSiguiente = () => setGraficoActual(ORDEN_GRAFICOS[(idxActual + 1) % ORDEN_GRAFICOS.length]);
+  const irAnterior = () => setGraficoActual(ORDEN_GRAFICOS[(idxActual - 1 + ORDEN_GRAFICOS.length) % ORDEN_GRAFICOS.length]);
+
+  const totalEncuestas = encuestas.length > 0 ? encuestas.length : 1;
+  const totalEncuestasReal = encuestas.length;
+
+  const promAtencion = Math.round(
+    (encuestas.reduce((acc, curr) => acc + (curr.atencion || 0), 0) / (totalEncuestas * 5)) * 100
+  );
+
+  const promComida = Math.round(
+    (encuestas.reduce((acc, curr) => acc + (curr.comida || 0), 0) / (totalEncuestas * 5)) * 100
+  );
+
+  const contarExperiencia = (tipo) => encuestas.filter(e => e.experiencia === tipo).length;
+
+  const porcExcelente = Math.round((contarExperiencia('excelente') / totalEncuestas) * 100);
+  const porcBueno = Math.round((contarExperiencia('bueno') / totalEncuestas) * 100);
+  const porcRegular = Math.round((contarExperiencia('regular') / totalEncuestas) * 100);
+  const porcMalo = Math.round((contarExperiencia('malo') / totalEncuestas) * 100);
+
+  const promediosPorDia = [1, 2, 3, 4, 5].map(diaNum => {
+    const encuestasDia = encuestas.filter(e => {
+      if (!e.created_at) return false;
+      return new Date(e.created_at).getDay() === diaNum;
+    });
+    if (encuestasDia.length === 0) return 0;
+    const suma = encuestasDia.reduce((acc, curr) => acc + (curr.atencion + curr.comida) / 2, 0);
+    return (suma / encuestasDia.length).toFixed(1);
+  });
+
+  const diasNombres = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie'];
+
   const cargarDatos = async () => {
     setLoading(true);
     const res = await obtenerEstadisticaEncuestas();
     if (res.ok && res.data && res.data.length > 0) {
       setEncuestas(res.data);
     } else {
-      // Datos de muestra si la base aún no tiene encuestas registradas
       setEncuestas([
-        { id: 1, atencion: 5, comida: 4, experiencia: 'excelente', fecha: '2026-09-01' },
-        { id: 2, atencion: 4, comida: 5, experiencia: 'excelente', fecha: '2026-09-02' },
-        { id: 3, atencion: 3, comida: 3, experiencia: 'bueno', fecha: '2026-09-03' },
-        { id: 4, atencion: 2, comida: 4, experiencia: 'regular', fecha: '2026-09-04' },
-        { id: 5, atencion: 5, comida: 5, experiencia: 'excelente', fecha: '2026-09-04' },
+        { id: 1, atencion: 5, comida: 4, experiencia: 'excelente', created_at: '2026-09-01T12:00:00Z' },
+        { id: 2, atencion: 4, comida: 5, experiencia: 'excelente', created_at: '2026-09-02T12:00:00Z' },
+        { id: 3, atencion: 3, comida: 3, experiencia: 'bueno', created_at: '2026-09-03T12:00:00Z' },
+        { id: 4, atencion: 2, comida: 4, experiencia: 'regular', created_at: '2026-09-04T12:00:00Z' },
+        { id: 5, atencion: 5, comida: 5, experiencia: 'excelente', created_at: '2026-09-04T12:00:00Z' },
       ]);
     }
     setLoading(false);
@@ -31,157 +67,185 @@ export default function EstadisticasScreen() {
   useFocusEffect(
     useCallback(() => {
       cargarDatos();
+      const channel = suscribirCambiosEncuestasDB(() => {
+        cargarDatos();
+      });
+      return () => {
+        removerSubscripcionEncuestasDB(channel);
+      };
     }, [])
   );
 
+  const windowWidth = Dimensions.get('window').width;
+  const chartWidth = Math.min(windowWidth - 72, 500);
+
+  const chartConfig = {
+    backgroundGradientFrom: '#1D0B25',
+    backgroundGradientTo: '#1D0B25',
+    backgroundGradientFromOpacity: 0.9,
+    backgroundGradientToOpacity: 0.9,
+    color: (opacity = 1) => `rgba(143, 217, 67, ${opacity})`,
+    labelColor: (opacity = 1) => `rgba(251, 244, 230, ${opacity})`,
+    strokeWidth: 3,
+    barPercentage: 0.7,
+    propsForDots: {
+      r: '6',
+      strokeWidth: '3',
+      stroke: '#8FD943',
+      fill: '#280C36',
+    },
+    propsForBackgroundLines: {
+      strokeDasharray: '4 4',
+      stroke: 'rgba(143, 217, 67, 0.2)',
+    },
+    propsForLabels: {
+      fontSize: 12,
+      fontWeight: '700',
+    },
+  };
+
+  const barData = {
+    labels: ['Atención', 'Comida'],
+    datasets: [{ data: [promAtencion, promComida] }],
+  };
+
+  const pieData = [
+    { name: 'Excelente', population: porcExcelente, color: '#8FD943', legendFontColor: '#FBF4E6', legendFontSize: 14 },
+    { name: 'Bueno', population: porcBueno, color: '#F59E0B', legendFontColor: '#FBF4E6', legendFontSize: 14 },
+    { name: 'Regular', population: porcRegular, color: '#3B82F6', legendFontColor: '#FBF4E6', legendFontSize: 14 },
+    { name: 'Malo', population: porcMalo, color: '#EF4444', legendFontColor: '#FBF4E6', legendFontSize: 14 },
+  ];
+
+  const lineData = {
+    labels: diasNombres,
+    datasets: [{ data: promediosPorDia.map(v => Number(v) || 0) }],
+  };
 
   return (
-    <View className="flex-1 bg-background p-5 pt-12">
-      {/* TÍTULO */}
-      <TextApp className="text-2xl font-bold text-primary-100 text-center mb-4">
-        Estadísticas y Encuestas
-      </TextApp>
+    <ScreenWrapper className="flex-1 px-4" edges={['left', 'right']}>
+      {/* HEADER SUPERIOR */}
+      <HeaderBar subtitle="ESTADÍSTICAS Y MÉTRICAS" />
 
-      {/* SELECTOR DE GRÁFICOS (Un gráfico por pantalla) */}
-      <View className="flex-row justify-around bg-primary-800 p-1.5 rounded-xl mb-6 border border-primary-500/30">
+      {/* CONTROLES DE NAVEGACIÓN ENTRE GRÁFICOS */}
+      <View className="flex-row justify-between items-center bg-primary-800/90 border border-primary-500/40 rounded-2xl p-3 mb-4 shadow-md">
         <TouchableOpacity
-          onPress={() => setGraficoActual('barras')}
-          className={`px-4 py-2 rounded-lg flex-1 items-center ${graficoActual === 'barras' ? 'bg-primary-500' : ''
-            }`}
+          onPress={irAnterior}
+          className="w-10 h-10 rounded-xl bg-primary-700 items-center justify-center border border-primary-500/40"
         >
-          <TextApp className={`font-bold ${graficoActual === 'barras' ? 'text-white' : 'text-primary-300'}`}>
-            📊 Barras
-          </TextApp>
+          <FontAwesome name="chevron-left" size={16} color="#8FD943" />
         </TouchableOpacity>
 
-        <TouchableOpacity
-          onPress={() => setGraficoActual('torta')}
-          className={`px-4 py-2 rounded-lg flex-1 items-center ${graficoActual === 'torta' ? 'bg-primary-500' : ''
-            }`}
-        >
-          <TextApp className={`font-bold ${graficoActual === 'torta' ? 'text-white' : 'text-primary-300'}`}>
-            🥧 Torta
+        <View className="flex-row items-center gap-2">
+          <FontAwesome6
+            name={graficoActual === 'barras' ? 'chart-column' : graficoActual === 'torta' ? 'chart-pie' : 'chart-line'}
+            size={18}
+            color="#8FD943"
+          />
+          <TextApp style={{ fontSize: 16, color: '#FBF4E6' }} className="font-extrabold">
+            {graficoActual === 'barras' && 'Promedio por rubro'}
+            {graficoActual === 'torta' && 'Distribución experiencia'}
+            {graficoActual === 'linea' && 'Evolución semanal'}
           </TextApp>
-        </TouchableOpacity>
+        </View>
 
         <TouchableOpacity
-          onPress={() => setGraficoActual('linea')}
-          className={`px-4 py-2 rounded-lg flex-1 items-center ${graficoActual === 'linea' ? 'bg-primary-500' : ''
-            }`}
+          onPress={irSiguiente}
+          className="w-10 h-10 rounded-xl bg-primary-700 items-center justify-center border border-primary-500/40"
         >
-          <TextApp className={`font-bold ${graficoActual === 'linea' ? 'text-white' : 'text-primary-300'}`}>
-            📈 Lineal
-          </TextApp>
+          <FontAwesome name="chevron-right" size={16} color="#8FD943" />
         </TouchableOpacity>
       </View>
 
-      {/* CONTENIDO DEL GRÁFICO SELECCIONADO */}
+      {/* CONTENIDO PRINCIPAL */}
       {loading ? (
         <View className="flex-1 justify-center items-center">
-          <ActivityIndicator size="large" color="#f59e0b" />
+          <ActivityIndicator size="large" color="#8FD943" />
+          <TextApp style={{ fontSize: 16, color: '#F5E7CE' }} className="font-semibold mt-4">
+            Cargando estadísticas...
+          </TextApp>
         </View>
       ) : (
-        <ScrollView className="flex-1">
+        <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 24 }}>
           {/* 1. GRÁFICO DE BARRAS */}
           {graficoActual === 'barras' && (
-            <View className="bg-primary-800 p-5 rounded-2xl border border-primary-500/30 shadow-lg">
-              <TextApp className="text-lg font-bold text-primary-100 mb-4 text-center">
-                Promedio de Calificación por Rubro
-              </TextApp>
-
-              <View className="mb-4">
-                <View className="flex-row justify-between mb-1">
-                  <TextApp className="text-primary-200 font-bold">Atención al Cliente</TextApp>
-                  <TextApp className="text-secondary-400 font-bold">85%</TextApp>
-                </View>
-                <View className="w-full h-4 bg-primary-900 rounded-full overflow-hidden">
-                  <View className="h-full bg-primary-500" style={{ width: '85%' }} />
-                </View>
+            <View className="space-y-4">
+              <View className="bg-primary-900/90 border-2 border-accent-500/40 rounded-3xl p-4 shadow-xl items-center">
+                <TextApp style={{ fontSize: 18, color: '#FBF4E6' }} className="font-black mb-4 text-center">
+                  Promedio de Calificación por Rubro
+                </TextApp>
+                <BarChart
+                  data={barData}
+                  width={chartWidth}
+                  height={240}
+                  yAxisLabel=""
+                  yAxisSuffix="%"
+                  chartConfig={chartConfig}
+                  verticalLabelRotation={0}
+                  showValuesOnTopOfBars={true}
+                  fromZero={true}
+                  style={{ borderRadius: 16 }}
+                />
               </View>
 
-              <View className="mb-4">
-                <View className="flex-row justify-between mb-1">
-                  <TextApp className="text-primary-200 font-bold">Calidad de Comidas</TextApp>
-                  <TextApp className="text-secondary-400 font-bold">92%</TextApp>
-                </View>
-                <View className="w-full h-4 bg-primary-900 rounded-full overflow-hidden">
-                  <View className="h-full bg-secondary-500" style={{ width: '92%' }} />
-                </View>
-              </View>
-
-              <View className="mb-2">
-                <View className="flex-row justify-between mb-1">
-                  <TextApp className="text-primary-200 font-bold">Velocidad del Servicio</TextApp>
-                  <TextApp className="text-secondary-400 font-bold">78%</TextApp>
-                </View>
-                <View className="w-full h-4 bg-primary-900 rounded-full overflow-hidden">
-                  <View className="h-full bg-accent-500" style={{ width: '78%' }} />
-                </View>
+              <View className="bg-primary-800/90 border border-primary-500/40 rounded-2xl p-4">
+                <TextApp style={{ fontSize: 16, color: '#F5E7CE', lineHeight: 24 }} className="font-semibold">
+                  Cada barra representa el porcentaje promedio obtenido en satisfacción del cliente para atención y comida, calculado sobre {totalEncuestasReal} encuesta{totalEncuestasReal === 1 ? '' : 's'}.
+                </TextApp>
               </View>
             </View>
           )}
 
-          {/* 2. GRÁFICO DE TORTA / PROPORCIONES */}
+          {/* 2. GRÁFICO DE TORTA */}
           {graficoActual === 'torta' && (
-            <View className="bg-primary-800 p-5 rounded-2xl border border-primary-500/30 shadow-lg items-center">
-              <TextApp className="text-lg font-bold text-primary-100 mb-4 text-center">
-                Distribución de Experiencia General
-              </TextApp>
+            <View className="space-y-4">
+              <View className="bg-primary-900/90 border-2 border-accent-500/40 rounded-3xl p-4 shadow-xl items-center">
+                <TextApp style={{ fontSize: 18, color: '#FBF4E6' }} className="font-black mb-4 text-center">
+                  Distribución de Experiencia General
+                </TextApp>
+                <PieChart
+                  data={pieData}
+                  width={chartWidth}
+                  height={240}
+                  chartConfig={chartConfig}
+                  accessor={'population'}
+                  backgroundColor={'transparent'}
+                  paddingLeft={'28'}
+                  absolute
+                />
+              </View>
 
-              <View className="w-full space-y-3">
-                <View className="flex-row items-center justify-between p-3 bg-primary-700/80 rounded-xl border-l-4 border-primary-400">
-                  <TextApp className="text-primary-100 font-bold">🌟 Excelente</TextApp>
-                  <TextApp className="text-primary-200 font-bold text-lg">60%</TextApp>
-                </View>
-                <View className="flex-row items-center justify-between p-3 bg-primary-700/80 rounded-xl border-l-4 border-secondary-400">
-                  <TextApp className="text-primary-100 font-bold">👍 Bueno</TextApp>
-                  <TextApp className="text-primary-200 font-bold text-lg">25%</TextApp>
-                </View>
-                <View className="flex-row items-center justify-between p-3 bg-primary-700/80 rounded-xl border-l-4 border-accent-400">
-                  <TextApp className="text-primary-100 font-bold">😐 Regular</TextApp>
-                  <TextApp className="text-primary-200 font-bold text-lg">10%</TextApp>
-                </View>
-                <View className="flex-row items-center justify-between p-3 bg-primary-700/80 rounded-xl border-l-4 border-error">
-                  <TextApp className="text-primary-100 font-bold">👎 Malo</TextApp>
-                  <TextApp className="text-primary-200 font-bold text-lg">5%</TextApp>
-                </View>
+              <View className="bg-primary-800/90 border border-primary-500/40 rounded-2xl p-4">
+                <TextApp style={{ fontSize: 16, color: '#F5E7CE', lineHeight: 24 }} className="font-semibold">
+                  Muestra la proporción de respuestas obtenidas en las encuestas según la experiencia global expresada por los comensales.
+                </TextApp>
               </View>
             </View>
           )}
 
-          {/* 3. GRÁFICO LINEAL / TENDENCIA */}
+          {/* 3. GRÁFICO LINEAL */}
           {graficoActual === 'linea' && (
-            <View className="bg-primary-800 p-5 rounded-2xl border border-primary-500/30 shadow-lg">
-              <TextApp className="text-lg font-bold text-primary-100 mb-4 text-center">
-                Evolución de Satisfacción Semanal
-              </TextApp>
+            <View className="space-y-4">
+              <View className="bg-primary-900/90 border-2 border-accent-500/40 rounded-3xl p-4 shadow-xl items-center">
+                <TextApp style={{ fontSize: 18, color: '#FBF4E6' }} className="font-black mb-4 text-center">
+                  Evolución de Satisfacción Semanal
+                </TextApp>
+                <LineChart
+                  data={lineData}
+                  width={chartWidth}
+                  height={240}
+                  chartConfig={chartConfig}
+                  bezier
+                  style={{ borderRadius: 16 }}
+                  yAxisSuffix=""
+                  fromZero={true}
+                  yLabelsOffset={8}
+                />
+              </View>
 
-              <View className="flex-row justify-between items-end h-40 pt-6 px-2 border-b border-primary-500/30">
-                <View className="items-center flex-1">
-                  <TextApp className="text-xs text-secondary-400 font-bold mb-1">4.2</TextApp>
-                  <View className="w-3 bg-secondary-500 rounded-t-full" style={{ height: '70%' }} />
-                  <TextApp className="text-[10px] text-primary-300 mt-2">Lun</TextApp>
-                </View>
-                <View className="items-center flex-1">
-                  <TextApp className="text-xs text-secondary-400 font-bold mb-1">4.5</TextApp>
-                  <View className="w-3 bg-secondary-500 rounded-t-full" style={{ height: '80%' }} />
-                  <TextApp className="text-[10px] text-primary-300 mt-2">Mar</TextApp>
-                </View>
-                <View className="items-center flex-1">
-                  <TextApp className="text-xs text-secondary-400 font-bold mb-1">4.0</TextApp>
-                  <View className="w-3 bg-secondary-500 rounded-t-full" style={{ height: '65%' }} />
-                  <TextApp className="text-[10px] text-primary-300 mt-2">Mié</TextApp>
-                </View>
-                <View className="items-center flex-1">
-                  <TextApp className="text-xs text-secondary-400 font-bold mb-1">4.8</TextApp>
-                  <View className="w-3 bg-secondary-500 rounded-t-full" style={{ height: '90%' }} />
-                  <TextApp className="text-[10px] text-primary-300 mt-2">Jue</TextApp>
-                </View>
-                <View className="items-center flex-1">
-                  <TextApp className="text-xs text-secondary-400 font-bold mb-1">5.0</TextApp>
-                  <View className="w-3 bg-primary-400 rounded-t-full" style={{ height: '100%' }} />
-                  <TextApp className="text-[10px] text-primary-300 mt-2">Vie</TextApp>
-                </View>
+              <View className="bg-primary-800/90 border border-primary-500/40 rounded-2xl p-4">
+                <TextApp style={{ fontSize: 16, color: '#F5E7CE', lineHeight: 24 }} className="font-semibold">
+                  Evolución diaria del puntaje promedio acumulado (1 a 5 estrellas) de lunes a viernes en el restaurante.
+                </TextApp>
               </View>
             </View>
           )}
@@ -189,7 +253,6 @@ export default function EstadisticasScreen() {
       )}
 
       <ModalComponent />
-    </View>
+    </ScreenWrapper>
   );
-
 }

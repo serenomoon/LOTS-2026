@@ -1,12 +1,10 @@
-// app/(metre)/lista_espera/index.tsx
-import { View, FlatList, ActivityIndicator, Text } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { View, FlatList, ActivityIndicator, Text, TouchableOpacity } from 'react-native';
 import { useState } from 'react';
-import { TextApp, ActionCard, HeaderBar, SectionHeader, SearchBar } from '@/components';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { ScreenWrapper, TextApp, ActionCard, HeaderBar, SectionHeader, SearchBar, FilterChips, EmptyState } from '@/components';
 import { useListaEspera } from '@/hooks';
-import { Ionicons, FontAwesome6 } from '@expo/vector-icons';
-import { AgregarClienteEsperaModal } from '@/components/AgregarClienteEsperaModal';
-import { SeleccionarMesaModal } from '@/components/SeleccionarMesaModal';
+import { FontAwesome6 } from '@expo/vector-icons';
+import { AgregarClienteEsperaModal, SeleccionarMesaModal } from '@/components';
 
 export default function ListaEsperaScreen() {
   const [showAgregarModal, setShowAgregarModal] = useState(false);
@@ -14,9 +12,13 @@ export default function ListaEsperaScreen() {
   const {
     clientesFiltrados,
     totalEnEspera,
+    totalRegistrados,
+    totalAnonimos,
     loading,
     busqueda,
     setBusqueda,
+    filtroTipo,
+    setFiltroTipo,
     handleAsignarMesa,
     handleCancelarEspera,
     modalElement,
@@ -32,22 +34,22 @@ export default function ListaEsperaScreen() {
     refetch?.();
   };
 
+  const FILTROS = [
+    { id: 'todos', label: 'Todos', count: totalEnEspera, icon: 'users', color: '#2b9e82' },
+    { id: 'registrados', label: 'Registrados', count: totalRegistrados, icon: 'user-check', color: '#8FD943' },
+    { id: 'anonimos', label: 'Anónimos', count: totalAnonimos, icon: 'user-secret', color: '#9A46CB' },
+  ];
+
   return (
-    <SafeAreaView className="flex-1 bg-background px-4" edges={['left', 'right']}>
-      {/* CABECERA SUPERIOR RESTOBAR */}
+    <ScreenWrapper className="flex-1 px-4" edges={['left', 'right']}>
       <HeaderBar subtitle="GESTIÓN DE RECEPCIÓN" />
 
-      {/* CABECERA DE SECCIÓN */}
       <SectionHeader
         title="Lista de Espera"
-        count={totalEnEspera}
+        count={clientesFiltrados.length}
         subtitle="Asigná mesas y gestioná el ingreso al salón"
-        actionIcon={<FontAwesome6 name="user-plus" size={18} color="#1a1a2e" />}
-        actionButtonClassName="bg-accent-500 p-2.5 rounded-full"
-        onActionPress={() => setShowAgregarModal(true)}
       />
 
-      {/* BUSCADOR */}
       <SearchBar
         value={busqueda}
         onChangeText={setBusqueda}
@@ -55,57 +57,66 @@ export default function ListaEsperaScreen() {
         onClear={() => setBusqueda('')}
       />
 
-      {/* LISTA DE TARJETAS (FLATLIST) */}
+      {/* ✅ BOTONES DE FILTRO CON SCROLL HORIZONTALL */}
+      <FilterChips
+        options={FILTROS}
+        selectedId={filtroTipo}
+        onSelect={setFiltroTipo}
+        containerClassName="mb-4"
+      />
+
+      {/* LISTA */}
       {loading ? (
         <View className="flex-1 justify-center items-center">
           <ActivityIndicator size="large" color="#f59e0b" />
           <TextApp className="text-xs text-primary-300 mt-2">Cargando lista de espera...</TextApp>
         </View>
       ) : clientesFiltrados.length === 0 ? (
-        <View className="bg-primary-800/60 p-6 rounded-2xl border border-primary-500/30 items-center my-auto">
-          <Text className="text-3xl mb-2">🎉</Text>
-          <TextApp className="text-base font-bold text-bone-100 text-center mb-1">
-            {busqueda ? 'No se encontraron coincidencias' : '¡No hay clientes en espera!'}
-          </TextApp>
-          <TextApp className="text-xs text-primary-300 text-center">
-            {busqueda ? 'Probá buscando con otro término' : 'Todos los clientes ingresaron al salón'}
-          </TextApp>
+        <View className="flex-1 justify-center items-center pb-8">
+          <EmptyState
+            icon="users"
+            title="No hay clientes en espera"
+            message="Los nuevos clientes asignados aparecerán en esta lista."
+          />
         </View>
       ) : (
         <FlatList
           data={clientesFiltrados}
-          keyExtractor={(item) => item.id}
+          keyExtractor={(item) => item.lista_espera_id}
           showsVerticalScrollIndicator={false}
           contentContainerStyle={{ paddingBottom: 20 }}
           renderItem={({ item }) => (
             <ActionCard
               imageUri={item.foto_url}
               title={`${item.nombre} ${item.apellido}`}
-              subtitle={`• DNI: ${item.dni}`}
+              subtitle={`DNI: ${item.dni}`}
               detailText={null}
               timeAgo={item.tiempo_espera}
-              statusBadgeText="En espera de asignación"
+              statusBadgeText={
+                item.esAnonimo
+                  ? '👤 Cliente Anónimo'
+                  : '✅ Cliente Registrado'
+              }
+              statusBadgeColor={item.esAnonimo ? '#9A46CB' : '#8FD943'}
               acceptText="Asignar Mesa"
               acceptIcon={<FontAwesome6 name="chair" size={14} color="#fff" />}
               acceptVariant="primary"
               onAccept={() => handleAsignarMesa(item)}
               rejectText="Quitar"
               rejectIcon={<FontAwesome6 name="xmark" size={14} color="#fff" />}
-              rejectVariant="secondary"
+              rejectVariant="danger"
               onReject={() => handleCancelarEspera(item)}
             />
           )}
         />
       )}
 
-      {/* Modal para agregar cliente a lista de espera */}
       <AgregarClienteEsperaModal
         visible={showAgregarModal}
         onClose={() => setShowAgregarModal(false)}
         onAgregado={handleClienteAgregado}
       />
 
-      {/* ✅ Modal para seleccionar mesa */}
       <SeleccionarMesaModal
         visible={showSelectorMesa}
         mesas={mesasDisponibles}
@@ -114,8 +125,7 @@ export default function ListaEsperaScreen() {
         onSeleccionar={handleSeleccionarMesa}
       />
 
-      {/* ModalComponent */}
       {modalElement}
-    </SafeAreaView>
+    </ScreenWrapper>
   );
 }

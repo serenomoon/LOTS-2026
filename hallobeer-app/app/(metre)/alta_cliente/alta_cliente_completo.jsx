@@ -2,17 +2,21 @@ import { View, ScrollView, Text, Image } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import * as Haptics from 'expo-haptics';
-import { TextApp } from '@/components/text';
+import { ScreenWrapper, TextApp } from '@/components';
 import {
     CustomInput,
     CustomButton,
+    SingleImagePickerField,
     useModal,
     FormScreen,
-    CuilInput
+    CuilInput,
+    ClienteDatosPersonalesFields,
+    ClienteCredencialesFields
 } from '@/components';
 import { useForm } from '@/hooks';
-import { registerClient } from '@/services';
+import { registrarCliente } from '@/services';
 import { FontAwesome6 } from '@expo/vector-icons';
+
 import {
     parsearDNI,
     validarCuil,
@@ -89,7 +93,8 @@ export default function AltaClienteCompletoScreen() {
             };
         },
         onSubmit: async (values) => {
-            const res = await registerClient({
+            const res = await registrarCliente({
+
                 email: values.email,
                 password: values.password,
                 firstName: values.nombre,
@@ -119,131 +124,46 @@ export default function AltaClienteCompletoScreen() {
     };
 
     return (
-        <View className="flex-1 bg-primary-600">
+        <FormScreen
+            title="Alta de Cliente"
+            subtitle="Registro completo con todos los datos"
+            submitButtonText="Registrar cliente"
+            loading={loading}
+            onSubmit={handleSubmit}
+            onBack={() => router.back()}
+        >
+            <ClienteDatosPersonalesFields
+                values={values}
+                errors={errors}
+                handleChange={handleChange}
+            />
 
-            <ScrollView className="flex-1 px-4" showsVerticalScrollIndicator={false}>
-                <FormScreen
-                    title="Alta de Cliente"
-                    titleClassName="uppercase"
-                    subtitle="Registro completo con todos los datos"
-                    submitButtonText="Registrar cliente"
-                    loading={loading}
-                    onSubmit={handleSubmit}
-                >
-                    <CustomInput
-                        label="Nombre"
-                        icon={<FontAwesome6 name="user" size={18} color="#9A46CB" />}
-                        placeholder="Nombre del cliente"
-                        value={values.nombre}
-                        onChangeText={(text) => handleChange("nombre", text)}
-                        error={errors.nombre}
-                    />
+            <ClienteCredencialesFields
+                values={values}
+                errors={errors}
+                handleChange={handleChange}
+            />
 
-                    <CustomInput
-                        label="Apellido"
-                        icon={<FontAwesome6 name="user" size={18} color="#9A46CB" />}
-                        placeholder="Apellido del cliente"
-                        value={values.apellido}
-                        onChangeText={(text) => handleChange("apellido", text)}
-                        error={errors.apellido}
-                    />
+            <SingleImagePickerField
+                value={values.fotoUri}
+                onChange={(uri) => setFieldValue("fotoUri", uri)}
+                error={errors.fotoUri}
+                buttonText="Tomar Foto de Perfil"
+                initialFacing="front"
+            />
 
-                    <CustomInput
-                        label="DNI"
-                        icon={<FontAwesome6 name="id-card" size={18} color="#9A46CB" />}
-                        placeholder="Número de DNI sin puntos"
-                        value={values.dni}
-                        onChangeText={(text) => handleChange("dni", text)}
-                        keyboardType="numeric"
-                        maxLength={8}
-                        error={errors.dni}
-                    />
+            <View className="mt-3 p-4 bg-primary-800/80 rounded-2xl border border-primary-500/30">
+                <TextApp className="text-xs text-primary-200 text-center font-medium">
+                    ℹ️ El cliente quedará en estado "pendiente" hasta que un administrador lo apruebe.
+                </TextApp>
+            </View>
 
-                    <CuilInput
-                        label="CUIL"
-                        dniValue={values.dni}
-                        value={values.cuil}
-                        onChangeCuil={(fullCuil) => handleChange("cuil", fullCuil)}
-                        error={errors.cuil}
-                    />
+            <CameraCaptureModal
+                visible={showCameraModal}
+                onClose={() => setShowCameraModal(false)}
+                onPictureTaken={handlePictureTaken}
+            />
 
-                    <CustomInput
-                        label="Correo Electrónico"
-                        icon={<FontAwesome6 name="envelope" size={18} color="#9A46CB" />}
-                        placeholder="email@ejemplo.com"
-                        value={values.email}
-                        onChangeText={(text) => handleChange("email", text)}
-                        keyboardType="email-address"
-                        autoCapitalize="none"
-                        autoComplete="off"
-                        textContentType="none"
-                        importantForAutofill="no"
-                        error={errors.email}
-                    />
-
-                    <CustomInput
-                        label="Contraseña"
-                        icon={<FontAwesome6 name="lock" size={18} color="#9A46CB" />}
-                        placeholder="Mínimo 8 caracteres (mayús., minús., núm.)"
-                        value={values.password}
-                        onChangeText={(text) => handleChange("password", text)}
-                        secureTextEntry={true}
-                        autoComplete="off"
-                        textContentType="none"
-                        importantForAutofill="no"
-                        error={errors.password}
-                    />
-
-                    <CustomInput
-                        label="Repetir Contraseña"
-                        icon={<FontAwesome6 name="lock" size={18} color="#9A46CB" />}
-                        placeholder="Confirme su contraseña"
-                        value={values.confirmPassword}
-                        onChangeText={(text) => handleChange("confirmPassword", text)}
-                        secureTextEntry={true}
-                        autoComplete="off"
-                        textContentType="none"
-                        importantForAutofill="no"
-                        error={errors.confirmPassword}
-                    />
-
-                    <CustomButton
-                        onPress={() => setShowCameraModal(true)}
-                        icon={<FontAwesome6 name="camera" size={18} color="#F9F6EE" />}
-                        textContent={values.fotoUri ? "Cambiar Foto" : "Tomar Foto de Perfil"}
-                        variant="secondary"
-                        size="md"
-                        containerClassName="mb-3 mt-2"
-                    />
-
-                    {values.fotoUri ? (
-                        <Image
-                            source={{ uri: values.fotoUri }}
-                            className="w-24 h-24 rounded-full self-center my-2 border-2 border-secondary-500"
-                        />
-                    ) : null}
-                    
-                    {errors.fotoUri && (
-                        <Text className="text-error text-xs text-center mt-1 font-body">
-                            {errors.fotoUri}
-                        </Text>
-                    )}
-
-                    <View className="mt-2 p-3 bg-secondary-50 rounded-lg">
-                        <Text className="text-xs text-secondary-600 text-center font-body">
-                            ℹ️ El cliente quedará en estado "pendiente" hasta que un administrador lo apruebe.
-                        </Text>
-                    </View>
-
-                    <CameraCaptureModal
-                        visible={showCameraModal}
-                        onClose={() => setShowCameraModal(false)}
-                        onPictureTaken={handlePictureTaken}
-                    />
-
-                    <ModalComponent />
-                </FormScreen>
-            </ScrollView>
-        </View>
+        </FormScreen>
     );
 }

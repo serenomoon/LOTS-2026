@@ -1,6 +1,6 @@
-import { useState } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import * as Notifications from 'expo-notifications';
-import { PERFILES_RAPIDOS } from '@/constants/testUsers';
+import { PERFILES_RAPIDOS, getRoleTheme, ROLE_INITIAL_ROUTES, getPerfilIcon } from '@/constants';
 import {
   View,
   KeyboardAvoidingView,
@@ -8,12 +8,15 @@ import {
   ScrollView,
   Image,
   TouchableOpacity,
+  FlatList,
+  Dimensions,
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import { CustomButton, CustomInput, TextApp, useModal } from '@/components';
 import { useAuth } from '@/hooks';
-import { FontAwesome6 } from '@expo/vector-icons';
 import { supabase } from '@/lib/supabase';
+import { FontAwesome6, FontAwesome5 } from '@expo/vector-icons';
+import { actualizarPushTokenPerfil, iniciarSesionConGoogle } from '@/services';
 import Constants from 'expo-constants';
 
 // Configurar el projectId de Firebase
@@ -42,16 +45,8 @@ const registerForPushNotifications = async (userId) => {
     const token = tokenData.data;
     console.log('Token de notificaciones:', token);
 
-    const { error } = await supabase
-      .from('perfiles')
-      .update({ push_token: token })
-      .eq('id', userId);
-
-    if (error) {
-      console.error('Error guardando token:', error);
-    } else {
-      console.log('Token guardado correctamente');
-    }
+    await actualizarPushTokenPerfil(userId, token);
+    console.log('Token guardado correctamente');
   } catch (error) {
     console.error('Error en registro de notificaciones:', error);
   }
@@ -59,10 +54,11 @@ const registerForPushNotifications = async (userId) => {
 
 export default function LoginScreen() {
   const router = useRouter();
-  const { login } = useAuth();
+  const { login, logout, refreshSession } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
+
 
   const { showAlert, showConfirm, ModalComponent } = useModal();
 
@@ -90,43 +86,39 @@ export default function LoginScreen() {
     try {
       const result = await login(emailClean, passClean);
 
+      // ✅ Si el login falla por estado pendiente/rechazado
+      if (!result.success && result.estado) {
+        if (result.estado === 'pendiente') {
+          showAlert(
+            'Solicitud Pendiente',
+            'Debe esperar a ser aprobado por el Dueño o Supervisor antes de ingresar.'
+            // ❌ NO llamar a logout() acá
+          );
+        } else if (result.estado === 'rechazado') {
+          showAlert(
+            'Solicitud Rechazada',
+            'Su registro como cliente ha sido rechazado por la administración.'
+            // ❌ NO llamar a logout() acá
+          );
+        }
+        return;
+      }
+
       if (result.success) {
-        // REGISTRAR NOTIFICACIONES DESPUÉS DEL LOGIN
+        // Registrar notificaciones
         await registerForPushNotifications(result.user.id);
 
-        const role = result.user.rol;
-        switch (role) {
-          case 'admin':
-          case 'supervisor':
-            router.replace('/(admin)/aprobaciones/');
-            break;
-
-          case 'metre':
-            router.replace('/(metre)/lista_espera/');
-            break;
-
-          case 'mozo':
-            router.replace('/(mozo)/pedidos/');
-            break;
-
-          case 'cocinero':
-            router.replace('/(cocina)/comidas_pendientes/');
-            break;
-
-          case 'bartender':
-            router.replace('/(bartender)/bebidas_pendientes/');
-            break;
-
-          case 'cliente':
-          case 'cliente_anonimo':
-            router.replace('/(cliente)/cliente_home/');
-            break;
-
-          default:
-            showAlert('Error', 'El usuario no tiene un perfil válido');
+        const targetRoute = ROLE_INITIAL_ROUTES[result.user.rol];
+        if (targetRoute) {
+          router.replace(targetRoute);
+        } else {
+          showAlert('Error', 'El usuario no tiene un perfil válido');
         }
       } else {
-        showAlert('Error de Autenticación', result.error);
+        const errorMsg = result.error?.toLowerCase().includes('invalid login credentials') 
+          ? 'Correo electrónico o contraseña incorrectos.' 
+          : result.error;
+        showAlert('Error de Autenticación', errorMsg);
       }
     } catch (error) {
       showAlert('Error', 'Ocurrió un error al iniciar sesión');
@@ -137,13 +129,56 @@ export default function LoginScreen() {
 
   const handleLogin = () => ejecutarLogin(email, password);
 
+  const handleGoogleLogin = async () => {
+    setLoading(true);
+    const res = await iniciarSesionConGoogle();
+    setLoading(false);
+    console.log("Resultado handleGoogleLogin:", JSON.stringify(res));
+
+    if (res.ok) {
+      const userCargado = await refreshSession();
+      // Validamos si falta DNI/CUIL
+      if (res.necesitaCompletar) {
+        // Lo mandamos a completar su perfil, pasándole su ID
+        router.replace(`/(auth)/completarGoogle?userId=${res.userId}`);
+      } else {
+        const estadoFinal = userCargado?.estado || res.estado;
+        const rolFinal = userCargado?.rol || res.rol || 'cliente';
+
+        if (estadoFinal === 'pendiente') {
+          await supabase.auth.signOut();
+          showAlert('Solicitud Pendiente', 'Debe esperar a ser aprobado por el Dueño o Supervisor antes de ingresar.');
+          return;
+        } else if (estadoFinal === 'rechazado') {
+          await supabase.auth.signOut();
+          showAlert('Solicitud Rechazada', 'Su registro como cliente ha sido rechazado por la administración.');
+          return;
+        }
+
+        // Registrar notificaciones push si corresponde
+        if (userCargado?.id) {
+          await registerForPushNotifications(userCargado.id);
+        }
+
+        // Todo listo, vamos al home del rol correspondiente
+        const targetRoute = ROLE_INITIAL_ROUTES[rolFinal] || "/(cliente)/cliente_home/";
+        console.log(`Redirigiendo usuario (${rolFinal}) a:`, targetRoute);
+        router.replace(targetRoute);
+      }
+    } else if (res.error !== "Inicio de sesión cancelado") {
+      showAlert("Error de Inicio", res.error);
+    }
+  };
+
+
   const [clickCountCliente, setClickCountCliente] = useState(0);
 
-  const handleIngresoRapido = (perfil) => {
+  const handleIngresoRapido = (perfil, isTap = false) => {
+    if (!perfil) return;
     setEmail(perfil.email);
     setPassword(perfil.password);
 
-    if (perfil.nombre === 'Cliente') {
+    if (isTap && perfil.nombre === 'Cliente') {
       const nextCount = clickCountCliente + 1;
       if (nextCount >= 5) {
         setClickCountCliente(0);
@@ -151,25 +186,10 @@ export default function LoginScreen() {
       } else {
         setClickCountCliente(nextCount);
       }
-    } else {
+    } else if (isTap) {
       setClickCountCliente(0);
     }
   };
-
-  const getPerfilIcon = (nombre) => {
-    const iconProps = { size: 18, color: "#FBF4E6" };
-    switch (nombre) {
-      case 'Dueño': return <FontAwesome6 name="dollar-sign" {...iconProps} />;
-      case 'Supervisor': return <FontAwesome6 name="id-card" {...iconProps} />;
-      case 'Metre': return <FontAwesome6 name="stopwatch" {...iconProps} />;
-      case 'Mozo': return <FontAwesome6 name="qrcode" {...iconProps} />;
-      case 'Cocinero': return <FontAwesome6 name="utensils" {...iconProps} />;
-      case 'Cantinero': return <FontAwesome6 name="beer-mug-empty" {...iconProps} />;
-      case 'Cliente': return <FontAwesome6 name="user" {...iconProps} />;
-      default: return <FontAwesome6 name="user" {...iconProps} />;
-    }
-  };
-
 
   return (
     <KeyboardAvoidingView
@@ -177,12 +197,12 @@ export default function LoginScreen() {
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
     >
       <ScrollView
-        contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', paddingHorizontal: 24, paddingVertical: 36 }}
+        contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', paddingHorizontal: 20, paddingVertical: 18 }}
         keyboardShouldPersistTaps="handled"
       >
         {/* LOGO SUPERIOR Y TÍTULOS */}
-        <View className="items-center mb-2">
-          <View className="w-16 h-16 rounded-2xl bg-primary-800 border border-primary-400/60 items-center justify-center mb-1 shadow-lg">
+        <View className="items-center mb-3">
+          <View className="w-16 h-16 rounded-2xl bg-primary-900/90 border-2 border-primary-500/40 items-center justify-center mb-1 shadow-lg">
             <Image
               source={require('../../assets/images/logo.png')}
               className="w-11 h-11"
@@ -191,18 +211,18 @@ export default function LoginScreen() {
           </View>
 
           <TextApp
-            className="text-5xl tracking-widest text-accent-500 text-center mb-1"
+            className="text-5xl tracking-widest text-accent-500 text-center mb-0.5"
             fontFamily="Creepster_400Regular">
             HALLOBEER
           </TextApp>
 
-          <TextApp className="text-xs font-extrabold text-bone-300 uppercase tracking-widest text-center">
+          <TextApp className="text-xs font-black text-bone-300 uppercase tracking-widest text-center">
             RESTOBAR • EXPERIENCIA CERVECERA
           </TextApp>
         </View>
 
         {/* TARJETA DEL FORMULARIO */}
-        <View className="bg-primary-700/90 border border-primary-400/50 rounded-3xl p-5 mb-2 shadow-2xl">
+        <View className="bg-primary-900/90 border-2 border-primary-500/30 rounded-3xl p-5 mb-2 shadow-2xl">
           <CustomInput
             label="Correo electrónico"
             icon={<FontAwesome6 name="envelope" size={18} color="#8FD943" />}
@@ -227,24 +247,37 @@ export default function LoginScreen() {
             secureTextEntry={true}
           />
 
-          <CustomButton
-            textContent="Ingresar"
-            textClassName="font-black uppercase tracking-wider text-[18px]"
-            variant="primary"
-            size="lg"
-            containerClassName="mt-1"
-            onPress={handleLogin}
-            disabled={loading}
-            loading={loading}
-          />
+          {/* Botones de Acción: Ingresar + Google */}
+          <View className="flex-row items-center gap-x-2.5 mt-2">
+            <CustomButton
+              textContent="Ingresar"
+              textClassName="font-black uppercase tracking-wider text-lg"
+              variant="primary"
+              size="lg"
+              containerClassName="flex-1"
+              onPress={handleLogin}
+              disabled={loading}
+              loading={loading}
+            />
 
-          <View className="flex-row items-center mt-4 justify-between">
-            <TextApp className="text-base text-bone-300 font-body mr-2">
+            <TouchableOpacity 
+              onPress={handleGoogleLogin}
+              disabled={loading}
+              activeOpacity={0.85}
+              className="w-14 h-14 bg-bone-100 rounded-2xl items-center justify-center border border-bone-300 shadow-md"
+            >
+              <FontAwesome5 name="google" size={22} color="#DB4437" />
+            </TouchableOpacity>
+          </View>
+
+          {/* Registro */}
+          <View className="flex-row items-center mt-3.5 justify-between">
+            <TextApp className="text-base text-bone-200 font-medium">
               ¿No tienes cuenta?
             </TextApp>
             <CustomButton
               textContent="REGISTRARSE"
-              variant="secondary"
+              variant="outline"
               size="sm"
               onPress={() => router.push('/(auth)/registroCliente')}
             />
@@ -252,40 +285,137 @@ export default function LoginScreen() {
         </View>
 
         {/* SECCIÓN DE INGRESO RÁPIDO */}
-        <View className="flex-row items-center my-3 px-2">
+        <View className="flex-row items-center my-2 px-2">
           <View className="flex-1 h-[1px] bg-primary-400/30" />
-          <TextApp className="mx-3 text-base font-bold text-accent-500 uppercase tracking-wider text-center">
+          <TextApp className="mx-3 text-sm font-bold text-accent-500 uppercase tracking-wider text-center">
             INGRESO RÁPIDO POR PERFIL
           </TextApp>
           <View className="flex-1 h-[1px] bg-primary-400/30" />
         </View>
 
-        <View className="flex-row flex-wrap justify-between gap-y-2 mb-2">
-          {PERFILES_RAPIDOS.map((perfil, index) => {
-            const isCliente = perfil.nombre === 'Cliente';
-            return (
-              <TouchableOpacity
-                key={index}
-                onPress={() => handleIngresoRapido(perfil)}
-                activeOpacity={0.8}
-                className={`${isCliente ? 'w-full' : 'w-[48%]'} bg-secondary-600 border border-secondary-400/60 rounded-full py-3.5 px-4 flex-row items-center justify-center gap-2 shadow-sm`}
-              >
-                {getPerfilIcon(perfil.nombre)}
-                <TextApp className="text-bone-100 font-bold text-base uppercase">
-                  {perfil.nombre}
-                </TextApp>
-              </TouchableOpacity>
-            );
-          })}
-        </View>
+        <InfiniteCenteredSlider
+          perfiles={PERFILES_RAPIDOS}
+          getIcono={getPerfilIcon}
+          onSelectPerfil={handleIngresoRapido}
+        />
 
         {/* FOOTER */}
-        <TextApp className="text-sm text-bone-300/70 text-center font-body font-medium mt-2">
-          HalloBeer Mobile App • v3.0.0
+        <TextApp className="text-sm text-bone-300/70 text-center font-body font-medium mt-1">
+          HalloBeer Mobile App • v4.0.0
         </TextApp>
       </ScrollView>
 
       <ModalComponent />
     </KeyboardAvoidingView>
+  );
+}
+
+
+// Componente de Slider Infinito Centrado para Acceso Rápido en Login
+function InfiniteCenteredSlider({ perfiles, getIcono, onSelectPerfil }) {
+  const flatListRef = useRef(null);
+  const CARD_WIDTH = 120;
+  const CARD_HEIGHT = 95;
+  const CARD_GAP = 12;
+  const ITEM_SIZE = CARD_WIDTH + CARD_GAP;
+  const windowWidth = Dimensions.get('window').width;
+  const sidePadding = (windowWidth - CARD_WIDTH) / 2;
+
+  const dataLoop = [...perfiles, ...perfiles, ...perfiles];
+  const [activeIndex, setActiveIndex] = useState(0);
+
+  useEffect(() => {
+    if (perfiles && perfiles.length > 0) {
+      onSelectPerfil(perfiles[0], false);
+      setTimeout(() => {
+        flatListRef.current?.scrollToOffset({
+          offset: perfiles.length * ITEM_SIZE,
+          animated: false,
+        });
+      }, 50);
+    }
+  }, []);
+
+  const handleScroll = (event) => {
+    const contentOffset = event.nativeEvent.contentOffset.x;
+    const index = Math.round(contentOffset / ITEM_SIZE);
+    const realIdx = Math.abs(index % perfiles.length);
+
+    if (realIdx !== activeIndex && perfiles[realIdx]) {
+      setActiveIndex(realIdx);
+      onSelectPerfil(perfiles[realIdx], false);
+    }
+
+    const totalItems = dataLoop.length;
+    if (index <= 1) {
+      flatListRef.current?.scrollToOffset({
+        offset: (index + perfiles.length) * ITEM_SIZE,
+        animated: false,
+      });
+    } else if (index >= totalItems - 2) {
+      flatListRef.current?.scrollToOffset({
+        offset: (index - perfiles.length) * ITEM_SIZE,
+        animated: false,
+      });
+    }
+  };
+
+  const handlePressCard = (item, index) => {
+    flatListRef.current?.scrollToOffset({
+      offset: index * ITEM_SIZE,
+      animated: true,
+    });
+    onSelectPerfil(item, true);
+  };
+
+  return (
+    <View className="-mx-6 py-3 mb-2 overflow-visible">
+      <FlatList
+        ref={flatListRef}
+        data={dataLoop}
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        snapToInterval={ITEM_SIZE}
+        decelerationRate="fast"
+        onScroll={handleScroll}
+        scrollEventThrottle={16}
+        initialScrollIndex={perfiles.length}
+        getItemLayout={(_, index) => ({
+          length: ITEM_SIZE,
+          offset: ITEM_SIZE * index,
+          index,
+        })}
+        style={{ overflow: 'visible' }}
+        contentContainerStyle={{
+          paddingHorizontal: sidePadding,
+          paddingVertical: 12,
+          alignItems: 'center',
+        }}
+        keyExtractor={(_, idx) => idx.toString()}
+        renderItem={({ item, index }) => {
+          const realIndex = index % perfiles.length;
+          const isActive = realIndex === activeIndex;
+          const theme = getRoleTheme(item.nombre);
+
+          return (
+            <TouchableOpacity
+              onPress={() => handlePressCard(item, index)}
+              activeOpacity={1}
+              style={[{ height: CARD_HEIGHT, width: CARD_WIDTH, marginRight: CARD_GAP }, isActive ? theme.activeStyle : theme.inactiveStyle]}
+              className={`rounded-2xl py-3 px-2 items-center justify-center gap-1.5 ${isActive ? theme.active : theme.inactive
+                }`}
+            >
+
+              <View className={`w-9 h-9 rounded-full items-center justify-center ${isActive ? theme.badge : 'bg-primary-700/40'}`}>
+                {getIcono(item.nombre)}
+              </View>
+              <TextApp className={`text-base uppercase text-center ${isActive ? `${theme.text} font-black tracking-wider` : 'text-bone-200 font-bold'}`}>
+                {item.nombre}
+              </TextApp>
+            </TouchableOpacity>
+          );
+        }}
+      />
+    </View>
   );
 }

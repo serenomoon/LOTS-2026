@@ -1,35 +1,14 @@
-import { View, Text } from 'react-native';
-import { CustomButton, TextApp } from '@/components';
 import { useRouter } from 'expo-router';
-import { FontAwesome6 } from '@expo/vector-icons';
+import { ListaProductosLayout } from '@/components';
 
-export default function CocinaHomeScreen() {
+export default function CocinaGestionPlatosScreen() {
   const router = useRouter();
-  
+
   return (
-    <View className="flex-1 bg-primary-600 justify-center items-center p-5">
-      <TextApp className="text-2xl font-bold text-[#2b9e82] mb-6">
-        Gestion de Platos
-      </TextApp>
-
-      <CustomButton
-        textContent="Alta plato"
-        icon={<FontAwesome6 name="plus" size={18} color="#2b9e82" />}
-        variant="primary"
-        size="lg"
-        containerClassName="w-full mb-4"
-        onPress={() => router.push('/(cocina)/gestion_platos/alta')}
-      />
-
-      <CustomButton
-        textContent="Lista platos"
-        icon={<FontAwesome6 name="utensils" size={18} color="#2b9e82" />}
-        variant="primary"
-        size="lg"
-        containerClassName="w-full mb-4"
-        onPress={() => router.push('/(cocina)/gestion_platos/lista_platos')}
-      />
-
-    </View>
+    <ListaProductosLayout
+      tipo="plato"
+      showBackButton={false}
+      onAddPress={() => router.push('/(cocina)/gestion_platos/alta')}
+    />
   );
 }

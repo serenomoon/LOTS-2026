@@ -1,8 +1,11 @@
 // components/juegos/TresEnRaya/index.jsx
 import { useState, useEffect, useRef } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
-import { useModal } from '@/components/modal';
-import { 
+import { useModal } from '../../modals/modal';
+import { JuegoHeader } from '../JuegoHeader';
+
+import {
+
   crearTableroInicial,
   verificarGanador,
   verificarFinDelJuego,
@@ -37,14 +40,14 @@ const COLORS = {
   halloween: '#FF6B35',
 };
 
-export default function TresEnRaya({ onResultado, onVolverAlMenu }) {
-  const { showSuccess, showAlert, modalElement } = useModal();
+export default function TresEnRaya({ onResultado, onVolverAlMenu, modoDiversion = false }) {
+  const { showSuccess, showAlert, ModalComponent } = useModal();
   const [tablero, setTablero] = useState(crearTableroInicial());
   const [turno, setTurno] = useState('X');
   const [juegoTerminado, setJuegoTerminado] = useState(false);
   const [mensaje, setMensaje] = useState('🎯 Tu turno (X)');
   const [jugando, setJugando] = useState(false);
-  
+
   const tableroRef = useRef(tablero);
   const turnoRef = useRef(turno);
 
@@ -56,20 +59,42 @@ export default function TresEnRaya({ onResultado, onVolverAlMenu }) {
     turnoRef.current = turno;
   }, [turno]);
 
+  const finalizarJuego = (resultado) => {
+    setJuegoTerminado(true);
+    setJugando(false);
+
+    const premio = calcularDescuento(resultado.ganador);
+    setMensaje('🎮 Juego terminado');
+
+    // ✅ Notificar SIEMPRE al padre
+    if (onResultado) {
+      onResultado({
+        ganador: resultado.ganador === 'X' ? 'cliente' :
+          resultado.ganador === 'O' ? 'maquina' : 'empate',
+        descuento: premio.descuento,
+        mensaje: premio.mensaje,
+      });
+    }
+
+    if (onVolverAlMenu) {
+      onVolverAlMenu();
+    }
+  };
+
   const jugarMaquina = () => {
     if (turnoRef.current !== 'O' || juegoTerminado) return;
-    
+
     setJugando(true);
     setMensaje('🤖 Pensando...');
-    
+
     setTimeout(() => {
       const movimiento = movimientoMaquina(tableroRef.current);
-      
+
       if (movimiento !== undefined && movimiento !== null) {
         const nuevoTablero = [...tableroRef.current];
         nuevoTablero[movimiento] = 'O';
         setTablero(nuevoTablero);
-        
+
         const resultado = verificarFinDelJuego(nuevoTablero);
         if (resultado.terminado) {
           finalizarJuego(resultado);
@@ -105,55 +130,7 @@ export default function TresEnRaya({ onResultado, onVolverAlMenu }) {
     setMensaje('🤖 Turno de la máquina');
   };
 
-  const finalizarJuego = (resultado) => {
-    setJuegoTerminado(true);
-    setJugando(false);
-    
-    const premio = calcularDescuento(resultado.ganador);
-    setMensaje('🎮 Juego terminado');
-    
-    if (premio.descuento > 0) {
-      showSuccess(
-        `🎉 ${premio.descuento}% DE DESCUENTO`,
-        premio.mensaje,
-        {
-          acceptText: '¡Genial!',
-          onAccept: () => {
-            if (onResultado) {
-              onResultado({
-                ganador: resultado.ganador === 'X' ? 'cliente' : 
-                          resultado.ganador === 'O' ? 'maquina' : 'empate',
-                descuento: premio.descuento,
-                mensaje: premio.mensaje,
-              });
-            }
-            if (onVolverAlMenu) {
-              onVolverAlMenu();
-            }
-          }
-        }
-      );
-    } else {
-      showAlert(
-        resultado.ganador === 'O' ? '😅 La máquina ganó' : '🤝 Empate',
-        premio.mensaje,
-        {
-          acceptText: 'Intentar de nuevo',
-          onAccept: () => {
-            if (onResultado) {
-              onResultado({
-                ganador: resultado.ganador === 'X' ? 'cliente' : 
-                          resultado.ganador === 'O' ? 'maquina' : 'empate',
-                descuento: 0,
-                mensaje: premio.mensaje,
-              });
-            }
-            reiniciarJuego();
-          }
-        }
-      );
-    }
-  };
+
 
   const reiniciarJuego = () => {
     const nuevoTablero = crearTableroInicial();
@@ -168,14 +145,14 @@ export default function TresEnRaya({ onResultado, onVolverAlMenu }) {
     if (!juegoTerminado) return false;
     const ganador = verificarGanador(tablero);
     if (!ganador) return false;
-    
+
     const combinacionesGanadoras = [
       [0, 1, 2], [3, 4, 5], [6, 7, 8],
       [0, 3, 6], [1, 4, 7], [2, 5, 8],
       [0, 4, 8], [2, 4, 6],
     ];
-    
-    return combinacionesGanadoras.some(combo => 
+
+    return combinacionesGanadoras.some(combo =>
       combo.includes(index) && combo.every(i => tablero[i] === ganador)
     );
   };
@@ -183,7 +160,7 @@ export default function TresEnRaya({ onResultado, onVolverAlMenu }) {
   const renderCelda = (index) => {
     const valor = tablero[index];
     const esGanadora = esCeldaGanadora(index);
-    
+
     return (
       <TouchableOpacity
         key={index}
@@ -204,17 +181,14 @@ export default function TresEnRaya({ onResultado, onVolverAlMenu }) {
 
   return (
     <View style={styles.container}>
-      <View style={styles.header}>
-        <Text style={styles.titulo}>❌ Tres en Raya</Text>
-        <Text style={styles.turno}>{mensaje}</Text>
-        {!juegoTerminado && (
-          <View style={styles.turnoIndicator}>
-            <Text style={styles.turnoIndicatorText}>
-              {turno === 'X' ? '🎯 Tu turno' : '🤖 Máquina'}
-            </Text>
-          </View>
-        )}
-      </View>
+      <JuegoHeader
+        title="❌ Tres en Raya"
+        onBack={onVolverAlMenu}
+        stats={[
+          { label: 'Turno', value: turno === 'X' ? 'Tu turno (❌)' : 'Máquina (⭕)' }
+        ]}
+      />
+      <Text style={styles.turno}>{mensaje}</Text>
 
       <View style={styles.tableroWrapper}>
         <View style={styles.tablero}>
@@ -228,7 +202,7 @@ export default function TresEnRaya({ onResultado, onVolverAlMenu }) {
         </Text>
       </TouchableOpacity>
 
-      {modalElement}
+      <ModalComponent />
     </View>
   );
 }
@@ -237,9 +211,11 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     alignItems: 'center',
-    justifyContent: 'center',
-    padding: 20,
-    backgroundColor: COLORS.primary[600],
+    justifyContent: 'space-between',
+    paddingHorizontal: 20,
+    paddingTop: 4,
+    paddingBottom: 24,
+    backgroundColor: 'transparent',
   },
   header: {
     alignItems: 'center',

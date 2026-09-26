@@ -1,14 +1,12 @@
 /**
- * 📦 hooks/index.js — Barrel Export de Hooks para HalloBeer
+ * 📦 hooks/index.js — Barrel Export Principal por Dominios
  */
 
-export * from './useAuth';
-export * from './useForm';
-export * from './useCart';
-export * from './useAprobacionesClientes';
-export * from './useListaEspera';
-export * from './usePedidosMozo';
-export * from './useComidasCocina';
-export * from './useBebidasBar';
-export * from './useListaEmpleados';
+export * from './auth';
+export * from './pedidos';
+export * from './gestion';
+export * from './chat';
+export * from './cliente';
+export * from './admin/useEstadisticas';
 export * from '../context/NotificationContext';
+

@@ -10,6 +10,7 @@ import {
     CustomInput,
     CuilInput,
     CustomButton,
+    SingleImagePickerField,
     TextApp,
     useModal,
     FormScreen
@@ -22,8 +23,7 @@ import {
     validarEmail,
     validarPassword
 } from "@/utils";
-import { registerClient, registerAnonymousClient } from "@/services";
-import { supabase } from "@/lib/supabase";
+import { registrarCliente, registrarClienteAnonimo, actualizarPushTokenPerfil } from "@/services";
 import { FontAwesome6 } from '@expo/vector-icons';
 
 const registerPushToken = async (userId) => {
@@ -37,7 +37,7 @@ const registerPushToken = async (userId) => {
         const tokenData = await Notifications.getExpoPushTokenAsync({ projectId });
         const token = tokenData.data;
 
-        await supabase.from('perfiles').update({ push_token: token }).eq('id', userId);
+        await actualizarPushTokenPerfil(userId, token);
         return { ok: true, token };
     } catch (error) {
         return { ok: false, error: error.message };
@@ -138,7 +138,7 @@ export default function AltaClienteScreen() {
         },
         onSubmit: async (values) => {
             if (tipoCliente === 'anonimo') {
-                const res = await registerAnonymousClient({
+                const res = await registrarClienteAnonimo({
                     nombre: values.nombre,
                     photoUri: values.fotoUri,
                     keepSession: true
@@ -161,11 +161,11 @@ export default function AltaClienteScreen() {
                 });
                 Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
             } else {
-                const res = await registerClient({
+                const res = await registrarCliente({
                     email: values.email,
                     password: values.password,
-                    firstName: values.nombre,
-                    lastName: values.apellido,
+                    firstName: values.nombre.trim(),
+                    lastName: values.apellido.trim(),
                     dni: values.dni,
                     cuil: values.cuil,
                     rol: values.rol,
@@ -177,11 +177,23 @@ export default function AltaClienteScreen() {
                     return;
                 }
 
-                showSuccess("¡Éxito!", "Cliente registrado correctamente.", {
-                    acceptText: "Ir al login",
-                    onAccept: () => router.replace("/(auth)/login")
-                });
+                showSuccess(
+                    "¡Registro Exitoso!",
+                    "Tu cuenta ha sido creada correctamente y se encuentra pendiente de aprobación por el dueño. Podrás iniciar sesión una vez aprobada.",
+                    {
+                        acceptText: "Ir al Login",
+                        dismissible: false,
+                        onAccept: () => {
+                            router.replace("/(auth)/login");
+                        }
+                    }
+                );
                 Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+
+                // Redirección automática de respaldo tras 3.5 segundos
+                setTimeout(() => {
+                    router.replace("/(auth)/login");
+                }, 3500);
             }
         }
     });
@@ -346,6 +358,7 @@ export default function AltaClienteScreen() {
             <FormScreen
                 title={"Registro de Cliente".toUpperCase()}
                 submitButtonText={null}
+                useScreenWrapper={false}
             >
                 <View className="mb-4">
                     <TextApp className="text-sm font-bold text-accent-500 uppercase tracking-wider text-center mb-1">
@@ -414,7 +427,6 @@ export default function AltaClienteScreen() {
                     </TouchableOpacity>
                 </View>
 
-                <ModalComponent />
             </FormScreen>
         );
     }
@@ -436,6 +448,7 @@ export default function AltaClienteScreen() {
             submitButtonText={null}
             loading={loading}
             onBack={handleBackStep}
+            useScreenWrapper={false}
         >
             {/* --- CLIENTE ANÓNIMO (1 SOLO PASO) --- */}
             {isAnonimo && (
@@ -443,30 +456,18 @@ export default function AltaClienteScreen() {
                     <CustomInput
                         label="Tu Nombre o Apodo"
                         icon={<FontAwesome6 name="user" size={18} color="#9A46CB" />}
-                        placeholder="Ej: Juan o ElPirata"
+                        placeholder="Nombre..."
                         value={values.nombre}
                         onChangeText={(text) => handleChange("nombre", text)}
                         error={errors.nombre}
                     />
 
-                    <CustomButton
-                        onPress={() => setShowCameraModal(true)}
-                        icon={<FontAwesome6 name="camera" size={18} color="#F9F6EE" />}
-                        textContent={values.fotoUri ? "Cambiar Foto" : "Tomar Foto de Perfil"}
-                        variant="secondary"
-                        size="md"
-                        containerClassName="mb-3 mt-2"
+                    <SingleImagePickerField
+                        value={values.fotoUri}
+                        onChange={(uri) => setFieldValue("fotoUri", uri)}
+                        error={errors.fotoUri}
+                        buttonText="Tomar Foto de Perfil"
                     />
-
-                    {values.fotoUri ? (
-                        <Image
-                            source={{ uri: values.fotoUri }}
-                            className="w-24 h-24 rounded-full self-center my-2 border-2 border-secondary-500"
-                        />
-                    ) : null}
-                    {errors.fotoUri && (
-                        <Text className="text-error text-xs text-center mt-1 font-body">{errors.fotoUri}</Text>
-                    )}
 
                     <CustomButton
                         textContent="ENTRAR COMO ANÓNIMO"
@@ -563,6 +564,9 @@ export default function AltaClienteScreen() {
                         icon={<FontAwesome6 name="lock" size={18} color="#A9E85E" />}
                         placeholder="Mínimo 8 caracteres (mayús., minús., núm.)"
                         value={values.password}
+                        autoComplete="off"
+                        textContentType="none"
+                        importantForAutofill="no"
                         onChangeText={(text) => handleChange("password", text)}
                         secureTextEntry={true}
                         error={errors.password}
@@ -573,6 +577,9 @@ export default function AltaClienteScreen() {
                         icon={<FontAwesome6 name="lock" size={18} color="#A9E85E" />}
                         placeholder="Confirme su contraseña"
                         value={values.confirmPassword}
+                        autoComplete="off"
+                        textContentType="none"
+                        importantForAutofill="no"
                         onChangeText={(text) => handleChange("confirmPassword", text)}
                         secureTextEntry={true}
                         error={errors.confirmPassword}
@@ -615,24 +622,13 @@ export default function AltaClienteScreen() {
                         📸 Foto de Perfil
                     </Text>
 
-                    <CustomButton
-                        onPress={() => setShowCameraModal(true)}
-                        icon={<FontAwesome6 name="camera" size={18} color="#F9F6EE" />}
-                        textContent={values.fotoUri ? "Cambiar Foto" : "Tomar Foto de Perfil"}
-                        variant="secondary"
-                        size="md"
-                        containerClassName="mb-3 mt-1"
+                    <SingleImagePickerField
+                        value={values.fotoUri}
+                        onChange={(uri) => setFieldValue("fotoUri", uri)}
+                        error={errors.fotoUri}
+                        buttonText="Tomar Foto de Perfil"
+                        initialFacing="front"
                     />
-
-                    {values.fotoUri ? (
-                        <Image
-                            source={{ uri: values.fotoUri }}
-                            className="w-24 h-24 rounded-full self-center my-2 border-2 border-secondary-500"
-                        />
-                    ) : null}
-                    {errors.fotoUri && (
-                        <Text className="text-error text-xs text-center mt-1 font-body">{errors.fotoUri}</Text>
-                    )}
 
                     <View className="flex-row gap-3 mt-6">
                         <View className="flex-1">
@@ -677,7 +673,6 @@ export default function AltaClienteScreen() {
                 onPictureTaken={handlePictureTaken}
             />
 
-            <ModalComponent />
         </FormScreen>
     );
 }
