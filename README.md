@@ -252,12 +252,12 @@
 ---
 
 ## Lista de Qrs
-- [Ver Qrs](https://htmlpreview.github.io/?https://raw.githubusercontent.com/serenomoon/LOTS-2026/main/docs/info/qr-lista.html)
+- [Ver Qrs](https://hallobeer-info.vercel.app)
 
 ---
 
 ## Índice de Estilos
-- [Ver Estilos](https://htmlpreview.github.io/?https://raw.githubusercontent.com/serenomoon/LOTS-2026/main/docs/info/hallobeer-style-guide.html)
+- [Ver Estilos](https://hallobeer-info.vercel.app/hallobeer-style-guide)
 ---
 
 ## Enlaces Útiles
