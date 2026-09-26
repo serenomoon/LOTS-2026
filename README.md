@@ -5,6 +5,7 @@
 2. [Responsabilidades del Equipo](#responsabilidades-del-equipo)
 3. [Fases y Dependencias](#fases-y-dependencias)
 4. [Entregas y Fechas](#entregas-y-fechas)
+4. [Flujo de la App](#flujo-de-la-app)
 6. [Índice de Imágenes](#índice-de-imágenes)
 8. [Lista de Qrs](#lista-de-qrs)
 8. [Índice de Estilos](#índice-de-estilos)
@@ -166,25 +167,25 @@
 
 | Estado | Orden | Tarea | Tipo | Depende de | Responsable |
 |--------|-------|-------|------|------------|-------------|
-| 🟡 | 4.1 | **Punto 15:** Juegos y descuentos (3 juegos) | Liderazgo | 3.1 | Saulo |
+| 🟢 | 4.1 | **Punto 15:** Juegos y descuentos (3 juegos) | Liderazgo | 3.1 | Saulo |
 | 🟢 | 4.2 | **Punto 16:** Cocina recibe pedidos (listado agrupado) | Backend | 3.3 | Axel |
-| ⬜ | 4.3 | **Punto 17:** Bar recibe pedidos (listado agrupado) | Backend | 3.3 | Axel |
-| 🟡 | 4.4 | **Punto 18:** Cocina/Bar avisan pedido listo (push) | Backend | 4.2, 4.3 | Axel |
+| 🟢 | 4.3 | **Punto 17:** Bar recibe pedidos (listado agrupado) | Backend | 3.3 | Axel |
+| 🟢 | 4.4 | **Punto 18:** Cocina/Bar avisan pedido listo (push) | Backend | 4.2, 4.3 | Axel |
 
 ### FASE 5: Entrega y Encuesta (Semana 7-8)
 
 | Estado | Orden | Tarea | Tipo | Depende de | Responsable |
 |--------|-------|-------|------|------------|-------------|
 | 🟢 | 5.1 | **Punto 19:** Mozo entrega pedido + Cliente confirma | UI/UX | 4.4 | Nicolas |
-| ⬜ | 5.2 | **Punto 20:** Encuesta satisfacción + Gráficos | UI/UX | 5.1 | Nicolas |
+| 🟢 | 5.2 | **Punto 20:** Encuesta satisfacción + Gráficos | UI/UX | 5.1 | Nicolas |
 
 ### FASE 6: Cuenta, Pago y Redes (Semana 8-9)
 
 | Estado | Orden | Tarea | Tipo | Depende de | Responsable |
 |--------|-------|-------|------|------------|-------------|
-| ⬜ | 6.1 | **Punto 21:** Cuenta + Propina (QR 5 niveles) | Frontend | 5.1 | Franco |
-| ⬜ | 6.2 | **Punto 22:** Confirmar pago + Liberar mesa | Frontend | 6.1 | Franco |
-| ⬜ | 6.3 | **Punto 23:** Ingreso por redes sociales (API) | Frontend | 0.4 | Franco |
+| 🟢 | 6.1 | **Punto 21:** Cuenta + Propina (QR 5 niveles) | Frontend | 5.1 | Franco |
+| 🟢 | 6.2 | **Punto 22:** Confirmar pago + Liberar mesa | Frontend | 6.1 | Franco |
+| 🟢 | 6.3 | **Punto 23:** Ingreso por redes sociales (API) | Frontend | 0.4 | Franco |
 
 ---
 
@@ -211,15 +212,15 @@
 
 | Estado | Punto | Descripción | Responsable |
 |--------|-------|-------------|-------------|
-| 🟡 | **15** | Juegos y descuentos (3 juegos) | Saulo |
+| 🟢 | **15** | Juegos y descuentos (3 juegos) | Saulo |
 | 🟢 | **16** | Cocina recibe pedidos (listado) | Axel |
-| 🟡 | **17** | Bar recibe pedidos (listado) | Axel |
-| 🟡 | **18** | Cocina/Bar avisan pedido listo (push) | Axel |
+| 🟢 | **17** | Bar recibe pedidos (listado) | Axel |
+| 🟢 | **18** | Cocina/Bar avisan pedido listo (push) | Axel |
 | 🟢 | **19** | Mozo entrega pedido + Cliente confirma | Nicolas |
-| ⬜ | **20** | Encuesta + Gráficos (torta, barra, lineal) | Nicolas |
-| ⬜ | **21** | Cuenta + Propina (QR 5 niveles) | Franco |
-| ⬜ | **22** | Confirmar pago + Liberar mesa | Franco |
-| ⬜ | **23** | Ingreso por redes sociales (API) | Franco |
+| 🟢 | **20** | Encuesta + Gráficos (torta, barra, lineal) | Nicolas |
+| 🟢 | **21** | Cuenta + Propina (QR 5 niveles) | Franco |
+| 🟢 | **22** | Confirmar pago + Liberar mesa | Franco |
+| 🟢 | **23** | Ingreso por redes sociales (API) | Franco |
 
 ---
 
@@ -237,20 +238,26 @@
 | Fase 6 | Semana 8-9 | Puntos 21, 22, 23 listos | - |
 | **Entrega 2** | - | **Puntos 1 al 23 listos** | **07/11/2026** |
 
+
+---
+
+## Flujo de la App
+- [Ver flujo](./docs/FLUJO.md)
+
 ---
 
 ## Índice de Imágenes
-- [Ver imagenes](./docs/IMAGENES.md)
+- [Ver imagenes](./docs/info/IMAGENES.md)
 
 ---
 
 ## Lista de Qrs
-- [Ver imagenes](https://htmlpreview.github.io/?https://github.com/serenomoon/LOTS-2026/blob/feature/develop/docs/qr-lista.html)
+- [Ver Qrs](https://htmlpreview.github.io/?https://github.com/serenomoon/LOTS-2026/blob/feature/develop/docs/info/qr-lista.html)
 
 ---
 
 ## Índice de Estilos
-- [Ver imagenes](https://htmlpreview.github.io/?https://github.com/serenomoon/LOTS-2026/blob/feature/develop/docs/hallobeer-style-guide.html)
+- [Ver Estilos](https://htmlpreview.github.io/?https://github.com/serenomoon/LOTS-2026/blob/feature/develop/docs/info/hallobeer-style-guide.html)
 
 ---
 
