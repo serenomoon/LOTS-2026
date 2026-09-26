@@ -242,7 +242,7 @@
 ---
 
 ## Flujo de la App
-- [Ver flujo](./docs/FLUJO.md)
+- [Ver flujo](./docs/FLUJO.MD)
 
 ---
 
