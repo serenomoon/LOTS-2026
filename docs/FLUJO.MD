@@ -124,15 +124,15 @@ funcionales del Trabajo Final Integrador.
       <sub><b>5.1</b> · Seleccion registro</sub>
     </td>
     <td align="center" width="25%">
-      <img src="./flujo/cliente-registrado/registro_cliente 1.png" width="250" /><br/>
+      <img src="./flujo/cliente-registrado/registro_cliente_1.png" width="250" /><br/>
       <sub><b>5.2</b> · Datos personales</sub>
     </td>
     <td align="center" width="25%">
-      <img src="./flujo/cliente-registrado/registro_cliente 2.png" width="250" /><br/>
+      <img src="./flujo/cliente-registrado/registro_cliente_2.png" width="250" /><br/>
       <sub><b>5.3</b> · Email y password</sub>
     </td>
     <td align="center" width="25%">
-      <img src="./flujo/cliente-registrado/registro_cliente 3.png" width="250" /><br/>
+      <img src="./flujo/cliente-registrado/registro_cliente_3.png" width="250" /><br/>
       <sub><b>5.4</b> · Foto personal</sub>
     </td>
   </tr>
@@ -223,11 +223,11 @@ funcionales del Trabajo Final Integrador.
 <table>
   <tr>
     <td align="center" width="33%">
-      <img src="./flujo/metre/lista_espera_cliente.png" width="250" /><br/>
+      <img src="./flujo/Metre/lista_espera_cliente.png" width="250" /><br/>
       <sub><b>10.1</b> · Lista de espera</sub>
     </td>
     <td align="center" width="33%">
-      <img src="./flujo/metre/mesa_asignacion.png" width="250" /><br/>
+      <img src="./flujo/Metre/mesa_asignacion.png" width="250" /><br/>
       <sub><b>10.2</b> · Asignar mesa</sub>
     </td>
     <td align="center" width="33%">
@@ -295,7 +295,7 @@ funcionales del Trabajo Final Integrador.
 <table>
   <tr>
     <td align="center" width="33%">
-      <img src="./flujo/mozo/pedido_rechazado.jpeg" width="250" /><br/>
+      <img src="./flujo/Mozo/pedido_rechazado.jpeg" width="250" /><br/>
       <sub><b>13.1</b> · Rechazo del mozo</sub>
     </td>
     <td align="center" width="33%">
@@ -319,7 +319,7 @@ funcionales del Trabajo Final Integrador.
 <table>
   <tr>
     <td align="center" width="33%">
-      <img src="./flujo/mozo/pedido_confirmado_desplegable.png" width="250" /><br/>
+      <img src="./flujo/Mozo/pedido_confirmado_desplegable.png" width="250" /><br/>
       <sub><b>14.1</b> · Confirmación</sub>
     </td>
     <td align="center" width="33%">
@@ -411,15 +411,15 @@ funcionales del Trabajo Final Integrador.
 <table>
   <tr>
     <td align="center" width="33%">
-      <img src="./flujo/mozo/pedido_en_preparacion.png" width="250" /><br/>
+      <img src="./flujo/Mozo/pedido_en_preparacion.png" width="250" /><br/>
       <sub><b>18.1</b> · Pedido en preparacion</sub>
     </td>
     <td align="center" width="33%">
-      <img src="./flujo/mozo/pedido_confirmado_desplegable.png" width="250" /><br/>
+      <img src="./flujo/Mozo/pedido_confirmado_desplegable.png" width="250" /><br/>
       <sub><b>18.2</b> · Mozo confirmado</sub>
     </td>
     <td align="center" width="33%">
-      <img src="./flujo/mozo/pedido_entregar.png" width="250" /><br/>
+      <img src="./flujo/Mozo/pedido_entregar.png" width="250" /><br/>
       <sub><b>18.3</b> · Mozo entrega</sub>
     </td>
   </tr>
@@ -512,15 +512,15 @@ funcionales del Trabajo Final Integrador.
 <table>
   <tr>
     <td align="center" width="33%">
-      <img src="./flujo/mozo/cobro_1.png" width="250" /><br/>
+      <img src="./flujo/Mozo/cobro_1.png" width="250" /><br/>
       <sub><b>22.1</b> · Mozo espera cliente</sub>
     </td>
     <td align="center" width="33%">
-      <img src="./flujo/mozo/cobro_2.png" width="250" /><br/>
+      <img src="./flujo/Mozo/cobro_2.png" width="250" /><br/>
       <sub><b>22.2</b> · Mozo confirma</sub>
     </td>
     <td align="center" width="33%">
-      <img src="./flujo/mozo/cobro_4.png" width="250" /><br/>
+      <img src="./flujo/Mozo/cobro_4.png" width="250" /><br/>
       <sub><b>22.3</b> · Mesa libre</sub>
     </td>
   </tr>
