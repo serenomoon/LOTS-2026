@@ -29,19 +29,19 @@ funcionales del Trabajo Final Integrador.
 <table>
   <tr>
     <td align="center" width="25%">
-      <img src="./flujo/dueño-supervisor/empleados.png" width="250" /><br/>
+      <img src="./flujo/dueno-supervisor/empleados.png" width="250" /><br/>
       <sub><b>1.1</b> · Pantalla empleados</sub>
     </td>
     <td align="center" width="25%">
-      <img src="./flujo/dueño-supervisor/empleados_alta_1.png" width="250" /><br/>
+      <img src="./flujo/dueno-supervisor/empleados_alta_1.png" width="250" /><br/>
       <sub><b>1.2</b> · Ingreso con lector DNI</sub>
     </td>
     <td align="center" width="25%">
-      <img src="./flujo/dueño-supervisor/empleados_alta_2.png" width="250" /><br/>
+      <img src="./flujo/dueno-supervisor/empleados_alta_2.png" width="250" /><br/>
       <sub><b>1.3</b> · Email y password</sub>
     </td>
     <td align="center" width="25%">
-      <img src="./flujo/dueño-supervisor/empleados_alta_3.png" width="250" /><br/>
+      <img src="./flujo/dueno-supervisor/empleados_alta_3.png" width="250" /><br/>
       <sub><b>1.4</b> · Rol y foto</sub>
     </td>
   </tr>
@@ -96,15 +96,15 @@ funcionales del Trabajo Final Integrador.
 <table>
   <tr>
     <td align="center" width="25%">
-      <img src="./flujo/dueño-supervisor/mesas.png" width="250" /><br/>
+      <img src="./flujo/dueno-supervisor/mesas.png" width="250" /><br/>
       <sub><b>4.1</b> · Listado de mesas</sub>
     </td>
     <td align="center" width="25%">
-      <img src="./flujo/dueño-supervisor/mesa_alta.png" width="250" /><br/>
+      <img src="./flujo/dueno-supervisor/mesa_alta.png" width="250" /><br/>
       <sub><b>4.2</b> · Alta de mesa</sub>
     </td>
     <td align="center" width="25%">
-      <img src="./flujo/dueño-supervisor/mesa_creada.png" width="250" /><br/>
+      <img src="./flujo/dueno-supervisor/mesa_creada.png" width="250" /><br/>
       <sub><b>4.3</b> · QR autogenerado</sub>
     </td>
   </tr>
@@ -149,7 +149,7 @@ funcionales del Trabajo Final Integrador.
 <table>
   <tr>
     <td align="center" width="33%">
-      <img src="./flujo/dueño-supervisor/aprobacion_2.png" width="250" /><br/>
+      <img src="./flujo/dueno-supervisor/aprobacion_2.png" width="250" /><br/>
       <sub><b>6.1</b> · Listado pendientes</sub>
     </td>
   </tr>
