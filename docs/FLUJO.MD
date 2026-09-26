@@ -10,11 +10,11 @@ funcionales del Trabajo Final Integrador.
 <table>
   <tr>
     <td align="center" width="33%">
-      <img src="./flujo/Splash.png" width="250" /><br/>
+      <img src="./flujo/splash.png" width="250" /><br/>
       <sub><b>0.1</b> · Splash estático</sub>
     </td>
     <td align="center" width="33%">
-      <img src="./flujo/Login.png" width="250" /><br/>
+      <img src="./flujo/login.png" width="250" /><br/>
       <sub><b>0.2</b> · Splash animado</sub>
     </td>
   </tr>
@@ -319,15 +319,15 @@ funcionales del Trabajo Final Integrador.
 <table>
   <tr>
     <td align="center" width="33%">
-      <img src="./flujo/mozo/Pedido Confirmado_Desplegable.png" width="250" /><br/>
+      <img src="./flujo/mozo/pedido_confirmado_desplegable.png" width="250" /><br/>
       <sub><b>14.1</b> · Confirmación</sub>
     </td>
     <td align="center" width="33%">
-      <img src="./flujo/cocinero/Comidas_Pendientes.png" width="250" /><br/>
+      <img src="./flujo/cocinero/comidas_pendientes.png" width="250" /><br/>
       <sub><b>14.2</b> · Cocinero recibe</sub>
     </td>
     <td align="center" width="33%">
-      <img src="./flujo/cantinero/Bebidas_Pendientes.png" width="250" /><br/>
+      <img src="./flujo/cantinero/bebidas_pendientes.png" width="250" /><br/>
       <sub><b>14.3</b> · Cantinero recibe</sub>
     </td>
   </tr>
@@ -343,19 +343,19 @@ funcionales del Trabajo Final Integrador.
 <table>
   <tr>
     <td align="center" width="25%">
-      <img src="./flujo/cliente-registrado/Juegos_Antes.png" width="250" /><br/>
+      <img src="./flujo/cliente-registrado/juegos_antes.png" width="250" /><br/>
       <sub><b>15.1</b> · Menú juegos</sub>
     </td>
     <td align="center" width="25%">
-      <img src="./flujo/cliente-registrado/Jegos_memoria.png" width="250" /><br/>
+      <img src="./flujo/cliente-registrado/jugos_memoria.png" width="250" /><br/>
       <sub><b>15.2</b> · Juego memoria</sub>
     </td>
     <td align="center" width="25%">
-      <img src="./flujo/cliente-registrado/Juegos_modal_descuento.png" width="250" /><br/>
+      <img src="./flujo/cliente-registrado/juegos_modal_descuento.png" width="250" /><br/>
       <sub><b>15.3</b> · Juego descuento</sub>
     </td>
     <td align="center" width="25%">
-      <img src="./flujo/cliente-registrado/Juegos_Despues.png" width="250" /><br/>
+      <img src="./flujo/cliente-registrado/juegos_despues.png" width="250" /><br/>
       <sub><b>15.4</b> · Juego por diversión</sub>
     </td>
   </tr>
@@ -371,11 +371,11 @@ funcionales del Trabajo Final Integrador.
 <table>
   <tr>
     <td align="center" width="50%">
-      <img src="./flujo/cocinero/Comidas_Pendientes_Modal.png" width="250" /><br/>
+      <img src="./flujo/cocinero/comidas_pendientes_modal.png" width="250" /><br/>
       <sub><b>16.1</b> · Cocina recibe pedido</sub>
     </td>
     <td align="center" width="50%">
-      <img src="./flujo/cocinero/Comidas_Pendientes_en_preparacion.png" width="250" /><br/>
+      <img src="./flujo/cocinero/comidas_pendientes_en_preparacion.png" width="250" /><br/>
       <sub><b>16.2</b> · Detalle del pedido</sub>
     </td>
   </tr>
@@ -391,11 +391,11 @@ funcionales del Trabajo Final Integrador.
 <table>
   <tr>
     <td align="center" width="50%">
-      <img src="./flujo/cantinero/Modal_Bebida.png" width="250" /><br/>
+      <img src="./flujo/cantinero/modal_bebida.png" width="250" /><br/>
       <sub><b>17.1</b> · Listado por mesa</sub>
     </td>
     <td align="center" width="50%">
-      <img src="./flujo/cantinero/bebidas_Pendientes_en_preparacion.png" width="250" /><br/>
+      <img src="./flujo/cantinero/bebidas_pendientes_en_preparacion.png" width="250" /><br/>
       <sub><b>17.2</b> · Detalle del pedido</sub>
     </td>
   </tr>
@@ -411,15 +411,15 @@ funcionales del Trabajo Final Integrador.
 <table>
   <tr>
     <td align="center" width="33%">
-      <img src="./flujo/mozo/Pedido_En_Preparacion.png" width="250" /><br/>
+      <img src="./flujo/mozo/pedido_en_preparacion.png" width="250" /><br/>
       <sub><b>18.1</b> · Pedido en preparacion</sub>
     </td>
     <td align="center" width="33%">
-      <img src="./flujo/mozo/Pedido_Confirmado_Desplegable.png" width="250" /><br/>
+      <img src="./flujo/mozo/pedido_confirmado_desplegable.png" width="250" /><br/>
       <sub><b>18.2</b> · Mozo confirmado</sub>
     </td>
     <td align="center" width="33%">
-      <img src="./flujo/mozo/Pedido_entregar.png" width="250" /><br/>
+      <img src="./flujo/mozo/pedido_entregar.png" width="250" /><br/>
       <sub><b>18.3</b> · Mozo entrega</sub>
     </td>
   </tr>
@@ -435,15 +435,15 @@ funcionales del Trabajo Final Integrador.
 <table>
   <tr>
     <td align="center" width="33%">
-      <img src="./flujo/cliente-registrado/Pedido_Entregado.png" width="250" /><br/>
+      <img src="./flujo/cliente-registrado/pedido_entregado.png" width="250" /><br/>
       <sub><b>19.1</b> · Cliente recibe pedido</sub>
     </td>
     <td align="center" width="33%">
-      <img src="./flujo/cliente-registrado/Pedido_Entregado_Detalle.png" width="250" /><br/>
+      <img src="./flujo/cliente-registrado/pedido_entregado_detalle.png" width="250" /><br/>
       <sub><b>19.2</b> · Cliente acusa recibo</sub>
     </td>
     <td align="center" width="33%">
-      <img src="./flujo/cliente-registrado/Pedido_cuenta.png" width="250" /><br/>
+      <img src="./flujo/cliente-registrado/pedido_cuenta.png" width="250" /><br/>
       <sub><b>19.3</b> · Encuesta, y cuenta habilitados</sub>
     </td>
   </tr>
@@ -471,7 +471,7 @@ funcionales del Trabajo Final Integrador.
       <sub><b>20.3</b> · Ya respondida</sub>
     </td>
     <td align="center" width="25%">
-      <img src="./flujo/cliente-registrado/Encuestas_Cliente 1.png" width="250" /><br/>
+      <img src="./flujo/cliente-registrado/encuestas_cliente 1.png" width="250" /><br/>
       <sub><b>20.4</b> · Resultados</sub>
     </td>
   </tr>
@@ -487,15 +487,15 @@ funcionales del Trabajo Final Integrador.
 <table>
   <tr>
     <td align="center" width="33%">
-      <img src="./flujo/cliente-registrado/Pago_1.jpeg" width="250" /><br/>
+      <img src="./flujo/cliente-registrado/pago_1.jpeg" width="250" /><br/>
       <sub><b>21.1</b> · Escanear QR propina</sub>
     </td>
     <td align="center" width="33%">
-      <img src="./flujo/cliente-registrado/Pago_2.jpeg" width="250" /><br/>
+      <img src="./flujo/cliente-registrado/pago_2.jpeg" width="250" /><br/>
       <sub><b>21.2</b> · Detalle y total</sub>
     </td>
     <td align="center" width="33%">
-      <img src="./flujo/cliente-registrado/Pago_3.jpeg" width="250" /><br/>
+      <img src="./flujo/cliente-registrado/pago_3.jpeg" width="250" /><br/>
       <sub><b>21.3</b> · Pago enviado</sub>
     </td>
   </tr>
@@ -512,15 +512,15 @@ funcionales del Trabajo Final Integrador.
 <table>
   <tr>
     <td align="center" width="33%">
-      <img src="./flujo/mozo/Cobro_1.png" width="250" /><br/>
+      <img src="./flujo/mozo/cobro_1.png" width="250" /><br/>
       <sub><b>22.1</b> · Mozo espera cliente</sub>
     </td>
     <td align="center" width="33%">
-      <img src="./flujo/mozo/Cobro_2.png" width="250" /><br/>
+      <img src="./flujo/mozo/cobro_2.png" width="250" /><br/>
       <sub><b>22.2</b> · Mozo confirma</sub>
     </td>
     <td align="center" width="33%">
-      <img src="./flujo/mozo/Cobro_4.png" width="250" /><br/>
+      <img src="./flujo/mozo/cobro_4.png" width="250" /><br/>
       <sub><b>22.3</b> · Mesa libre</sub>
     </td>
   </tr>
@@ -536,15 +536,15 @@ funcionales del Trabajo Final Integrador.
 <table>
   <tr>
     <td align="center" width="33%">
-      <img src="./flujo/Notificaciones.png" width="250" /><br/>
+      <img src="./flujo/notificaciones.png" width="250" /><br/>
       <sub> · Notificaciones</sub>
     </td>
     <td align="center" width="33%">
-      <img src="./flujo/Notificaciones_Modal.png" width="250" /><br/>
+      <img src="./flujo/notificaciones_Modal.png" width="250" /><br/>
       <sub> · Notificaciones Modal</sub>
     </td>
     <td align="center" width="33%">
-      <img src="./flujo/Notificacion_3.png" width="250" /><br/>
+      <img src="./flujo/notificacion_3.png" width="250" /><br/>
       <sub> · Push notification</sub>
     </td>
   </tr>
