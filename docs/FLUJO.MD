@@ -471,7 +471,7 @@ funcionales del Trabajo Final Integrador.
       <sub><b>20.3</b> · Ya respondida</sub>
     </td>
     <td align="center" width="25%">
-      <img src="./flujo/cliente-registrado/encuestas_cliente 1.png" width="250" /><br/>
+      <img src="./flujo/cliente-registrado/encuestas_cliente_1.png" width="250" /><br/>
       <sub><b>20.4</b> · Resultados</sub>
     </td>
   </tr>
@@ -540,7 +540,7 @@ funcionales del Trabajo Final Integrador.
       <sub> · Notificaciones</sub>
     </td>
     <td align="center" width="33%">
-      <img src="./flujo/notificaciones_Modal.png" width="250" /><br/>
+      <img src="./flujo/notificaciones_modal.png" width="250" /><br/>
       <sub> · Notificaciones Modal</sub>
     </td>
     <td align="center" width="33%">
