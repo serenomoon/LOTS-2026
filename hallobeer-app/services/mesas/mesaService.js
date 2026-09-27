@@ -87,18 +87,6 @@ export const asignarClienteAMesa = async (mesaId, clienteId, listaEsperaId, come
           screen: "menu",
         }
       });
-
-      await enviarNotificacion({
-        destinatarios: ["admin", "metre"],
-        titulo: "🪑 Mesa Asignada",
-        mensaje: `Cliente ${cliente.nombre} ${cliente.apellido || ''} asignado a la Mesa #${mesa?.numero || '?'}`,
-        data: {
-          type: "mesa_asignada",
-          mesaId: mesaId,
-          mesaNumero: mesa?.numero || '?',
-          clienteId: clienteId,
-        }
-      });
     }
 
     return { ok: true };

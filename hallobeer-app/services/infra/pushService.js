@@ -267,18 +267,6 @@ export const notificarAsignacionMesa = async ({
       },
     });
 
-    await enviarNotificacionPushAsync({
-      destinatarios: ['admin', 'metre'],
-      title: 'Mesa Asignada',
-      body: `Cliente ${clienteNombre || 'cliente'} asignado a la Mesa #${mesaNumero}`,
-      data: {
-        type: 'mesa_asignada',
-        mesaId: mesaId,
-        mesaNumero: mesaNumero,
-        clienteId: clienteId,
-      },
-    });
-
     return { success: true };
   } catch (error) {
     console.error('❌ Error en notificarAsignacionMesa:', error);
