@@ -36,7 +36,8 @@ export function usePedidosSector(tipoSector = 'bebida') {
 
       const formateados = data
         .map((pedido) => {
-          const detalle = (pedido.pedido_items || [])
+          const rawItems = pedido.pedido_items || [];
+          const detalle = rawItems
             .map((pedidoItem) => ({
               nombre: pedidoItem.productos?.nombre || 'Producto',
               cantidad: pedidoItem.cantidad || 0,
@@ -47,11 +48,32 @@ export function usePedidosSector(tipoSector = 'bebida') {
 
           if (!detalle.length) return null;
 
+          const otroTipo = isBar ? 'plato' : 'bebida';
+          const itemsOtro = rawItems.filter(i => (i.productos?.tipo || otroTipo) === otroTipo && (i.cantidad || 0) > 0);
+          const esMixto = itemsOtro.length > 0;
+          let estadoOtroSector = null; // null si no tiene items del otro sector
+
+          if (esMixto) {
+            const todosListoOtro = itemsOtro.every(i => i.estado === 'listo');
+            const todosEnPrepOtro = itemsOtro.every(i => i.estado === 'en_preparacion' || i.estado === 'listo');
+            if (todosListoOtro) {
+              estadoOtroSector = 'listo';
+            } else if (todosEnPrepOtro) {
+              estadoOtroSector = 'en_preparacion';
+            } else {
+              estadoOtroSector = 'pendiente';
+            }
+          }
+
           const resumenText = detalle.map((item) => `${item.cantidad}x ${item.nombre}`).join(', ');
+          const estadoMiSector = detalle.every(item => item.estado === 'en_preparacion') ? 'en_preparacion' : 'pendiente';
 
           return {
             id: pedido.id,
             estado: pedido.estado,
+            estadoMiSector,
+            estadoOtroSector,
+            esMixto,
             mesa_numero: pedido.mesas?.numero || '1',
             bebidas_resumen: resumenText,
             platos_resumen: resumenText,
