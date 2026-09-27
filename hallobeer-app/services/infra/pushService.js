@@ -135,17 +135,21 @@ export const enviarNotificacionPushAsync = async ({
     let pushTokens = [];
     let userIds = [...targetUserIds];
 
-    // Mapeo de destinatarios si vienen como arreglo de roles (alias para notificacionService)
     let rolesToQuery = [];
     if (targetRole) {
       rolesToQuery = Array.isArray(targetRole) ? targetRole : [targetRole];
     } else if (destinatarios && Array.isArray(destinatarios)) {
-      rolesToQuery = destinatarios.filter(r => r !== 'cliente');
-    }
-
-    // 1. Si hay un clienteId en data, agregarlo a los destinatarios específicos
-    if (data.clienteId && !userIds.includes(data.clienteId)) {
-      userIds.push(data.clienteId);
+      destinatarios.forEach(d => {
+        if (d === 'cliente') {
+          if (data.clienteId && !userIds.includes(data.clienteId)) {
+            userIds.push(data.clienteId);
+          } else if (!data.clienteId) {
+            rolesToQuery.push('cliente');
+          }
+        } else {
+          rolesToQuery.push(d);
+        }
+      });
     }
 
     // 2. Si buscamos por usuarios específicos
