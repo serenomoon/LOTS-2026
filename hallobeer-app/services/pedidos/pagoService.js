@@ -48,11 +48,11 @@ export const solicitarCuentaCliente = async ({
 
     if (updateError) throw updateError;
 
-    // 3. Notificar al Mozo
+    // 3. Notificar al Mozo, Dueño y Supervisor (PDF Punto 21b & Issue #206)
     await enviarNotificacionPushAsync({
-      targetRole: 'mozo',
-      title: `Solicitud de Pago - Mesa #${mesaNumero}`,
-      body: `${clienteNombre} solicita abonar la cuenta ($${totalFinal.toLocaleString('es-AR', { minimumFractionDigits: 2 })}) con ${propinaPorcentaje}% de propina.`,
+      destinatarios: ['mozo', 'admin', 'supervisor', 'dueno'],
+      title: `💳 Solicitud de Pago - Mesa #${mesaNumero}`,
+      body: `${clienteNombre} abonó la cuenta ($${totalFinal.toLocaleString('es-AR', { minimumFractionDigits: 2 })}) con ${propinaPorcentaje}% de propina.`,
       data: {
         type: 'solicitud_pago',
         pedidoId,
