@@ -11,32 +11,7 @@ import {
 
 import { createAudioPlayer } from 'expo-audio';
 
-const ROLES_CONFIG = {
-  dueno: {
-    label: "Admin",
-    permisos: ['todos']
-  },
-  supervisor: {
-    label: "Supervisor",
-    permisos: ['ver_empleados', 'crear_empleados']
-  },
-  cocinero: {
-    label: "Cocinero",
-    permisos: ['ver_platos', 'crear_platos']
-  },
-  mozo: {
-    label: "Mozo",
-    permisos: ['tomar_pedidos', 'ver_mesas']
-  },
-  metre: {
-    label: "Metre",
-    permisos: ['ver_mesas', 'gestionar_mesas']
-  },
-  cliente: {
-    label: "Cliente",
-    permisos: ['ver_menu', 'hacer_pedidos']
-  }
-};
+import { ROLES_CONFIG } from "@/constants";
 
 const AuthContext = createContext();
 
