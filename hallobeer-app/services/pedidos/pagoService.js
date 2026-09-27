@@ -1,6 +1,5 @@
 import { supabase } from '../../lib/supabase';
-import { enviarNotificacionPushAsync } from '../infra/pushService';
-import { enviarNotificacion } from '../notificaciones/notificacionService';
+import { enviarNotificacionPushAsync, enviarNotificacion } from '../infra/pushService';
 
 /**
  * 💳 pagoService.js — Gestión de Solicitud de Cuenta, Propinas, Pago y Confirmación de Cobro

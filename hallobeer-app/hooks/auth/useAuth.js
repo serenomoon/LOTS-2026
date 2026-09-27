@@ -378,44 +378,34 @@ export function AuthProvider({ children }) {
     setLoading(true);
     setAuthAction('logging_out');
     try {
-      const logoutPlayer = createAudioPlayer(require('../../assets/sounds/logout.mp3'));
-
-      await new Promise((resolve) => {
-        logoutPlayer.play();
-
-        const timeout = setTimeout(() => {
-          resolve();
-        }, 3000);
-
-        logoutPlayer.addListener('playbackStatusUpdate', (status) => {
-          if (status.didJustFinish) {
-            clearTimeout(timeout);
-            resolve();
-          }
-        });
-      });
-
-      logoutPlayer.release();
-
-      if (user?.id) {
-        const { error: tokenError } = await supabase
-          .from('perfiles')
-          .update({ push_token: null })
-          .eq('id', user.id);
-
-        if (tokenError) {
-          console.warn('⚠️ No se pudo borrar el push_token:', tokenError.message);
-        } else {
-          console.log('✅ Push token borrado correctamente');
-        }
-      }
-
-      const storedToken = await AsyncStorage.getItem('push_token');
-      if (storedToken) {
-        await desregistrarTokenPushAsync(storedToken);
+      // 1. Desregistrar el token Push de forma inmediata
+      try {
+        const storedToken = await AsyncStorage.getItem('push_token');
+        await desregistrarTokenPushAsync(storedToken, user?.id);
         await AsyncStorage.removeItem('push_token');
+      } catch (tokenErr) {
+        console.warn('⚠️ Error al desregistrar token en logout:', tokenErr.message);
       }
 
+      // 2. Reproducción opcional de audio de logout (con catch por si no hay soporte)
+      try {
+        const logoutPlayer = createAudioPlayer(require('../../assets/sounds/logout.mp3'));
+        await new Promise((resolve) => {
+          logoutPlayer.play();
+          const timeout = setTimeout(() => resolve(), 1500);
+          logoutPlayer.addListener('playbackStatusUpdate', (status) => {
+            if (status.didJustFinish) {
+              clearTimeout(timeout);
+              resolve();
+            }
+          });
+        });
+        logoutPlayer.release();
+      } catch (audioErr) {
+        // Ignorar si falla el audio en web o dev
+      }
+
+      // 3. Finalizar sesión en Supabase y limpiar storage local
       await supabase.auth.signOut();
       setUser(null);
       await AsyncStorage.removeItem('user');

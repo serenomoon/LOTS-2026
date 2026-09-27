@@ -1,7 +1,7 @@
 import { supabase } from "@/lib/supabase";
 import { subirFotoEmpleadoDB } from "../infra/storageService";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { enviarNotificacion } from "../notificaciones/notificacionService";
+import { enviarNotificacion } from "../infra/pushService";
 import { makeRedirectUri } from 'expo-auth-session';
 import * as QueryParams from 'expo-auth-session/build/QueryParams';
 import * as WebBrowser from 'expo-web-browser';
@@ -304,16 +304,10 @@ export const registrarClienteAnonimo = async (clientData) => {
   }
 };
 
+import { registrarNotificacionesPushAsync } from '../infra/pushService';
+
 export const actualizarPushTokenPerfil = async (userId, pushToken) => {
-  const { error } = await supabase
-    .from('perfiles')
-    .update({ push_token: pushToken })
-    .eq('id', userId);
-    
-  if (error) {
-    console.error('Error al actualizar push token del perfil:', error.message);
-    throw error;
-  }
+  return await registrarNotificacionesPushAsync(userId);
 };
 
 export const crearPerfilAnonimoDB = async (datosAnonimo) => {

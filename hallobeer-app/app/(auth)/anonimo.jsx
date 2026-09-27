@@ -13,46 +13,9 @@ import {
     FormScreen
 } from "@/components";
 import { useForm } from "@/hooks";
-import { registrarClienteAnonimo, actualizarPushTokenPerfil } from "@/services";
+import { registrarClienteAnonimo, registrarNotificacionesPushAsync } from "@/services";
 import { useAuth } from "@/hooks";
 import { FontAwesome6 } from '@expo/vector-icons';
-
-
-// ✅ Función para registrar el token de notificaciones
-const registerPushToken = async (userId) => {
-    try {
-        console.log('📱 Solicitando permisos de notificación...');
-        const { status } = await Notifications.requestPermissionsAsync();
-        
-        if (status !== 'granted') {
-            console.log('❌ Permiso de notificaciones denegado');
-            return { ok: false, error: 'Permiso denegado' };
-        }
-
-        const projectId = Constants.expoConfig?.extra?.eas?.projectId;
-        
-        if (!projectId) {
-            console.warn('⚠️ No hay projectId configurado');
-            return { ok: false, error: 'No projectId' };
-        }
-
-        console.log('📱 Obteniendo token con projectId:', projectId);
-        const tokenData = await Notifications.getExpoPushTokenAsync({
-            projectId,
-        });
-
-        const token = tokenData.data;
-        console.log('📱 Token obtenido:', token);
-
-        await actualizarPushTokenPerfil(userId, token);
-
-        console.log('✅ Push token guardado correctamente para:', userId);
-        return { ok: true, token };
-    } catch (error) {
-        console.error('❌ Error en registerPushToken:', error);
-        return { ok: false, error: error.message };
-    }
-};
 
 export default function IngresoAnonimoScreen() {
     const router = useRouter();
@@ -101,15 +64,7 @@ export default function IngresoAnonimoScreen() {
 
             // ✅ Registrar el push token para el cliente anónimo
             if (res.data?.id) {
-                console.log('📝 Registrando token para:', res.data.id);
-                const tokenResult = await registerPushToken(res.data.id);
-                if (tokenResult.ok) {
-                    console.log('✅ Token registrado para cliente anónimo');
-                } else {
-                    console.warn('⚠️ No se pudo registrar el token:', tokenResult.error);
-                }
-            } else {
-                console.warn('⚠️ No se obtuvo ID del cliente anónimo');
+                await registrarNotificacionesPushAsync(res.data.id);
             }
 
             // Actualizar la sesión en el contexto de autenticación

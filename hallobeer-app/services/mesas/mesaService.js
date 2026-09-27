@@ -1,7 +1,6 @@
 import { supabase } from '../../lib/supabase';
 import { subirFotoMesaDB } from '../infra/storageService';
-import { enviarNotificacion } from '../notificaciones/notificacionService';
-import { enviarNotificacionPushAsync } from '../infra/pushService';
+import { enviarNotificacion, enviarNotificacionPushAsync } from '../infra/pushService';
 
 export const asignarMesaACliente = async ({ registroId, clienteId, mesaNumero }) => {
   const { error } = await supabase

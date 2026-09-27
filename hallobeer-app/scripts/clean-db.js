@@ -66,12 +66,12 @@ async function main() {
     .neq('id', '00000000-0000-0000-0000-000000000000');
   console.log('✅ 6. lista_espera eliminados:', esperaErr ? esperaErr.message : esperaCount);
 
-  // 7. Eliminar user_push_tokens
+  // 7. Limpiar push_token de todos los perfiles
   const { count: tokensCount, error: tokensErr } = await supabase
-    .from('user_push_tokens')
-    .delete({ count: 'exact' })
+    .from('perfiles')
+    .update({ push_token: null }, { count: 'exact' })
     .neq('id', '00000000-0000-0000-0000-000000000000');
-  console.log('✅ 7. user_push_tokens eliminados:', tokensErr ? tokensErr.message : tokensCount);
+  console.log('✅ 7. perfiles.push_token reseteados:', tokensErr ? tokensErr.message : tokensCount);
 
   // 8. Eliminar pedidos
   const { count: pedidosCount, error: pedidosErr } = await supabase

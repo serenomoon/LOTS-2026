@@ -102,21 +102,9 @@ export function NotificationProvider({ children }) {
               // Haptics no disponible en algunas plataformas
             }
 
-            // 3. Mostrar banner de notificación local (solo si no estamos en Expo Go)
-            // Si estamos en la app compilada (standalone), el push remoto puede fallar si no hay FCM configurado, 
-            // así que garantizamos que al menos vea la notificación local mientras tenga la app abierta.
-            const isExpoGo = Constants.appOwnership === 'expo';
-            if (!isExpoGo) {
-              Notifications.scheduleNotificationAsync({
-                content: {
-                  title: payload.new.titulo || 'HalloBeer',
-                  body: payload.new.mensaje || 'Nueva notificación',
-                  data: payload.new.data || {},
-                  sound: 'default',
-                },
-                trigger: null, // Mostrar inmediatamente
-              }).catch(err => console.warn('Error al mostrar notificación local:', err));
-            }
+            // 3. El banner de notificación lo despliega automáticamente el Push remoto de Expo 
+            // a través del handler configurado en pushService.js (Notifications.setNotificationHandler).
+            // No agendamos una notificación local adicional para evitar el banner duplicado.
           }
         }
       )
