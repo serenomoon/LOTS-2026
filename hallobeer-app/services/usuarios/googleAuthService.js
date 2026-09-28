@@ -128,14 +128,14 @@ export const completarPerfilGoogleDB = async (userId, datos) => {
   try {
     const photoResult = await subirFotoEmpleadoDB(datos.fotoUri, datos.dni);
     if (!photoResult.ok) throw new Error(photoResult.error || "Error al subir foto");
-    
+
     const updateData = {
       dni: datos.dni,
       cuil: datos.cuil,
       foto_url: photoResult.url,
       estado: 'pendiente'
     };
-    
+
     if (datos.apellido) {
       updateData.apellido = datos.apellido;
     }
@@ -146,9 +146,9 @@ export const completarPerfilGoogleDB = async (userId, datos) => {
       .eq('id', userId)
       .select('nombre, apellido')
       .single();
-    
+
     if (error) throw error;
-    
+
     if (perfilActualizado) {
       await enviarNotificacion({
         destinatarios: ["admin"],
