@@ -144,14 +144,21 @@ export default function ClienteLayout() {
             name="encuestas"
             options={{
               title: 'Encuestas',
-              href: '/(cliente)/encuestas',
-              // href: puedeVotarEncuesta
-              //   ? '/(cliente)/encuestas'
-              //   : '/(cliente)/encuestas/resultados',
+              href: '/(cliente)/encuestas', 
               tabBarIcon: ({ color, focused }) => (
                 <AnimatedTabIcon name="square-poll-vertical" color={color} focused={focused} size={DEFAULT_TAB_ICON_SIZE} />
               ),
             }}
+            listeners={({ navigation }) => ({
+              tabPress: (e) => {
+                e.preventDefault();
+                if (puedeVotarEncuesta) {
+                  navigation.navigate('encuestas', { screen: 'index' });
+                } else {
+                  navigation.navigate('encuestas', { screen: 'resultados/index' });
+                }
+              },
+            })}
           />
 
           <Tabs.Screen

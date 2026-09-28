@@ -3,7 +3,7 @@ import { View, ScrollView, TouchableOpacity, ActivityIndicator } from 'react-nat
 import { ScreenWrapper, TextApp, CustomButton, CustomInput, useModal, HeaderBar } from '@/components';
 import { useAuth } from '@/hooks';
 import { FontAwesome } from '@expo/vector-icons';
-import { enviarEncuesta, obtenerPedidosActivosCliente } from '@/services';
+import { enviarEncuesta } from '@/services';
 import { supabase } from '@/lib/supabase';
 import { useFocusEffect } from 'expo-router';
 import { useRouter } from 'expo-router';
@@ -43,13 +43,6 @@ export default function EncuestasScreen() {
     useCallback(() => {
       const validacionId = ++validacionIdRef.current;
 
-      console.log(
-        '🟠 useFocusEffect disparado. user.id:',
-        user?.id,
-        'isAnonimo:',
-        user?.isAnonimo
-      );
-
       setYaRedirigio(false);
       setPasoActual(1);
 
@@ -78,11 +71,10 @@ export default function EncuestasScreen() {
           timeoutValidacionRef.current = null;
         }
       };
-    }, [user?.id, user?.isAnonimo])
+    }, [user])
   );
 
   const validarEstadoEstadia = async (validacionId, intento = 1) => {
-    // Si esta validación ya quedó vieja, no hacemos nada
     if (validacionId !== validacionIdRef.current) return;
 
     setLoadingValidacion(true);
@@ -90,15 +82,6 @@ export default function EncuestasScreen() {
     setYaRespondio(false);
     setMensajeRechazo('');
 
-    console.log(
-      '🟡 Validando encuesta. Intento:',
-      intento,
-      'validacionId:',
-      validacionId
-    );
-
-    // Buscamos directamente un pedido válido para encuesta.
-    // No dependemos de obtenerPedidosActivosCliente()
     const { data: pedidoValido, error: pedidoError } = await supabase
       .from('pedidos')
       .select('id, estado, created_at')
@@ -108,22 +91,14 @@ export default function EncuestasScreen() {
       .limit(1)
       .maybeSingle();
 
-    // Esta validación quedó vieja mientras esperábamos la respuesta
     if (validacionId !== validacionIdRef.current) return;
-
-    console.log('🟡 Pedido válido encontrado:', pedidoValido);
-    console.log('🟡 Error pedido:', pedidoError);
 
     if (pedidoError || !pedidoValido) {
       if (intento === 1) {
-        console.log('🟠 No encontrado todavía. Reintentando en 1500ms...');
-
         timeoutValidacionRef.current = setTimeout(() => {
           timeoutValidacionRef.current = null;
-
           validarEstadoEstadia(validacionId, 2);
         }, 1500);
-
         return;
       }
 
@@ -135,12 +110,10 @@ export default function EncuestasScreen() {
         'Para habilitar la encuesta, primero debés recibir tu pedido y confirmarlo desde la pantalla de Inicio.'
       );
       setLoadingValidacion(false);
-
       return;
     }
 
-    // Verificamos si ya respondió una encuesta para este pedido/estadía
-    const { data: encuestas, error: encuestaError } = await supabase
+    const { data: encuestas } = await supabase
       .from('encuestas')
       .select('created_at')
       .eq('perfil_id', user.id)
@@ -149,9 +122,6 @@ export default function EncuestasScreen() {
 
     if (validacionId !== validacionIdRef.current) return;
 
-    console.log('🟡 Encuestas encontradas:', encuestas);
-    console.log('🟡 Error encuesta:', encuestaError);
-
     if (encuestas && encuestas.length > 0) {
       setYaRespondio(true);
       setPermitido(false);
@@ -159,11 +129,8 @@ export default function EncuestasScreen() {
         'Ya enviaste una encuesta durante esta estadía. ¡Gracias por tu feedback!'
       );
       setLoadingValidacion(false);
-
       return;
     }
-
-    console.log('🟢 ENCUESTA HABILITADA');
 
     setYaRespondio(false);
     setPermitido(true);
@@ -171,39 +138,20 @@ export default function EncuestasScreen() {
   };
 
   useEffect(() => {
-    console.log(
-      '🔵 useRedirigir - loading:',
-      loadingValidacion,
-      'permitido:',
-      permitido,
-      'yaRespondio:',
-      yaRespondio,
-      'yaRedirigio:',
-      yaRedirigio
-    );
-
     if (loadingValidacion) return;
     if (permitido || yaRespondio) return;
     if (yaRedirigio) return;
 
-    console.log('🔵 REDIRIGIENDO a resultados');
-
     setYaRedirigio(true);
     router.replace('/(cliente)/encuestas/resultados');
-  }, [
-    loadingValidacion,
-    permitido,
-    yaRespondio,
-    yaRedirigio,
-    router
-  ]);
+  }, [loadingValidacion, permitido, yaRespondio, yaRedirigio, router]);
 
   // --- Navegación del wizard ---
   const puedeAvanzar = () => {
     if (pasoActual === 1) return atencion > 0;
     if (pasoActual === 2) return comida > 0;
     if (pasoActual === 3) return experiencia !== '';
-    return true; // paso 4 siempre
+    return true;
   };
 
   const irSiguiente = () => {
@@ -242,13 +190,16 @@ export default function EncuestasScreen() {
     setEnviando(false);
 
     if (res.ok) {
-      showSuccess('¡Muchas gracias!', 'Tu opinión nos ayuda a mejorar. Esperamos verte de nuevo pronto.');
+      showSuccess('¡Muchas gracias!', 'Tu opinión nos ayuda a mejorar. Esperamos verte de nuevo pronto.', {
+        onAccept: () => {
+          router.replace('/(cliente)/cliente_home');
+        },
+      });
       setAtencion(0);
       setComida(0);
       setExperiencia('');
       setComentario('');
       setPasoActual(1);
-      await validarEstadoEstadia();
     } else {
       showAlert('Error', 'Hubo un problema al enviar la encuesta. Intentá de nuevo.');
     }
@@ -283,15 +234,15 @@ export default function EncuestasScreen() {
             className="flex-row items-center"
             style={{ flex: esUltimo ? 0 : 1 }}
           >
-            {/* Círculo + Label (ancho fijo) */}
             <View className="items-center" style={{ width: 70 }}>
               <View
-                className={`w-11 h-11 rounded-full items-center justify-center border-2 ${completado
-                  ? 'bg-accent-500 border-accent-500'
-                  : activo
+                className={`w-11 h-11 rounded-full items-center justify-center border-2 ${
+                  completado
+                    ? 'bg-accent-500 border-accent-500'
+                    : activo
                     ? 'bg-primary-700 border-accent-500'
                     : 'bg-primary-800 border-primary-500/40'
-                  }`}
+                }`}
               >
                 {completado ? (
                   <FontAwesome name="check" size={16} color="#280C36" />
@@ -304,19 +255,20 @@ export default function EncuestasScreen() {
                 )}
               </View>
               <TextApp
-                className={`text-[10px] mt-1.5 font-bold ${activo ? 'text-accent-500' : completado ? 'text-bone-200' : 'text-primary-400'
-                  }`}
+                className={`text-[10px] mt-1.5 font-bold ${
+                  activo ? 'text-accent-500' : completado ? 'text-bone-200' : 'text-primary-400'
+                }`}
                 numberOfLines={1}
               >
                 {p.titulo}
               </TextApp>
             </View>
 
-            {/* Línea conectora (solo si NO es el último) */}
             {!esUltimo && (
               <View
-                className={`flex-1 h-0.5 mb-4 ${pasoActual > p.id ? 'bg-accent-500' : 'bg-primary-500/30'
-                  }`}
+                className={`flex-1 h-0.5 mb-4 ${
+                  pasoActual > p.id ? 'bg-accent-500' : 'bg-primary-500/30'
+                }`}
               />
             )}
           </View>
@@ -341,11 +293,6 @@ export default function EncuestasScreen() {
               ¿Cómo calificás la atención recibida?
             </TextApp>
             <Estrellas valorActual={atencion} onSelect={setAtencion} />
-            {/* {atencion > 0 && (
-              <TextApp className="text-accent-400 font-bold text-base mt-4">
-                {atencion} {atencion === 1 ? 'estrella' : 'estrellas'}
-              </TextApp>
-            )} */}
           </View>
         );
 
@@ -362,11 +309,6 @@ export default function EncuestasScreen() {
               ¿Qué te parecieron los platos y bebidas?
             </TextApp>
             <Estrellas valorActual={comida} onSelect={setComida} />
-            {/* {comida > 0 && (
-              <TextApp className="text-accent-400 font-bold text-base mt-4">
-                {comida} {comida === 1 ? 'estrella' : 'estrellas'}
-              </TextApp>
-            )} */}
           </View>
         );
 
@@ -393,10 +335,11 @@ export default function EncuestasScreen() {
                     key={op.id}
                     onPress={() => setExperiencia(op.id)}
                     activeOpacity={0.85}
-                    className={`flex-row items-center p-4 rounded-2xl border-2 ${activo
-                      ? 'bg-primary-700 border-accent-500'
-                      : 'bg-primary-800 border-primary-500/30'
-                      }`}
+                    className={`flex-row items-center p-4 rounded-2xl border-2 ${
+                      activo
+                        ? 'bg-primary-700 border-accent-500'
+                        : 'bg-primary-800 border-primary-500/30'
+                    }`}
                   >
                     <View
                       className="w-12 h-12 rounded-full items-center justify-center mr-4"
@@ -501,7 +444,6 @@ export default function EncuestasScreen() {
             {mensajeRechazo}
           </TextApp>
 
-          {/* 👇 BOTÓN NUEVO */}
           <TouchableOpacity
             onPress={() => router.replace('/(cliente)/encuestas/resultados')}
             activeOpacity={0.85}
@@ -543,16 +485,13 @@ export default function EncuestasScreen() {
         contentContainerStyle={{ flexGrow: 1, paddingBottom: 120 }}
         showsVerticalScrollIndicator={false}
       >
-        {/* Indicador de progreso */}
         <TextApp className="text-center text-primary-300 text-xs font-bold mt-3 mb-3">
           Paso {pasoActual} de 4
         </TextApp>
         <Stepper />
 
-        {/* Contenido del paso actual */}
         <View className="flex-1 px-1">{renderPaso()}</View>
 
-        {/* Botones de navegación */}
         <View className="flex-row gap-3 mt-6 px-1">
           {pasoActual > 1 && (
             <CustomButton
