@@ -1,7 +1,7 @@
 import { supabase } from "../../lib/supabase";
 import { supabaseAdmin } from "../../lib/supabaseAdmin";
 import { subirFotoEmpleadoDB } from "../infra/storageService";
-import { enviarNotificacionDirecta } from "../notificaciones/notificacionService";
+import { enviarNotificacionDirecta } from "../infra/pushService";
 
 
 /**

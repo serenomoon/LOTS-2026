@@ -108,3 +108,43 @@ export const ROLES_STYLES = {
   cliente_anonimo: { color: '#9CA3AF', bg: 'bg-gray-500/20', border: 'border-gray-500', icon: 'user-secret', label: 'Cliente Anónimo' },
 };
 
+export const ROLES_CONFIG = {
+  dueno: {
+    label: "Admin",
+    permisos: ['todos']
+  },
+  admin: {
+    label: "Admin",
+    permisos: ['todos']
+  },
+  supervisor: {
+    label: "Supervisor",
+    permisos: ['ver_empleados', 'crear_empleados']
+  },
+  cocinero: {
+    label: "Cocinero",
+    permisos: ['ver_platos', 'crear_platos']
+  },
+  bartender: {
+    label: "Bartender",
+    permisos: ['ver_bebidas', 'crear_bebidas']
+  },
+  mozo: {
+    label: "Mozo",
+    permisos: ['tomar_pedidos', 'ver_mesas']
+  },
+  metre: {
+    label: "Metre",
+    permisos: ['ver_mesas', 'gestionar_mesas']
+  },
+  cliente: {
+    label: "Cliente",
+    permisos: ['ver_menu', 'hacer_pedidos']
+  },
+  cliente_anonimo: {
+    label: "Cliente Anónimo",
+    permisos: ['ver_menu', 'hacer_pedidos']
+  }
+};
+
+

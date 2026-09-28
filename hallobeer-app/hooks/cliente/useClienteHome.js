@@ -18,6 +18,7 @@ import {
   suscribirCambiosMesasClienteDB,
   removerSubscripcionDB,
   solicitarCuentaCliente,
+  realizarPagoCliente,
 } from '@/services';
 
 export function useClienteHome() {
@@ -437,6 +438,13 @@ export function useClienteHome() {
       return;
     }
 
+    // Paso 1: Cliente solicita cobro -> Push al Mozo
+    solicitarCuentaCliente({
+      mesaId,
+      mesaNumero: mesaActual,
+      clienteNombre: user?.nombre || 'Cliente',
+    }).catch(e => console.warn('Error enviando notificación de solicitud de cuenta:', e));
+
     setShowCuentaModal(true);
   };
 
@@ -452,7 +460,8 @@ export function useClienteHome() {
 
     try {
       setEnviandoPago(true);
-      const res = await solicitarCuentaCliente({
+      // Paso 2: Cliente confirma el pago -> Push al Mozo y al Dueño/Supervisor
+      const res = await realizarPagoCliente({
         pedidoId: pedidoAPagar.id,
         mesaId: mesaId || pedidoAPagar.mesa_id,
         mesaNumero: mesaActual || pedidoAPagar.mesa_numero,
