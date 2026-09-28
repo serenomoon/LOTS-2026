@@ -56,7 +56,7 @@ export function CuilInput({
 
             <View
                 className={`flex-row items-center bg-primary-700/90 border rounded-xl px-3 py-2 ${
-                    error ? "border-error" : "border-primary-500/50"
+                    error ? "border-red-500 border-2 bg-red-500/10" : "border-primary-500/50"
                 }`}
             >
                 <FontAwesome6 name="file-invoice" size={18} color="#A9E85E" className="mr-2" />
@@ -103,9 +103,12 @@ export function CuilInput({
             </View>
 
             {error && (
-                <Text className="text-error text-xs ml-1 mt-1 font-body">
-                    {error}
-                </Text>
+                <View className="flex-row items-center mt-2.5 bg-red-500/25 border-2 border-red-500/60 rounded-xl px-3.5 py-2.5 gap-x-3 w-full shadow-lg">
+                    <FontAwesome6 name="circle-exclamation" size={22} color="#ff4d4d" />
+                    <Text className="text-red-300 text-lg font-black font-body flex-1 leading-snug">
+                        {error}
+                    </Text>
+                </View>
             )}
         </View>
     );

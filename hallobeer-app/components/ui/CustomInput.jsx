@@ -23,7 +23,7 @@ export const CustomInput = ({
   const [showPassword, setShowPassword] = useState(false);
 
   const borderStyle = error
-    ? "border-error"
+    ? "border-red-500 border-2 bg-red-500/10"
     : isFocused
       ? "border-accent-500"
       : "border-primary-400";
@@ -71,9 +71,12 @@ export const CustomInput = ({
       </View>
 
       {error && (
-        <Text className="text-error text-sm font-body mt-1 ml-1">
-          {error}
-        </Text>
+        <View className="flex-row items-center mt-2.5 bg-red-500/25 border-2 border-red-500/60 rounded-xl px-3.5 py-2.5 gap-x-3 w-full shadow-lg">
+          <FontAwesome6 name="circle-exclamation" size={22} color="#ff4d4d" />
+          <Text className="text-red-300 text-lg font-black font-body flex-1 leading-snug">
+            {error}
+          </Text>
+        </View>
       )}
     </View>
 

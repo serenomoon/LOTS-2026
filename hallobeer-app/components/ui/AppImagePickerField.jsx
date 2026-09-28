@@ -125,9 +125,12 @@ export const AppImagePickerField = ({
       ) : null}
 
       {error && (
-        <Text className="text-error text-xs text-center mt-1 font-body">
-          {error}
-        </Text>
+        <View className="flex-row items-center mt-2.5 bg-red-500/25 border-2 border-red-500/60 rounded-xl px-3.5 py-2.5 gap-x-3 w-full shadow-lg">
+          <FontAwesome6 name="circle-exclamation" size={22} color="#ff4d4d" />
+          <Text className="text-red-300 text-lg font-black font-body flex-1 text-center leading-snug">
+            {error}
+          </Text>
+        </View>
       )}
 
       {/* Selector de Modal según Regla PDF: allowGallery */}
