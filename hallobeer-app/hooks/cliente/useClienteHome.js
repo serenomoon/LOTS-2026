@@ -90,7 +90,7 @@ export function useClienteHome() {
         showSuccess('¡Pedido Confirmado!', 'Tu pedido fue aceptado por el mozo y ya está en preparación.');
         pedidoNotificadoRef.current[nuevoPedido.id] = true;
       }
-      
+
       if (nuevoPedido.estado === 'pagado' && !pedidoNotificadoRef.current[nuevoPedido.id + '_pagado']) {
         showSuccess('¡Pago Acreditado!', 'Tu pago ha sido registrado correctamente. ¡Gracias por elegir HalloBeer!');
         pedidoNotificadoRef.current[nuevoPedido.id + '_pagado'] = true;
@@ -382,7 +382,18 @@ export function useClienteHome() {
       }
 
       if (mesa.cliente_asignado_id !== user.id) {
-        showAlert('Mesa no asignada', `La Mesa #${mesa.numero} no está asignada a tu usuario.`);
+
+        const { ok: okMesaAsignada, data: mesaAsignada } = await obtenerMesaOcupadaClienteDB(user.id);
+
+        let mensajeMesa = `La Mesa #${mesa.numero} no está asignada a tu usuario.`;
+
+        if (okMesaAsignada && mesaAsignada) {
+          mensajeMesa += ` Tu mesa asignada es la Mesa #${mesaAsignada.numero}.`;
+        } else {
+          mensajeMesa += `No tenés ninguna mesa asignada actualmente.`;
+        }
+
+        showAlert('Mesa no asignada', mensajeMesa);
         return;
       }
 
