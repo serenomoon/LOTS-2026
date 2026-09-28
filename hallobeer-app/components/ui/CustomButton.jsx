@@ -1,6 +1,7 @@
 import { TouchableOpacity, Text, View } from "react-native";
+import { useRef } from "react";
 import { TextApp } from "./text";
-import { SpinnerLogoApp } from "./spinner";
+import { LoadingOverlay } from "./LoadingOverlay";
 import * as Haptics from "expo-haptics";
 
 const VARIANTS = {
@@ -41,9 +42,13 @@ export const CustomButton = ({
     ...rest
 }) => {
 
-    const handlePress = () => {
-        if (disabled || loading) return;
+    const isPressingRef = useRef(false);
 
+    const handlePress = () => {
+        if (disabled || loading || isPressingRef.current) return;
+
+        isPressingRef.current = true;
+        
         if (haptic) {
             Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
         }
@@ -51,6 +56,10 @@ export const CustomButton = ({
         if (onPress) {
             onPress();
         }
+
+        setTimeout(() => {
+            isPressingRef.current = false;
+        }, 500); // Debounce de 500ms
     };
 
     const variantClass = VARIANTS[variant] || VARIANTS.primary;
@@ -68,26 +77,21 @@ export const CustomButton = ({
             activeOpacity={0.8}
             {...rest}
         >
-            {loading ? (
-                <SpinnerLogoApp size={24} />
-            ) : (
-                <>
-                    {icon && (
-                        typeof icon === 'string' ? (
-                            <Text className="mr-2 text-lg items-center justify-center">{icon}</Text>
-                        ) : (
-                            <View className="mr-2 items-center justify-center">{icon}</View>
-                        )
-                    )}
-                    {children ? (
-                        children
-                    ) : (
-                        <TextApp className={`text-base text-center ${textVariantClass} ${textClassName}`} numberOfLines={1}>
-                            {textContent}
-                        </TextApp>
-                    )}
-                </>
+            {icon && (
+                typeof icon === 'string' ? (
+                    <Text className="mr-2 text-lg items-center justify-center">{icon}</Text>
+                ) : (
+                    <View className="mr-2 items-center justify-center">{icon}</View>
+                )
             )}
+            {children ? (
+                children
+            ) : (
+                <TextApp className={`text-base text-center ${textVariantClass} ${textClassName}`} numberOfLines={1}>
+                    {textContent}
+                </TextApp>
+            )}
+            <LoadingOverlay visible={loading} />
         </TouchableOpacity>
     );
 };
