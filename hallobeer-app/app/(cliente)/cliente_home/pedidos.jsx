@@ -238,11 +238,11 @@ export default function PedidosScreen() {
         });
 
         return (
-            <View className="bg-primary-700/90 rounded-2xl mb-4 border border-primary-500/40 overflow-hidden p-4 shadow-xl">
+            <View className="bg-primary-700/90 rounded-2xl mb-2.5 border border-primary-500/40 overflow-hidden p-3 shadow-xl">
                 {/* FILA SUPERIOR: Imagen, Nombre, Precio Unitario y Tacho */}
-                <View className="flex-row items-center mb-3">
+                <View className="flex-row items-center mb-2">
                     {/* IMAGEN */}
-                    <View className="w-16 h-16 rounded-xl overflow-hidden bg-primary-800 mr-3.5 border border-primary-500/30">
+                    <View className="w-14 h-14 rounded-xl overflow-hidden bg-primary-800 mr-3 border border-primary-500/30">
                         {imagenUri ? (
                             <Image
                                 source={{ uri: imagenUri }}
@@ -253,7 +253,7 @@ export default function PedidosScreen() {
                             <View className="flex-1 items-center justify-center">
                                 <FontAwesome6
                                     name={item.tipo === 'bebida' ? 'wine-glass' : 'utensils'}
-                                    size={24}
+                                    size={20}
                                     color="#ab57a8"
                                 />
                             </View>
@@ -263,12 +263,12 @@ export default function PedidosScreen() {
                     {/* NOMBRE Y PRECIO UNITARIO */}
                     <View className="flex-1 mr-2">
                         <TextApp
-                            className="text-2xl font-black text-white leading-snug"
+                            className="text-xl font-black text-white leading-tight"
                             numberOfLines={1}
                         >
                             {item.nombre}
                         </TextApp>
-                        <TextApp className="text-bone-200 text-base font-semibold mt-0.5">
+                        <TextApp className="text-bone-200 text-sm font-semibold mt-0.5">
                             ${precioUnitario} c/u
                         </TextApp>
                     </View>
@@ -281,29 +281,29 @@ export default function PedidosScreen() {
                             } catch (e) { }
                             deleteFromCart(item.id);
                         }}
-                        className="w-10 h-10 rounded-full bg-red-500/15 border border-red-500/30 items-center justify-center active:bg-red-500/30"
+                        className="w-9 h-9 rounded-full bg-red-500/15 border border-red-500/30 items-center justify-center active:bg-red-500/30"
                     >
-                        <Ionicons name="trash-outline" size={20} color="#ef4444" />
+                        <Ionicons name="trash-outline" size={18} color="#ef4444" />
                     </TouchableOpacity>
                 </View>
 
                 {/* SEPARADOR SUTIL */}
-                <View className="h-[1px] bg-primary-500/30 mb-3" />
+                <View className="h-[1px] bg-primary-500/30 mb-2" />
 
-                {/* FILA INFERIOR (ABAJO DE TODO): Subtotal y Selector de Cantidad Ergónomico */}
+                {/* FILA INFERIOR: Subtotal y Selector de Cantidad */}
                 <View className="flex-row items-center justify-between">
                     {/* SUBTOTAL */}
-                    <View className="flex-1 mr-3">
-                        <TextApp className="text-bone-300 text-base font-semibold uppercase tracking-wider mb-0.5">
+                    <View className="flex-1 mr-2">
+                        <TextApp className="text-bone-300 text-xs font-bold uppercase tracking-wider mb-0.5">
                             Subtotal
                         </TextApp>
-                        <TextApp className="text-4xl font-black text-accent-500" numberOfLines={1} adjustsFontSizeToFit>
+                        <TextApp className="text-2xl font-black text-accent-500" numberOfLines={1} adjustsFontSizeToFit>
                             ${subtotal}
                         </TextApp>
                     </View>
 
-                    {/* SELECTOR DE CANTIDAD (BOTONES GRANDES Y CÓMODOS) */}
-                    <View className="flex-row items-center bg-primary-800/90 rounded-2xl border border-primary-500/60 p-1.5 gap-2">
+                    {/* SELECTOR DE CANTIDAD */}
+                    <View className="flex-row items-center bg-primary-800/90 rounded-xl border border-primary-500/60 p-1 gap-1.5">
                         <TouchableOpacity
                             onPress={() => {
                                 try {
@@ -311,14 +311,14 @@ export default function PedidosScreen() {
                                 } catch (e) { }
                                 removeFromCart(item.id);
                             }}
-                            className="w-11 h-11 rounded-xl bg-primary-700 border border-primary-500/40 justify-center items-center active:bg-accent-500/20"
+                            className="w-9 h-9 rounded-lg bg-primary-700 border border-primary-500/40 justify-center items-center active:bg-accent-500/20"
                             hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
                         >
-                            <FontAwesome6 name="minus" size={16} color="#8FD943" />
+                            <FontAwesome6 name="minus" size={13} color="#8FD943" />
                         </TouchableOpacity>
 
-                        <View className="min-w-[36px] justify-center items-center px-1">
-                            <TextApp className="text-white font-black text-xl">
+                        <View className="min-w-[28px] justify-center items-center px-1">
+                            <TextApp className="text-white font-black text-lg">
                                 {item.cantidad}
                             </TextApp>
                         </View>
@@ -330,10 +330,10 @@ export default function PedidosScreen() {
                                 } catch (e) { }
                                 addToCart(item);
                             }}
-                            className="w-11 h-11 rounded-xl bg-accent-500 justify-center items-center active:opacity-80 shadow-md"
+                            className="w-9 h-9 rounded-lg bg-accent-500 justify-center items-center active:opacity-80 shadow-md"
                             hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
                         >
-                            <FontAwesome6 name="plus" size={16} color="#280C36" />
+                            <FontAwesome6 name="plus" size={13} color="#280C36" />
                         </TouchableOpacity>
                     </View>
                 </View>
@@ -382,7 +382,7 @@ export default function PedidosScreen() {
             <HeaderBar subtitle="MI PEDIDO" />
 
             {/* TÍTULO Y MESA */}
-            <View className="flex-row justify-between items-center px-4 pt-2 pb-3">
+            <View className="flex-row justify-between items-center px-4 pt-2 pb-2">
                 <View className="flex-row items-baseline gap-2.5">
                     <TextApp className="text-3xl font-black text-accent-500">Mi Pedido</TextApp>
                     {mesaNumero && (
@@ -391,66 +391,49 @@ export default function PedidosScreen() {
                 </View>
             </View>
 
-            {/* LISTA DE ITEMS */}
-            <ScrollView
+            {/* LISTA DE ITEMS (ÚNICA PARTE DESPLAZABLE) */}
+            <FlatList
+                data={cartItems}
+                keyExtractor={(item) => item.id}
+                renderItem={renderItem}
+                className="flex-1"
+                contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 12 }}
                 showsVerticalScrollIndicator={false}
-                contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 30 }}
-            >
-                <FlatList
-                    data={cartItems}
-                    keyExtractor={(item) => item.id}
-                    renderItem={renderItem}
-                    scrollEnabled={false}
-                />
-
-                {/* CARD DE MESA (si no está asignada) */}
-                {!mesaId && (
-                    <View className="bg-yellow-500/10 border-2 border-yellow-500/40 rounded-2xl p-4 mb-4 flex-row items-center">
-                        <View className="w-12 h-12 rounded-full bg-yellow-500/20 justify-center items-center mr-3">
-                            <FontAwesome6 name="qrcode" size={20} color="#F59E0B" />
+                ListHeaderComponent={
+                    !mesaId ? (
+                        <View className="bg-yellow-500/10 border-2 border-yellow-500/40 rounded-2xl p-3 mb-3 flex-row items-center">
+                            <View className="w-10 h-10 rounded-full bg-yellow-500/20 justify-center items-center mr-3">
+                                <FontAwesome6 name="qrcode" size={18} color="#F59E0B" />
+                            </View>
+                            <View className="flex-1">
+                                <TextApp className="text-yellow-500 font-bold text-base">
+                                    Mesa no asignada
+                                </TextApp>
+                                <TextApp className="text-bone-300 text-sm mt-0.5">
+                                    Escaneá el QR de tu mesa para confirmar el pedido
+                                </TextApp>
+                            </View>
                         </View>
-                        <View className="flex-1">
-                            <TextApp className="text-yellow-500 font-bold text-sm">
-                                Mesa no asignada
-                            </TextApp>
-                            <TextApp className="text-bone-300 text-xs mt-0.5">
-                                Escaneá el QR de tu mesa para confirmar el pedido
-                            </TextApp>
-                        </View>
-                    </View>
-                )}
+                    ) : null
+                }
+            />
 
-                {/* RESUMEN DEL PEDIDO */}
-                <View className="bg-primary-700/90 border border-primary-500/40 rounded-2xl p-5 mb-5 shadow-lg">
-                    <View className="flex-row items-center mb-4 pb-2.5 border-b border-primary-500/30">
-                        <FontAwesome6 name="receipt" size={22} color="#8FD943" />
-                        <TextApp className="text-white font-black ml-3 text-2xl">
-                            Resumen del Pedido
-                        </TextApp>
-                    </View>
-
-                    {/* Tiempo estimado */}
-                    <View className="flex-row justify-between items-center py-3 border-b border-primary-500/20">
+            {/* PANEL INFERIOR FIJO (RESUMEN COMPACTO + BOTONES FIJOS) */}
+            <View className="bg-primary-900 border-t border-primary-500/40 px-4 pt-2.5 pb-4 shadow-2xl">
+                {/* RESUMEN DEL PEDIDO COMPACTO */}
+                <View className="bg-primary-700/90 border border-primary-500/40 rounded-xl p-3 mb-2 shadow-md">
+                    <View className="flex-row items-center justify-between pb-1.5 border-b border-primary-500/30">
                         <View className="flex-row items-center">
-                            <FontAwesome6 name="clock" size={18} color="#8FD943" style={{ width: 24 }} />
-                            <TextApp className="text-bone-200 text-lg font-semibold ml-1">Tiempo estimado</TextApp>
+                            <FontAwesome6 name="clock" size={14} color="#8FD943" style={{ marginRight: 6 }} />
+                            <TextApp className="text-bone-200 text-sm font-semibold">Tiempo estimado</TextApp>
                         </View>
-                        <TextApp className="text-white text-lg font-black">{tiempoEstimadoTotal} min</TextApp>
-                    </View>
-
-                    {/* Cantidad de items */}
-                    <View className="flex-row justify-between items-center py-3 border-b border-primary-500/20">
-                        <View className="flex-row items-center">
-                            <FontAwesome6 name="box" size={18} color="#8FD943" style={{ width: 24 }} />
-                            <TextApp className="text-bone-200 text-lg font-semibold ml-1">Productos</TextApp>
-                        </View>
-                        <TextApp className="text-white text-lg font-black">{totalItems}</TextApp>
+                        <TextApp className="text-white text-base font-black">{tiempoEstimadoTotal} min</TextApp>
                     </View>
 
                     {/* Total */}
-                    <View className="flex-row justify-between items-center pt-4 mt-1">
-                        <TextApp className="text-white text-2xl font-black">Total</TextApp>
-                        <TextApp className="text-accent-500 text-4xl font-black" numberOfLines={1} adjustsFontSizeToFit>
+                    <View className="flex-row justify-between items-center pt-1.5">
+                        <TextApp className="text-white text-lg font-black">Total</TextApp>
+                        <TextApp className="text-accent-500 text-2xl font-black" numberOfLines={1} adjustsFontSizeToFit>
                             ${total.toLocaleString('es-AR', {
                                 minimumFractionDigits: 2,
                                 maximumFractionDigits: 2,
@@ -459,41 +442,44 @@ export default function PedidosScreen() {
                     </View>
                 </View>
 
-                {/* BOTÓN SEGUIR AGREGANDO */}
-                <CustomButton
-                    textContent="Seguir agregando"
-                    variant="purple"
-                    size="lg"
-                    icon={<FontAwesome6 name="plus" size={18} color="#8FD943" />}
-                    containerClassName="mb-3 rounded-2xl border-primary-400/60"
-                    textClassName="text-bone-100 font-extrabold"
-                    onPress={() => router.back()}
-                />
+                {/* BOTONES DE ACCIÓN COMPACTOS */}
+                <View className="flex-row gap-2">
+                    {/* BOTÓN SEGUIR AGREGANDO */}
+                    <CustomButton
+                        textContent="Seguir agregando"
+                        variant="purple"
+                        size="md"
+                        icon={<FontAwesome6 name="plus" size={14} color="#8FD943" />}
+                        containerClassName="flex-1 rounded-xl border-primary-400/60 py-2.5"
+                        textClassName="text-bone-100 font-extrabold text-sm"
+                        onPress={() => router.back()}
+                    />
 
-                {/* BOTÓN CONFIRMAR */}
-                <CustomButton
-                    textContent={
-                        rejectedPedidoId
-                            ? 'Reenviar Pedido Corregido'
-                            : mesaId
-                                ? 'Confirmar Pedido'
-                                : 'Escanear Mesa para Pedir'
-                    }
-                    variant="primary"
-                    size="lg"
-                    icon={
-                        <FontAwesome6
-                            name={mesaId ? 'paper-plane' : 'qrcode'}
-                            size={18}
-                            color="#280C36"
-                        />
-                    }
-                    onPress={handleConfirm}
-                    loading={loading}
-                    containerClassName="rounded-2xl"
-                    textClassName="font-black"
-                />
-            </ScrollView>
+                    {/* BOTÓN CONFIRMAR */}
+                    <CustomButton
+                        textContent={
+                            rejectedPedidoId
+                                ? 'Reenviar'
+                                : mesaId
+                                    ? 'Confirmar'
+                                    : 'Escanear Mesa'
+                        }
+                        variant="primary"
+                        size="md"
+                        icon={
+                            <FontAwesome6
+                                name={mesaId ? 'paper-plane' : 'qrcode'}
+                                size={14}
+                                color="#280C36"
+                            />
+                        }
+                        onPress={handleConfirm}
+                        loading={loading}
+                        containerClassName="flex-1 rounded-xl py-2.5"
+                        textClassName="font-black text-sm"
+                    />
+                </View>
+            </View>
 
             <QrScannerModal
                 visible={showQrModal}

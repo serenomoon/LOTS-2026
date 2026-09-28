@@ -31,12 +31,6 @@ export function PedidoActivoCard({
         </View>
       </View>
 
-      {/* <TextApp className="text-xl font-bold text-bone-100 mb-4 leading-snug">
-        {pedidoActual.pedido_items
-          ?.map((item) => `${item.cantidad}x ${item.productos?.nombre || 'Producto'}`)
-          .join(', ') || 'Detalle del pedido'}
-      </TextApp> */}
-
       <View className="flex-row items-center justify-between py-2 border-t border-primary-500/20 mb-1">
         <TextApp className="text-lg text-bone-200 font-semibold">Estado:</TextApp>
         <TextApp className="text-xl font-black text-accent-400">
