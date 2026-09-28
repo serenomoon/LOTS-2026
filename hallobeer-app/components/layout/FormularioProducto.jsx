@@ -1,3 +1,4 @@
+import { useRouter } from 'expo-router';
 import { FontAwesome6 } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
 import { CustomInput } from '../ui/CustomInput';
@@ -11,6 +12,7 @@ import { useForm } from '@/hooks/auth';
 export function FormularioProducto({ tipo = 'plato' }) {
     const isBebida = tipo === 'bebida';
     const { showAlert, showSuccess, ModalComponent } = useModal();
+    const router = useRouter();
 
     const {
         values,
@@ -53,7 +55,7 @@ export function FormularioProducto({ tipo = 'plato' }) {
 
             if (values.fotos.length < 3) {
                 errors.fotos = isBebida
-                    ? 'Debe agregar al menos 3 fotos'
+                    ? 'Debe agregar 3 fotos de la bebida'
                     : 'Debe agregar las 3 fotos del plato';
             }
 
@@ -92,8 +94,21 @@ export function FormularioProducto({ tipo = 'plato' }) {
                 '¡Éxito!',
                 isBebida
                     ? 'Bebida registrada correctamente.'
-                    : 'Plato registrado correctamente en el menú.'
+                    : 'Plato registrado correctamente en el menú.',
+                {
+                    acceptText: 'Ir al inicio',
+                    onAccept: () => {
+                        if (router.canGoBack()) {
+                            router.back();
+                        } else {
+                            router.replace(
+                                isBebida ? '/(bartender)/gestion_bebidas' : '/(cocina)/gestion_platos'
+                            );
+                        }
+                    }
+                }
             );
+
             Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
             reset();
         }

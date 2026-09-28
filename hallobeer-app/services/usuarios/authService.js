@@ -130,7 +130,7 @@ export const registrarClienteExpress = async (clientData) => {
     if (existingClient) {
       const { error: updateError } = await supabase
         .from('perfiles')
-        .update({ 
+        .update({
           estado: 'aprobado',
           ultimo_acceso: new Date().toISOString()
         })
@@ -139,7 +139,7 @@ export const registrarClienteExpress = async (clientData) => {
       if (updateError) throw updateError;
 
       return {
-        ok: true, 
+        ok: true,
         data: {
           id: existingClient.id,
           nombre: firstName,
@@ -152,7 +152,7 @@ export const registrarClienteExpress = async (clientData) => {
     }
 
     const cuilGenerado = `20${dni}9`;
-    const autoPassword = `Temp${dni.slice(-4)}${firstName.slice(0,2).toUpperCase()}`;
+    const autoPassword = `Temp${dni.slice(-4)}${firstName.slice(0, 2).toUpperCase()}`;
     const emailTemp = email || `cliente_${dni}@local.temp`;
 
     const { data: authData, error: authError } = await supabase.auth.signUp({
@@ -214,9 +214,9 @@ export const registrarClienteExpress = async (clientData) => {
 
   } catch (error) {
     console.error('❌ Error en registro express:', error);
-    return { 
-      ok: false, 
-      error: error.message || "Error al registrar cliente express" 
+    return {
+      ok: false,
+      error: error.message || "Error al registrar cliente express"
     };
   }
 };
@@ -295,9 +295,9 @@ export const registrarClienteAnonimo = async (clientData) => {
 
   } catch (error) {
     console.error('❌ Error en registro anónimo:', error);
-    return { 
-      ok: false, 
-      error: error.message || "Error al registrar cliente anónimo" 
+    return {
+      ok: false,
+      error: error.message || "Error al registrar cliente anónimo"
     };
   } finally {
     await AsyncStorage.removeItem("client_registration_in_progress");
@@ -309,7 +309,7 @@ export const actualizarPushTokenPerfil = async (userId, pushToken) => {
     .from('perfiles')
     .update({ push_token: pushToken })
     .eq('id', userId);
-    
+
   if (error) {
     console.error('Error al actualizar push token del perfil:', error.message);
     throw error;
@@ -322,7 +322,7 @@ export const crearPerfilAnonimoDB = async (datosAnonimo) => {
     .insert(datosAnonimo)
     .select()
     .single();
-    
+
   if (error) {
     console.error('Error al crear perfil anónimo en BD:', error.message);
     throw error;
@@ -455,14 +455,14 @@ export const completarPerfilGoogleDB = async (userId, datos) => {
     // Subimos la foto usando la función existente
     const photoResult = await subirFotoEmpleadoDB(datos.fotoUri, datos.dni);
     if (!photoResult.ok) throw new Error(photoResult.error || "Error al subir foto");
-    
+
     const updateData = {
       dni: datos.dni,
       cuil: datos.cuil,
       foto_url: photoResult.url,
       estado: 'pendiente'
     };
-    
+
     if (datos.apellido) {
       updateData.apellido = datos.apellido;
     }
@@ -473,9 +473,9 @@ export const completarPerfilGoogleDB = async (userId, datos) => {
       .eq('id', userId)
       .select('nombre, apellido')
       .single();
-    
+
     if (error) throw error;
-    
+
     if (perfilActualizado) {
       await enviarNotificacion({
         destinatarios: ["admin"],

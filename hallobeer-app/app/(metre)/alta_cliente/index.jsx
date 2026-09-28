@@ -29,40 +29,7 @@ export default function AltaClienteScreen() {
 
         {/* Tarjetas de Selección de Método */}
         <View className="gap-y-4">
-          {/* Opción 1: Registro Express */}
-          <TouchableOpacity
-            activeOpacity={0.8}
-            onPress={() => router.push('/(metre)/alta_cliente/alta_cliente_express')}
-            className="bg-primary-900/90 border-2 border-primary-500/30 rounded-3xl p-6 shadow-xl flex-row items-center justify-between"
-          >
-            <View className="flex-1 mr-3">
-              {/* Fila 1: Ícono - Pill */}
-              <View className="flex-row items-center justify-between mb-3">
-                <View className="w-16 h-16 rounded-2xl bg-accent-400/20 items-center justify-center border border-accent-400/40">
-                  <FontAwesome6 name="bolt-lightning" size={28} color="#8FD943" />
-                </View>
-                <View className="bg-accent-400 px-3.5 py-1.5 rounded-full shadow-sm">
-                  <TextApp className="text-sm font-black text-primary-950">
-                    RÁPIDO
-                  </TextApp>
-                </View>
-              </View>
-
-              {/* Fila 2: Título */}
-              <TextApp className="text-2xl font-black text-bone-100 mb-1.5">
-                Registro Express
-              </TextApp>
-
-              {/* Fila 3: Descripción */}
-              <TextApp className="text-base text-primary-100 font-medium leading-relaxed">
-                Registro rápido solo con DNI. El cliente queda activo automáticamente para ingresar al salón.
-              </TextApp>
-            </View>
-
-            <FontAwesome6 name="chevron-right" size={22} color="#9ca3af" />
-          </TouchableOpacity>
-
-          {/* Opción 2: Registro Completo */}
+          {/* Registro Completo */}
           <TouchableOpacity
             activeOpacity={0.8}
             onPress={() => router.push('/(metre)/alta_cliente/alta_cliente_completo')}
