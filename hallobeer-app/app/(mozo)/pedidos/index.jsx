@@ -16,6 +16,14 @@ export default function PedidosScreen() {
     modalElement,
   } = usePedidosMozo();
 
+  const formatearFecha = (isoString) => {
+    if (!isoString) return '';
+    const fecha = new Date(isoString);
+    const dia = fecha.getDate().toString().padStart(2, '0');
+    const mes = (fecha.getMonth() + 1).toString().padStart(2, '0');
+    return `${dia}/${mes}`;
+  };
+
   return (
     <ScreenWrapper className="flex-1 px-4" edges={['left', 'right']}>
       {/* CABECERA SUPERIOR RESTOBAR */}
@@ -56,35 +64,39 @@ export default function PedidosScreen() {
           keyExtractor={(item) => item.id}
           showsVerticalScrollIndicator={false}
           contentContainerStyle={{ paddingBottom: 20 }}
-          renderItem={({ item }) => (
-            <ActionCard
-              imageUri={item.cliente_foto}
-              title={item.cliente_nombre}
-              tableNumber={item.mesa_numero}
-              subtitle={`Total: $${item.total.toLocaleString()}`}
-              detailText={`📦 ${item.items_resumen}`}
-              details={item.details || item.detalle || []}
-              timeAgo={item.time_ago}
-              statusBadgeText={item.estado_badge}
-              detailButtonText="Ver Comanda"
-              acceptText={
-                item.estado === 'pendiente'
-                  ? 'Confirmar'
-                  : item.estado === 'listo'
-                  ? 'Entregar en Mesa'
-                  : null
-              }
-              rejectText={item.estado === 'pendiente' ? 'Rechazar' : null}
-              onAccept={
-                item.estado === 'pendiente'
-                  ? () => handleConfirmarPedido(item)
-                  : item.estado === 'listo'
-                  ? () => handleServirPedido(item)
-                  : null
-              }
-              onReject={item.estado === 'pendiente' ? () => handleRechazarPedido(item) : null}
-            />
-          )}
+          renderItem={({ item }) => {
+            console.log(item);
+            return (
+              <ActionCard
+                imageUri={item.cliente_foto}
+                title={item.cliente_nombre}
+                tableNumber={item.mesa_numero}
+                dateText={formatearFecha(item.created_at)}
+                subtitle={`Total: $${item.total.toLocaleString()}`}
+                detailText={`📦 ${item.items_resumen}`}
+                details={item.details || item.detalle || []}
+                timeAgo={item.time_ago}
+                statusBadgeText={item.estado_badge}
+                detailButtonText="Ver Comanda"
+                acceptText={
+                  item.estado === 'pendiente'
+                    ? 'Confirmar'
+                    : item.estado === 'listo'
+                      ? 'Entregar en Mesa'
+                      : null
+                }
+                rejectText={item.estado === 'pendiente' ? 'Rechazar' : null}
+                onAccept={
+                  item.estado === 'pendiente'
+                    ? () => handleConfirmarPedido(item)
+                    : item.estado === 'listo'
+                      ? () => handleServirPedido(item)
+                      : null
+                }
+                onReject={item.estado === 'pendiente' ? () => handleRechazarPedido(item) : null}
+              />
+            );
+          }}
         />
       )}
 

@@ -76,10 +76,10 @@ export default function ResultadosBarrasScreen() {
                   Sobre este gráfico
                 </TextApp>
               </View>
-              <TextApp style={{ fontSize: 16, color: '#F5E7CE', lineHeight: 24 }} className="font-semibold">
+              <TextApp style={{ fontSize: 14, color: '#F5E7CE', lineHeight: 24 }} className="font-semibold">
                 Cada barra muestra el porcentaje promedio de calificación para
                 atención al cliente y calidad de la comida, calculado sobre{' '}
-                <TextApp style={{ fontSize: 16, color: '#8FD943' }} className="font-black">
+                <TextApp style={{ fontSize: 14, color: '#8FD943' }} className="font-black">
                   {totalEncuestasReal || 0} encuesta{totalEncuestasReal === 1 ? '' : 's'}
                 </TextApp>.
               </TextApp>

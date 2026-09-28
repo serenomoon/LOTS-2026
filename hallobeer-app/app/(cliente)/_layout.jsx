@@ -18,7 +18,6 @@ import {
 
 export default function ClienteLayout() {
   const tabOptions = useTabScreenOptions();
-
   const { user } = useAuth();
 
   const [pedidosActivos, setPedidosActivos] = useState([]);
@@ -99,14 +98,17 @@ export default function ClienteLayout() {
     };
   }, [user?.id, verificarEstadoCliente]);
 
+
   const ESTADOS_CON_JUEGOS = ['pendiente', 'confirmado', 'en_preparacion', 'listo', 'entregado'];
   const pedidoEnPreparacion = pedidosActivos.some(p => ESTADOS_CON_JUEGOS.includes(p.estado));
 
-  const puedeAccederEncuestas =
-    estaEnListaEspera ||
-    tieneMesaAsignada ||
-    pedidosActivos.length > 0 ||
-    user?.rol === 'cliente_anonimo';
+  const ESTADOS_QUE_HABILITAN_VOTO = ['recibido', 'pagado'];
+  const tienePedidoValido = pedidosActivos.some(p =>
+    ESTADOS_QUE_HABILITAN_VOTO.includes(p.estado)
+  );
+
+  const puedeVotarEncuesta =
+    user?.rol !== 'cliente_anonimo' && tienePedidoValido;
 
   return (
     <ProtectedRoute
@@ -142,7 +144,10 @@ export default function ClienteLayout() {
             name="encuestas"
             options={{
               title: 'Encuestas',
-              href: puedeAccederEncuestas ? undefined : null,
+              href: '/(cliente)/encuestas',
+              // href: puedeVotarEncuesta
+              //   ? '/(cliente)/encuestas'
+              //   : '/(cliente)/encuestas/resultados',
               tabBarIcon: ({ color, focused }) => (
                 <AnimatedTabIcon name="square-poll-vertical" color={color} focused={focused} size={DEFAULT_TAB_ICON_SIZE} />
               ),

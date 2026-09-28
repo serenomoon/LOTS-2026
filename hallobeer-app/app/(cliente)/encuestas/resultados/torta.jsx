@@ -110,7 +110,7 @@ export default function ResultadosTortaScreen() {
                   Sobre este gráfico
                 </TextApp>
               </View>
-              <TextApp style={{ fontSize: 16, color: '#F5E7CE', lineHeight: 24 }} className="font-semibold">
+              <TextApp style={{ fontSize: 14, color: '#F5E7CE', lineHeight: 24 }} className="font-semibold">
                 Muestra cómo se reparten las opiniones generales de los clientes
                 entre las categorías Excelente, Bueno, Regular y Malo.
               </TextApp>

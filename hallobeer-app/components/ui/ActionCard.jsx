@@ -105,6 +105,7 @@ export function ActionCard({
   title,
   subtitle,
   tableNumber,
+  dateText,
   detailText,
   timeAgo,
   statusBadgeText = "Pendiente de revisión",
@@ -182,20 +183,20 @@ export function ActionCard({
 
         <View className="flex-1 justify-center">
           {/* Fila 1: Badges de Mesa y Tiempo */}
-          {(formattedTable || timeAgo) && (
-            <View className="flex-row items-center gap-x-2 mb-1 flex-wrap">
+          {(formattedTable || dateText || timeAgo) && (
+            <View className="flex-row items-center gap-x-2 mb-1.5 flex-wrap">
               {formattedTable && (
-                <View className="bg-primary-900 px-2.5 py-0.5 rounded-lg border border-primary-400/40">
-                  <TextApp className="text-xs text-accent-400 font-black">
+                <View className="bg-accent-500 px-3 py-1 rounded-lg">
+                  <TextApp className="text-base text-primary-900 font-black">
                     {formattedTable}
                   </TextApp>
                 </View>
               )}
 
-              {timeAgo && (
-                <View className="bg-primary-900 px-2.5 py-0.5 rounded-lg border border-primary-400/40">
-                  <TextApp className="text-xs text-accent-400 font-extrabold uppercase">
-                    {timeAgo}
+              {(dateText || timeAgo) && (
+                <View className="bg-primary-900 px-3 py-1 rounded-lg border border-primary-400/40">
+                  <TextApp className="text-base text-accent-400 font-extrabold">
+                    {dateText ? `${dateText} · ${timeAgo}` : timeAgo}
                   </TextApp>
                 </View>
               )}
@@ -215,13 +216,13 @@ export function ActionCard({
           )}
 
           {/* Fila 4: Detalle extra (ej: ítems, email) */}
-          {detailText && (
+          {/* {detailText && (
             <ScrollView horizontal showsHorizontalScrollIndicator={false} className="mt-1" contentContainerStyle={{ paddingRight: 20 }}>
               <TextApp className="text-sm text-bone-300 font-medium">
                 {detailText}
               </TextApp>
             </ScrollView>
-          )}
+          )} */}
         </View>
       </View>
 

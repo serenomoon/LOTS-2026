@@ -72,7 +72,7 @@ export default function ResultadosLineaScreen() {
                   Sobre este gráfico
                 </TextApp>
               </View>
-              <TextApp style={{ fontSize: 16, color: '#F5E7CE', lineHeight: 24 }} className="font-semibold">
+              <TextApp style={{ fontSize: 14, color: '#F5E7CE', lineHeight: 24 }} className="font-semibold">
                 La línea muestra el promedio general de satisfacción para cada
                 día de la semana, combinando las calificaciones de atención y
                 comida.

@@ -1,63 +1,97 @@
-import { View, TouchableOpacity } from 'react-native';
-import { ScreenWrapper, TextApp, HeaderBar, SectionHeader } from '@/components';
-import { useRouter } from 'expo-router';
-import { FontAwesome6 } from '@expo/vector-icons';
+import { View, FlatList, ActivityIndicator } from 'react-native';
+import { ScreenWrapper, TextApp, ActionCard, HeaderBar, SectionHeader, SearchBar, EmptyState } from '@/components';
+import { useCobrosMozo } from '@/hooks';
 
-export default function CobrosCuentasHomeScreen() {
-  const router = useRouter();
+export default function PagosScreen() {
+  const {
+    cobrosFiltrados,
+    loading,
+    busqueda,
+    setBusqueda,
+    procesandoId,
+    handleConfirmarCobro,
+    handleRechazarCobro,
+    modalElement,
+  } = useCobrosMozo();
 
   return (
     <ScreenWrapper className="flex-1 px-4" edges={['left', 'right']}>
-      {/* CABECERA RESTOBAR */}
-      <HeaderBar subtitle="GESTIÓN DE PAGOS" />
+      {/* CABECERA SUPERIOR RESTOBAR */}
+      <HeaderBar subtitle="MÓDULO DE COBROS" />
 
       {/* CABECERA DE SECCIÓN */}
       <SectionHeader
-        title="Cobros y Cuentas"
-        subtitle="Módulo de atención para cobranza de mesas y estados de cuenta"
+        title="Cobros y Liberación de Mesas"
+        count={cobrosFiltrados.length}
+        subtitle="Confirmá pagos de cuenta y liberá mesas para nuevos clientes"
       />
 
-      <View className="flex-1 justify-center gap-y-4 pb-12">
-        {/* TARJETA COBROS */}
-        <TouchableOpacity
-          onPress={() => router.push('/(mozo)/cobros_cuentas/cobros')}
-          activeOpacity={0.8}
-          className="bg-primary-900/90 border-2 border-secondary-500/40 rounded-2xl p-5 flex-row items-center shadow-xl"
-        >
-          <View className="w-14 h-14 rounded-2xl bg-secondary-500/20 border border-secondary-400/40 items-center justify-center mr-4 shrink-0">
-            <FontAwesome6 name="money-bill-wave" size={26} color="#2b9e82" />
-          </View>
-          <View className="flex-1 pr-2">
-            <TextApp className="text-xl font-black text-bone-100 mb-1">
-              Cobros y Mesas
-            </TextApp>
-            <TextApp className="text-sm text-bone-200 leading-snug">
-              Confirmá cobros de cuenta solicitados por clientes y liberá mesas.
-            </TextApp>
-          </View>
-          <FontAwesome6 name="chevron-right" size={18} color="#2b9e82" />
-        </TouchableOpacity>
+      {/* BUSCADOR */}
+      <SearchBar
+        value={busqueda}
+        onChangeText={setBusqueda}
+        placeholder="Buscar por número de mesa (ej: 4) o cliente..."
+        onClear={() => setBusqueda('')}
+      />
 
-        {/* TARJETA CUENTAS */}
-        <TouchableOpacity
-          onPress={() => router.push('/(mozo)/cobros_cuentas/cuentas')}
-          activeOpacity={0.8}
-          className="bg-primary-900/90 border-2 border-accent-500/30 rounded-2xl p-5 flex-row items-center shadow-xl"
-        >
-          <View className="w-14 h-14 rounded-2xl bg-accent-500/20 border border-accent-400/40 items-center justify-center mr-4 shrink-0">
-            <FontAwesome6 name="file-invoice-dollar" size={26} color="#8FD943" />
-          </View>
-          <View className="flex-1 pr-2">
-            <TextApp className="text-xl font-black text-bone-100 mb-1">
-              Estado de Cuentas
-            </TextApp>
-            <TextApp className="text-sm text-bone-200 leading-snug">
-              Consultá el historial de cuentas y consumos acumulados por mesa.
-            </TextApp>
-          </View>
-          <FontAwesome6 name="chevron-right" size={18} color="#8FD943" />
-        </TouchableOpacity>
-      </View>
+      {/* LISTA DE COBROS (FLATLIST) */}
+      {loading ? (
+        <View className="flex-1 justify-center items-center">
+          <ActivityIndicator size="large" color="#2b9e82" />
+          <TextApp className="text-xs text-primary-300 mt-2">Cargando mesas pendientes de cobro...</TextApp>
+        </View>
+      ) : cobrosFiltrados.length === 0 ? (
+        <View className="flex-1 justify-center items-center pb-8">
+          <EmptyState
+            icon="receipt"
+            title="No hay cobros pendientes"
+            message="Las mesas ocupadas con solicitud de cuenta o consumos pendientes aparecerán en esta lista."
+          />
+        </View>
+      ) : (
+        <FlatList
+          data={cobrosFiltrados}
+          keyExtractor={(item) => item.id}
+          showsVerticalScrollIndicator={false}
+          contentContainerStyle={{ paddingBottom: 20 }}
+          renderItem={({ item }) => {
+            const isProcessing = procesandoId === item.id;
+            const tienePropina = item.propinaPorcentaje > 0;
+            const isConfirmable = item.isConfirmable;
+
+            return (
+              <ActionCard
+                imageUri={item.cliente_foto}
+                title={item.cliente_nombre}
+                tableNumber={` Mesa N° ${item.mesaNumero}`}
+                subtitle={`Total Final: $${item.total.toLocaleString('es-AR', { minimumFractionDigits: 2 })}`}
+                detailText={
+                  tienePropina
+                    ? `🪙 Propina ${item.propinaPorcentaje}% ($${item.propinaMonto.toLocaleString('es-AR', { minimumFractionDigits: 1 })}) • 📦 ${item.items_resumen}`
+                    : `📦 ${item.items_resumen}`
+                }
+                details={item.details}
+                statusBadgeText={item.estado_badge}
+                detailButtonText="Ver Desglose"
+                acceptText={
+                  isProcessing
+                    ? 'Procesando...'
+                    : isConfirmable
+                    ? 'Confirmar Cobro'
+                    : 'Esperando Pago del Cliente'
+                }
+                acceptDisabled={!isConfirmable || isProcessing}
+                acceptVariant={isConfirmable ? 'primary' : 'outline'}
+                rejectText={isConfirmable ? 'Rechazar' : null}
+                onAccept={isConfirmable ? () => handleConfirmarCobro(item) : null}
+                onReject={isConfirmable ? () => handleRechazarCobro(item) : null}
+              />
+            );
+          }}
+        />
+      )}
+
+      {modalElement}
     </ScreenWrapper>
   );
 }
