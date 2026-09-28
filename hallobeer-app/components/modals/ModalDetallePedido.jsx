@@ -50,10 +50,10 @@ export function ModalDetallePedido({
                 </View>
 
                 <View className="bg-primary-900/90 rounded-2xl p-4 mb-4 border border-primary-500/30">
-                    <TextApp className="text-lg font-bold text-bone-100 mb-3">Productos:</TextApp>
-                    <ScrollView className="max-h-56">
+                    <TextApp className="text-lg font-bold text-bone-100 mb-2">Productos:</TextApp>
+                    <ScrollView className="max-h-56" nestedScrollEnabled={true} showsVerticalScrollIndicator={true}>
                         {pedidoActual.pedido_items?.map((item, idx) => (
-                            <View key={idx} className="flex-row justify-between items-center py-2 border-b border-primary-500/10">
+                            <View key={idx} className="flex-row justify-between items-center py-2 border-b border-primary-500/10 last:border-b-0">
                                 <TextApp className="text-lg text-bone-100 font-semibold flex-1 pr-2">
                                     {item.cantidad}x {item.productos?.nombre}
                                 </TextApp>
