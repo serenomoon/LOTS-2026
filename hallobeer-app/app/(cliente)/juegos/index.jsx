@@ -335,7 +335,6 @@ export default function JuegosScreen() {
           onVolverAlMenu={handleVolverAlMenu}
           modoDiversion={modoDiversion}
         />
-        <ModalComponent />
       </ScreenWrapper>
     );
   }
@@ -349,7 +348,6 @@ export default function JuegosScreen() {
           onVolverAlMenu={handleVolverAlMenu}
           modoDiversion={modoDiversion}
         />
-        <ModalComponent />
       </ScreenWrapper>
     );
   }
@@ -363,7 +361,6 @@ export default function JuegosScreen() {
           onVolverAlMenu={handleVolverAlMenu}
           modoDiversion={modoDiversion}
         />
-        <ModalComponent />
       </ScreenWrapper>
     );
   }

@@ -1,5 +1,4 @@
 import * as Notifications from 'expo-notifications';
-import * as Device from 'expo-device';
 import { Platform } from 'react-native';
 import { supabase } from '../../lib/supabase';
 import Constants from 'expo-constants';
@@ -18,7 +17,13 @@ try {
   console.warn('Notifications.setNotificationHandler no soportado en Expo Go:', e.message);
 }
 
-export const registrarNotificacionesPushAsync = async (userId, isAnon = false) => {
+/**
+ * 📲 Registrar token de notificación Push en Supabase
+ * Desvincula el token de cualquier otro usuario previo antes de asignarlo al nuevo usuario.
+ */
+export const registrarNotificacionesPushAsync = async (userId) => {
+  if (!userId) return null;
+
   try {
     if (Platform.OS === 'android') {
       await Notifications.setNotificationChannelAsync('default', {
@@ -40,11 +45,11 @@ export const registrarNotificacionesPushAsync = async (userId, isAnon = false) =
     }
 
     if (finalStatus !== 'granted') {
-      console.log('No se concedieron los permisos para notificaciones push');
+      console.log('ℹ️ Permisos de notificaciones push no concedidos');
       return null;
     }
   } catch (permErr) {
-    console.warn('Permisos de notificaciones:', permErr.message);
+    console.warn('⚠️ Error al verificar permisos de notificaciones:', permErr.message);
   }
 
   let pushToken = null;
@@ -54,84 +59,137 @@ export const registrarNotificacionesPushAsync = async (userId, isAnon = false) =
     });
     pushToken = tokenData.data;
   } catch (pushErr) {
-    console.warn('Push Notifications remotas en dev:', pushErr.message);
+    console.warn('ℹ️ Push Notifications remotas en modo dev / emulador:', pushErr.message);
     pushToken = `ExponentPushToken[dev-expo-go-${userId.slice(0, 8)}]`;
   }
 
   if (!pushToken) return null;
 
-  // 1. Desvincular este token físico si estaba asignado a otro usuario previo
-  await supabase
-    .from('perfiles')
-    .update({ push_token: null })
-    .eq('push_token', pushToken);
+  try {
+    // 1. Desvincular el token de cualquier perfil anterior
+    await supabase
+      .from('perfiles')
+      .update({ push_token: null })
+      .eq('push_token', pushToken);
 
-  // 2. Vincular el token al usuario actual en la tabla perfiles
-  const { error } = await supabase
-    .from('perfiles')
-    .update({ push_token: pushToken })
-    .eq('id', userId);
+    // 2. Asignar el token al usuario actual
+    const { error } = await supabase
+      .from('perfiles')
+      .update({ push_token: pushToken })
+      .eq('id', userId);
 
-  if (error) {
-    console.error('Error al guardar el token en Supabase:', error.message);
-    return null;
-  }
+    if (error) {
+      console.error('❌ Error guardando push_token en Supabase:', error.message);
+      return null;
+    }
 
-  return pushToken;
-};
-
-export const desregistrarTokenPushAsync = async (pushToken) => {
-  if (!pushToken) return;
-
-  const { error } = await supabase
-    .from('perfiles')
-    .update({ push_token: null })
-    .eq('push_token', pushToken);
-
-  if (error) {
-    console.error('Error al borrar el token en Supabase:', error.message);
+    return pushToken;
+  } catch (dbErr) {
+    console.error('❌ Excepción al registrar push_token:', dbErr.message);
     return null;
   }
 };
 
-export const enviarNotificacionPushAsync = async ({ targetUserIds = [], targetRole = null, title, body, data = {} }) => {
+/**
+ * 🧹 Desregistrar token de notificación Push en Supabase al cerrar sesión
+ */
+export const desregistrarTokenPushAsync = async (pushToken, userId = null) => {
+  try {
+    if (userId) {
+      await supabase
+        .from('perfiles')
+        .update({ push_token: null })
+        .eq('id', userId);
+    }
+
+    if (pushToken) {
+      await supabase
+        .from('perfiles')
+        .update({ push_token: null })
+        .eq('push_token', pushToken);
+    }
+    return true;
+  } catch (error) {
+    console.error('❌ Error al desregistrar token en Supabase:', error.message);
+    return false;
+  }
+};
+
+/**
+ * 🚀 Enviar Notificación Push y guardar historial en Supabase
+ * Acepta targetUserIds, targetRole o destinatarios. Deduplica tokens con Set.
+ */
+export const enviarNotificacionPushAsync = async ({
+  targetUserIds = [],
+  targetRole = null,
+  destinatarios = null,
+  title,
+  body,
+  mensaje = null,
+  data = {},
+}) => {
+  const notifTitle = title || 'HalloBeer';
+  const notifBody = body || mensaje || 'Nueva notificación';
+
   try {
     let pushTokens = [];
-    let userIds = [];
+    let userIds = [...targetUserIds];
 
-    // 1. Si mandamos a usuarios específicos
-    if (targetUserIds.length > 0) {
+    let rolesToQuery = [];
+    if (targetRole) {
+      rolesToQuery = Array.isArray(targetRole) ? targetRole : [targetRole];
+    } else if (destinatarios && Array.isArray(destinatarios)) {
+      destinatarios.forEach(d => {
+        if (d === 'cliente') {
+          if (data.clienteId && !userIds.includes(data.clienteId)) {
+            userIds.push(data.clienteId);
+          } else if (!data.clienteId) {
+            rolesToQuery.push('cliente');
+          }
+        } else {
+          rolesToQuery.push(d);
+        }
+      });
+    }
+
+    // 2. Si buscamos por usuarios específicos
+    if (userIds.length > 0) {
       const { data: perfiles } = await supabase
         .from('perfiles')
         .select('id, push_token')
-        .in('id', targetUserIds);
+        .in('id', userIds);
 
       if (perfiles) {
-        userIds = perfiles.map(p => p.id);
-        pushTokens = perfiles.map(p => p.push_token).filter(Boolean);
-      }
-
-      // 2. Si mandamos a todos los de uno o varios roles específicos (ej: 'mozo', ['dueno', 'supervisor'])
-    } else if (targetRole) {
-      const rolesArray = Array.isArray(targetRole) ? targetRole : [targetRole];
-      const { data: perfiles } = await supabase
-        .from('perfiles')
-        .select('id, push_token')
-        .in('rol', rolesArray);
-
-      if (perfiles) {
-        userIds = perfiles.map(p => p.id);
-        pushTokens = perfiles.map(p => p.push_token).filter(Boolean);
+        pushTokens.push(...perfiles.map(p => p.push_token).filter(Boolean));
       }
     }
 
-    // Guardar notificación en la tabla 'notificaciones' para historial y Realtime
-    if (userIds.length > 0) {
-      const notificacionesAGuardar = userIds.map(uid => ({
+    // 3. Si buscamos por roles
+    if (rolesToQuery.length > 0) {
+      const { data: perfiles } = await supabase
+        .from('perfiles')
+        .select('id, push_token')
+        .in('rol', rolesToQuery);
+
+      if (perfiles) {
+        const roleUserIds = perfiles.map(p => p.id);
+        const roleTokens = perfiles.map(p => p.push_token).filter(Boolean);
+
+        userIds.push(...roleUserIds);
+        pushTokens.push(...roleTokens);
+      }
+    }
+
+    // 4. Deduplicar IDs de usuario para historial BD
+    const uniqueUserIds = Array.from(new Set(userIds));
+
+    // Guardar en la tabla 'notificaciones' para el historial in-app
+    if (uniqueUserIds.length > 0) {
+      const notificacionesAGuardar = uniqueUserIds.map(uid => ({
         usuario_id: uid,
-        titulo: title,
-        mensaje: body,
-        tipo: data.type || 'pedido',
+        titulo: notifTitle,
+        mensaje: notifBody,
+        tipo: data.type || 'general',
         data: data,
         leida: false,
       }));
@@ -145,19 +203,21 @@ export const enviarNotificacionPushAsync = async ({ targetUserIds = [], targetRo
       }
     }
 
-    // Filtrar tokens reales de Expo
-    const validPushTokens = pushTokens.filter(t => typeof t === 'string' && t.startsWith('ExponentPushToken['));
+    // 5. DEDUPLICAR TOKENS PUSH para evitar envíos dobles al mismo hardware
+    const validPushTokens = Array.from(new Set(
+      pushTokens.filter(t => typeof t === 'string' && t.startsWith('ExponentPushToken['))
+    ));
 
     if (validPushTokens.length === 0) {
-      console.log(`ℹ️ Notificación guardada en BD para ${targetRole || 'destinatarios'}, pero no hay tokens push remotos válidos activos.`);
+      console.log(`ℹ️ Notificación guardada en BD para ${uniqueUserIds.length} usuario(s), sin tokens Push remotos activos.`);
       return true;
     }
 
     const messages = validPushTokens.map(token => ({
       to: token,
       sound: 'default',
-      title: title,
-      body: body,
+      title: notifTitle,
+      body: notifBody,
       data: data,
       priority: 'high',
       channelId: 'default',
@@ -174,11 +234,43 @@ export const enviarNotificacionPushAsync = async ({ targetUserIds = [], targetRo
     });
 
     const resResult = await response.json();
-    console.log('✅ Resultado envío Expo Push:', resResult);
+    console.log(`✅ Expo Push enviado a ${validPushTokens.length} dispositivo(s) único(s):`, resResult);
     return response.ok;
   } catch (error) {
-    console.warn('No se pudo enviar la notificación push:', error?.message || error);
+    console.warn('❌ Error al enviar notificación Push:', error?.message || error);
     return false;
+  }
+};
+
+/**
+ * 📢 Alias de retrocompatibilidad unificados
+ */
+export const enviarNotificacion = enviarNotificacionPushAsync;
+
+export const notificarAsignacionMesa = async ({
+  clienteId,
+  clienteNombre,
+  mesaNumero,
+  mesaId,
+}) => {
+  try {
+    await enviarNotificacionPushAsync({
+      destinatarios: ['cliente'],
+      title: '¡Mesa Asignada!',
+      body: `Hola ${clienteNombre || 'cliente'}, se te ha asignado la Mesa #${mesaNumero}. ¡Buen provecho!`,
+      data: {
+        type: 'mesa_asignada',
+        mesaId: mesaId,
+        mesaNumero: mesaNumero,
+        clienteId: clienteId,
+        screen: 'menu',
+      },
+    });
+
+    return { success: true };
+  } catch (error) {
+    console.error('❌ Error en notificarAsignacionMesa:', error);
+    return { success: false, error: error.message };
   }
 };
 

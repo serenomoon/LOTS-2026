@@ -1,6 +1,5 @@
 import { supabase } from '../../lib/supabase';
-import { enviarNotificacionPushAsync } from '../infra/pushService';
-import { enviarNotificacion } from '../notificaciones/notificacionService';
+import { enviarNotificacionPushAsync, enviarNotificacion } from '../infra/pushService';
 import { actualizarEstadoPedido } from './pedidoCommandService';
 
 
@@ -61,19 +60,6 @@ export const confirmarPedido = async ({ pedidoId, mesaNumero }) => {
   }
 
 
-  const { data: pedidoData } = await supabase.from('pedidos').select('cliente_registrado_id').eq('id', pedidoId).single();
-  if (pedidoData?.cliente_registrado_id) {
-    try {
-      await enviarNotificacionPushAsync({
-        targetUserIds: [pedidoData.cliente_registrado_id],
-        title: 'Pedido Confirmado',
-        body: 'El mozo confirmó tu pedido y ya fue enviado al sector correspondiente.',
-        data: { pedidoId, mesaNumero, type: 'pedido_confirmado' }
-      });
-    } catch (error) {
-      console.warn('Push cliente no enviado:', error);
-    }
-  }
   return { success: true };
 };
 
@@ -96,7 +82,7 @@ export const rechazarPedido = async ({ pedidoId, clienteId, mesaNumero, motivo }
   if (clienteId) {
     await enviarNotificacionPushAsync({
       targetUserIds: [clienteId],
-      title: '⚠️ Pedido Rechazado',
+      title: 'Pedido Rechazado',
       body: `Tu pedido de la Mesa #${mesaNumero || '?'} fue rechazado. Motivo: ${motivo || 'Sin especificar'}. Podés modificarlo en la app.`,
       data: {
         type: 'pedido_rechazado',
@@ -127,7 +113,7 @@ export const marcarPedidoEntregado = async ({ pedidoId, mesaNumero, mozoId }) =>
     try {
       await enviarNotificacionPushAsync({
         targetUserIds: [pedidoData.cliente_registrado_id],
-        title: '🍽️ ¡Pedido Entregado!',
+        title: '¡Pedido Entregado!',
         body: `Tu pedido ya está en la mesa. Por favor, confirmá la recepción en la app.`,
         data: { pedidoId, estado: 'entregado' }
       });
@@ -211,31 +197,35 @@ export const marcarPedidoListo = async ({ pedidoId, mozoId, mesaNumero, tipoSect
 export const tomarPedidoSector = async ({ pedidoId, tipoSector }) => {
   await actualizarEstadoItemsSector({ pedidoId, tipoSector, nuevoEstado: 'en_preparacion' });
 
-  const esBar = tipoSector === 'bebida';
-  const sectorNombre = esBar ? 'Barra' : 'Cocina';
-  const icono = esBar ? '🍺' : '👨‍🍳';
-
-  const { data: pedidoData } = await supabase.from('pedidos').select('cliente_registrado_id').eq('id', pedidoId).single();
-  if (pedidoData?.cliente_registrado_id) {
-    try {
-      await enviarNotificacionPushAsync({
-        targetUserIds: [pedidoData.cliente_registrado_id],
-        title: `${icono} ¡En Preparación en ${sectorNombre}!`,
-        body: `¡El pedido fue confirmado en ${sectorNombre}, ya se está preparando!`,
-        data: { pedidoId, sector: tipoSector, type: 'en_preparacion' }
-      });
-    } catch (error) {
-      console.warn('Push cliente no enviado:', error);
-    }
-  }
-
   const { data: todosLosItems } = await supabase
     .from('pedido_items')
     .select('estado')
     .eq('pedido_id', pedidoId);
 
-  if ((todosLosItems || []).every(item => item.estado === 'en_preparacion')) {
+  const todosEnPreparacion = (todosLosItems || []).every(item => item.estado === 'en_preparacion');
+
+  if (todosEnPreparacion) {
     await actualizarEstadoPedido({ pedidoId, estado: 'en_preparacion' });
+
+    // Notificar al cliente ÚNICAMENTE cuando TODOS los sectores del pedido confirmaron la preparación
+    const { data: pedidoData } = await supabase
+      .from('pedidos')
+      .select('cliente_registrado_id')
+      .eq('id', pedidoId)
+      .single();
+
+    if (pedidoData?.cliente_registrado_id) {
+      try {
+        await enviarNotificacionPushAsync({
+          targetUserIds: [pedidoData.cliente_registrado_id],
+          title: '🍳 ¡Pedido en Preparación!',
+          body: 'Tu pedido ya fue confirmado por los sectores correspondientes y se está preparando.',
+          data: { pedidoId, type: 'en_preparacion' }
+        });
+      } catch (error) {
+        console.warn('Push cliente en preparación no enviado:', error);
+      }
+    }
   }
 
   return { success: true };

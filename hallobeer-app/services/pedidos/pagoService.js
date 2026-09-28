@@ -1,6 +1,5 @@
 import { supabase } from '../../lib/supabase';
-import { enviarNotificacionPushAsync } from '../infra/pushService';
-import { enviarNotificacion } from '../notificaciones/notificacionService';
+import { enviarNotificacionPushAsync, enviarNotificacion } from '../infra/pushService';
 
 /**
  * 💳 pagoService.js — Gestión de Solicitud de Cuenta, Propinas, Pago y Confirmación de Cobro
@@ -9,7 +8,36 @@ import { enviarNotificacion } from '../notificaciones/notificacionService';
 /**
  * Solicitud de la cuenta por el cliente
  */
+/**
+ * 1. Cliente solicita cobro -> Push al Mozo
+ */
 export const solicitarCuentaCliente = async ({
+  mesaId,
+  mesaNumero,
+  clienteNombre = 'Cliente'
+}) => {
+  try {
+    await enviarNotificacionPushAsync({
+      destinatarios: ['mozo'],
+      title: `🔔 Solicitud de Cuenta - Mesa #${mesaNumero}`,
+      body: `El cliente ${clienteNombre} en la Mesa #${mesaNumero} solicita la cuenta.`,
+      data: {
+        type: 'solicitud_cuenta',
+        mesaId,
+        mesaNumero,
+      },
+    });
+    return { success: true };
+  } catch (error) {
+    console.error('❌ Error en solicitarCuentaCliente:', error);
+    return { success: false, error: error.message };
+  }
+};
+
+/**
+ * 2. Cliente confirma el pago -> Push al Mozo y al Dueño/Supervisor
+ */
+export const realizarPagoCliente = async ({
   pedidoId,
   mesaId,
   mesaNumero,
@@ -19,7 +47,6 @@ export const solicitarCuentaCliente = async ({
   try {
     if (!pedidoId) throw new Error('Falta el ID del pedido');
 
-    // 1. Obtener detalles del pedido actual
     const { data: pedido, error: getError } = await supabase
       .from('pedidos')
       .select('*, pedido_items(*, productos(*))')
@@ -37,7 +64,6 @@ export const solicitarCuentaCliente = async ({
     const propinaMonto = round2(subtotalConDescuento * (parseFloat(propinaPorcentaje || 0) / 100));
     const totalFinal = round2(subtotalConDescuento + propinaMonto);
 
-    // 2. Actualizar estado, propina y total_final en el pedido
     const { error: updateError } = await supabase
       .from('pedidos')
       .update({
@@ -49,13 +75,13 @@ export const solicitarCuentaCliente = async ({
 
     if (updateError) throw updateError;
 
-    // 3. Notificar al Mozo
+    // Push a Mozo, Dueño y Supervisor
     await enviarNotificacionPushAsync({
-      targetRole: 'mozo',
-      title: `🛎️ Solicitud de Pago - Mesa #${mesaNumero}`,
-      body: `${clienteNombre} solicita abonar la cuenta ($${totalFinal.toLocaleString('es-AR', { minimumFractionDigits: 2 })}) con ${propinaPorcentaje}% de propina.`,
+      destinatarios: ['mozo', 'admin', 'supervisor', 'dueno'],
+      title: `💳 Pago Confirmado por Cliente - Mesa #${mesaNumero}`,
+      body: `${clienteNombre} abonó $${totalFinal.toLocaleString('es-AR', { minimumFractionDigits: 2 })} con ${propinaPorcentaje}% de propina. Esperando aprobación.`,
       data: {
-        type: 'solicitud_pago',
+        type: 'pago_solicitado',
         pedidoId,
         mesaId,
         mesaNumero,
@@ -77,13 +103,13 @@ export const solicitarCuentaCliente = async ({
       },
     };
   } catch (error) {
-    console.error('❌ Error en solicitarCuentaCliente:', error);
+    console.error('❌ Error en realizarPagoCliente:', error);
     return { success: false, error: error.message };
   }
 };
 
 /**
- * Confirmación de cobro por el Mozo y Liberación de Mesa
+ * 3. Mozo confirma el recibo de pago -> Push al Mozo, Dueño/Supervisor y Cliente
  */
 export const confirmarCobroMozo = async ({
   pedidoId,
@@ -95,7 +121,6 @@ export const confirmarCobroMozo = async ({
   try {
     if (!mesaId) throw new Error('Falta el ID de la mesa');
 
-    // 1. Obtener pedido y mesa
     const { data: mesa } = await supabase
       .from('mesas')
       .select('*, cliente:cliente_asignado_id(id, nombre, apellido, push_token)')
@@ -112,43 +137,54 @@ export const confirmarCobroMozo = async ({
     const totalCobrado = parseFloat(pedido?.total_final || pedido?.total || 0);
     const propinaPorc = parseFloat(pedido?.propina || 0);
 
-    // 2. Actualizar pedidos activos de la mesa a 'pagado'
     const { error: pedidosError } = await supabase
       .from('pedidos')
       .update({ estado: 'pagado' })
+      .eq('id', pedidoId);
+
+    if (pedidosError) console.warn('Advertencia al actualizar pedido:', pedidosError.message);
+
+    const { data: pedidosPendientes } = await supabase
+      .from('pedidos')
+      .select('id')
       .eq('mesa_id', mesaId)
+      .neq('estado', 'pagado')
       .neq('estado', 'cancelado');
 
-    if (pedidosError) console.warn('Advertencia al actualizar pedidos:', pedidosError.message);
+    const quedanPedidos = pedidosPendientes && pedidosPendientes.length > 0;
+    let mesaLiberada = false;
 
-    // 3. Cancelar / Finalizar lista de espera si existía
-    if (mesa?.lista_espera_id) {
-      await supabase
-        .from('lista_espera')
-        .update({ estado: 'cancelado' })
-        .eq('id', mesa.lista_espera_id);
+    if (!quedanPedidos) {
+      if (mesa?.lista_espera_id) {
+        await supabase
+          .from('lista_espera')
+          .update({ estado: 'cancelado' })
+          .eq('id', mesa.lista_espera_id);
+      }
+
+      const { error: mesaError } = await supabase
+        .from('mesas')
+        .update({
+          estado: 'libre',
+          cliente_asignado_id: null,
+          lista_espera_id: null,
+          comensales_asignados: null,
+          hora_asignacion: null,
+        })
+        .eq('id', mesaId);
+
+      if (mesaError) throw mesaError;
+      mesaLiberada = true;
     }
 
-    // 4. Liberar mesa en Supabase
-    const { error: mesaError } = await supabase
-      .from('mesas')
-      .update({
-        estado: 'libre',
-        cliente_asignado_id: null,
-        lista_espera_id: null,
-        comensales_asignados: null,
-        hora_asignacion: null,
-      })
-      .eq('id', mesaId);
-
-    if (mesaError) throw mesaError;
-
-    // 5. Notificar al Cliente
+    // Notificar al Cliente
     if (idClienteFinal) {
       await enviarNotificacionPushAsync({
         targetUserIds: [idClienteFinal],
-        title: '✅ ¡Pago Confirmado y Mesa Liberada!',
-        body: `Tu pago por $${totalCobrado.toLocaleString('es-AR', { minimumFractionDigits: 2 })} fue registrado. ¡Gracias por visitar HalloBeer!`,
+        title: mesaLiberada ? '✅ ¡Pago Aprobado y Mesa Liberada!' : '✅ ¡Pago Aprobado!',
+        body: mesaLiberada 
+          ? `Tu pago por $${totalCobrado.toLocaleString('es-AR', { minimumFractionDigits: 2 })} fue aprobado. ¡Gracias por visitar HalloBeer!`
+          : `Tu pago por $${totalCobrado.toLocaleString('es-AR', { minimumFractionDigits: 2 })} fue aprobado.`,
         data: {
           type: 'pago_confirmado',
           mesaId,
@@ -157,54 +193,25 @@ export const confirmarCobroMozo = async ({
       });
     }
 
-    // 6. Notificar a Admin (Dueño y Supervisor)
-    let adminUsers = [];
-    const { data: byRole, error: roleError } = await supabase
-      .from('perfiles')
-      .select('id, push_token, rol')
-      .in('rol', ['admin', 'supervisor', 'dueno']);
+    // Notificar al Mozo, Dueño y Supervisor
+    const textoMozo = mozoNombre && mozoNombre !== 'Mozo' ? `El mozo ${mozoNombre}` : 'El mozo';
+    const propinaTexto = propinaPorc > 0 ? ` (Propina: ${propinaPorc}%)` : '';
 
-    if (!roleError && byRole) {
-      adminUsers = [...byRole];
-    } else {
-      console.warn('⚠️ Error consultando adminUsers por rol:', roleError?.message);
-    }
-
-    // Por si hay dueños/supervisores con rol distinto pero email identificatorio:
-    const { data: byEmail } = await supabase
-      .from('perfiles')
-      .select('id, push_token, rol')
-      .or('email.ilike.%dueno%,email.ilike.%supervisor%');
-
-    if (byEmail && byEmail.length > 0) {
-      const existingIds = new Set(adminUsers.map((u) => u.id));
-      byEmail.forEach((u) => {
-        if (!existingIds.has(u.id)) {
-          adminUsers.push(u);
-        }
-      });
-    }
-
-    const adminIds = (adminUsers || []).map((u) => u.id).filter(Boolean);
-
-    if (adminIds.length > 0) {
-      const textoMozo = mozoNombre && mozoNombre !== 'Mozo' ? `El mozo ${mozoNombre}` : 'El mozo';
-      const propinaTexto = propinaPorc > 0 ? ` (Propina: ${propinaPorc}%)` : '';
-
-      await enviarNotificacionPushAsync({
-        targetUserIds: adminIds,
-        title: `💰 ¡Pedido Cobrado con Éxito! - Mesa #${mesaNumero}`,
-        body: `${textoMozo} confirmó el cobro del pedido de la Mesa #${mesaNumero} por $${totalCobrado.toLocaleString('es-AR', { minimumFractionDigits: 2 })}${propinaTexto}. La mesa fue liberada.`,
-        data: {
-          type: 'pago_acreditado_admin',
-          mesaId,
-          mesaNumero,
-          totalCobrado,
-          propinaPorc,
-          mozoNombre,
-        },
-      });
-    }
+    await enviarNotificacionPushAsync({
+      destinatarios: ['mozo', 'admin', 'supervisor', 'dueno'],
+      title: `💰 ¡Recibo de Pago Confirmado! - Mesa #${mesaNumero}`,
+      body: mesaLiberada
+        ? `${textoMozo} confirmó el recibo del pago de la Mesa #${mesaNumero} por $${totalCobrado.toLocaleString('es-AR', { minimumFractionDigits: 2 })}${propinaTexto}. La mesa fue liberada.`
+        : `${textoMozo} confirmó el recibo del pago parcial de la Mesa #${mesaNumero} por $${totalCobrado.toLocaleString('es-AR', { minimumFractionDigits: 2 })}${propinaTexto}.`,
+      data: {
+        type: 'pago_acreditado_admin',
+        mesaId,
+        mesaNumero,
+        totalCobrado,
+        propinaPorc,
+        mozoNombre,
+      },
+    });
 
     return { success: true };
   } catch (error) {
@@ -225,7 +232,16 @@ export const rechazarPagoMozo = async ({
   try {
     if (!pedidoId) throw new Error('Falta el ID del pedido');
 
-    // 1. Revertir estado del pedido a 'recibido'
+    // 0. Obtener mesa_id del pedido
+    const { data: pedidoData, error: pedidoError } = await supabase
+      .from('pedidos')
+      .select('mesa_id')
+      .eq('id', pedidoId)
+      .single();
+      
+    if (pedidoError) throw pedidoError;
+
+    // 1. Revertir estado de ESTE pedido a 'recibido'
     const { error } = await supabase
       .from('pedidos')
       .update({ estado: 'recibido' })
@@ -237,7 +253,7 @@ export const rechazarPagoMozo = async ({
     if (clienteId) {
       await enviarNotificacionPushAsync({
         targetUserIds: [clienteId],
-        title: '❌ Pago Rechazado',
+        title: 'Pago Rechazado',
         body: `El mozo rechazó el pago de la Mesa #${mesaNumero || '?'}: ${motivo}. Por favor consultá con el mozo.`,
         data: {
           type: 'pago_rechazado',

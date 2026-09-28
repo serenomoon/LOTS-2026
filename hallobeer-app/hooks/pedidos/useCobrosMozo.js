@@ -53,6 +53,12 @@ export function useCobrosMozo() {
             productos (
               *
             )
+          ),
+          perfiles:cliente_registrado_id (
+            id,
+            nombre,
+            apellido,
+            foto_url
           )
         `)
         .in('mesa_id', mesaIds)
@@ -61,63 +67,37 @@ export function useCobrosMozo() {
 
       if (pedidosError) throw pedidosError;
 
-      // 3. Mapear cobros agrupados por mesa
-      const cobrosFormateados = mesasOcupadas
-        .map((mesa) => {
-          const todosPedidosDeMesa = (pedidosMesa || []).filter((p) => {
-            if (p.mesa_id !== mesa.id) return false;
-            if (p.estado === 'pagado' || p.estado === 'cancelado') return false;
-            if (mesa.cliente_asignado_id && p.cliente_registrado_id && p.cliente_registrado_id !== mesa.cliente_asignado_id) {
-              return false;
-            }
-            if (mesa.hora_asignacion && p.created_at) {
-              const horaAsig = new Date(mesa.hora_asignacion).getTime();
-              const horaPed = new Date(p.created_at).getTime();
-              if (horaPed < horaAsig - 120000) return false;
-            }
-            return true;
-          });
+      // 3. Mapear cobros agrupados por pedido
+      const pedidosParaCobrar = (pedidosMesa || []).filter(p => ['entregado', 'recibido', 'pago_solicitado'].includes(p.estado));
 
-          // Para la pantalla de Cobros, considerar ÚNICAMENTE pedidos entregados en mesa o con pago solicitado
-          const pedidosDeMesa = todosPedidosDeMesa.filter((p) =>
-            ['entregado', 'recibido', 'pago_solicitado'].includes(p.estado)
-          );
+      const cobrosFormateados = pedidosParaCobrar.map((pedido) => {
+          const mesa = mesasOcupadas.find(m => m.id === pedido.mesa_id);
+          if (!mesa) return null;
 
-          if (pedidosDeMesa.length === 0) return null;
-
-          const hayPagoSolicitado = pedidosDeMesa.some((p) => p.estado === 'pago_solicitado');
-          const tieneEntregados = pedidosDeMesa.some((p) => ['entregado', 'recibido'].includes(p.estado));
-          const tienePendientes = pedidosDeMesa.some((p) => ['pendiente', 'confirmado', 'en_preparacion', 'listo'].includes(p.estado));
-
-          const pedidoPrincipal = pedidosDeMesa.find((p) => p.estado === 'pago_solicitado') || pedidosDeMesa[0] || null;
-
-          const clienteNombre = mesa.cliente
-            ? `${mesa.cliente.nombre || ''} ${mesa.cliente.apellido || ''}`.trim()
-            : 'Cliente Anónimo';
-
-          const subtotal = pedidosDeMesa.reduce((acc, p) => acc + parseFloat(p.total || 0), 0);
-          const propinaPorcentaje = parseFloat(pedidoPrincipal?.propina || pedidoPrincipal?.propina_porcentaje || 0);
-          const descuentoPorcentaje = parseFloat(pedidoPrincipal?.descuento_porcentaje || 0);
+          const clienteNombre = pedido.perfiles 
+            ? `${pedido.perfiles.nombre || ''} ${pedido.perfiles.apellido || ''}`.trim()
+            : (mesa.cliente ? `${mesa.cliente.nombre || ''} ${mesa.cliente.apellido || ''}`.trim() : 'Cliente Anónimo');
+            
+          const subtotal = parseFloat(pedido.total || 0);
+          const propinaPorcentaje = parseFloat(pedido.propina_porcentaje || pedido.propina || 0);
+          const descuentoPorcentaje = parseFloat(pedido.descuento_porcentaje || 0);
           const descuentoMonto = subtotal * (descuentoPorcentaje / 100);
           const subtotalConDescuento = Math.max(0, subtotal - descuentoMonto);
-          const propinaMonto = parseFloat(pedidoPrincipal?.propina_monto || (subtotalConDescuento * (propinaPorcentaje / 100)) || 0);
-          const totalFinal = pedidoPrincipal?.total_final
-            ? parseFloat(pedidoPrincipal.total_final)
+          const propinaMonto = parseFloat(pedido.propina_monto || (subtotalConDescuento * (propinaPorcentaje / 100)) || 0);
+          const totalFinal = pedido.total_final
+            ? parseFloat(pedido.total_final)
             : Math.max(0, subtotalConDescuento + propinaMonto);
-
-          const todosLosItems = pedidosDeMesa.flatMap((p) => p.pedido_items || []);
-
-          const details = todosLosItems.map((i) => {
+            
+          const details = (pedido.pedido_items || []).map((i) => {
             const prodObj = i.productos || i.producto || {};
             let precioUnit = parseFloat(i.precio_unitario || i.precio || prodObj.precio || 0);
-
-            if (precioUnit === 0 && subtotal > 0 && todosLosItems.length === 1) {
+            
+            if (precioUnit === 0 && subtotal > 0 && (pedido.pedido_items || []).length === 1) {
               precioUnit = subtotal / (i.cantidad || 1);
             }
-
+            
             const cant = i.cantidad || 1;
             const totalItem = precioUnit * cant;
-
             return {
               nombre: prodObj.nombre || i.producto_nombre || 'Producto',
               cantidad: cant,
@@ -157,22 +137,22 @@ export function useCobrosMozo() {
             })
             .join(', ');
 
-          const estadoMesaCobro = hayPagoSolicitado ? 'pago_solicitado' : 'entregado';
+          const hayPagoSolicitado = pedido.estado === 'pago_solicitado';
 
           return {
-            id: pedidoPrincipal?.id || mesa.id,
-            pedidoId: pedidoPrincipal?.id || null,
+            id: pedido.id,
+            pedidoId: pedido.id,
             mesaId: mesa.id,
             mesaNumero: mesa.numero,
-            clienteId: mesa.cliente_asignado_id,
+            clienteId: pedido.cliente_registrado_id || mesa.cliente_asignado_id,
             cliente_nombre: clienteNombre,
-            cliente_foto: mesa.cliente?.foto_url || null,
+            cliente_foto: pedido.perfiles?.foto_url || mesa.cliente?.foto_url || null,
             subtotal,
-            propinaPorcentaje: pedidoPrincipal?.propina_porcentaje || 0,
+            propinaPorcentaje,
             propinaMonto,
             descuentoMonto,
             total: totalFinal,
-            estado: estadoMesaCobro,
+            estado: pedido.estado,
             isConfirmable: hayPagoSolicitado,
             estado_badge: hayPagoSolicitado
               ? '💳 Pago Solicitado por Cliente'
@@ -181,8 +161,7 @@ export function useCobrosMozo() {
             details,
             hora_asignacion: mesa.hora_asignacion,
           };
-        })
-        .filter(Boolean);
+      }).filter(Boolean);
 
       setCobros(cobrosFormateados);
     } catch (error) {

@@ -143,7 +143,7 @@ export function PerfilScreenLayout() {
 
         {/* VERSIÓN */}
         <TextApp className="text-xs text-primary-300/50 text-center mt-6">
-          HalloBeer Mobile App • v3.0.0
+          HalloBeer Mobile App • v4.0.0
         </TextApp>
       </ScrollView>
     </ScreenWrapper>

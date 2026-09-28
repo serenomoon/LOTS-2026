@@ -12,6 +12,7 @@ import {
 import * as Notifications from 'expo-notifications';
 import * as Haptics from 'expo-haptics';
 import { createAudioPlayer } from 'expo-audio';
+import Constants from 'expo-constants';
 
 let notifAudioPlayer = null;
 try {
@@ -101,20 +102,9 @@ export function NotificationProvider({ children }) {
               // Haptics no disponible en algunas plataformas
             }
 
-            // 3. Presentar notificación emergente (banner + sonido) en pantalla
-            try {
-              Notifications.scheduleNotificationAsync({
-                content: {
-                  title: payload.new.titulo || 'HalloBeer',
-                  body: payload.new.mensaje || '',
-                  data: payload.new.data || {},
-                  sound: 'default',
-                },
-                trigger: null,
-              });
-            } catch (notifErr) {
-              console.warn('No se pudo mostrar notificación local:', notifErr?.message || notifErr);
-            }
+            // 3. El banner de notificación lo despliega automáticamente el Push remoto de Expo 
+            // a través del handler configurado en pushService.js (Notifications.setNotificationHandler).
+            // No agendamos una notificación local adicional para evitar el banner duplicado.
           }
         }
       )

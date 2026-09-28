@@ -18,6 +18,7 @@ import {
   suscribirCambiosMesasClienteDB,
   removerSubscripcionDB,
   solicitarCuentaCliente,
+  realizarPagoCliente,
 } from '@/services';
 
 export function useClienteHome() {
@@ -85,9 +86,14 @@ export function useClienteHome() {
       }
       cargarPedidosActivos(nuevoPedido.id);
 
-      if (nuevoPedido.estado === 'recibido' && !pedidoNotificadoRef.current[nuevoPedido.id]) {
-        showSuccess('¡Pedido Recibido!', 'Tu pedido ya fue confirmado y está en preparación.');
+      if (nuevoPedido.estado === 'confirmado' && !pedidoNotificadoRef.current[nuevoPedido.id]) {
+        showSuccess('¡Pedido Confirmado!', 'Tu pedido fue aceptado por el mozo y ya está en preparación.');
         pedidoNotificadoRef.current[nuevoPedido.id] = true;
+      }
+      
+      if (nuevoPedido.estado === 'pagado' && !pedidoNotificadoRef.current[nuevoPedido.id + '_pagado']) {
+        showSuccess('¡Pago Acreditado!', 'Tu pago ha sido registrado correctamente. ¡Gracias por elegir HalloBeer!');
+        pedidoNotificadoRef.current[nuevoPedido.id + '_pagado'] = true;
       }
     });
 
@@ -432,6 +438,13 @@ export function useClienteHome() {
       return;
     }
 
+    // Paso 1: Cliente solicita cobro -> Push al Mozo
+    solicitarCuentaCliente({
+      mesaId,
+      mesaNumero: mesaActual,
+      clienteNombre: user?.nombre || 'Cliente',
+    }).catch(e => console.warn('Error enviando notificación de solicitud de cuenta:', e));
+
     setShowCuentaModal(true);
   };
 
@@ -447,7 +460,8 @@ export function useClienteHome() {
 
     try {
       setEnviandoPago(true);
-      const res = await solicitarCuentaCliente({
+      // Paso 2: Cliente confirma el pago -> Push al Mozo y al Dueño/Supervisor
+      const res = await realizarPagoCliente({
         pedidoId: pedidoAPagar.id,
         mesaId: mesaId || pedidoAPagar.mesa_id,
         mesaNumero: mesaActual || pedidoAPagar.mesa_numero,

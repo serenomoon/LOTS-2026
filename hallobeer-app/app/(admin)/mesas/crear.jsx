@@ -137,7 +137,6 @@ export default function CrearMesaAdminScreen() {
         imageSize="w-48 h-48"
       />
 
-      <ModalComponent />
     </FormScreen>
   );
 }

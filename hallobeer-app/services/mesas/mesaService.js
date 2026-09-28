@@ -1,7 +1,6 @@
 import { supabase } from '../../lib/supabase';
 import { subirFotoMesaDB } from '../infra/storageService';
-import { enviarNotificacion } from '../notificaciones/notificacionService';
-import { enviarNotificacionPushAsync } from '../infra/pushService';
+import { enviarNotificacion, enviarNotificacionPushAsync } from '../infra/pushService';
 
 export const asignarMesaACliente = async ({ registroId, clienteId, mesaNumero }) => {
   const { error } = await supabase
@@ -20,7 +19,7 @@ export const asignarMesaACliente = async ({ registroId, clienteId, mesaNumero })
   if (clienteId) {
     await enviarNotificacionPushAsync({
       targetUserIds: [clienteId],
-      title: '🍺 ¡Tu mesa está lista!',
+      title: '¡Tu mesa está lista!',
       body: `El Metre te asignó la Mesa #${mesaNumero}. Podés tomar asiento en el salón.`,
       data: { mesaNumero }
     });
@@ -86,18 +85,6 @@ export const asignarClienteAMesa = async (mesaId, clienteId, listaEsperaId, come
           mesaNumero: mesa?.numero || '?',
           clienteId: clienteId,
           screen: "menu",
-        }
-      });
-
-      await enviarNotificacion({
-        destinatarios: ["admin", "metre"],
-        titulo: "🪑 Mesa Asignada",
-        mensaje: `Cliente ${cliente.nombre} ${cliente.apellido || ''} asignado a la Mesa #${mesa?.numero || '?'}`,
-        data: {
-          type: "mesa_asignada",
-          mesaId: mesaId,
-          mesaNumero: mesa?.numero || '?',
-          clienteId: clienteId,
         }
       });
     }

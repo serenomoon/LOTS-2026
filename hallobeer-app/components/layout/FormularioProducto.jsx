@@ -176,7 +176,6 @@ export function FormularioProducto({ tipo = 'plato' }) {
                 error={errors.fotos}
             />
 
-            <ModalComponent />
         </FormScreen>
     );
 }

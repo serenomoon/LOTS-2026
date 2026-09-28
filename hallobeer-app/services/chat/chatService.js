@@ -1,5 +1,5 @@
 import { supabase } from "@/lib/supabase";
-import { enviarNotificacion } from "../notificaciones/notificacionService";
+import { enviarNotificacion } from "../infra/pushService";
 
 export const obtenerMensajes = async (mesaID) => {
     try {

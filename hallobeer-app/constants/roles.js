@@ -7,14 +7,15 @@ const tailwindConfig = require('../tailwind.config');
 const { colors } = tailwindConfig.theme.extend;
 
 export const ROLE_EMOJIS = {
-  admin: '👑',
-  dueno: '👑',
-  supervisor: '🛡️',
-  cocinero: '👨‍🍳',
-  mozo: '🤵',
-  bartender: '🍹',
-  metre: '📋',
-  cliente: '👤',
+  admin: 'crown',
+  dueno: 'crown',
+  supervisor: 'user-shield',
+  cocinero: 'utensils',
+  mozo: 'bell-concierge',
+  bartender: 'beer-mug-empty',
+  metre: 'clipboard-list',
+  cliente: 'user',
+  cliente_anonimo: 'user-secret',
 };
 
 export const DEFAULT_ROLE_SUBTITLES = {
@@ -63,10 +64,10 @@ export const ROLE_HOME_ROUTES = {
 };
 
 export const ROLES_ASIGNABLES = [
-  { id: 'cocinero', label: 'Cocinero', icon: '👨‍🍳' },
-  { id: 'bartender', label: 'Bartender', icon: '🍸' },
-  { id: 'mozo', label: 'Mozo', icon: '🤵' },
-  { id: 'metre', label: 'Metre', icon: '📋' },
+  { id: 'cocinero', label: 'Cocinero', icon: 'utensils' },
+  { id: 'bartender', label: 'Bartender', icon: 'beer-mug-empty' },
+  { id: 'mozo', label: 'Mozo', icon: 'bell-concierge' },
+  { id: 'metre', label: 'Metre', icon: 'clipboard-list' },
 ];
 
 export const ROL_CONFIG = {
@@ -106,4 +107,44 @@ export const ROLES_STYLES = {
   cliente: { color: '#3B82F6', bg: 'bg-blue-500/20', border: 'border-blue-500', icon: 'user', label: 'Cliente' },
   cliente_anonimo: { color: '#9CA3AF', bg: 'bg-gray-500/20', border: 'border-gray-500', icon: 'user-secret', label: 'Cliente Anónimo' },
 };
+
+export const ROLES_CONFIG = {
+  dueno: {
+    label: "Admin",
+    permisos: ['todos']
+  },
+  admin: {
+    label: "Admin",
+    permisos: ['todos']
+  },
+  supervisor: {
+    label: "Supervisor",
+    permisos: ['ver_empleados', 'crear_empleados']
+  },
+  cocinero: {
+    label: "Cocinero",
+    permisos: ['ver_platos', 'crear_platos']
+  },
+  bartender: {
+    label: "Bartender",
+    permisos: ['ver_bebidas', 'crear_bebidas']
+  },
+  mozo: {
+    label: "Mozo",
+    permisos: ['tomar_pedidos', 'ver_mesas']
+  },
+  metre: {
+    label: "Metre",
+    permisos: ['ver_mesas', 'gestionar_mesas']
+  },
+  cliente: {
+    label: "Cliente",
+    permisos: ['ver_menu', 'hacer_pedidos']
+  },
+  cliente_anonimo: {
+    label: "Cliente Anónimo",
+    permisos: ['ver_menu', 'hacer_pedidos']
+  }
+};
+
 

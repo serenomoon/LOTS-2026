@@ -23,26 +23,8 @@ import {
     validarEmail,
     validarPassword
 } from "@/utils";
-import { registrarCliente, registrarClienteAnonimo, actualizarPushTokenPerfil } from "@/services";
+import { registrarCliente, registrarClienteAnonimo, registrarNotificacionesPushAsync } from "@/services";
 import { FontAwesome6 } from '@expo/vector-icons';
-
-const registerPushToken = async (userId) => {
-    try {
-        const { status } = await Notifications.requestPermissionsAsync();
-        if (status !== 'granted') return { ok: false };
-
-        const projectId = Constants.expoConfig?.extra?.eas?.projectId;
-        if (!projectId) return { ok: false };
-
-        const tokenData = await Notifications.getExpoPushTokenAsync({ projectId });
-        const token = tokenData.data;
-
-        await actualizarPushTokenPerfil(userId, token);
-        return { ok: true, token };
-    } catch (error) {
-        return { ok: false, error: error.message };
-    }
-};
 
 const translateSupabaseError = (errorMsg) => {
     if (!errorMsg) return "Error desconocido";
@@ -150,7 +132,7 @@ export default function AltaClienteScreen() {
                 }
 
                 if (res.data?.id) {
-                    await registerPushToken(res.data.id);
+                    await registrarNotificacionesPushAsync(res.data.id);
                 }
 
                 await refreshSession();
@@ -427,7 +409,6 @@ export default function AltaClienteScreen() {
                     </TouchableOpacity>
                 </View>
 
-                <ModalComponent />
             </FormScreen>
         );
     }
@@ -674,7 +655,6 @@ export default function AltaClienteScreen() {
                 onPictureTaken={handlePictureTaken}
             />
 
-            <ModalComponent />
         </FormScreen>
     );
 }

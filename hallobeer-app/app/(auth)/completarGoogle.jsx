@@ -187,7 +187,6 @@ export default function CompletarGoogleScreen() {
                 onScan={handleScanDNI}
             />
 
-            <ModalComponent />
         </FormScreen>
     );
 }
