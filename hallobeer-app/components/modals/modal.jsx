@@ -111,7 +111,11 @@ export const ModalApp = ({
           )}
 
           {texto && (
-            <Text className="text-center font-body text-bone-200 text-base mb-6 leading-relaxed">
+            <Text className={`text-center font-body mb-6 leading-relaxed ${
+              ['alert', 'error', 'danger', '🚨'].includes(type) || ['alert', 'error', 'danger', '🚨'].includes(icon)
+                ? "text-red-300 text-lg font-extrabold"
+                : "text-bone-200 text-base font-semibold"
+            }`}>
               {texto}
             </Text>
           )}
