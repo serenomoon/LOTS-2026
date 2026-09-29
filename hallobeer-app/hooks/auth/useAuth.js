@@ -140,8 +140,7 @@ export function AuthProvider({ children }) {
       // Limpiar Notificación Push en Supabase al cerrar sesión
       const storedToken = await AsyncStorage.getItem('push_token');
       if (storedToken) {
-        // await desregistrarTokenPushAsync(storedToken, user?.id);
-        await AsyncStorage.removeItem('push_token');
+        await desregistrarTokenPushAsync(storedToken, user?.id);
       }
 
       // 2. Reproducción opcional de audio de logout (con catch por si no hay soporte)
