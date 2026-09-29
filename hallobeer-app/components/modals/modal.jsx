@@ -157,6 +157,7 @@ export const ModalApp = ({
 
 export const useModal = () => {
   const modalIdRef = useRef(0);
+  const queueRef = useRef([]);
   const [modalProps, setModalProps] = useState({
     visible: false,
     title: '',
@@ -184,12 +185,23 @@ export const useModal = () => {
   modalPropsRef.current = modalProps;
 
   const openModal = useCallback((props) => {
-    modalIdRef.current += 1;
-    setModalProps({ visible: true, ...props });
+    if (modalPropsRef.current.visible) {
+      queueRef.current.push(props);
+    } else {
+      modalIdRef.current += 1;
+      setModalProps({ visible: true, ...props });
+    }
   }, []);
 
   const hideModal = useCallback(() => {
     setModalProps(prev => ({ ...prev, visible: false, children: null }));
+    setTimeout(() => {
+      if (queueRef.current.length > 0) {
+        const nextProps = queueRef.current.shift();
+        modalIdRef.current += 1;
+        setModalProps({ visible: true, ...nextProps });
+      }
+    }, 300); // Dar tiempo a que termine la animación fade
   }, []);
 
   const showCustom = useCallback(({

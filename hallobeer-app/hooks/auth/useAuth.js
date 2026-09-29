@@ -137,13 +137,10 @@ export function AuthProvider({ children }) {
     setLoading(true);
     setAuthAction('logging_out');
     try {
-      // 1. Desregistrar el token Push de forma inmediata
-      try {
-        const storedToken = await AsyncStorage.getItem('push_token');
+      // Limpiar Notificación Push en Supabase al cerrar sesión
+      const storedToken = await AsyncStorage.getItem('push_token');
+      if (storedToken) {
         await desregistrarTokenPushAsync(storedToken, user?.id);
-        await AsyncStorage.removeItem('push_token');
-      } catch (tokenErr) {
-        console.warn('⚠️ Error al desregistrar token en logout:', tokenErr.message);
       }
 
       // 2. Reproducción opcional de audio de logout (con catch por si no hay soporte)

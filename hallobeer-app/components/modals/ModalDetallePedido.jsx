@@ -1,4 +1,5 @@
 import { View, ScrollView } from 'react-native';
+import { useEffect, useRef } from 'react';
 import { ModalApp } from './modal';
 import { TextApp } from '../ui/text';
 import { CustomButton } from '../ui/CustomButton';
@@ -14,6 +15,27 @@ export function ModalDetallePedido({
     onPedirCuenta,
     actualizandoPedido,
 }) {
+    const estadoAnterior = useRef(pedidoActual?.estado);
+
+    useEffect(() => {
+        if (!visible) {
+            estadoAnterior.current = pedidoActual?.estado;
+            return;
+        }
+
+        // Si estaba en 'pago_solicitado' y ahora cambió a otra cosa (ej: 'pagado' o devuelto a 'recibido')
+        if (estadoAnterior.current === 'pago_solicitado' && pedidoActual?.estado !== 'pago_solicitado') {
+            onClose();
+        }
+
+        // Caso de seguridad: si de repente es 'pagado'
+        if (pedidoActual?.estado === 'pagado') {
+            onClose();
+        }
+
+        estadoAnterior.current = pedidoActual?.estado;
+    }, [visible, pedidoActual?.estado, onClose]);
+
     if (!pedidoActual) return null;
 
     const estadoLegible = ESTADOS_PEDIDO_LABELS[pedidoActual.estado] || 'En revisión';

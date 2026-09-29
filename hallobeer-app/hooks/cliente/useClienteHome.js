@@ -20,6 +20,9 @@ import {
   solicitarCuentaCliente,
   realizarPagoCliente,
 } from '@/services';
+// Variables globales para mantener el estado entre remounts de useClienteHome
+const globalRespuestaEnviada = {};
+const globalPedidoNotificado = {};
 
 export function useClienteHome() {
   const router = useRouter();
@@ -32,8 +35,6 @@ export function useClienteHome() {
   const [pedidoSeleccionado, setPedidoSeleccionado] = useState(null);
   const [actualizandoPedido, setActualizandoPedido] = useState(null);
   const [respuestasPedidos, setRespuestasPedidos] = useState({});
-  const respuestaEnviadaRef = useRef({});
-  const pedidoNotificadoRef = useRef({});
   const [showDetalleModal, setShowDetalleModal] = useState(false);
   const [showPropinaModal, setShowPropinaModal] = useState(false);
   const [showCuentaModal, setShowCuentaModal] = useState(false);
@@ -63,6 +64,22 @@ export function useClienteHome() {
     setPedidosActivos(pedidos || []);
   }, [user?.id, mesaId]);
 
+  // Mantener pedidoSeleccionado sincronizado con pedidosActivos
+  useEffect(() => {
+    if (pedidoSeleccionado) {
+      const actualizado = pedidosActivos.find(p => p.id === pedidoSeleccionado.id);
+      if (actualizado) {
+        // Solo actualizamos si hubo un cambio real en el estado o items para evitar re-renders infinitos
+        if (actualizado.estado !== pedidoSeleccionado.estado) {
+          setPedidoSeleccionado(actualizado);
+        }
+      } else {
+        // Si el pedido ya no está en la lista de activos, cerramos el modal
+        setShowDetalleModal(false);
+      }
+    }
+  }, [pedidosActivos]);
+
   // Suscripción Realtime a Pedidos y Polling
   useEffect(() => {
     if (!user?.id) return;
@@ -70,10 +87,10 @@ export function useClienteHome() {
     const channel = suscribirCambiosPedidosClienteDB(user.id, (nuevoPedido) => {
       if (
         (nuevoPedido?.estado === "cancelado" || nuevoPedido?.estado === "rechazado") &&
-        respuestaEnviadaRef.current[nuevoPedido.id] !== nuevoPedido.estado &&
-        pedidoNotificadoRef.current[nuevoPedido.id] !== true
+        globalRespuestaEnviada[nuevoPedido.id] !== nuevoPedido.estado &&
+        globalPedidoNotificado[nuevoPedido.id] !== true
       ) {
-        pedidoNotificadoRef.current[nuevoPedido.id] = true;
+        globalPedidoNotificado[nuevoPedido.id] = true;
 
         const esRechazo = nuevoPedido.estado === 'rechazado';
 
@@ -86,14 +103,14 @@ export function useClienteHome() {
       }
       cargarPedidosActivos(nuevoPedido.id);
 
-      if (nuevoPedido.estado === 'confirmado' && !pedidoNotificadoRef.current[nuevoPedido.id]) {
+      if (nuevoPedido.estado === 'confirmado' && !globalPedidoNotificado[nuevoPedido.id]) {
         showSuccess('¡Pedido Confirmado!', 'Tu pedido fue aceptado por el mozo y ya está en preparación.');
-        pedidoNotificadoRef.current[nuevoPedido.id] = true;
+        globalPedidoNotificado[nuevoPedido.id] = true;
       }
 
-      if (nuevoPedido.estado === 'pagado' && !pedidoNotificadoRef.current[nuevoPedido.id + '_pagado']) {
+      if (nuevoPedido.estado === 'pagado' && !globalPedidoNotificado[nuevoPedido.id + '_pagado']) {
         showSuccess('¡Pago Acreditado!', 'Tu pago ha sido registrado correctamente. ¡Gracias por elegir HalloBeer!');
-        pedidoNotificadoRef.current[nuevoPedido.id + '_pagado'] = true;
+        globalPedidoNotificado[nuevoPedido.id + '_pagado'] = true;
       }
     });
 
@@ -131,6 +148,8 @@ export function useClienteHome() {
           setMesaActual(data.numero);
           if (!isSameMesa) {
             setMesaQrValidada(false);
+            // Limpiar flag global para permitir testear la misma mesa varias veces
+            delete globalPedidoNotificado['mesa_liberada_' + data.id];
           }
         } else {
           setMesaActual(null);
@@ -171,20 +190,24 @@ export function useClienteHome() {
         viejaMesa.cliente_asignado_id === user.id &&
         (nuevaMesa.cliente_asignado_id !== user.id || nuevaMesa.estado !== 'ocupada')
       ) {
-        await clearMesa();
-        setMesaActual(null);
-        setMesaQrValidada(false);
-        setPedidosActivos([]);
-        setPropinaEscaneada(false);
-        setPropinaSeleccionada(null);
-        setRespuestasPedidos({});
-        respuestaEnviadaRef.current = {};
-        pedidoNotificadoRef.current = {};
-
-        showAlert(
-          'Mesa liberada',
-          'La mesa fue liberada por el metre y ya no tenés acceso al menú.'
-        );
+        const mesaKey = 'mesa_liberada_' + viejaMesa.id;
+        if (!globalPedidoNotificado[mesaKey]) {
+          globalPedidoNotificado[mesaKey] = true;
+          
+          await clearMesa();
+          setMesaActual(null);
+          setMesaQrValidada(false);
+          setPedidosActivos([]);
+          setPropinaEscaneada(false);
+          setPropinaSeleccionada(null);
+          setRespuestasPedidos({});
+          // NO LIMPIAR LOS REFS PARA EVITAR DUPLICADOS SI LLEGAN EVENTOS RETRASADOS
+          
+          showAlert(
+            'Mesa liberada',
+            'La mesa fue liberada por el metre y ya no tenés acceso al menú.'
+          );
+        }
       }
     });
 
@@ -202,7 +225,7 @@ export function useClienteHome() {
 
     // Anotamos instantáneamente qué hicimos para bloquear el evento realtime
     const nuevoEstado = tipo === 'confirmado' ? 'recibido' : 'cancelado';
-    respuestaEnviadaRef.current[pedido.id] = nuevoEstado;
+    globalRespuestaEnviada[pedido.id] = nuevoEstado;
 
     const accion = tipo === 'confirmado'
       ? confirmarRecepcionPedido({ pedidoId: pedido.id })
@@ -227,7 +250,7 @@ export function useClienteHome() {
     }
 
     // Si hubo error, revertimos la memoria
-    respuestaEnviadaRef.current[pedido.id] = null;
+    globalRespuestaEnviada[pedido.id] = null;
     showAlert('Error', resultado?.error || 'No se pudo actualizar el estado del pedido.');
   };
 
