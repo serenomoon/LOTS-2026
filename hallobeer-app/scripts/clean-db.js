@@ -80,13 +80,6 @@ async function main() {
     .neq('id', '00000000-0000-0000-0000-000000000000');
   console.log('✅ 8. pedidos eliminados:', pedidosErr ? pedidosErr.message : pedidosCount);
 
-  // 9. Eliminar clientes_anonimos
-  const { count: anonimosCount, error: anonimosErr } = await supabase
-    .from('clientes_anonimos')
-    .delete({ count: 'exact' })
-    .neq('id', '00000000-0000-0000-0000-000000000000');
-  console.log('✅ 9. clientes_anonimos eliminados:', anonimosErr ? anonimosErr.message : anonimosCount);
-
   // 10. Eliminar usuarios/perfiles de prueba en auth.users y perfiles
   console.log('⏳ 10. Limpiando auth.users y perfiles no oficiales...');
   const { data: authData } = await supabase.auth.admin.listUsers();

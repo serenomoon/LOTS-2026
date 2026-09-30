@@ -181,10 +181,11 @@ async function main() {
 
   console.log(`📋 Perfiles disponibles: ${perfilesClientes.length}`);
 
-  // 2. Traer clientes anónimos
+  // 2. Traer clientes anónimos desde perfiles
   const { data: anonimos } = await supabase
-    .from('clientes_anonimos')
-    .select('id, nombre');
+    .from('perfiles')
+    .select('id, nombre')
+    .eq('rol', 'cliente_anonimo');
 
   console.log(`👤 Clientes anónimos disponibles: ${anonimos?.length || 0}\n`);
 
@@ -198,32 +199,18 @@ async function main() {
     const comentario = comentarioSegunExperiencia(experiencia);
     const created_at = generarFechaRealista();
 
-    // 75% registrados, 25% anónimos (si hay anónimos cargados)
-    const usarAnonimo = anonimos && anonimos.length > 0 && Math.random() < 0.25;
+    const perfil = (anonimos && anonimos.length > 0 && Math.random() < 0.25)
+      ? randomFrom(anonimos)
+      : randomFrom(perfilesClientes);
 
-    if (usarAnonimo) {
-      const anon = randomFrom(anonimos);
-      encuestas.push({
-        atencion,
-        comida,
-        experiencia,
-        comentario,
-        cliente_anonimo_id: anon.id,
-        perfil_id: null,
-        created_at,
-      });
-    } else {
-      const perfil = randomFrom(perfilesClientes);
-      encuestas.push({
-        atencion,
-        comida,
-        experiencia,
-        comentario,
-        perfil_id: perfil.id,
-        cliente_anonimo_id: null,
-        created_at,
-      });
-    }
+    encuestas.push({
+      atencion,
+      comida,
+      experiencia,
+      comentario,
+      perfil_id: perfil.id,
+      created_at,
+    });
   }
 
   // 4. Insertar en batch
@@ -244,20 +231,8 @@ async function main() {
     .from('encuestas')
     .select('*', { count: 'exact', head: true });
 
-  const { count: anonimas } = await supabase
-    .from('encuestas')
-    .select('*', { count: 'exact', head: true })
-    .not('cliente_anonimo_id', 'is', null);
-
-  const { count: registradas } = await supabase
-    .from('encuestas')
-    .select('*', { count: 'exact', head: true })
-    .not('perfil_id', 'is', null);
-
   console.log('--- 📊 ESTADO DE ENCUESTAS ---');
   console.log('🟢 Total encuestas:', totalEncuestas);
-  console.log('🟢 De clientes registrados:', registradas);
-  console.log('🟢 De clientes anónimos:', anonimas);
 
   // Distribución
   const { data: todas } = await supabase
