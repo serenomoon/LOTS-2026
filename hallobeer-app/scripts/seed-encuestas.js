@@ -231,20 +231,8 @@ async function main() {
     .from('encuestas')
     .select('*', { count: 'exact', head: true });
 
-  const { count: anonimas } = await supabase
-    .from('encuestas')
-    .select('*', { count: 'exact', head: true })
-    .not('cliente_anonimo_id', 'is', null);
-
-  const { count: registradas } = await supabase
-    .from('encuestas')
-    .select('*', { count: 'exact', head: true })
-    .not('perfil_id', 'is', null);
-
   console.log('--- 📊 ESTADO DE ENCUESTAS ---');
   console.log('🟢 Total encuestas:', totalEncuestas);
-  console.log('🟢 De clientes registrados:', registradas);
-  console.log('🟢 De clientes anónimos:', anonimas);
 
   // Distribución
   const { data: todas } = await supabase
