@@ -77,7 +77,7 @@ export const realizarPagoCliente = async ({
 
     // Push a Mozo, Dueño y Supervisor
     await enviarNotificacionPushAsync({
-      destinatarios: ['mozo', 'admin', 'supervisor', 'dueno'],
+      destinatarios: ['mozo'],
       title: `💳 Pago Confirmado por Cliente - Mesa #${mesaNumero}`,
       body: `${clienteNombre} abonó $${totalFinal.toLocaleString('es-AR', { minimumFractionDigits: 2 })} con ${propinaPorcentaje}% de propina. Esperando aprobación.`,
       data: {
@@ -183,7 +183,7 @@ export const confirmarCobroMozo = async ({
 
     const promesasNotificacion = [
       enviarNotificacionPushAsync({
-        destinatarios: ['mozo', 'admin', 'supervisor', 'dueno'],
+        destinatarios: ['mozo', 'admin'],
         title: `💰 ¡Recibo de Pago Confirmado! - Mesa #${mesaNumero}`,
         body: mesaLiberada
           ? `${textoMozo} confirmó el recibo del pago de la Mesa #${mesaNumero} por $${totalCobrado.toLocaleString('es-AR', { minimumFractionDigits: 2 })}${propinaTexto}. La mesa fue liberada.`
