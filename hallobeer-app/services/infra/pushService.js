@@ -164,20 +164,12 @@ export const enviarNotificacionPushAsync = async ({
       }
     }
 
-    // Sanitizar y mapear roles al ENUM 'user_rol' de PostgreSQL ('cliente','cocinero','mozo','bartender','admin','metre')
-    const ROLES_ENUM_VALIDOS = ['cliente', 'cocinero', 'mozo', 'bartender', 'admin', 'metre'];
-    const rolesSanitizados = Array.from(new Set(
-      rolesToQuery
-        .map(r => (r === 'supervisor' || r === 'dueno') ? 'admin' : r)
-        .filter(r => ROLES_ENUM_VALIDOS.includes(r))
-    ));
-
     // 3. Si buscamos por roles
-    if (rolesSanitizados.length > 0) {
+    if (rolesToQuery.length > 0) {
       const { data: perfiles } = await supabase
         .from('perfiles')
         .select('id, push_token')
-        .in('rol', rolesSanitizados);
+        .in('rol', rolesToQuery);
 
       if (perfiles) {
         const roleUserIds = perfiles.map(p => p.id);

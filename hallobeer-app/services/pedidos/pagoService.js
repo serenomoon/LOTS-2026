@@ -183,7 +183,7 @@ export const confirmarCobroMozo = async ({
 
     const promesasNotificacion = [
       enviarNotificacionPushAsync({
-        destinatarios: ['mozo', 'admin', 'supervisor', 'dueno'],
+        destinatarios: ['mozo', 'admin'],
         title: `💰 ¡Recibo de Pago Confirmado! - Mesa #${mesaNumero}`,
         body: mesaLiberada
           ? `${textoMozo} confirmó el recibo del pago de la Mesa #${mesaNumero} por $${totalCobrado.toLocaleString('es-AR', { minimumFractionDigits: 2 })}${propinaTexto}. La mesa fue liberada.`
