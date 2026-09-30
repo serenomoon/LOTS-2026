@@ -71,6 +71,7 @@ export function ComandaPendienteLayout({
             const esConfirmado = item.estadoMiSector === 'pendiente';
             const resumenText = isBar ? item.bebidas_resumen : item.platos_resumen;
             const otroNombre = isBar ? 'Cocina' : 'Barra';
+            const esperandoOtroSector = !esConfirmado && item.esMixto && item.estadoOtroSector === 'pendiente';
 
             let statusBadge = "🟡 Pendiente de aceptación";
             if (esConfirmado) {
@@ -93,6 +94,13 @@ export function ComandaPendienteLayout({
               }
             }
 
+            let acceptText = "Marcar Listo";
+            if (esConfirmado) {
+              acceptText = "Aceptar";
+            } else if (esperandoOtroSector) {
+              acceptText = `⏳ Esperando ${otroNombre}`;
+            }
+
             return (
               <ActionCard
                 imageUri={item.foto_url}
@@ -104,9 +112,16 @@ export function ComandaPendienteLayout({
                 timeAgo={item.tiempo_transcurrido}
                 statusBadgeText={statusBadge}
                 detailButtonText="Ver detalles"
-                acceptText={esConfirmado ? "Aceptar" : "Marcar Listo"}
+                acceptText={acceptText}
+                acceptDisabled={esperandoOtroSector}
                 rejectText={esConfirmado ? "Rechazar" : null}
-                onAccept={() => (esConfirmado ? handleTomarPedido(item) : handleMarcarListo(item))}
+                onAccept={
+                  esConfirmado
+                    ? () => handleTomarPedido(item)
+                    : esperandoOtroSector
+                      ? null
+                      : () => handleMarcarListo(item)
+                }
                 onReject={esConfirmado ? () => handleRechazarPedido(item) : null}
               />
             );
