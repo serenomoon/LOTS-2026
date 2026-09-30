@@ -236,13 +236,12 @@ export default function EncuestasScreen() {
           >
             <View className="items-center" style={{ width: 70 }}>
               <View
-                className={`w-11 h-11 rounded-full items-center justify-center border-2 ${
-                  completado
+                className={`w-11 h-11 rounded-full items-center justify-center border-2 ${completado
                     ? 'bg-accent-500 border-accent-500'
                     : activo
-                    ? 'bg-primary-700 border-accent-500'
-                    : 'bg-primary-800 border-primary-500/40'
-                }`}
+                      ? 'bg-primary-700 border-accent-500'
+                      : 'bg-primary-800 border-primary-500/40'
+                  }`}
               >
                 {completado ? (
                   <FontAwesome name="check" size={16} color="#280C36" />
@@ -255,9 +254,8 @@ export default function EncuestasScreen() {
                 )}
               </View>
               <TextApp
-                className={`text-[10px] mt-1.5 font-bold ${
-                  activo ? 'text-accent-500' : completado ? 'text-bone-200' : 'text-primary-400'
-                }`}
+                className={`text-[10px] mt-1.5 font-bold ${activo ? 'text-accent-500' : completado ? 'text-bone-200' : 'text-primary-400'
+                  }`}
                 numberOfLines={1}
               >
                 {p.titulo}
@@ -266,9 +264,8 @@ export default function EncuestasScreen() {
 
             {!esUltimo && (
               <View
-                className={`flex-1 h-0.5 mb-4 ${
-                  pasoActual > p.id ? 'bg-accent-500' : 'bg-primary-500/30'
-                }`}
+                className={`flex-1 h-0.5 mb-4 ${pasoActual > p.id ? 'bg-accent-500' : 'bg-primary-500/30'
+                  }`}
               />
             )}
           </View>
@@ -335,11 +332,10 @@ export default function EncuestasScreen() {
                     key={op.id}
                     onPress={() => setExperiencia(op.id)}
                     activeOpacity={0.85}
-                    className={`flex-row items-center p-4 rounded-2xl border-2 ${
-                      activo
+                    className={`flex-row items-center p-4 rounded-2xl border-2 ${activo
                         ? 'bg-primary-700 border-accent-500'
                         : 'bg-primary-800 border-primary-500/30'
-                    }`}
+                      }`}
                   >
                     <View
                       className="w-12 h-12 rounded-full items-center justify-center mr-4"

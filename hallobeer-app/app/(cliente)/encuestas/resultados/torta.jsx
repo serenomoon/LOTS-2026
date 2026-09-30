@@ -1,4 +1,4 @@
-import { View, ScrollView, ActivityIndicator, Dimensions, TouchableOpacity } from 'react-native';
+import { View, ActivityIndicator, Dimensions, TouchableOpacity } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { FontAwesome6 } from '@expo/vector-icons';
@@ -14,7 +14,7 @@ export default function ResultadosTortaScreen() {
   // 👇 Torta proporcional al ancho del dispositivo (nunca mayor a 260)
   const windowWidth = Dimensions.get('window').width;
   const diametroDeseado = Math.min(windowWidth * 0.4, 120);
-  const chartSize = diametroDeseado * 1.4; 
+  const chartSize = diametroDeseado * 1.4;
 
   const pieDataSinLabels = pieData.map(({ population, color }) => ({
     name: '',
@@ -43,11 +43,7 @@ export default function ResultadosTortaScreen() {
           <TextApp className="text-white mt-4 font-bold">Cargando resultados...</TextApp>
         </View>
       ) : (
-        <ScrollView
-          className="flex-1"
-          contentContainerStyle={{ paddingBottom: 30, flexGrow: 1 }}
-          showsVerticalScrollIndicator={false}
-        >
+        <View className="flex-1 pb-6">
           {!hasEncuestas && (
             <View className="bg-primary-800 border border-primary-500/30 rounded-2xl p-6 mt-4">
               <TextApp className="text-bone-100 text-center font-bold">
@@ -140,7 +136,7 @@ export default function ResultadosTortaScreen() {
               </TouchableOpacity>
             </View>
           </View>
-        </ScrollView>
+        </View>
       )}
     </SafeAreaView>
   );

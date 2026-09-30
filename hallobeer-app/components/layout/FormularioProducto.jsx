@@ -120,6 +120,7 @@ export function FormularioProducto({ tipo = 'plato' }) {
             submitButtonText={isBebida ? 'Guardar Bebida' : 'Guardar Plato'}
             loading={loading}
             onSubmit={handleSubmit}
+            scrollable={false}
         >
             <CustomInput
                 label={isBebida ? 'Nombre del Trago' : 'Nombre del Plato'}

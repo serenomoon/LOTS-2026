@@ -197,22 +197,46 @@ export function AuthProvider({ children }) {
     return user !== null;
   };
 
-  return (
-    <AuthContext.Provider value={{
-      user,
-      loading,
-      authAction,
-      login,
-      logout,
-      hasRole,
-      hasPermission,
-      getUserRoleLabel,
-      isAuthenticated,
-      refreshSession: checkSession,
-    }}>
-      {children}
-    </AuthContext.Provider>
-  );
+  const finishRegistration = async () => {
+  console.log('🔓 finishRegistration: limpiando flag...');
+  await AsyncStorage.removeItem("client_registration_in_progress");
+
+  try {
+    const { data: { session } } = await supabase.auth.getSession();
+    if (!session?.user) {
+      console.warn('⚠️ finishRegistration: no hay sesión activa');
+      setLoading(false);
+      return null;
+    }
+
+    console.log('🔓 finishRegistration: cargando perfil...');
+    const userData = await loadUserData(session.user);
+    setLoading(false);
+    return userData;
+  } catch (e) {
+    console.error('❌ Error en finishRegistration:', e);
+    setLoading(false);
+    return null;
+  }
+};
+
+return (
+  <AuthContext.Provider value={{
+    user,
+    loading,
+    authAction,
+    login,
+    logout,
+    hasRole,
+    hasPermission,
+    getUserRoleLabel,
+    isAuthenticated,
+    refreshSession: checkSession,
+    finishRegistration,
+  }}>
+    {children}
+  </AuthContext.Provider>
+);
 }
 
 export function useAuth() {

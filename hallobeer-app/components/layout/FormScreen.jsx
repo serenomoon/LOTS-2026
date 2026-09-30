@@ -1,4 +1,4 @@
-import { Text, ScrollView, KeyboardAvoidingView, Platform } from "react-native";
+import { View, Text, ScrollView, KeyboardAvoidingView, Platform } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { ScreenWrapper } from "../ui/ScreenWrapper";
 import { useRouter } from "expo-router";
@@ -23,6 +23,7 @@ export function FormScreen({
     titleClassName = "text-3xl font-fredoka text-accent-500 text-center mb-1.5 tracking-wide",
     subtitleClassName = "text-base font-bold text-bone-200 text-center mb-6 tracking-wide",
     useScreenWrapper = true,
+    scrollable = true,
     children
 }) {
     const router = useRouter();
@@ -67,39 +68,51 @@ export function FormScreen({
         }
     };
 
+    const innerContent = (
+        <>
+            {showBackButton && <BackButton onBack={handleBack} />}
+
+            {Boolean(title) && <Text className={titleClassName}>{title}</Text>}
+            {Boolean(subtitle) && <Text className={subtitleClassName}>{subtitle}</Text>}
+
+            {children}
+
+            {extraButtons}
+
+            {Boolean(submitButtonText) && (
+                <CustomButton
+                    textContent={submitButtonText}
+                    onPress={handleSubmit}
+                    loading={loading}
+                    variant="primary"
+                    size="lg"
+                    containerClassName="mt-4 mb-8"
+                />
+            )}
+
+            <ModalComponent />
+        </>
+    );
+
     const formContent = (
         <KeyboardAvoidingView
             className="flex-1"
             behavior={Platform.OS === "ios" ? "padding" : "height"}
         >
-            <ScrollView
-                className={containerClassName}
-                contentContainerStyle={{ paddingBottom: 50, flexGrow: 1 }}
-                keyboardShouldPersistTaps="handled"
-                showsVerticalScrollIndicator={false}
-            >
-                {showBackButton && <BackButton onBack={handleBack} />}
-
-                {Boolean(title) && <Text className={titleClassName}>{title}</Text>}
-                {Boolean(subtitle) && <Text className={subtitleClassName}>{subtitle}</Text>}
-
-                {children}
-
-                {extraButtons}
-
-                {Boolean(submitButtonText) && (
-                    <CustomButton
-                        textContent={submitButtonText}
-                        onPress={handleSubmit}
-                        loading={loading}
-                        variant="primary"
-                        size="lg"
-                        containerClassName="mt-4 mb-8"
-                    />
-                )}
-
-                <ModalComponent />
-            </ScrollView>
+            {scrollable ? (
+                <ScrollView
+                    className={containerClassName}
+                    contentContainerStyle={{ paddingBottom: 50, flexGrow: 1 }}
+                    keyboardShouldPersistTaps="handled"
+                    showsVerticalScrollIndicator={false}
+                >
+                    {innerContent}
+                </ScrollView>
+            ) : (
+                <View className={containerClassName}>
+                    {innerContent}
+                </View>
+            )}
         </KeyboardAvoidingView>
     );
 

@@ -78,28 +78,28 @@ export function useEstadisticas() {
 
   const pieData = [
     {
-      name: '% Excelente',
+      name: 'Excelente',
       population: porcExcelente,
       color: ENCUESTAS_THEME_COLORS.PIE_EXCELENTE,
       legendFontColor: ENCUESTAS_THEME_COLORS.CHART_TEXT,
       legendFontSize: 13
     },
     {
-      name: '% Bueno',
+      name: 'Bueno',
       population: porcBueno,
       color: ENCUESTAS_THEME_COLORS.PIE_BUENO,
       legendFontColor: ENCUESTAS_THEME_COLORS.CHART_TEXT,
       legendFontSize: 13
     },
     {
-      name: '% Regular',
+      name: 'Regular',
       population: porcRegular,
       color: ENCUESTAS_THEME_COLORS.PIE_REGULAR,
       legendFontColor: ENCUESTAS_THEME_COLORS.CHART_TEXT,
       legendFontSize: 13
     },
     {
-      name: '% Malo',
+      name: 'Malo',
       population: porcMalo,
       color: ENCUESTAS_THEME_COLORS.PIE_MALO,
       legendFontColor: ENCUESTAS_THEME_COLORS.CHART_TEXT,
