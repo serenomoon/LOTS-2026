@@ -109,8 +109,15 @@ export function useClienteHome() {
       }
 
       if (nuevoPedido.estado === 'pagado' && !globalPedidoNotificado[nuevoPedido.id + '_pagado']) {
-        showSuccess('¡Pago Acreditado!', 'Tu pago ha sido registrado correctamente. ¡Gracias por elegir HalloBeer!');
         globalPedidoNotificado[nuevoPedido.id + '_pagado'] = true;
+        if (!globalPedidoNotificado['pago_confirmado_notificado']) {
+          globalPedidoNotificado['pago_confirmado_notificado'] = true;
+          globalPedidoNotificado['pago_confirmado_reciente'] = true;
+          showSuccess(
+            '¡Pago Confirmado!',
+            'Tu pago fue confirmado con éxito. La mesa fue liberada. ¡Vuelva pronto!'
+          );
+        }
       }
     });
 
@@ -150,6 +157,8 @@ export function useClienteHome() {
             setMesaQrValidada(false);
             // Limpiar flag global para permitir testear la misma mesa varias veces
             delete globalPedidoNotificado['mesa_liberada_' + data.id];
+            delete globalPedidoNotificado['pago_confirmado_notificado'];
+            delete globalPedidoNotificado['pago_confirmado_reciente'];
           }
         } else {
           setMesaActual(null);
@@ -194,6 +203,9 @@ export function useClienteHome() {
         if (!globalPedidoNotificado[mesaKey]) {
           globalPedidoNotificado[mesaKey] = true;
           
+          const esPorPago = globalPedidoNotificado['pago_confirmado_reciente'] ||
+            pedidosActivos.some(p => p.estado === 'pagado' || p.estado === 'pago_solicitado');
+
           await clearMesa();
           setMesaActual(null);
           setMesaQrValidada(false);
@@ -203,10 +215,20 @@ export function useClienteHome() {
           setRespuestasPedidos({});
           // NO LIMPIAR LOS REFS PARA EVITAR DUPLICADOS SI LLEGAN EVENTOS RETRASADOS
           
-          showAlert(
-            'Mesa liberada',
-            'La mesa fue liberada por el metre y ya no tenés acceso al menú.'
-          );
+          if (esPorPago) {
+            if (!globalPedidoNotificado['pago_confirmado_notificado']) {
+              globalPedidoNotificado['pago_confirmado_notificado'] = true;
+              showSuccess(
+                '¡Pago Confirmado!',
+                'Tu pago fue confirmado con éxito. La mesa fue liberada. ¡Vuelva pronto!'
+              );
+            }
+          } else {
+            showAlert(
+              'Mesa liberada',
+              'La mesa fue liberada por el metre y ya no tenés acceso al menú.'
+            );
+          }
         }
       }
     });

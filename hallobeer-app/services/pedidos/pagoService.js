@@ -181,10 +181,8 @@ export const confirmarCobroMozo = async ({
     if (idClienteFinal) {
       await enviarNotificacionPushAsync({
         targetUserIds: [idClienteFinal],
-        title: mesaLiberada ? '✅ ¡Pago Aprobado y Mesa Liberada!' : '✅ ¡Pago Aprobado!',
-        body: mesaLiberada 
-          ? `Tu pago por $${totalCobrado.toLocaleString('es-AR', { minimumFractionDigits: 2 })} fue aprobado. ¡Gracias por visitar HalloBeer!`
-          : `Tu pago por $${totalCobrado.toLocaleString('es-AR', { minimumFractionDigits: 2 })} fue aprobado.`,
+        title: mesaLiberada ? '✅ ¡Pago Confirmado!' : '✅ ¡Pago Aprobado!',
+        body: 'Tu pago fue confirmado con éxito. La mesa fue liberada. ¡Vuelva pronto!',
         data: {
           type: 'pago_confirmado',
           mesaId,
