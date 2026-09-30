@@ -177,24 +177,7 @@ export const confirmarCobroMozo = async ({
       mesaLiberada = true;
     }
 
-    // Notificar al Cliente
-    if (idClienteFinal) {
-      await enviarNotificacionPushAsync({
-        targetUserIds: [idClienteFinal],
-        title: mesaLiberada ? '✅ ¡Pago Confirmado!' : '✅ ¡Pago Aprobado!',
-        body: 'Tu pago fue confirmado con éxito. La mesa fue liberada. ¡Vuelva pronto!',
-        data: {
-          type: 'pago_confirmado',
-          mesaId,
-          mesaNumero,
-        },
-      });
-    }
-
-    // Notificar al Mozo, Dueño y Supervisor
-
     // Notificaciones en paralelo (Cliente + Mozo/Dueño/Supervisor) sin bloqueo cruzado
-
     const textoMozo = mozoNombre && mozoNombre !== 'Mozo' ? `El mozo ${mozoNombre}` : 'El mozo';
     const propinaTexto = propinaPorc > 0 ? ` (Propina: ${propinaPorc}%)` : '';
 
@@ -220,9 +203,9 @@ export const confirmarCobroMozo = async ({
       promesasNotificacion.push(
         enviarNotificacionPushAsync({
           targetUserIds: [idClienteFinal],
-          title: mesaLiberada ? '✅ ¡Pago Aprobado y Mesa Liberada!' : '✅ ¡Pago Aprobado!',
-          body: mesaLiberada 
-            ? `Tu pago por $${totalCobrado.toLocaleString('es-AR', { minimumFractionDigits: 2 })} fue aprobado. ¡Gracias por visitar HalloBeer!`
+          title: mesaLiberada ? '✅ ¡Pago Confirmado!' : '✅ ¡Pago Aprobado!',
+          body: mesaLiberada
+            ? 'Tu pago fue confirmado con éxito. La mesa fue liberada. ¡Vuelva pronto!'
             : `Tu pago por $${totalCobrado.toLocaleString('es-AR', { minimumFractionDigits: 2 })} fue aprobado.`,
           data: {
             type: 'pago_confirmado',
