@@ -404,6 +404,7 @@ export default function AltaEmpleadoScreen() {
                 onPictureTaken={handlePictureTaken}
             />
 
+            <ModalComponent />
         </FormScreen>
     );
 }

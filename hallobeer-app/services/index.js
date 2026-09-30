@@ -22,7 +22,6 @@ export * from './usuarios/usuarioGestionService';
 
 // Notificaciones
 export * from './infra/pushService';
-export * from './notificaciones/notificacionService';
 export * from './notificaciones/historialNotificacionesService';
 
 // Productos

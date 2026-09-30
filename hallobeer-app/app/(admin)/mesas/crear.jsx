@@ -31,7 +31,8 @@ export default function CrearMesaAdminScreen() {
     loading,
     handleChange,
     handleSubmit,
-    setFieldValue
+    setFieldValue,
+    reset
   } = useForm({
     initialValues: {
       numero: '',
@@ -76,7 +77,10 @@ export default function CrearMesaAdminScreen() {
         return;
       }
 
-      showSuccess('¡Éxito!', `Mesa ${values.numero} creada correctamente.`, {
+      const numMesa = values.numero;
+      reset();
+      showSuccess('¡Éxito!', `Mesa #${numMesa} creada con éxito.`, {
+        acceptText: 'Entendido',
         onAccept: () => router.replace('/(admin)/mesas')
       });
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
@@ -137,6 +141,7 @@ export default function CrearMesaAdminScreen() {
         imageSize="w-48 h-48"
       />
 
+      <ModalComponent />
     </FormScreen>
   );
 }

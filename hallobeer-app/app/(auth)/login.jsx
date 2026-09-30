@@ -16,7 +16,7 @@ import { CustomButton, CustomInput, TextApp, useModal } from '@/components';
 import { useAuth } from '@/hooks';
 import { supabase } from '@/lib/supabase';
 import { FontAwesome6, FontAwesome5 } from '@expo/vector-icons';
-import { actualizarPushTokenPerfil, iniciarSesionConGoogle } from '@/services';
+import { iniciarSesionConGoogle } from '@/services';
 import Constants from 'expo-constants';
 
 // Configurar el projectId de Firebase
@@ -26,31 +26,6 @@ Notifications.setNotificationChannelAsync('default', {
   vibrationPattern: [0, 250, 250, 250],
   lightColor: '#FF231F7C',
 });
-
-// Función para registrar el token
-const registerForPushNotifications = async (userId) => {
-  try {
-    const { status } = await Notifications.requestPermissionsAsync();
-    if (status !== 'granted') {
-      console.log('Permiso de notificaciones denegado');
-      return;
-    }
-
-    const projectId = Constants.expoConfig?.extra?.eas?.projectId;
-    // Obtener el token PASANDO EL projectId EXPLÍCITAMENTE
-    const tokenData = await Notifications.getExpoPushTokenAsync({
-      projectId,
-    });
-
-    const token = tokenData.data;
-    console.log('Token de notificaciones:', token);
-
-    await actualizarPushTokenPerfil(userId, token);
-    console.log('Token guardado correctamente');
-  } catch (error) {
-    console.error('Error en registro de notificaciones:', error);
-  }
-};
 
 export default function LoginScreen() {
   const router = useRouter();
@@ -105,9 +80,6 @@ export default function LoginScreen() {
       }
 
       if (result.success) {
-        // Registrar notificaciones
-        await registerForPushNotifications(result.user.id);
-
         const targetRoute = ROLE_INITIAL_ROUTES[result.user.rol];
         if (targetRoute) {
           router.replace(targetRoute);
@@ -115,8 +87,8 @@ export default function LoginScreen() {
           showAlert('Error', 'El usuario no tiene un perfil válido');
         }
       } else {
-        const errorMsg = result.error?.toLowerCase().includes('invalid login credentials') 
-          ? 'Correo electrónico o contraseña incorrectos.' 
+        const errorMsg = result.error?.toLowerCase().includes('invalid login credentials')
+          ? 'Correo electrónico o contraseña incorrectos.'
           : result.error;
         showAlert('Error de Autenticación', errorMsg);
       }
@@ -260,7 +232,7 @@ export default function LoginScreen() {
               loading={loading}
             />
 
-            <TouchableOpacity 
+            <TouchableOpacity
               onPress={handleGoogleLogin}
               disabled={loading}
               activeOpacity={0.85}

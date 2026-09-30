@@ -39,7 +39,7 @@ export const useListaEmpleados = () => {
     obtenerEmpleados();
 
     const channel = supabase
-      .channel('public:perfiles_empleados')
+      .channel('public:perfiles')
       .on(
         'postgres_changes',
         { event: '*', schema: 'public', table: 'perfiles' },

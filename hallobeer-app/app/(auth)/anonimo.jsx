@@ -10,53 +10,17 @@ import {
     CustomInput,
     CustomButton,
     useModal,
-    FormScreen
+    FormScreen,
+    SingleImagePickerField // ⚠️ Asegurate de que esté exportado desde "@/components"
 } from "@/components";
 import { useForm } from "@/hooks";
-import { registrarClienteAnonimo, actualizarPushTokenPerfil } from "@/services";
+import { registrarClienteAnonimo, registrarNotificacionesPushAsync } from "@/services";
 import { useAuth } from "@/hooks";
 import { FontAwesome6 } from '@expo/vector-icons';
 
-
-// ✅ Función para registrar el token de notificaciones
-const registerPushToken = async (userId) => {
-    try {
-        console.log('📱 Solicitando permisos de notificación...');
-        const { status } = await Notifications.requestPermissionsAsync();
-        
-        if (status !== 'granted') {
-            console.log('❌ Permiso de notificaciones denegado');
-            return { ok: false, error: 'Permiso denegado' };
-        }
-
-        const projectId = Constants.expoConfig?.extra?.eas?.projectId;
-        
-        if (!projectId) {
-            console.warn('⚠️ No hay projectId configurado');
-            return { ok: false, error: 'No projectId' };
-        }
-
-        console.log('📱 Obteniendo token con projectId:', projectId);
-        const tokenData = await Notifications.getExpoPushTokenAsync({
-            projectId,
-        });
-
-        const token = tokenData.data;
-        console.log('📱 Token obtenido:', token);
-
-        await actualizarPushTokenPerfil(userId, token);
-
-        console.log('✅ Push token guardado correctamente para:', userId);
-        return { ok: true, token };
-    } catch (error) {
-        console.error('❌ Error en registerPushToken:', error);
-        return { ok: false, error: error.message };
-    }
-};
-
 export default function IngresoAnonimoScreen() {
     const router = useRouter();
-    const { refreshSession } = useAuth();
+    const { refreshSession, finishRegistration } = useAuth();
     const { showAlert, showSuccess, ModalComponent } = useModal();
 
     const {
@@ -82,44 +46,72 @@ export default function IngresoAnonimoScreen() {
             };
         },
         onSubmit: async (values) => {
-            console.log('🚀 Iniciando registro anónimo...');
-            
-            const res = await registrarClienteAnonimo({
-                nombre: values.nombre,
-                photoUri: values.fotoUri,
-                keepSession: true
-            });
+            console.log('🟣🟣🟣 ANONIMO BUILD V3 - timestamp:', Date.now());
+            try {
+                console.log('1️⃣ Iniciando registro anónimo...');
 
+                const res = await registrarClienteAnonimo({
+                    nombre: values.nombre,
+                    photoUri: values.fotoUri,
+                    keepSession: true
+                });
 
-            if (!res.ok) {
-                showAlert("Error", res.error || "No se pudo registrar como anónimo");
-                Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
-                return;
-            }
+                console.log('2️⃣ Respuesta del registro:', res);
 
-            console.log('✅ Cliente anónimo creado:', res.data);
-
-            // ✅ Registrar el push token para el cliente anónimo
-            if (res.data?.id) {
-                console.log('📝 Registrando token para:', res.data.id);
-                const tokenResult = await registerPushToken(res.data.id);
-                if (tokenResult.ok) {
-                    console.log('✅ Token registrado para cliente anónimo');
-                } else {
-                    console.warn('⚠️ No se pudo registrar el token:', tokenResult.error);
+                if (!res?.ok) {
+                    showAlert("Error", res?.error || "No se pudo registrar como anónimo");
+                    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
+                    return;
                 }
-            } else {
-                console.warn('⚠️ No se obtuvo ID del cliente anónimo');
+
+                console.log('3️⃣ Forzando carga del perfil (finishRegistration)...');
+                const userData = await finishRegistration();
+                console.log('4️⃣ Perfil cargado:', userData);
+
+                if (!userData) {
+                    showAlert("Error", "No se pudo cargar tu perfil. Intentá de nuevo.");
+                    return;
+                }
+
+                // Push token (no bloqueante)
+                if (userData?.id) {
+                    registrarNotificacionesPushAsync(userData.id)
+                        .then(() => console.log('✅ Push token OK'))
+                        .catch((e) => console.warn('⚠️ Push token error:', e));
+                }
+
+                Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+                console.log('5️⃣ Mostrando modal y navegando...');
+
+                let navegado = false;
+                const navegar = () => {
+                    if (navegado) return;
+                    navegado = true;
+                    try {
+                        router.replace("/(cliente)/cliente_home");
+                    } catch (e) {
+                        console.error('❌ Error en router.replace:', e);
+                    }
+                };
+
+                const fallbackTimer = setTimeout(() => {
+                    console.warn('⏱️ Fallback de navegación activado');
+                    navegar();
+                }, 1200);
+
+                showSuccess("¡Bienvenido!", "Has ingresado como cliente anónimo.", {
+                    acceptText: "Ir a solicitar mesa",
+                    onAccept: () => {
+                        clearTimeout(fallbackTimer);
+                        navegar();
+                    }
+                });
+
+            } catch (error) {
+                console.error('❌ Error inesperado en onSubmit:', error);
+                showAlert("Error", error?.message || "Ocurrió un error inesperado.");
+                Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
             }
-
-            // Actualizar la sesión en el contexto de autenticación
-            await refreshSession();
-
-            showSuccess("¡Bienvenido!", "Has ingresado como cliente anónimo.", {
-                acceptText: "Ir a solicitar mesa",
-                onAccept: () => router.replace("/(cliente)/cliente_home/")
-            });
-            Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
         }
     });
 
@@ -148,6 +140,7 @@ export default function IngresoAnonimoScreen() {
                 initialFacing="front"
             />
 
+            {ModalComponent}
         </FormScreen>
     );
 }

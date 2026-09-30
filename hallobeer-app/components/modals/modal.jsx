@@ -111,7 +111,11 @@ export const ModalApp = ({
           )}
 
           {texto && (
-            <Text className="text-center font-body text-bone-200 text-base mb-6 leading-relaxed">
+            <Text className={`text-center font-body mb-6 leading-relaxed ${
+              ['alert', 'error', 'danger', '🚨'].includes(type) || ['alert', 'error', 'danger', '🚨'].includes(icon)
+                ? "text-red-300 text-lg font-extrabold"
+                : "text-bone-200 text-base font-semibold"
+            }`}>
               {texto}
             </Text>
           )}
@@ -153,6 +157,7 @@ export const ModalApp = ({
 
 export const useModal = () => {
   const modalIdRef = useRef(0);
+  const queueRef = useRef([]);
   const [modalProps, setModalProps] = useState({
     visible: false,
     title: '',
@@ -180,12 +185,23 @@ export const useModal = () => {
   modalPropsRef.current = modalProps;
 
   const openModal = useCallback((props) => {
-    modalIdRef.current += 1;
-    setModalProps({ visible: true, ...props });
+    if (modalPropsRef.current.visible) {
+      queueRef.current.push(props);
+    } else {
+      modalIdRef.current += 1;
+      setModalProps({ visible: true, ...props });
+    }
   }, []);
 
   const hideModal = useCallback(() => {
     setModalProps(prev => ({ ...prev, visible: false, children: null }));
+    setTimeout(() => {
+      if (queueRef.current.length > 0) {
+        const nextProps = queueRef.current.shift();
+        modalIdRef.current += 1;
+        setModalProps({ visible: true, ...nextProps });
+      }
+    }, 300); // Dar tiempo a que termine la animación fade
   }, []);
 
   const showCustom = useCallback(({

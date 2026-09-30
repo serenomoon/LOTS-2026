@@ -2,6 +2,9 @@ import { useState, useEffect, useCallback } from 'react';
 import { Tabs } from 'expo-router';
 import { FontAwesome6 } from '@expo/vector-icons';
 import { ProtectedRoute, AnimatedTabIcon, CustomTabBar } from '@/components';
+import { SpinnerLogoApp } from '@/components/ui/spinner';
+import { TextApp } from '@/components/ui/text';
+import { View, StyleSheet } from 'react-native';
 import { CartProvider } from '@/context/CartContext';
 import {
   useTabScreenOptions,
@@ -18,7 +21,6 @@ import {
 
 export default function ClienteLayout() {
   const tabOptions = useTabScreenOptions();
-
   const { user } = useAuth();
 
   const [pedidosActivos, setPedidosActivos] = useState([]);
@@ -99,14 +101,19 @@ export default function ClienteLayout() {
     };
   }, [user?.id, verificarEstadoCliente]);
 
+
   const ESTADOS_CON_JUEGOS = ['pendiente', 'confirmado', 'en_preparacion', 'listo', 'entregado'];
   const pedidoEnPreparacion = pedidosActivos.some(p => ESTADOS_CON_JUEGOS.includes(p.estado));
 
-  const puedeAccederEncuestas =
-    estaEnListaEspera ||
-    tieneMesaAsignada ||
-    pedidosActivos.length > 0 ||
-    user?.rol === 'cliente_anonimo';
+  const ESTADOS_QUE_HABILITAN_VOTO = ['recibido', 'pagado'];
+  const tienePedidoValido = pedidosActivos.some(p =>
+    ESTADOS_QUE_HABILITAN_VOTO.includes(p.estado)
+  );
+
+  const puedeVotarEncuesta =
+    user?.rol !== 'cliente_anonimo' && tienePedidoValido;
+
+  const esperandoConfirmacionPago = pedidosActivos.some(p => p.estado === 'pago_solicitado');
 
   return (
     <ProtectedRoute
@@ -115,8 +122,9 @@ export default function ClienteLayout() {
         'cliente_anonimo',
       ]}
     >
-      <CartProvider>
-        <Tabs screenOptions={tabOptions} tabBar={(props) => <CustomTabBar {...props} />}>
+      <View style={{ flex: 1 }}>
+        <CartProvider>
+          <Tabs screenOptions={tabOptions} tabBar={(props) => <CustomTabBar {...props} />}>
           <Tabs.Screen
             name="cliente_home"
             options={{
@@ -142,11 +150,21 @@ export default function ClienteLayout() {
             name="encuestas"
             options={{
               title: 'Encuestas',
-              href: puedeAccederEncuestas ? undefined : null,
+              href: '/(cliente)/encuestas', 
               tabBarIcon: ({ color, focused }) => (
                 <AnimatedTabIcon name="square-poll-vertical" color={color} focused={focused} size={DEFAULT_TAB_ICON_SIZE} />
               ),
             }}
+            listeners={({ navigation }) => ({
+              tabPress: (e) => {
+                e.preventDefault();
+                if (puedeVotarEncuesta) {
+                  navigation.navigate('encuestas', { screen: 'index' });
+                } else {
+                  navigation.navigate('encuestas', { screen: 'resultados/index' });
+                }
+              },
+            })}
           />
 
           <Tabs.Screen
@@ -170,6 +188,17 @@ export default function ClienteLayout() {
           />
         </Tabs>
       </CartProvider>
+      {esperandoConfirmacionPago && (
+        <View style={[StyleSheet.absoluteFill, { zIndex: 9999, elevation: 9999 }]} className="bg-black/80 justify-center items-center px-4">
+          <View className="bg-primary-900/95 border-2 border-primary-500/30 p-6 rounded-3xl items-center shadow-2xl">
+            <SpinnerLogoApp size={80} />
+            <TextApp className="mt-4 text-lg font-black text-accent-400">
+                Aguardando validación del mozo...
+            </TextApp>
+          </View>
+        </View>
+      )}
+      </View>
     </ProtectedRoute>
   );
 }

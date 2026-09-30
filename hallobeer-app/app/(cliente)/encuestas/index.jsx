@@ -1,54 +1,109 @@
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect, useRef } from 'react';
 import { View, ScrollView, TouchableOpacity, ActivityIndicator } from 'react-native';
 import { ScreenWrapper, TextApp, CustomButton, CustomInput, useModal, HeaderBar } from '@/components';
 import { useAuth } from '@/hooks';
 import { FontAwesome } from '@expo/vector-icons';
-import { enviarEncuesta, obtenerPedidosActivosCliente } from '@/services';
+import { enviarEncuesta } from '@/services';
 import { supabase } from '@/lib/supabase';
 import { useFocusEffect } from 'expo-router';
 import { useRouter } from 'expo-router';
+
+const PASOS = [
+  { id: 1, titulo: 'Atención', icono: 'bell' },
+  { id: 2, titulo: 'Comida', icono: 'cutlery' },
+  { id: 3, titulo: 'Experiencia', icono: 'smile-o' },
+  { id: 4, titulo: 'Comentarios', icono: 'comment' },
+];
 
 export default function EncuestasScreen() {
   const router = useRouter();
   const { user } = useAuth();
   const { showAlert, showSuccess, ModalComponent } = useModal();
 
-  // Estados para guardar las respuestas
+  // Estados del formulario
   const [atencion, setAtencion] = useState(0);
   const [comida, setComida] = useState(0);
   const [experiencia, setExperiencia] = useState('');
   const [comentario, setComentario] = useState('');
   const [enviando, setEnviando] = useState(false);
   const [yaRespondio, setYaRespondio] = useState(false);
+  const validacionIdRef = useRef(0);
+  const timeoutValidacionRef = useRef(null);
 
+  // Estados de validación
   const [loadingValidacion, setLoadingValidacion] = useState(true);
   const [permitido, setPermitido] = useState(false);
   const [mensajeRechazo, setMensajeRechazo] = useState('');
+  const [yaRedirigio, setYaRedirigio] = useState(false);
+
+  // Estados del wizard
+  const [pasoActual, setPasoActual] = useState(1);
 
   useFocusEffect(
     useCallback(() => {
+      const validacionId = ++validacionIdRef.current;
+
+      setYaRedirigio(false);
+      setPasoActual(1);
+
+      if (timeoutValidacionRef.current) {
+        clearTimeout(timeoutValidacionRef.current);
+        timeoutValidacionRef.current = null;
+      }
+
       if (user?.isAnonimo) {
-        setYaRespondio(false);            // 👈
         setPermitido(false);
+        setYaRespondio(false);
         setMensajeRechazo(
-          'Los clientes anónimos pueden ver los resultados de las encuestas, pero no responderlas. Registrate para poder participar.'
+          'Las encuestas no están disponibles para usuarios anónimos.'
         );
         setLoadingValidacion(false);
         return;
       }
+
       if (user?.id) {
-        validarEstadoEstadia();
+        validarEstadoEstadia(validacionId);
       }
+
+      return () => {
+        if (timeoutValidacionRef.current) {
+          clearTimeout(timeoutValidacionRef.current);
+          timeoutValidacionRef.current = null;
+        }
+      };
     }, [user])
   );
 
-  const validarEstadoEstadia = async () => {
+  const validarEstadoEstadia = async (validacionId, intento = 1) => {
+    if (validacionId !== validacionIdRef.current) return;
+
     setLoadingValidacion(true);
+    setPermitido(false);
+    setYaRespondio(false);
+    setMensajeRechazo('');
 
-    const { success, pedidos } = await obtenerPedidosActivosCliente({ userId: user.id });
-    const pedidoValido = pedidos?.find(p => ['recibido', 'pagado'].includes(p.estado));
+    const { data: pedidoValido, error: pedidoError } = await supabase
+      .from('pedidos')
+      .select('id, estado, created_at')
+      .eq('cliente_registrado_id', user.id)
+      .in('estado', ['recibido', 'pagado'])
+      .order('created_at', { ascending: false })
+      .limit(1)
+      .maybeSingle();
 
-    if (!success || !pedidoValido) {
+    if (validacionId !== validacionIdRef.current) return;
+
+    if (pedidoError || !pedidoValido) {
+      if (intento === 1) {
+        timeoutValidacionRef.current = setTimeout(() => {
+          timeoutValidacionRef.current = null;
+          validarEstadoEstadia(validacionId, 2);
+        }, 1500);
+        return;
+      }
+
+      if (validacionId !== validacionIdRef.current) return;
+
       setYaRespondio(false);
       setPermitido(false);
       setMensajeRechazo(
@@ -58,18 +113,21 @@ export default function EncuestasScreen() {
       return;
     }
 
-    // 👇 Usamos el created_at del pedido como inicio de la estadía
     const { data: encuestas } = await supabase
       .from('encuestas')
       .select('created_at')
       .eq('perfil_id', user.id)
-      .gte('created_at', pedidoValido.created_at)   // 👈 clave
+      .gte('created_at', pedidoValido.created_at)
       .limit(1);
+
+    if (validacionId !== validacionIdRef.current) return;
 
     if (encuestas && encuestas.length > 0) {
       setYaRespondio(true);
       setPermitido(false);
-      setMensajeRechazo('Ya enviaste una encuesta durante esta estadía. ¡Gracias por tu feedback!');
+      setMensajeRechazo(
+        'Ya enviaste una encuesta durante esta estadía. ¡Gracias por tu feedback!'
+      );
       setLoadingValidacion(false);
       return;
     }
@@ -79,16 +137,47 @@ export default function EncuestasScreen() {
     setLoadingValidacion(false);
   };
 
+  useEffect(() => {
+    if (loadingValidacion) return;
+    if (permitido || yaRespondio) return;
+    if (yaRedirigio) return;
+
+    setYaRedirigio(true);
+    router.replace('/(cliente)/encuestas/resultados');
+  }, [loadingValidacion, permitido, yaRespondio, yaRedirigio, router]);
+
+  // --- Navegación del wizard ---
+  const puedeAvanzar = () => {
+    if (pasoActual === 1) return atencion > 0;
+    if (pasoActual === 2) return comida > 0;
+    if (pasoActual === 3) return experiencia !== '';
+    return true;
+  };
+
+  const irSiguiente = () => {
+    if (!puedeAvanzar()) {
+      const mensajes = {
+        1: 'Por favor calificá la atención con estrellas.',
+        2: 'Por favor calificá la calidad de la comida.',
+        3: 'Por favor elegí tu experiencia general.',
+      };
+      return showAlert('¡Falta algo!', mensajes[pasoActual]);
+    }
+    if (pasoActual < 4) setPasoActual(pasoActual + 1);
+  };
+
+  const irAtras = () => {
+    if (pasoActual > 1) setPasoActual(pasoActual - 1);
+  };
+
   const manejarEnvio = async () => {
-    // 1. Validaciones
     if (atencion === 0 || comida === 0) {
-      return showAlert('¡Falta algo!', 'Por favor calificanos con estrellas en atención y comida antes de enviar.');
+      return showAlert('¡Falta algo!', 'Por favor completá las calificaciones.');
     }
     if (!experiencia) {
       return showAlert('¡Casi listo!', 'Por favor decinos qué tal fue tu experiencia general.');
     }
 
-    // 2. Enviar a Supabase
     setEnviando(true);
     const res = await enviarEncuesta({
       atencion,
@@ -96,167 +185,349 @@ export default function EncuestasScreen() {
       experiencia,
       comentario: comentario.trim(),
       userId: user?.id,
-      isAnon: user?.isAnonimo // Para saber en qué columna guardar
+      isAnon: user?.isAnonimo,
     });
     setEnviando(false);
 
     if (res.ok) {
-      showSuccess('¡Muchas gracias!', 'Tu opinión nos ayuda a mejorar. Esperamos verte de nuevo pronto.');
-      // Opcional: Reiniciar el formulario
+      showSuccess('¡Muchas gracias!', 'Tu opinión nos ayuda a mejorar. Esperamos verte de nuevo pronto.', {
+        onAccept: () => {
+          router.replace('/(cliente)/cliente_home');
+        },
+      });
       setAtencion(0);
       setComida(0);
       setExperiencia('');
       setComentario('');
-
-      // Volvemos a validar para bloquear el formulario
-      await validarEstadoEstadia();
+      setPasoActual(1);
     } else {
       showAlert('Error', 'Hubo un problema al enviar la encuesta. Intentá de nuevo.');
     }
   };
 
-
-  // Componente interno para dibujar las 5 estrellitas
+  // --- Componente Estrellas ---
   const Estrellas = ({ valorActual, onSelect }) => (
-    <View className="flex-row justify-between w-full max-w-[250px] mx-auto mt-2">
+    <View className="flex-row justify-between w-full max-w-[280px] mx-auto mt-4">
       {[1, 2, 3, 4, 5].map((num) => (
         <TouchableOpacity key={num} onPress={() => onSelect(num)} className="p-2">
           <FontAwesome
-            name={num <= valorActual ? "star" : "star-o"}
-            size={32}
-            color={num <= valorActual ? "#f59e0b" : "#686868"} // Naranja si está activa, gris si no
+            name={num <= valorActual ? 'star' : 'star-o'}
+            size={36}
+            color={num <= valorActual ? '#f59e0b' : '#686868'}
           />
         </TouchableOpacity>
       ))}
     </View>
   );
 
-  return (
-    <ScreenWrapper className="flex-1 px-4" edges={['left', 'right']}>
-      <HeaderBar subtitle="EXPERIENCIA RESTOBAR" />
-      <TouchableOpacity
-        onPress={() => router.push('/(cliente)/encuestas/resultados')}
-        activeOpacity={0.85}
-        className="my-3 bg-primary-800/90 border border-primary-500/40 p-5 rounded-2xl shadow-xl flex-row items-center justify-between"
-        style={{
-          borderLeftWidth: 5,
-          borderLeftColor: '#8FD943',
-        }}
-      >
-        <View className="flex-row items-center flex-1 mr-3">
-          <View className="w-14 h-14 rounded-2xl bg-primary-900 border-2 border-primary-500/50 items-center justify-center mr-4">
-            <FontAwesome name="bar-chart" size={22} color="#8FD943" />
-          </View>
+  // --- Componente Stepper ---
+  const Stepper = () => (
+    <View className="flex-row items-center justify-between px-2 mb-6">
+      {PASOS.map((p, index) => {
+        const completado = pasoActual > p.id;
+        const activo = pasoActual === p.id;
+        const esUltimo = index === PASOS.length - 1;
 
-          <View className="flex-1">
-            <TextApp className="font-extrabold text-bone-100 text-xl mb-0.5">
-              Ver resultados de encuestas
-            </TextApp>
-            <TextApp className="text-sm text-bone-200 font-semibold">
-              Conocé la opinión de otros clientes
-            </TextApp>
-          </View>
-        </View>
+        return (
+          <View
+            key={p.id}
+            className="flex-row items-center"
+            style={{ flex: esUltimo ? 0 : 1 }}
+          >
+            <View className="items-center" style={{ width: 70 }}>
+              <View
+                className={`w-11 h-11 rounded-full items-center justify-center border-2 ${completado
+                    ? 'bg-accent-500 border-accent-500'
+                    : activo
+                      ? 'bg-primary-700 border-accent-500'
+                      : 'bg-primary-800 border-primary-500/40'
+                  }`}
+              >
+                {completado ? (
+                  <FontAwesome name="check" size={16} color="#280C36" />
+                ) : (
+                  <FontAwesome
+                    name={p.icono}
+                    size={16}
+                    color={activo ? '#8FD943' : '#686868'}
+                  />
+                )}
+              </View>
+              <TextApp
+                className={`text-[10px] mt-1.5 font-bold ${activo ? 'text-accent-500' : completado ? 'text-bone-200' : 'text-primary-400'
+                  }`}
+                numberOfLines={1}
+              >
+                {p.titulo}
+              </TextApp>
+            </View>
 
-        <View className="w-9 h-9 rounded-full bg-primary-700/60 items-center justify-center border border-primary-500/30">
-          <FontAwesome name="chevron-right" size={14} color="#8FD943" />
-        </View>
-      </TouchableOpacity>
-      {loadingValidacion ? (
+            {!esUltimo && (
+              <View
+                className={`flex-1 h-0.5 mb-4 ${pasoActual > p.id ? 'bg-accent-500' : 'bg-primary-500/30'
+                  }`}
+              />
+            )}
+          </View>
+        );
+      })}
+    </View>
+  );
+
+  // --- Render de cada paso ---
+  const renderPaso = () => {
+    switch (pasoActual) {
+      case 1:
+        return (
+          <View className="flex-1 items-center justify-center px-2">
+            <View className="w-24 h-24 rounded-full bg-primary-800 border-2 border-accent-500/40 items-center justify-center mb-6">
+              <FontAwesome name="bell" size={44} color="#8FD943" />
+            </View>
+            <TextApp className="text-3xl font-black text-bone-100 text-center mb-2">
+              Atención al Cliente
+            </TextApp>
+            <TextApp className="text-primary-300 text-center text-sm mb-4">
+              ¿Cómo calificás la atención recibida?
+            </TextApp>
+            <Estrellas valorActual={atencion} onSelect={setAtencion} />
+          </View>
+        );
+
+      case 2:
+        return (
+          <View className="flex-1 items-center justify-center px-2">
+            <View className="w-24 h-24 rounded-full bg-primary-800 border-2 border-accent-500/40 items-center justify-center mb-6">
+              <FontAwesome name="cutlery" size={44} color="#8FD943" />
+            </View>
+            <TextApp className="text-3xl font-black text-bone-100 text-center mb-2">
+              Calidad de la Comida
+            </TextApp>
+            <TextApp className="text-primary-300 text-center text-sm mb-4">
+              ¿Qué te parecieron los platos y bebidas?
+            </TextApp>
+            <Estrellas valorActual={comida} onSelect={setComida} />
+          </View>
+        );
+
+      case 3:
+        return (
+          <View className="flex-1 justify-center">
+            <TextApp className="text-3xl font-black text-bone-100 text-center mb-2">
+              Experiencia General
+            </TextApp>
+            <TextApp className="text-primary-300 text-center text-sm mb-8">
+              En general, ¿cómo fue tu visita?
+            </TextApp>
+
+            <View className="gap-3">
+              {[
+                { id: 'excelente', label: 'Excelente', icono: 'star', color: '#8FD943' },
+                { id: 'bueno', label: 'Bueno', icono: 'thumbs-up', color: '#CD9AEA' },
+                { id: 'regular', label: 'Regular', icono: 'meh-o', color: '#f59e0b' },
+                { id: 'malo', label: 'Malo', icono: 'thumbs-down', color: '#ef4444' },
+              ].map((op) => {
+                const activo = experiencia === op.id;
+                return (
+                  <TouchableOpacity
+                    key={op.id}
+                    onPress={() => setExperiencia(op.id)}
+                    activeOpacity={0.85}
+                    className={`flex-row items-center p-4 rounded-2xl border-2 ${activo
+                        ? 'bg-primary-700 border-accent-500'
+                        : 'bg-primary-800 border-primary-500/30'
+                      }`}
+                  >
+                    <View
+                      className="w-12 h-12 rounded-full items-center justify-center mr-4"
+                      style={{ backgroundColor: `${op.color}20` }}
+                    >
+                      <FontAwesome name={op.icono} size={22} color={op.color} />
+                    </View>
+                    <TextApp className="text-lg font-bold text-bone-100 flex-1">
+                      {op.label}
+                    </TextApp>
+                    {activo && (
+                      <FontAwesome name="check-circle" size={22} color="#8FD943" />
+                    )}
+                  </TouchableOpacity>
+                );
+              })}
+            </View>
+          </View>
+        );
+
+      case 4:
+        return (
+          <View className="flex-1 justify-center">
+            <TextApp className="text-3xl font-black text-bone-100 text-center mb-2">
+              Comentarios
+            </TextApp>
+            <TextApp className="text-primary-300 text-center text-sm mb-6">
+              ¿Querés agregar algo más? (opcional)
+            </TextApp>
+
+            <CustomInput
+              placeholder="Contanos tu experiencia..."
+              value={comentario}
+              onChangeText={setComentario}
+              multiline={true}
+              numberOfLines={6}
+              textAlignVertical="top"
+              inputClassName="min-h-[140px]"
+            />
+
+            <View className="bg-primary-800/60 border border-dashed border-primary-400/40 rounded-2xl p-4 mt-6">
+              <View className="flex-row items-center mb-2">
+                <FontAwesome name="info-circle" size={14} color="#CD9AEA" />
+                <TextApp className="text-bone-100 font-bold text-sm ml-2">
+                  Resumen
+                </TextApp>
+              </View>
+              <View className="gap-1">
+                <TextApp className="text-primary-200 text-xs">
+                  Atención: <TextApp className="text-accent-400 font-bold">{atencion} ⭐</TextApp>
+                </TextApp>
+                <TextApp className="text-primary-200 text-xs">
+                  Comida: <TextApp className="text-accent-400 font-bold">{comida} ⭐</TextApp>
+                </TextApp>
+                <TextApp className="text-primary-200 text-xs">
+                  Experiencia: <TextApp className="text-accent-400 font-bold capitalize">{experiencia}</TextApp>
+                </TextApp>
+              </View>
+            </View>
+          </View>
+        );
+
+      default:
+        return null;
+    }
+  };
+
+  // --- Loading / Redirección / Ya votó ---
+  if (loadingValidacion) {
+    return (
+      <ScreenWrapper className="flex-1 px-4" edges={['left', 'right']}>
+        <HeaderBar subtitle="EXPERIENCIA RESTOBAR" />
         <View className="flex-1 items-center justify-center">
-          <ActivityIndicator size="large" color="#f59e0b" />
-          <TextApp className="text-white mt-4 font-bold">Validando estadía...</TextApp>
+          <ActivityIndicator size="large" color="#8FD943" />
         </View>
-      ) : !permitido ? (
+      </ScreenWrapper>
+    );
+  }
+
+  if (!permitido && !yaRespondio) {
+    return (
+      <ScreenWrapper className="flex-1 px-4" edges={['left', 'right']}>
+        <HeaderBar subtitle="EXPERIENCIA RESTOBAR" />
+        <View className="flex-1 items-center justify-center">
+          <ActivityIndicator size="large" color="#8FD943" />
+        </View>
+      </ScreenWrapper>
+    );
+  }
+
+  if (!permitido) {
+    return (
+      <ScreenWrapper className="flex-1 px-4" edges={['left', 'right']}>
+        <HeaderBar subtitle="EXPERIENCIA RESTOBAR" />
+
         <View className="flex-1 items-center justify-center p-6">
-          <FontAwesome
-            name={yaRespondio ? "circle-check" : "exclamation-circle"}
-            size={60}
-            color={yaRespondio ? "#8FD943" : "#f59e0b"}
-            className="mb-4"
-          />
+          <FontAwesome name="check-circle" size={60} color="#8FD943" className="mb-4" />
           <TextApp className="text-2xl font-bold text-white text-center mt-2">
-            {yaRespondio ? '¡Gracias por tu opinión!' : '¡Aviso!'}
+            ¡Gracias por tu opinión!
           </TextApp>
           <TextApp className="text-primary-300 text-center mt-4 text-lg mb-8">
             {mensajeRechazo}
           </TextApp>
 
-        </View>
-      ) : (
-        <ScrollView
-          className="flex-1"
-          contentContainerStyle={{ flexGrow: 1, padding: 20, paddingBottom: 120 }}
-          showsVerticalScrollIndicator={true}
-        >
-          <TextApp className="text-2xl font-bold text-primary-100 text-center mb-6">
-            ¿Qué te pareció tu visita?
-          </TextApp>
-
-          {/* 1. Rating de Atención */}
-          <View className="bg-primary-800 p-5 rounded-2xl border border-primary-500/30 mb-6 shadow-lg">
-            <TextApp className="text-lg font-bold text-white text-center">
-              Atención al Cliente
-            </TextApp>
-            <Estrellas valorActual={atencion} onSelect={setAtencion} />
-          </View>
-
-          {/* 2. Rating de Comida */}
-          <View className="bg-primary-800 p-5 rounded-2xl border border-primary-500/30 mb-6 shadow-lg">
-            <TextApp className="text-lg font-bold text-white text-center">
-              Calidad de la Comida
-            </TextApp>
-            <Estrellas valorActual={comida} onSelect={setComida} />
-          </View>
-
-          {/* 3. Selector de Experiencia General */}
-          <View className="bg-primary-800 p-5 rounded-2xl border border-primary-500/30 mb-6 shadow-lg">
-            <TextApp className="text-lg font-bold text-white text-center mb-4">
-              Experiencia General
-            </TextApp>
-            <View className="flex-row flex-wrap justify-between gap-y-3">
-              {['Excelente', 'Bueno', 'Regular', 'Malo'].map((opcion) => (
-                <TouchableOpacity
-                  key={opcion}
-                  onPress={() => setExperiencia(opcion.toLowerCase())}
-                  className={`w-[48%] py-3 rounded-xl border ${experiencia === opcion.toLowerCase()
-                    ? 'bg-secondary-500 border-secondary-400'
-                    : 'bg-primary-900 border-primary-500/30'
-                    }`}
-                >
-                  <TextApp className={`text-center font-bold ${experiencia === opcion.toLowerCase() ? 'text-white' : 'text-primary-300'
-                    }`}>
-                    {opcion}
-                  </TextApp>
-                </TouchableOpacity>
-              ))}
+          <TouchableOpacity
+            onPress={() => router.replace('/(cliente)/encuestas/resultados')}
+            activeOpacity={0.85}
+            className="w-full max-w-[320px] bg-primary-800/90 border border-primary-500/40 p-5 rounded-2xl shadow-xl flex-row items-center justify-between"
+            style={{
+              borderLeftWidth: 5,
+              borderLeftColor: '#8FD943',
+            }}
+          >
+            <View className="flex-row items-center flex-1 mr-3">
+              <View className="w-12 h-12 rounded-2xl bg-primary-900 border-2 border-primary-500/50 items-center justify-center mr-3">
+                <FontAwesome name="bar-chart" size={20} color="#8FD943" />
+              </View>
+              <View className="flex-1">
+                <TextApp className="font-extrabold text-bone-100 text-base mb-0.5">
+                  Ver resultados de encuestas
+                </TextApp>
+                <TextApp className="text-xs text-bone-200 font-semibold">
+                  Conocé la opinión de otros clientes
+                </TextApp>
+              </View>
             </View>
-          </View>
-          {/* 4. Comentarios */}
-          <View className="mb-6">
-            <CustomInput
-              label="Comentarios y sugerencias (Opcional)"
-              placeholder="¿Qué podemos mejorar?"
-              value={comentario}
-              onChangeText={setComentario}
-              multiline={true}
-              numberOfLines={4}
-              textAlignVertical="top"
-              inputClassName="min-h-[100px]"
-            />
-          </View>
-          {/* 5. Botón de Enviar */}
-          <CustomButton
-            textContent="Enviar Encuesta"
-            onPress={manejarEnvio}
-            loading={enviando}
-            disabled={enviando}
-            containerClassName="mt-2"
-          />
+            <View className="w-8 h-8 rounded-full bg-primary-700/60 items-center justify-center border border-primary-500/30">
+              <FontAwesome name="chevron-right" size={12} color="#8FD943" />
+            </View>
+          </TouchableOpacity>
+        </View>
+      </ScreenWrapper>
+    );
+  }
 
-          <ModalComponent />
-        </ScrollView>
-      )}
+  // --- Wizard ---
+  return (
+    <ScreenWrapper className="flex-1 px-4" edges={['left', 'right']}>
+      <HeaderBar subtitle="EXPERIENCIA RESTOBAR" />
+
+      <ScrollView
+        className="flex-1"
+        contentContainerStyle={{ flexGrow: 1, paddingBottom: 120 }}
+        showsVerticalScrollIndicator={false}
+      >
+        <TextApp className="text-center text-primary-300 text-xs font-bold mt-3 mb-3">
+          Paso {pasoActual} de 4
+        </TextApp>
+        <Stepper />
+
+        <View className="flex-1 px-1">{renderPaso()}</View>
+
+        <View className="flex-row gap-3 mt-6 px-1">
+          {pasoActual > 1 && (
+            <CustomButton
+              textContent="Atrás"
+              variant="ghost"
+              size="md"
+              icon={<FontAwesome name="arrow-left" size={14} color="#ebebf5" />}
+              onPress={irAtras}
+              containerClassName="flex-1 py-3.5 rounded-2xl"
+              textClassName="font-bold text-sm"
+            />
+          )}
+
+          {pasoActual < 4 ? (
+            <CustomButton
+              textContent="Siguiente"
+              variant="primary"
+              size="md"
+              icon={<FontAwesome name="arrow-right" size={14} color="#280C36" />}
+              onPress={irSiguiente}
+              containerClassName="flex-1 py-3.5 rounded-2xl"
+              textClassName="font-black text-sm"
+            />
+          ) : (
+            <CustomButton
+              textContent="Enviar Encuesta"
+              variant="primary"
+              size="md"
+              loading={enviando}
+              disabled={enviando}
+              icon={<FontAwesome name="paper-plane" size={14} color="#280C36" />}
+              onPress={manejarEnvio}
+              containerClassName="flex-1 py-3.5 rounded-2xl"
+              textClassName="font-black text-sm"
+            />
+          )}
+        </View>
+
+        <ModalComponent />
+      </ScrollView>
     </ScreenWrapper>
   );
 }

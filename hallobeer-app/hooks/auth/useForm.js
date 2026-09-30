@@ -1,4 +1,5 @@
 import { useState, useCallback } from "react";
+import * as Haptics from "expo-haptics";
 
 export function useForm({ initialValues, onSubmit, validate}) {
     const [values, setValues] = useState(initialValues);
@@ -17,6 +18,9 @@ export function useForm({ initialValues, onSubmit, validate}) {
             const result = validate(values);
             if (!result.valid && result.errors) {
                 setErrors(result.errors);
+                try {
+                    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
+                } catch (e) {}
                 return false;
             }
         }

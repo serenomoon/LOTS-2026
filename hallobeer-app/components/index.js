@@ -30,7 +30,7 @@ export * from './ui/RatingEstrellas';
 export * from './ui/ScreenWrapper';
 export * from './ui/EmptyState';
 export * from './ui/AnimatedTabIcon';
-
+export * from './ui/LoadingOverlay';
 
 // Layout
 export * from './layout/FormScreen';

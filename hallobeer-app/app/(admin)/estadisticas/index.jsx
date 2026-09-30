@@ -203,18 +203,46 @@ export default function EstadisticasScreen() {
                   Distribución de Experiencia General
                 </TextApp>
                 <PieChart
-                  data={pieData}
-                  width={chartWidth}
-                  height={240}
+                  data={pieData.map(({ population, color }) => ({
+                    name: '',
+                    population,
+                    color,
+                  }))}
+                  width={Math.min(chartWidth, 220)}
+                  height={180}
                   chartConfig={chartConfig}
                   accessor={'population'}
                   backgroundColor={'transparent'}
-                  paddingLeft={'28'}
+                  paddingLeft={'38'}
+                  hasLegend={false}
                   absolute
                 />
+
+                {/* 🏷️ Leyenda con % claro detras de cada numero */}
+                <View className="w-full flex-row flex-wrap justify-between mt-4 gap-y-3 px-1 p-4">
+                  {pieData.map((item) => (
+                    <View
+                      key={item.name}
+                      className="w-[48%] flex-row items-center bg-primary-800/90 rounded-xl px-3 py-2 border border-primary-500/30"
+                    >
+                      <View
+                        className="w-3.5 h-3.5 rounded-full mr-2"
+                        style={{ backgroundColor: item.color }}
+                      />
+                      <View className="flex-1 flex-row items-center justify-between">
+                        <TextApp className="text-bone-100 text-xs font-extrabold" numberOfLines={1}>
+                          {item.name}
+                        </TextApp>
+                        <TextApp className="text-accent-400 text-xs font-black ml-1">
+                          {item.population}%
+                        </TextApp>
+                      </View>
+                    </View>
+                  ))}
+                </View>
               </View>
 
-              <View className="bg-primary-800/90 border border-primary-500/40 rounded-2xl p-4">
+              <View className="bg-primary-800/90 border border-primary-500/40 rounded-2xl p-6 mt-8">
                 <TextApp style={{ fontSize: 16, color: '#F5E7CE', lineHeight: 24 }} className="font-semibold">
                   Muestra la proporción de respuestas obtenidas en las encuestas según la experiencia global expresada por los comensales.
                 </TextApp>

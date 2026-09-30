@@ -66,12 +66,12 @@ async function main() {
     .neq('id', '00000000-0000-0000-0000-000000000000');
   console.log('✅ 6. lista_espera eliminados:', esperaErr ? esperaErr.message : esperaCount);
 
-  // 7. Eliminar user_push_tokens
+  // 7. Limpiar push_token de todos los perfiles
   const { count: tokensCount, error: tokensErr } = await supabase
-    .from('user_push_tokens')
-    .delete({ count: 'exact' })
+    .from('perfiles')
+    .update({ push_token: null }, { count: 'exact' })
     .neq('id', '00000000-0000-0000-0000-000000000000');
-  console.log('✅ 7. user_push_tokens eliminados:', tokensErr ? tokensErr.message : tokensCount);
+  console.log('✅ 7. perfiles.push_token reseteados:', tokensErr ? tokensErr.message : tokensCount);
 
   // 8. Eliminar pedidos
   const { count: pedidosCount, error: pedidosErr } = await supabase
@@ -79,13 +79,6 @@ async function main() {
     .delete({ count: 'exact' })
     .neq('id', '00000000-0000-0000-0000-000000000000');
   console.log('✅ 8. pedidos eliminados:', pedidosErr ? pedidosErr.message : pedidosCount);
-
-  // 9. Eliminar clientes_anonimos
-  const { count: anonimosCount, error: anonimosErr } = await supabase
-    .from('clientes_anonimos')
-    .delete({ count: 'exact' })
-    .neq('id', '00000000-0000-0000-0000-000000000000');
-  console.log('✅ 9. clientes_anonimos eliminados:', anonimosErr ? anonimosErr.message : anonimosCount);
 
   // 10. Eliminar usuarios/perfiles de prueba en auth.users y perfiles
   console.log('⏳ 10. Limpiando auth.users y perfiles no oficiales...');

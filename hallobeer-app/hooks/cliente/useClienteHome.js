@@ -18,7 +18,11 @@ import {
   suscribirCambiosMesasClienteDB,
   removerSubscripcionDB,
   solicitarCuentaCliente,
+  realizarPagoCliente,
 } from '@/services';
+// Variables globales para mantener el estado entre remounts de useClienteHome
+const globalRespuestaEnviada = {};
+const globalPedidoNotificado = {};
 
 export function useClienteHome() {
   const router = useRouter();
@@ -31,8 +35,6 @@ export function useClienteHome() {
   const [pedidoSeleccionado, setPedidoSeleccionado] = useState(null);
   const [actualizandoPedido, setActualizandoPedido] = useState(null);
   const [respuestasPedidos, setRespuestasPedidos] = useState({});
-  const respuestaEnviadaRef = useRef({});
-  const pedidoNotificadoRef = useRef({});
   const [showDetalleModal, setShowDetalleModal] = useState(false);
   const [showPropinaModal, setShowPropinaModal] = useState(false);
   const [showCuentaModal, setShowCuentaModal] = useState(false);
@@ -62,6 +64,22 @@ export function useClienteHome() {
     setPedidosActivos(pedidos || []);
   }, [user?.id, mesaId]);
 
+  // Mantener pedidoSeleccionado sincronizado con pedidosActivos
+  useEffect(() => {
+    if (pedidoSeleccionado) {
+      const actualizado = pedidosActivos.find(p => p.id === pedidoSeleccionado.id);
+      if (actualizado) {
+        // Solo actualizamos si hubo un cambio real en el estado o items para evitar re-renders infinitos
+        if (actualizado.estado !== pedidoSeleccionado.estado) {
+          setPedidoSeleccionado(actualizado);
+        }
+      } else {
+        // Si el pedido ya no está en la lista de activos, cerramos el modal
+        setShowDetalleModal(false);
+      }
+    }
+  }, [pedidosActivos]);
+
   // Suscripción Realtime a Pedidos y Polling
   useEffect(() => {
     if (!user?.id) return;
@@ -69,10 +87,10 @@ export function useClienteHome() {
     const channel = suscribirCambiosPedidosClienteDB(user.id, (nuevoPedido) => {
       if (
         (nuevoPedido?.estado === "cancelado" || nuevoPedido?.estado === "rechazado") &&
-        respuestaEnviadaRef.current[nuevoPedido.id] !== nuevoPedido.estado &&
-        pedidoNotificadoRef.current[nuevoPedido.id] !== true
+        globalRespuestaEnviada[nuevoPedido.id] !== nuevoPedido.estado &&
+        globalPedidoNotificado[nuevoPedido.id] !== true
       ) {
-        pedidoNotificadoRef.current[nuevoPedido.id] = true;
+        globalPedidoNotificado[nuevoPedido.id] = true;
 
         const esRechazo = nuevoPedido.estado === 'rechazado';
 
@@ -85,14 +103,21 @@ export function useClienteHome() {
       }
       cargarPedidosActivos(nuevoPedido.id);
 
-      if (nuevoPedido.estado === 'confirmado' && !pedidoNotificadoRef.current[nuevoPedido.id]) {
+      if (nuevoPedido.estado === 'confirmado' && !globalPedidoNotificado[nuevoPedido.id]) {
         showSuccess('¡Pedido Confirmado!', 'Tu pedido fue aceptado por el mozo y ya está en preparación.');
-        pedidoNotificadoRef.current[nuevoPedido.id] = true;
+        globalPedidoNotificado[nuevoPedido.id] = true;
       }
-      
-      if (nuevoPedido.estado === 'pagado' && !pedidoNotificadoRef.current[nuevoPedido.id + '_pagado']) {
-        showSuccess('¡Pago Acreditado!', 'Tu pago ha sido registrado correctamente. ¡Gracias por elegir HalloBeer!');
-        pedidoNotificadoRef.current[nuevoPedido.id + '_pagado'] = true;
+
+      if (nuevoPedido.estado === 'pagado' && !globalPedidoNotificado[nuevoPedido.id + '_pagado']) {
+        globalPedidoNotificado[nuevoPedido.id + '_pagado'] = true;
+        if (!globalPedidoNotificado['pago_confirmado_notificado']) {
+          globalPedidoNotificado['pago_confirmado_notificado'] = true;
+          globalPedidoNotificado['pago_confirmado_reciente'] = true;
+          showSuccess(
+            '¡Pago Confirmado!',
+            'Tu pago fue confirmado con éxito. La mesa fue liberada. ¡Vuelva pronto!'
+          );
+        }
       }
     });
 
@@ -130,6 +155,10 @@ export function useClienteHome() {
           setMesaActual(data.numero);
           if (!isSameMesa) {
             setMesaQrValidada(false);
+            // Limpiar flag global para permitir testear la misma mesa varias veces
+            delete globalPedidoNotificado['mesa_liberada_' + data.id];
+            delete globalPedidoNotificado['pago_confirmado_notificado'];
+            delete globalPedidoNotificado['pago_confirmado_reciente'];
           }
         } else {
           setMesaActual(null);
@@ -170,20 +199,37 @@ export function useClienteHome() {
         viejaMesa.cliente_asignado_id === user.id &&
         (nuevaMesa.cliente_asignado_id !== user.id || nuevaMesa.estado !== 'ocupada')
       ) {
-        await clearMesa();
-        setMesaActual(null);
-        setMesaQrValidada(false);
-        setPedidosActivos([]);
-        setPropinaEscaneada(false);
-        setPropinaSeleccionada(null);
-        setRespuestasPedidos({});
-        respuestaEnviadaRef.current = {};
-        pedidoNotificadoRef.current = {};
+        const mesaKey = 'mesa_liberada_' + viejaMesa.id;
+        if (!globalPedidoNotificado[mesaKey]) {
+          globalPedidoNotificado[mesaKey] = true;
+          
+          const esPorPago = globalPedidoNotificado['pago_confirmado_reciente'] ||
+            pedidosActivos.some(p => p.estado === 'pagado' || p.estado === 'pago_solicitado');
 
-        showAlert(
-          'Mesa liberada',
-          'La mesa fue liberada por el metre y ya no tenés acceso al menú.'
-        );
+          await clearMesa();
+          setMesaActual(null);
+          setMesaQrValidada(false);
+          setPedidosActivos([]);
+          setPropinaEscaneada(false);
+          setPropinaSeleccionada(null);
+          setRespuestasPedidos({});
+          // NO LIMPIAR LOS REFS PARA EVITAR DUPLICADOS SI LLEGAN EVENTOS RETRASADOS
+          
+          if (esPorPago) {
+            if (!globalPedidoNotificado['pago_confirmado_notificado']) {
+              globalPedidoNotificado['pago_confirmado_notificado'] = true;
+              showSuccess(
+                '¡Pago Confirmado!',
+                'Tu pago fue confirmado con éxito. La mesa fue liberada. ¡Vuelva pronto!'
+              );
+            }
+          } else {
+            showAlert(
+              'Mesa liberada',
+              'La mesa fue liberada por el metre y ya no tenés acceso al menú.'
+            );
+          }
+        }
       }
     });
 
@@ -201,7 +247,7 @@ export function useClienteHome() {
 
     // Anotamos instantáneamente qué hicimos para bloquear el evento realtime
     const nuevoEstado = tipo === 'confirmado' ? 'recibido' : 'cancelado';
-    respuestaEnviadaRef.current[pedido.id] = nuevoEstado;
+    globalRespuestaEnviada[pedido.id] = nuevoEstado;
 
     const accion = tipo === 'confirmado'
       ? confirmarRecepcionPedido({ pedidoId: pedido.id })
@@ -226,7 +272,7 @@ export function useClienteHome() {
     }
 
     // Si hubo error, revertimos la memoria
-    respuestaEnviadaRef.current[pedido.id] = null;
+    globalRespuestaEnviada[pedido.id] = null;
     showAlert('Error', resultado?.error || 'No se pudo actualizar el estado del pedido.');
   };
 
@@ -381,7 +427,18 @@ export function useClienteHome() {
       }
 
       if (mesa.cliente_asignado_id !== user.id) {
-        showAlert('Mesa no asignada', `La Mesa #${mesa.numero} no está asignada a tu usuario.`);
+
+        const { ok: okMesaAsignada, data: mesaAsignada } = await obtenerMesaOcupadaClienteDB(user.id);
+
+        let mensajeMesa = `La Mesa #${mesa.numero} no está asignada a tu usuario.`;
+
+        if (okMesaAsignada && mesaAsignada) {
+          mensajeMesa += ` Tu mesa asignada es la Mesa #${mesaAsignada.numero}.`;
+        } else {
+          mensajeMesa += `No tenés ninguna mesa asignada actualmente.`;
+        }
+
+        showAlert('Mesa no asignada', mensajeMesa);
         return;
       }
 
@@ -437,6 +494,13 @@ export function useClienteHome() {
       return;
     }
 
+    // Paso 1: Cliente solicita cobro -> Push al Mozo
+    solicitarCuentaCliente({
+      mesaId,
+      mesaNumero: mesaActual,
+      clienteNombre: user?.nombre || 'Cliente',
+    }).catch(e => console.warn('Error enviando notificación de solicitud de cuenta:', e));
+
     setShowCuentaModal(true);
   };
 
@@ -452,7 +516,8 @@ export function useClienteHome() {
 
     try {
       setEnviandoPago(true);
-      const res = await solicitarCuentaCliente({
+      // Paso 2: Cliente confirma el pago -> Push al Mozo y al Dueño/Supervisor
+      const res = await realizarPagoCliente({
         pedidoId: pedidoAPagar.id,
         mesaId: mesaId || pedidoAPagar.mesa_id,
         mesaNumero: mesaActual || pedidoAPagar.mesa_numero,

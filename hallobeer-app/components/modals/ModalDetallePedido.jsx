@@ -1,4 +1,5 @@
 import { View, ScrollView } from 'react-native';
+import { useEffect, useRef } from 'react';
 import { ModalApp } from './modal';
 import { TextApp } from '../ui/text';
 import { CustomButton } from '../ui/CustomButton';
@@ -14,6 +15,27 @@ export function ModalDetallePedido({
     onPedirCuenta,
     actualizandoPedido,
 }) {
+    const estadoAnterior = useRef(pedidoActual?.estado);
+
+    useEffect(() => {
+        if (!visible) {
+            estadoAnterior.current = pedidoActual?.estado;
+            return;
+        }
+
+        // Si estaba en 'pago_solicitado' y ahora cambió a otra cosa (ej: 'pagado' o devuelto a 'recibido')
+        if (estadoAnterior.current === 'pago_solicitado' && pedidoActual?.estado !== 'pago_solicitado') {
+            onClose();
+        }
+
+        // Caso de seguridad: si de repente es 'pagado'
+        if (pedidoActual?.estado === 'pagado') {
+            onClose();
+        }
+
+        estadoAnterior.current = pedidoActual?.estado;
+    }, [visible, pedidoActual?.estado, onClose]);
+
     if (!pedidoActual) return null;
 
     const estadoLegible = ESTADOS_PEDIDO_LABELS[pedidoActual.estado] || 'En revisión';
@@ -50,10 +72,10 @@ export function ModalDetallePedido({
                 </View>
 
                 <View className="bg-primary-900/90 rounded-2xl p-4 mb-4 border border-primary-500/30">
-                    <TextApp className="text-lg font-bold text-bone-100 mb-3">Productos:</TextApp>
-                    <ScrollView className="max-h-56">
+                    <TextApp className="text-lg font-bold text-bone-100 mb-2">Productos:</TextApp>
+                    <ScrollView className="max-h-56" nestedScrollEnabled={true} showsVerticalScrollIndicator={true}>
                         {pedidoActual.pedido_items?.map((item, idx) => (
-                            <View key={idx} className="flex-row justify-between items-center py-2 border-b border-primary-500/10">
+                            <View key={idx} className="flex-row justify-between items-center py-2 border-b border-primary-500/10 last:border-b-0">
                                 <TextApp className="text-lg text-bone-100 font-semibold flex-1 pr-2">
                                     {item.cantidad}x {item.productos?.nombre}
                                 </TextApp>

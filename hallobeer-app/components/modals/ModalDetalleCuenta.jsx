@@ -32,7 +32,7 @@ export function ModalDetalleCuenta({
 
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
-      <View className="flex-1 bg-black/85 justify-end z-50">
+      <View className="flex-1 bg-black/85 justify-end z-50 mb-5">
         <View className="bg-primary-900 border-t-2 border-accent-500 rounded-t-3xl p-6 max-h-[85%] shadow-2xl">
           {/* Header */}
           <View className="flex-row items-center justify-between pb-4 mb-4 border-b border-primary-500/30">

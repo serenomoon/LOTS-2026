@@ -23,26 +23,8 @@ import {
     validarEmail,
     validarPassword
 } from "@/utils";
-import { registrarCliente, registrarClienteAnonimo, actualizarPushTokenPerfil } from "@/services";
+import { registrarCliente, registrarClienteAnonimo, registrarNotificacionesPushAsync } from "@/services";
 import { FontAwesome6 } from '@expo/vector-icons';
-
-const registerPushToken = async (userId) => {
-    try {
-        const { status } = await Notifications.requestPermissionsAsync();
-        if (status !== 'granted') return { ok: false };
-
-        const projectId = Constants.expoConfig?.extra?.eas?.projectId;
-        if (!projectId) return { ok: false };
-
-        const tokenData = await Notifications.getExpoPushTokenAsync({ projectId });
-        const token = tokenData.data;
-
-        await actualizarPushTokenPerfil(userId, token);
-        return { ok: true, token };
-    } catch (error) {
-        return { ok: false, error: error.message };
-    }
-};
 
 const translateSupabaseError = (errorMsg) => {
     if (!errorMsg) return "Error desconocido";
@@ -137,63 +119,100 @@ export default function AltaClienteScreen() {
             };
         },
         onSubmit: async (values) => {
-            if (tipoCliente === 'anonimo') {
-                const res = await registrarClienteAnonimo({
-                    nombre: values.nombre,
-                    photoUri: values.fotoUri,
-                    keepSession: true
-                });
+            console.log('🚀 [AltaCliente] onSubmit INICIADO. tipoCliente =', tipoCliente);
 
-                if (!res.ok) {
-                    showAlert("Error de Registro", translateSupabaseError(res.error) || "Error al ingresar como anónimo");
-                    return;
-                }
+            try {
+                if (tipoCliente === 'anonimo') {
+                    console.log('🟡 [AltaCliente] Flujo ANÓNIMO. Llamando a registrarClienteAnonimo...');
 
-                if (res.data?.id) {
-                    await registerPushToken(res.data.id);
-                }
+                    const res = await registrarClienteAnonimo({
+                        nombre: values.nombre,
+                        photoUri: values.fotoUri,
+                        keepSession: true
+                    });
 
-                await refreshSession();
+                    console.log('🟡 [AltaCliente] Respuesta del servicio:', res);
 
-                showSuccess("¡Bienvenido!", "Has ingresado como cliente anónimo.", {
-                    acceptText: "Ir a solicitar mesa",
-                    onAccept: () => router.replace("/(cliente)/cliente_home/")
-                });
-                Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-            } else {
-                const res = await registrarCliente({
-                    email: values.email,
-                    password: values.password,
-                    firstName: values.nombre.trim(),
-                    lastName: values.apellido.trim(),
-                    dni: values.dni,
-                    cuil: values.cuil,
-                    rol: values.rol,
-                    photoUri: values.fotoUri
-                });
+                    if (!res.ok) {
+                        showAlert("Error de Registro", translateSupabaseError(res.error) || "Error al ingresar como anónimo");
+                        return;
+                    }
 
-                if (!res.ok) {
-                    showAlert("Error de Registro", translateSupabaseError(res.error) || "Error al registrar cliente");
-                    return;
-                }
+                    console.log('🟡 [AltaCliente] Registro OK. ID:', res.data?.id);
 
-                showSuccess(
-                    "¡Registro Exitoso!",
-                    "Tu cuenta ha sido creada correctamente y se encuentra pendiente de aprobación por el dueño. Podrás iniciar sesión una vez aprobada.",
-                    {
-                        acceptText: "Ir al Login",
-                        dismissible: false,
-                        onAccept: () => {
-                            router.replace("/(auth)/login");
+                    if (res.data?.id) {
+                        console.log('🟡 [AltaCliente] Registrando push token...');
+                        try {
+                            await registrarNotificacionesPushAsync(res.data.id);
+                            console.log('🟡 [AltaCliente] Push token OK');
+                        } catch (pushErr) {
+                            console.warn('⚠️ [AltaCliente] Error registrando push token:', pushErr);
                         }
                     }
-                );
-                Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
 
-                // Redirección automática de respaldo tras 3.5 segundos
-                setTimeout(() => {
-                    router.replace("/(auth)/login");
-                }, 3500);
+                    console.log('🟡 [AltaCliente] Refrescando sesión...');
+                    try {
+                        await refreshSession();
+                        console.log('🟡 [AltaCliente] Sesión refrescada');
+                    } catch (refreshErr) {
+                        console.warn('⚠️ [AltaCliente] Error en refreshSession:', refreshErr);
+                    }
+
+                    console.log('🟡 [AltaCliente] Mostrando modal de bienvenida...');
+
+                    showSuccess("¡Bienvenido!", "Has ingresado como cliente anónimo.", {
+                        acceptText: "Ir a solicitar mesa",
+                        onAccept: () => {
+                            console.log('🟡 [AltaCliente] onAccept del modal: navegando...');
+                            router.replace("/(cliente)/cliente_home");
+                        }
+                    });
+
+                    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+                    console.log('🟡 [AltaCliente] Flujo ANÓNIMO TERMINADO');
+
+                } else {
+                    console.log('🟡 [AltaCliente] Flujo REGISTRADO. Llamando a registrarCliente...');
+
+                    const res = await registrarCliente({
+                        email: values.email,
+                        password: values.password,
+                        firstName: values.nombre.trim(),
+                        lastName: values.apellido.trim(),
+                        dni: values.dni,
+                        cuil: values.cuil,
+                        rol: values.rol,
+                        photoUri: values.fotoUri
+                    });
+
+                    console.log('🟡 [AltaCliente] Respuesta del servicio (registrado):', res);
+
+                    if (!res.ok) {
+                        showAlert("Error de Registro", translateSupabaseError(res.error) || "Error al registrar cliente");
+                        return;
+                    }
+
+                    showSuccess(
+                        "¡Registro Exitoso!",
+                        "Tu cuenta ha sido creada correctamente y se encuentra pendiente de aprobación por el dueño. Podrás iniciar sesión una vez aprobada.",
+                        {
+                            acceptText: "Ir al Login",
+                            dismissible: false,
+                            onAccept: () => {
+                                router.replace("/(auth)/login");
+                            }
+                        }
+                    );
+                    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+
+                    setTimeout(() => {
+                        router.replace("/(auth)/login");
+                    }, 3500);
+                }
+            } catch (err) {
+                console.error('❌ [AltaCliente] ERROR INESPERADO en onSubmit:', err);
+                showAlert("Error", err?.message || "Ocurrió un error inesperado.");
+                Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
             }
         }
     });
@@ -427,6 +446,7 @@ export default function AltaClienteScreen() {
                     </TouchableOpacity>
                 </View>
 
+                <ModalComponent />
             </FormScreen>
         );
     }
@@ -673,6 +693,7 @@ export default function AltaClienteScreen() {
                 onPictureTaken={handlePictureTaken}
             />
 
+            <ModalComponent />
         </FormScreen>
     );
 }

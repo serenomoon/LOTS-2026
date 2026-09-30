@@ -68,9 +68,38 @@ export function ComandaPendienteLayout({
           showsVerticalScrollIndicator={false}
           contentContainerStyle={{ paddingBottom: 20 }}
           renderItem={({ item }) => {
-            const esConfirmado = item.estado === 'confirmado';
+            const esConfirmado = item.estadoMiSector === 'pendiente';
             const resumenText = isBar ? item.bebidas_resumen : item.platos_resumen;
-            const emojiIcon = isBar ? '🍹' : '👨‍🍳';
+            const otroNombre = isBar ? 'Cocina' : 'Barra';
+            const esperandoOtroSector = !esConfirmado && item.esMixto && item.estadoOtroSector === 'pendiente';
+
+            let statusBadge = "🟡 Pendiente de aceptación";
+            if (esConfirmado) {
+              if (item.esMixto) {
+                if (item.estadoOtroSector === 'en_preparacion' || item.estadoOtroSector === 'listo') {
+                  statusBadge = `🟡 Pendiente tuyo (${otroNombre} ya aceptó)`;
+                } else {
+                  statusBadge = `🟡 Pendiente (${otroNombre} y tuyo)`;
+                }
+              } else {
+                statusBadge = "🟡 Pendiente de aceptación";
+              }
+            } else {
+              if (item.esMixto && item.estadoOtroSector === 'pendiente') {
+                statusBadge = `⏳ Aceptado por ti (Esperando ${otroNombre})`;
+              } else if (isBar) {
+                statusBadge = "🍹 En preparación en barra";
+              } else {
+                statusBadge = "👨‍🍳 En preparación";
+              }
+            }
+
+            let acceptText = "Marcar Listo";
+            if (esConfirmado) {
+              acceptText = "Aceptar";
+            } else if (esperandoOtroSector) {
+              acceptText = `⏳ Esperando ${otroNombre}`;
+            }
 
             return (
               <ActionCard
@@ -81,17 +110,18 @@ export function ComandaPendienteLayout({
                 detailText={`${isBar ? '🍺' : '🍳'} ${resumenText}`}
                 details={item.detalle || []}
                 timeAgo={item.tiempo_transcurrido}
-                statusBadgeText={
-                  esConfirmado
-                    ? "🟡 Pendiente de aceptación"
-                    : isBar
-                      ? "🍹 En preparación en barra"
-                      : "👨‍🍳 En preparación"
-                }
+                statusBadgeText={statusBadge}
                 detailButtonText="Ver detalles"
-                acceptText={esConfirmado ? "Aceptar" : "Marcar Listo"}
+                acceptText={acceptText}
+                acceptDisabled={esperandoOtroSector}
                 rejectText={esConfirmado ? "Rechazar" : null}
-                onAccept={() => (esConfirmado ? handleTomarPedido(item) : handleMarcarListo(item))}
+                onAccept={
+                  esConfirmado
+                    ? () => handleTomarPedido(item)
+                    : esperandoOtroSector
+                      ? null
+                      : () => handleMarcarListo(item)
+                }
                 onReject={esConfirmado ? () => handleRechazarPedido(item) : null}
               />
             );
