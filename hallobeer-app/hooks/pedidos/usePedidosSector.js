@@ -109,6 +109,13 @@ export function usePedidosSector(tipoSector = 'bebida') {
           cargarPedidos(false);
         }
       )
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'pedido_items' },
+        () => {
+          cargarPedidos(false);
+        }
+      )
       .subscribe();
 
     return () => {
@@ -136,8 +143,6 @@ export function usePedidosSector(tipoSector = 'bebida') {
       : `¿Empezar la preparación de la comanda de la Mesa #${pedido.mesa_numero}?`;
     const acceptText = isBar ? '🍺 Empezar a Preparar' : '✓ Notificar al Mozo';
 
-
-
     showConfirm(
       titulo,
       mensaje,
@@ -151,7 +156,20 @@ export function usePedidosSector(tipoSector = 'bebida') {
             isBar ? 'Comenzó la preparación de bebidas.' : 'Comenzó la preparación en cocina.'
           );
           setPedidos((prev) =>
-            prev.map((item) => (item.id === pedido.id ? { ...item, estado: 'en_preparacion' } : item))
+            prev.map((item) => {
+              if (item.id === pedido.id) {
+                const detalleActualizado = (item.detalle || []).map((d) => ({
+                  ...d,
+                  estado: 'en_preparacion',
+                }));
+                return {
+                  ...item,
+                  estadoMiSector: 'en_preparacion',
+                  detalle: detalleActualizado,
+                };
+              }
+              return item;
+            })
           );
         },
       }
