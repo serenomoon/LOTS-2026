@@ -149,7 +149,7 @@ export function ModalDetalleCuenta({
               size="lg"
               loading={loading}
               icon={<FontAwesome6 name="credit-card" size={20} color="#280C36" />}
-              onPress={() => onConfirmarPago(propinaPorcentaje)}
+              onPress={() => onConfirmarPago(propinaPorcentaje, pedido.id)}
               containerClassName="rounded-2xl shadow-xl mb-2"
               textClassName="font-black text-lg"
             />

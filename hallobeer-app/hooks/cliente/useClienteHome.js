@@ -202,7 +202,7 @@ export function useClienteHome() {
         const mesaKey = 'mesa_liberada_' + viejaMesa.id;
         if (!globalPedidoNotificado[mesaKey]) {
           globalPedidoNotificado[mesaKey] = true;
-          
+
           const esPorPago = globalPedidoNotificado['pago_confirmado_reciente'] ||
             pedidosActivos.some(p => p.estado === 'pagado' || p.estado === 'pago_solicitado');
 
@@ -214,7 +214,7 @@ export function useClienteHome() {
           setPropinaSeleccionada(null);
           setRespuestasPedidos({});
           // NO LIMPIAR LOS REFS PARA EVITAR DUPLICADOS SI LLEGAN EVENTOS RETRASADOS
-          
+
           if (esPorPago) {
             if (!globalPedidoNotificado['pago_confirmado_notificado']) {
               globalPedidoNotificado['pago_confirmado_notificado'] = true;
@@ -479,8 +479,43 @@ export function useClienteHome() {
     }
   };
 
+  // const handlePedirCuenta = () => {
+  //   setShowDetalleModal(false);
+
+  //   if (!propinaEscaneada && propinaSeleccionada === null) {
+  //     showAlert(
+  //       '📷 Escaneá el QR de Propina',
+  //       'Para pedir la cuenta primero debés escanear el QR de propina que te trajo el mozo a la mesa (0%, 5%, 10%, 15% o 20%).',
+  //       {
+  //         acceptText: 'Escanear QR',
+  //         onAccept: () => setShowQrModal(true),
+  //       }
+  //     );
+  //     return;
+  //   }
+
+  //   // Paso 1: Cliente solicita cobro -> Push al Mozo
+  //   solicitarCuentaCliente({
+  //     mesaId,
+  //     mesaNumero: mesaActual,
+  //     clienteNombre: user?.nombre || 'Cliente',
+  //   }).catch(e => console.warn('Error enviando notificación de solicitud de cuenta:', e));
+
+  //   setShowCuentaModal(true);
+  // };
+  const cuentaSolicitadaRef = useRef(false);
+
   const handlePedirCuenta = () => {
     setShowDetalleModal(false);
+
+    if (!cuentaSolicitadaRef.current) {
+      cuentaSolicitadaRef.current = true;
+      solicitarCuentaCliente({
+        mesaId,
+        mesaNumero: mesaActual,
+        clienteNombre: user?.nombre || 'Cliente',
+      }).catch(e => console.warn('Error enviando notificación de solicitud de cuenta:', e));
+    }
 
     if (!propinaEscaneada && propinaSeleccionada === null) {
       showAlert(
@@ -494,13 +529,6 @@ export function useClienteHome() {
       return;
     }
 
-    // Paso 1: Cliente solicita cobro -> Push al Mozo
-    solicitarCuentaCliente({
-      mesaId,
-      mesaNumero: mesaActual,
-      clienteNombre: user?.nombre || 'Cliente',
-    }).catch(e => console.warn('Error enviando notificación de solicitud de cuenta:', e));
-
     setShowCuentaModal(true);
   };
 
@@ -510,13 +538,51 @@ export function useClienteHome() {
     setShowCuentaModal(true);
   };
 
+  // const handleConfirmarPago = async (pct, pedidoId) => {
+  //   const pedidoAPagar = pedidosActivos.find(p => p.id === pedidoId) || pedidoSeleccionado;
+  //   if (!pedidoAPagar?.id) return;
+
+  //   try {
+  //     setEnviandoPago(true);
+  //     // Paso 2: Cliente confirma el pago -> Push al Mozo y al Dueño/Supervisor
+  //     const res = await realizarPagoCliente({
+  //       pedidoId: pedidoAPagar.id,
+  //       mesaId: mesaId || pedidoAPagar.mesa_id,
+  //       mesaNumero: mesaActual || pedidoAPagar.mesa_numero,
+  //       propinaPorcentaje: pct !== undefined ? pct : propinaSeleccionada,
+  //       clienteNombre: user?.nombre || 'Cliente',
+  //     });
+
+  //     if (!res.success) throw new Error(res.error);
+
+  //     setShowCuentaModal(false);
+  //     await cargarPedidosActivos(pedidoAPagar.id);
+  //     showSuccess(
+  //       '💳 Solicitud de Pago Enviada',
+  //       'Tu solicitud de pago fue enviada al mozo. Por favor aguardá la confirmación.'
+  //     );
+  //   } catch (error) {
+  //     console.error('Error al confirmar pago:', error);
+  //     showAlert('Error', error.message || 'No se pudo enviar la solicitud de pago');
+  //   } finally {
+  //     setEnviandoPago(false);
+  //   }
+  // };
+
   const handleConfirmarPago = async (pct, pedidoId) => {
-    const pedidoAPagar = pedidosActivos.find(p => p.id === pedidoId) || pedidoSeleccionado;
-    if (!pedidoAPagar?.id) return;
+    const pedidoAPagar =
+      pedidosActivos.find(p => p.id === pedidoId) ||
+      pedidoSeleccionado ||
+      pedidosActivos.find(p => ['recibido', 'entregado', 'pago_solicitado'].includes(p.estado));
+
+    if (!pedidoAPagar?.id) {
+      console.warn('⚠️ handleConfirmarPago: no se encontró pedido para pagar', { pedidoId, pedidoSeleccionado: pedidoSeleccionado?.id, pedidosActivos: pedidosActivos.map(p => ({ id: p.id, estado: p.estado })) });
+      showAlert('Error', 'No se encontró el pedido a pagar. Volvé a intentar.');
+      return;
+    }
 
     try {
       setEnviandoPago(true);
-      // Paso 2: Cliente confirma el pago -> Push al Mozo y al Dueño/Supervisor
       const res = await realizarPagoCliente({
         pedidoId: pedidoAPagar.id,
         mesaId: mesaId || pedidoAPagar.mesa_id,

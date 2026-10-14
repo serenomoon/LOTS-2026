@@ -37,6 +37,76 @@ export const solicitarCuentaCliente = async ({
 /**
  * 2. Cliente confirma el pago -> Push al Mozo y al Dueño/Supervisor
  */
+// export const realizarPagoCliente = async ({
+//   pedidoId,
+//   mesaId,
+//   mesaNumero,
+//   propinaPorcentaje = 0,
+//   clienteNombre = 'Cliente'
+// }) => {
+//   try {
+//     if (!pedidoId) throw new Error('Falta el ID del pedido');
+
+//     const { data: pedido, error: getError } = await supabase
+//       .from('pedidos')
+//       .select('*, pedido_items(*, productos(*))')
+//       .eq('id', pedidoId)
+//       .single();
+
+//     if (getError) throw getError;
+
+//     const round2 = (num) => Math.round((Number(num || 0) + Number.EPSILON) * 100) / 100;
+
+//     const subtotal = round2(pedido.total || 0);
+//     const descuentoPorcentaje = round2(pedido.descuento_porcentaje || 0);
+//     const descuentoMonto = round2(subtotal * (descuentoPorcentaje / 100));
+//     const subtotalConDescuento = round2(Math.max(0, subtotal - descuentoMonto));
+//     const propinaMonto = round2(subtotalConDescuento * (parseFloat(propinaPorcentaje || 0) / 100));
+//     const totalFinal = round2(subtotalConDescuento + propinaMonto);
+
+//     const { error: updateError } = await supabase
+//       .from('pedidos')
+//       .update({
+//         estado: 'pago_solicitado',
+//         propina: Math.round(parseFloat(propinaPorcentaje || 0)),
+//         total_final: Math.round(totalFinal),
+//       })
+//       .eq('id', pedidoId);
+
+//     if (updateError) throw updateError;
+
+//     // Push a Mozo, Dueño y Supervisor
+//     await enviarNotificacionPushAsync({
+//       destinatarios: ['mozo', 'admin', 'supervisor', 'dueno'],
+//       title: `💳 Pago Confirmado por Cliente - Mesa #${mesaNumero}`,
+//       body: `${clienteNombre} abonó $${totalFinal.toLocaleString('es-AR', { minimumFractionDigits: 2 })} con ${propinaPorcentaje}% de propina. Esperando aprobación.`,
+//       data: {
+//         type: 'pago_solicitado',
+//         pedidoId,
+//         mesaId,
+//         mesaNumero,
+//         totalFinal,
+//         propinaPorcentaje,
+//       },
+//     });
+
+//     return {
+//       success: true,
+//       desglose: {
+//         subtotal,
+//         descuentoPorcentaje,
+//         descuentoMonto,
+//         subtotalConDescuento,
+//         propinaPorcentaje,
+//         propinaMonto,
+//         totalFinal,
+//       },
+//     };
+//   } catch (error) {
+//     console.error('❌ Error en realizarPagoCliente:', error);
+//     return { success: false, error: error.message };
+//   }
+// };
 export const realizarPagoCliente = async ({
   pedidoId,
   mesaId,
@@ -44,6 +114,20 @@ export const realizarPagoCliente = async ({
   propinaPorcentaje = 0,
   clienteNombre = 'Cliente'
 }) => {
+  // 👇 Notificación PRIMERO, sin depender de nada más
+  enviarNotificacionPushAsync({
+    destinatarios: ['mozo'],
+    title: `💳 Pago Confirmado por Cliente - Mesa #${mesaNumero}`,
+    body: `${clienteNombre} abonó con ${propinaPorcentaje}% de propina. Esperando aprobación.`,
+    data: {
+      type: 'pago_solicitado',
+      pedidoId,
+      mesaId,
+      mesaNumero,
+      propinaPorcentaje,
+    },
+  }).catch(e => console.warn('⚠️ Error notificando pago al mozo:', e));
+
   try {
     if (!pedidoId) throw new Error('Falta el ID del pedido');
 
@@ -75,21 +159,6 @@ export const realizarPagoCliente = async ({
 
     if (updateError) throw updateError;
 
-    // Push a Mozo, Dueño y Supervisor
-    await enviarNotificacionPushAsync({
-      destinatarios: ['mozo'],
-      title: `💳 Pago Confirmado por Cliente - Mesa #${mesaNumero}`,
-      body: `${clienteNombre} abonó $${totalFinal.toLocaleString('es-AR', { minimumFractionDigits: 2 })} con ${propinaPorcentaje}% de propina. Esperando aprobación.`,
-      data: {
-        type: 'pago_solicitado',
-        pedidoId,
-        mesaId,
-        mesaNumero,
-        totalFinal,
-        propinaPorcentaje,
-      },
-    });
-
     return {
       success: true,
       desglose: {
@@ -107,7 +176,6 @@ export const realizarPagoCliente = async ({
     return { success: false, error: error.message };
   }
 };
-
 /**
  * 3. Mozo confirma el recibo de pago -> Push al Mozo, Dueño/Supervisor y Cliente
  */
@@ -247,7 +315,7 @@ export const rechazarPagoMozo = async ({
       .select('mesa_id')
       .eq('id', pedidoId)
       .single();
-      
+
     if (pedidoError) throw pedidoError;
 
     // 1. Revertir estado de ESTE pedido a 'recibido'
