@@ -2,20 +2,37 @@ import {
     View,
     FlatList,
     TouchableOpacity,
-    ScrollView,
     Image,
+    useWindowDimensions,
 } from 'react-native';
 import { supabase } from '@/lib/supabase';
 import { useRouter } from 'expo-router';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { ScreenWrapper, TextApp, HeaderBar, CustomButton, QrScannerModal, useModal } from '@/components';
 import { useCart, useAuth } from '@/hooks';
 import { crearPedido, reenviarPedidoModificado, mesaService } from '@/services';
 import { Ionicons, FontAwesome6 } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+// ============================================
+// CONSTANTES DE LAYOUT (calibrar si hace falta)
+// ============================================
+const CARD_MARGIN = 10;          // mb-2.5 = 10px
+const MIN_CARD_HEIGHT = 120;     // altura mínima para que el contenido entre
+const MAX_CARD_HEIGHT = 180;     // altura máxima para que no se vea gigante
+const DESIRED_CARDS_VISIBLE = 4; // cuántas cards querés que entren idealmente
+
+// Alturas aproximadas de las secciones fijas (ajustar con onLayout si hace falta)
+const HEADER_BAR_HEIGHT = 60;      // HeaderBar
+const TITLE_SECTION_HEIGHT = 52;   // "Mi Pedido" + Mesa
+const BOTTOM_PANEL_HEIGHT = 190;   // panel inferior (resumen + botones)
 
 export default function PedidosScreen() {
     const router = useRouter();
+    const { height: SCREEN_HEIGHT } = useWindowDimensions();
+    const insets = useSafeAreaInsets();
+
     const {
         cartItems,
         addToCart,
@@ -38,13 +55,56 @@ export default function PedidosScreen() {
     const [showQrModal, setShowQrModal] = useState(false);
     const [liberandoMesa, setLiberandoMesa] = useState(false);
 
-    // ✅ NUEVO: Detectar si hay un pedido rechazado al entrar a la pantalla
+    // ============================================
+    // CÁLCULO DINÁMICO: card + snap + lista + espaciadores
+    // ============================================
+    const { cardHeight, snapInterval, listHeight, spacerHeight } = useMemo(() => {
+        // Espacio vertical disponible para la lista
+        const availableHeight =
+            SCREEN_HEIGHT
+            - insets.top
+            - insets.bottom
+            - HEADER_BAR_HEIGHT
+            - TITLE_SECTION_HEIGHT
+            - BOTTOM_PANEL_HEIGHT;
+
+        // Altura ideal por card (sin contar margen)
+        const idealCardHeight =
+            (availableHeight / DESIRED_CARDS_VISIBLE) - CARD_MARGIN;
+
+        const finalCardHeight = Math.max(
+            MIN_CARD_HEIGHT,
+            Math.min(MAX_CARD_HEIGHT, Math.floor(idealCardHeight))
+        );
+
+        const finalSnapInterval = finalCardHeight + CARD_MARGIN;
+
+        // 🔑 Cuántas cards ENTERAS entran en el espacio disponible
+        const cardsThatFit = Math.max(
+            1,
+            Math.floor(availableHeight / finalSnapInterval)
+        );
+
+        // 🔑 Altura exacta de la lista = múltiplo del snap
+        const finalListHeight =
+            cardsThatFit * finalSnapInterval - CARD_MARGIN;
+
+        // 🔑 Espacio sobrante dividido en 2 (arriba y abajo de la lista)
+        const remainingSpace = availableHeight - finalListHeight;
+        const finalSpacerHeight = Math.max(0, Math.floor(remainingSpace / 2));
+
+        return {
+            cardHeight: finalCardHeight,
+            snapInterval: finalSnapInterval,
+            listHeight: finalListHeight,
+            spacerHeight: finalSpacerHeight,
+        };
+    }, [SCREEN_HEIGHT, insets.top, insets.bottom]);
+
+    // ✅ Detectar pedido rechazado
     useEffect(() => {
         const detectarPedidoRechazado = async () => {
-            // Si no hay usuario, mesa, o ya hay un rejectedPedidoId, no hacer nada
             if (!user?.id || !mesaId || rejectedPedidoId) return;
-
-            console.log('🔍 Buscando pedidos rechazados...');
 
             const { data: pedidoRechazado, error } = await supabase
                 .from('pedidos')
@@ -76,12 +136,8 @@ export default function PedidosScreen() {
             }
 
             if (pedidoRechazado?.pedido_items?.length > 0) {
-                console.log('✅ Pedido rechazado encontrado:', pedidoRechazado.id);
-
-                // Guardar el ID del pedido rechazado
                 setRejectedPedidoId(pedidoRechazado.id);
 
-                // Cargar los items del pedido rechazado en el carrito
                 const itemsParaCarrito = pedidoRechazado.pedido_items
                     .filter(item => item.productos)
                     .map((item) => ({
@@ -94,7 +150,6 @@ export default function PedidosScreen() {
                         cantidad: item.cantidad,
                     }));
 
-                // 👇 CARGAR LOS ITEMS AL CARRITO
                 if (cartItems.length === 0 && itemsParaCarrito.length > 0) {
                     loadRejectedPedido(pedidoRechazado.id, itemsParaCarrito);
                 }
@@ -107,7 +162,6 @@ export default function PedidosScreen() {
     const totalItems = cartItems.reduce((acc, i) => acc + i.cantidad, 0);
 
     const handleConfirm = async () => {
-
         if (cartItems.length === 0) return;
         if (!mesaId) {
             setShowQrModal(true);
@@ -117,7 +171,6 @@ export default function PedidosScreen() {
     };
 
     const placeOrder = async (idMesa, numMesa) => {
-
         setLoading(true);
         let result;
 
@@ -217,7 +270,7 @@ export default function PedidosScreen() {
     };
 
     // ============================================
-    // ITEM DEL CARRITO
+    // ITEM DEL CARRITO (altura dinámica)
     // ============================================
     const renderItem = ({ item }) => {
         const imagenes = Array.isArray(item.imagenes) && item.imagenes.length > 0 ? item.imagenes : [];
@@ -237,12 +290,20 @@ export default function PedidosScreen() {
             maximumFractionDigits: 2,
         });
 
+        // Escalamos los elementos internos según la altura disponible
+        const imageSize = Math.max(48, Math.min(64, cardHeight * 0.42));
+
         return (
-            <View className="bg-primary-700/90 rounded-2xl mb-2.5 border border-primary-500/40 overflow-hidden p-3 shadow-xl">
-                {/* FILA SUPERIOR: Imagen, Nombre, Precio Unitario y Tacho */}
-                <View className="flex-row items-center mb-2">
-                    {/* IMAGEN */}
-                    <View className="w-14 h-14 rounded-xl overflow-hidden bg-primary-800 mr-3 border border-primary-500/30">
+            <View
+                style={{ height: cardHeight }}
+                className="bg-primary-700/90 rounded-2xl mb-2.5 border border-primary-500/40 overflow-hidden p-3 shadow-xl justify-between"
+            >
+                {/* FILA SUPERIOR */}
+                <View className="flex-row items-center">
+                    <View
+                        style={{ width: imageSize, height: imageSize }}
+                        className="rounded-xl overflow-hidden bg-primary-800 mr-3 border border-primary-500/30"
+                    >
                         {imagenUri ? (
                             <Image
                                 source={{ uri: imagenUri }}
@@ -253,14 +314,13 @@ export default function PedidosScreen() {
                             <View className="flex-1 items-center justify-center">
                                 <FontAwesome6
                                     name={item.tipo === 'bebida' ? 'wine-glass' : 'utensils'}
-                                    size={20}
+                                    size={imageSize * 0.35}
                                     color="#ab57a8"
                                 />
                             </View>
                         )}
                     </View>
 
-                    {/* NOMBRE Y PRECIO UNITARIO */}
                     <View className="flex-1 mr-2">
                         <TextApp
                             className="text-xl font-black text-white leading-tight"
@@ -273,7 +333,6 @@ export default function PedidosScreen() {
                         </TextApp>
                     </View>
 
-                    {/* BOTÓN ELIMINAR (TACHO) */}
                     <TouchableOpacity
                         onPress={() => {
                             try {
@@ -287,12 +346,11 @@ export default function PedidosScreen() {
                     </TouchableOpacity>
                 </View>
 
-                {/* SEPARADOR SUTIL */}
-                <View className="h-[1px] bg-primary-500/30 mb-2" />
+                {/* SEPARADOR */}
+                <View className="h-[1px] bg-primary-500/30 my-1.5" />
 
-                {/* FILA INFERIOR: Subtotal y Selector de Cantidad */}
+                {/* FILA INFERIOR */}
                 <View className="flex-row items-center justify-between">
-                    {/* SUBTOTAL */}
                     <View className="flex-1 mr-2">
                         <TextApp className="text-bone-300 text-xs font-bold uppercase tracking-wider mb-0.5">
                             Subtotal
@@ -302,7 +360,6 @@ export default function PedidosScreen() {
                         </TextApp>
                     </View>
 
-                    {/* SELECTOR DE CANTIDAD */}
                     <View className="flex-row items-center bg-primary-800/90 rounded-xl border border-primary-500/60 p-1 gap-1.5">
                         <TouchableOpacity
                             onPress={() => {
@@ -391,36 +448,52 @@ export default function PedidosScreen() {
                 </View>
             </View>
 
-            {/* LISTA DE ITEMS (ÚNICA PARTE DESPLAZABLE) */}
-            <FlatList
-                data={cartItems}
-                keyExtractor={(item) => item.id}
-                renderItem={renderItem}
-                className="flex-1"
-                contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 12 }}
-                showsVerticalScrollIndicator={false}
-                ListHeaderComponent={
-                    !mesaId ? (
-                        <View className="bg-yellow-500/10 border-2 border-yellow-500/40 rounded-2xl p-3 mb-3 flex-row items-center">
-                            <View className="w-10 h-10 rounded-full bg-yellow-500/20 justify-center items-center mr-3">
-                                <FontAwesome6 name="qrcode" size={18} color="#F59E0B" />
-                            </View>
-                            <View className="flex-1">
-                                <TextApp className="text-yellow-500 font-bold text-base">
-                                    Mesa no asignada
-                                </TextApp>
-                                <TextApp className="text-bone-300 text-sm mt-0.5">
-                                    Escaneá el QR de tu mesa para confirmar el pedido
-                                </TextApp>
-                            </View>
-                        </View>
-                    ) : null
-                }
-            />
+            {/* 🔑 ESPACIADOR SUPERIOR (mitad del sobrante) */}
+            <View style={{ height: spacerHeight }} />
 
-            {/* PANEL INFERIOR FIJO (RESUMEN COMPACTO + BOTONES FIJOS) */}
+            {/* LISTA CON ALTURA FIJA = MÚLTIPLO EXACTO DEL SNAP */}
+            <View style={{ height: listHeight }}>
+                <FlatList
+                    data={cartItems}
+                    keyExtractor={(item) => item.id}
+                    renderItem={renderItem}
+                    style={{ flex: 1 }}
+                    contentContainerStyle={{ paddingHorizontal: 16 }}
+                    showsVerticalScrollIndicator={false}
+                    snapToInterval={snapInterval}
+                    snapToAlignment="start"
+                    decelerationRate="fast"
+                    disableIntervalMomentum={true}
+                    getItemLayout={(data, index) => ({
+                        length: snapInterval,
+                        offset: snapInterval * index,
+                        index,
+                    })}
+                    ListHeaderComponent={
+                        !mesaId ? (
+                            <View className="bg-yellow-500/10 border-2 border-yellow-500/40 rounded-2xl p-3 mb-3 flex-row items-center">
+                                <View className="w-10 h-10 rounded-full bg-yellow-500/20 justify-center items-center mr-3">
+                                    <FontAwesome6 name="qrcode" size={18} color="#F59E0B" />
+                                </View>
+                                <View className="flex-1">
+                                    <TextApp className="text-yellow-500 font-bold text-base">
+                                        Mesa no asignada
+                                    </TextApp>
+                                    <TextApp className="text-bone-300 text-sm mt-0.5">
+                                        Escaneá el QR de tu mesa para confirmar el pedido
+                                    </TextApp>
+                                </View>
+                            </View>
+                        ) : null
+                    }
+                />
+            </View>
+
+            {/* 🔑 ESPACIADOR INFERIOR (la otra mitad del sobrante) */}
+            <View style={{ height: spacerHeight }} />
+
+            {/* PANEL INFERIOR FIJO */}
             <View className="bg-primary-900 border-t border-primary-500/40 px-4 pt-2.5 pb-4 shadow-2xl">
-                {/* RESUMEN DEL PEDIDO COMPACTO */}
                 <View className="bg-primary-700/90 border border-primary-500/40 rounded-xl p-3 mb-2 shadow-md">
                     <View className="flex-row items-center justify-between pb-1.5 border-b border-primary-500/30">
                         <View className="flex-row items-center">
@@ -430,7 +503,6 @@ export default function PedidosScreen() {
                         <TextApp className="text-white text-base font-black">{tiempoEstimadoTotal} min</TextApp>
                     </View>
 
-                    {/* Total */}
                     <View className="flex-row justify-between items-center pt-1.5">
                         <TextApp className="text-white text-lg font-black">Total</TextApp>
                         <TextApp className="text-accent-500 text-2xl font-black" numberOfLines={1} adjustsFontSizeToFit>
@@ -442,9 +514,7 @@ export default function PedidosScreen() {
                     </View>
                 </View>
 
-                {/* BOTONES DE ACCIÓN COMPACTOS */}
                 <View className="flex-row gap-2">
-                    {/* BOTÓN SEGUIR AGREGANDO */}
                     <CustomButton
                         textContent="Seguir agregando"
                         variant="purple"
@@ -455,7 +525,6 @@ export default function PedidosScreen() {
                         onPress={() => router.back()}
                     />
 
-                    {/* BOTÓN CONFIRMAR */}
                     <CustomButton
                         textContent={
                             rejectedPedidoId
